@@ -11,5 +11,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit false --outDir dist",
     "typecheck": "tsc -p tsconfig.test.json"
-  }
+  },
+  "files": [
+    "src",
+    "cards.json",
+    "decks"
+  ]
 }

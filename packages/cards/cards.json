@@ -1,0 +1,410 @@
+[
+  {
+    "id": "recruit",
+    "name": "Recruit",
+    "type": "minion",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": [],
+    "text": "",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "scout",
+    "name": "Scout",
+    "type": "minion",
+    "cost": 1,
+    "attack": 2,
+    "health": 1,
+    "keywords": [],
+    "text": "",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "shieldling",
+    "name": "Shieldling",
+    "type": "minion",
+    "cost": 1,
+    "attack": 1,
+    "health": 1,
+    "keywords": ["divine_shield"],
+    "text": "Divine Shield",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "wall_guard",
+    "name": "Wall Guard",
+    "type": "minion",
+    "cost": 1,
+    "attack": 0,
+    "health": 4,
+    "keywords": ["taunt"],
+    "text": "Taunt",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "raider",
+    "name": "Raider",
+    "type": "minion",
+    "cost": 2,
+    "attack": 3,
+    "health": 2,
+    "keywords": [],
+    "text": "",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "sentry",
+    "name": "Sentry",
+    "type": "minion",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": ["taunt"],
+    "text": "Taunt",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "spark_caller",
+    "name": "Spark Caller",
+    "type": "minion",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "keywords": [],
+    "text": "Battlecry: Deal 1 damage.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional_if_any",
+    "validTargets": "any_character"
+  },
+  {
+    "id": "quickblade",
+    "name": "Quickblade",
+    "type": "minion",
+    "cost": 2,
+    "attack": 2,
+    "health": 1,
+    "keywords": ["rush"],
+    "text": "Rush",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "martyr",
+    "name": "Martyr",
+    "type": "minion",
+    "cost": 3,
+    "attack": 2,
+    "health": 2,
+    "keywords": [],
+    "text": "Deathrattle: Summon a 1/1 Recruit.",
+    "effects": [
+      {
+        "trigger": "deathrattle",
+        "action": {
+          "type": "summon",
+          "cardId": "recruit"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "field_medic",
+    "name": "Field Medic",
+    "type": "minion",
+    "cost": 3,
+    "attack": 3,
+    "health": 2,
+    "keywords": [],
+    "text": "Battlecry: Restore 3 Health.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "heal",
+          "amount": 3
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional_if_any",
+    "validTargets": "any_character"
+  },
+  {
+    "id": "charger",
+    "name": "Charger",
+    "type": "minion",
+    "cost": 3,
+    "attack": 3,
+    "health": 1,
+    "keywords": ["charge"],
+    "text": "Charge",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "scholar",
+    "name": "Scholar",
+    "type": "minion",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "keywords": [],
+    "text": "Battlecry: Draw a card.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "draw",
+          "amount": 1
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "bulwark",
+    "name": "Bulwark",
+    "type": "minion",
+    "cost": 4,
+    "attack": 3,
+    "health": 5,
+    "keywords": ["taunt"],
+    "text": "Taunt",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "champion",
+    "name": "Champion",
+    "type": "minion",
+    "cost": 5,
+    "attack": 4,
+    "health": 4,
+    "keywords": ["taunt", "divine_shield"],
+    "text": "Taunt. Divine Shield",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "bomber",
+    "name": "Bomber",
+    "type": "minion",
+    "cost": 5,
+    "attack": 4,
+    "health": 4,
+    "keywords": [],
+    "text": "Deathrattle: Deal 2 damage to all enemy minions.",
+    "effects": [
+      {
+        "trigger": "deathrattle",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "all_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "brute",
+    "name": "Brute",
+    "type": "minion",
+    "cost": 6,
+    "attack": 6,
+    "health": 7,
+    "keywords": [],
+    "text": "",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "colossus",
+    "name": "Colossus",
+    "type": "minion",
+    "cost": 8,
+    "attack": 8,
+    "health": 8,
+    "keywords": ["taunt"],
+    "text": "Taunt",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "spark",
+    "name": "Spark",
+    "type": "spell",
+    "cost": 1,
+    "keywords": [],
+    "text": "Deal 2 damage to a minion.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion"
+  },
+  {
+    "id": "bolt",
+    "name": "Bolt",
+    "type": "spell",
+    "cost": 2,
+    "keywords": [],
+    "text": "Deal 3 damage.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 3
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_character"
+  },
+  {
+    "id": "empower",
+    "name": "Empower",
+    "type": "spell",
+    "cost": 1,
+    "keywords": [],
+    "text": "Give a minion +2/+2.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "buff",
+          "attack": 2,
+          "health": 2
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion"
+  },
+  {
+    "id": "insight",
+    "name": "Insight",
+    "type": "spell",
+    "cost": 3,
+    "keywords": [],
+    "text": "Draw 2 cards.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "draw",
+          "amount": 2
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "barrage",
+    "name": "Barrage",
+    "type": "spell",
+    "cost": 4,
+    "keywords": [],
+    "text": "Deal 2 damage to all enemy minions.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "all_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "purge",
+    "name": "Purge",
+    "type": "spell",
+    "cost": 5,
+    "keywords": [],
+    "text": "Destroy a minion.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "destroy"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion"
+  },
+  {
+    "id": "the_coin",
+    "name": "The Coin",
+    "type": "spell",
+    "cost": 0,
+    "keywords": [],
+    "text": "Gain 1 Mana Crystal this turn only.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "gain_mana_this_turn",
+          "amount": 1
+        }
+      }
+    ],
+    "collectible": false,
+    "targeting": "none"
+  }
+]

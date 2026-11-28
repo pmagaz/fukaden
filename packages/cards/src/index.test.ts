@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS_VERSION } from './index.ts';
+import { rawCards, rawStarterDeck } from './index.ts';
 
 describe('cards', () => {
-  it('exports a version', () => {
-    expect(CARDS_VERSION).toBe('0.0.0');
+  it('exports the card list and the starter deck', () => {
+    expect(Array.isArray(rawCards)).toBe(true);
+    expect(rawStarterDeck).toMatchObject({ id: 'starter' });
   });
 });

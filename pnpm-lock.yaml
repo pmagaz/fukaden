@@ -273,7 +273,11 @@ importers:
         specifier: 8.4.0
         version: 8.4.0(@types/node@24.19.4)
 
-  packages/engine: {}
+  packages/engine:
+    devDependencies:
+      '@card-game/cards':
+        specifier: workspace:*
+        version: link:../cards
 
   tools/simulate:
     dependencies:

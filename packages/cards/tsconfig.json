@@ -3,8 +3,8 @@
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": [],
-    "rootDir": "src"
+    "rootDir": "."
   },
-  "include": ["src"],
+  "include": ["src", "cards.json", "decks"],
   "exclude": ["src/**/*.test.ts"]
 }
