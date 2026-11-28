@@ -124,7 +124,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
       from: 1800,
       to: 4200,
       q: 1.5,
-      peak: 0.12,
+      peak: 0.42,
       attack: 0.03,
       decay: 0.12,
     }),
@@ -134,7 +134,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
       from: 700,
       to: 2600,
       q: 1.2,
-      peak: 0.18,
+      peak: 0.99,
       attack: 0.04,
       decay: 0.16,
     }),
@@ -159,7 +159,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
       from: 500,
       to: 1800,
       q: 2,
-      peak: 0.22,
+      peak: 1.43,
       attack: 0.05,
       decay: 0.1,
     }),
@@ -173,29 +173,29 @@ export const RECIPES: Record<SoundName, Recipe> = {
     tone(c, o, t + 0.01, { type: 'sine', from: 2220, peak: 0.08, decay: 0.3 });
   },
   death: (c, o, t) => {
-    tone(c, o, t, { type: 'sawtooth', from: 320, to: 70, peak: 0.08, attack: 0.02, decay: 0.38 });
+    tone(c, o, t, { type: 'sawtooth', from: 320, to: 70, peak: 0.16, attack: 0.02, decay: 0.38 });
     noise(c, o, t, {
       filter: 'lowpass',
       from: 1200,
       to: 150,
-      peak: 0.15,
+      peak: 0.3,
       attack: 0.02,
       decay: 0.35,
     });
   },
   freeze: (c, o, t) => {
-    noise(c, o, t, { filter: 'highpass', from: 5000, to: 9000, peak: 0.12, decay: 0.3 });
+    noise(c, o, t, { filter: 'highpass', from: 5000, to: 9000, peak: 0.09, decay: 0.3 });
     notes(c, o, t, [1760, 2349], 0.04, 'sine');
   },
   silence: (c, o, t) =>
-    tone(c, o, t, { type: 'sine', from: 600, to: 200, peak: 0.15, attack: 0.02, decay: 0.3 }),
+    tone(c, o, t, { type: 'sine', from: 600, to: 200, peak: 0.21, attack: 0.02, decay: 0.3 }),
   heroPower: (c, o, t) => {
-    tone(c, o, t, { type: 'square', from: 880, to: 1760, peak: 0.08, decay: 0.12 });
-    noise(c, o, t, { filter: 'bandpass', from: 2000, to: 5000, q: 3, peak: 0.12, decay: 0.14 });
+    tone(c, o, t, { type: 'square', from: 880, to: 1760, peak: 0.18, decay: 0.12 });
+    noise(c, o, t, { filter: 'bandpass', from: 2000, to: 5000, q: 3, peak: 0.26, decay: 0.14 });
   },
   turnStart: (c, o, t) => notes(c, o, t, [523, 784], 0.12),
   click: (c, o, t) =>
-    tone(c, o, t, { type: 'triangle', from: 1200, to: 900, peak: 0.12, decay: 0.04 }),
+    tone(c, o, t, { type: 'triangle', from: 1200, to: 900, peak: 0.16, decay: 0.04 }),
   win: (c, o, t) => notes(c, o, t, [523, 659, 784, 1047], 0.13),
   lose: (c, o, t) => notes(c, o, t, [440, 392, 349, 262], 0.18, 'sine'),
   burn: (c, o, t) =>
@@ -204,7 +204,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
       from: 1200,
       to: 400,
       q: 1,
-      peak: 0.2,
+      peak: 0.6,
       attack: 0.05,
       decay: 0.3,
     }),

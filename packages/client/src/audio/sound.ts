@@ -83,7 +83,8 @@ export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
     case 'TurnStarted':
       return event.player === me ? 'turnStart' : null;
     case 'GameOver':
-      return event.result === 'win' && event.winner === me ? 'win' : 'lose';
+      if (event.result === 'draw') return null;
+      return event.winner === me ? 'win' : 'lose';
     default:
       return null;
   }

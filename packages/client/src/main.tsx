@@ -9,6 +9,12 @@ for (const type of ['pointerdown', 'keydown'] as const) {
   window.addEventListener(type, () => sounds.unlock(), { passive: true });
 }
 
+// Every DOM button, checkbox and radio clicks; board controls play their own sounds.
+document.addEventListener('click', (e) => {
+  const control = e.target instanceof Element && e.target.closest('button, input');
+  if (control && !control.matches('input[type="range"]')) sounds.play('click');
+});
+
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 

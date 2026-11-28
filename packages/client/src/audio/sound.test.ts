@@ -12,6 +12,7 @@ describe('sounds', () => {
     expect(soundFor(ev({ type: 'TurnStarted', player: 1 }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 0 }), 0)).toBe('win');
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 1 }), 0)).toBe('lose');
+    expect(soundFor(ev({ type: 'GameOver', result: 'draw', winner: null }), 0)).toBeNull();
   });
 
   it('only names sounds that have a recipe', () => {
