@@ -27,6 +27,7 @@ export function DevPanel({ session }: { session: GameSession }) {
   const events = useStore(session.store, (s) => s.events);
   const view = useStore(session.store, (s) => s.view);
   const seed = useStore(session.store, (s) => s.seed);
+  const timing = useStore(session.store, (s) => s.botTiming);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const nameMap = useMemo(() => names(view), [view]);
@@ -51,6 +52,12 @@ export function DevPanel({ session }: { session: GameSession }) {
             <button type="button" onClick={() => void copyLog()}>
               {copied ? 'Copied' : 'Copy game log'}
             </button>
+            {timing.count > 0 && (
+              <div>
+                Bot decisions: avg {timing.averageMs.toFixed(1)} ms, max {timing.maxMs.toFixed(0)}{' '}
+                ms ({timing.count})
+              </div>
+            )}
           </div>
           <ol className="dev-panel__log" reversed>
             {[...events].reverse().map((e) => (

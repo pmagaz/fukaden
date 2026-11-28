@@ -19,6 +19,8 @@ export interface GameStoreState {
   events: GameEvent[];
   lastError: string | null;
   seed: number | null;
+  /** Bot decision times in ms (worker round trip included). */
+  botTiming: { count: number; averageMs: number; maxMs: number };
 }
 
 export const initialGameState: GameStoreState = {
@@ -30,6 +32,7 @@ export const initialGameState: GameStoreState = {
   events: [],
   lastError: null,
   seed: null,
+  botTiming: { count: 0, averageMs: 0, maxMs: 0 },
 };
 
 export type GameStore = ReturnType<typeof createGameStore>;

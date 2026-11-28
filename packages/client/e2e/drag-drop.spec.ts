@@ -6,11 +6,14 @@ const MINIONS = (rawCards as { id: string; type: string }[])
   .filter((c) => c.type === 'minion')
   .map((c) => c.id);
 
-const SEED = Number(process.env['DRAG_SEED'] ?? 7);
+const SEED = Number(process.env['DRAG_SEED'] ?? 2);
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('card-game.settings.v1', JSON.stringify({ speed: 4 }));
+    localStorage.setItem(
+      'card-game.settings.v1',
+      JSON.stringify({ speed: 4, difficulty: 'normal' }),
+    );
   });
 });
 
@@ -58,6 +61,8 @@ test('drag a minion onto the board, then drag it into an attack', async ({ page 
   await page.goto(`/?seed=${SEED}`);
   await page.getByRole('button', { name: 'Play vs Computer' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
+  await waitMyTurn(page);
+  // Measure only once the lazily loaded board has its final size.
   const at = await toPage(page);
 
   // Find a turn where an untargeted minion is playable, ending turns until then.

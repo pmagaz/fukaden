@@ -64,6 +64,15 @@ export class GameSession {
       else if (!this.store.getState().animating) this.store.setState({ shownView: view });
     });
     this.#connection.onBotError((error) => this.store.setState({ lastError: error.message }));
+    this.#connection.onBotDecision((ms) =>
+      this.store.setState(({ botTiming: t }) => ({
+        botTiming: {
+          count: t.count + 1,
+          averageMs: (t.averageMs * t.count + ms) / (t.count + 1),
+          maxMs: Math.max(t.maxMs, ms),
+        },
+      })),
+    );
     this.#connection.start(options.seed === undefined ? {} : { seed: options.seed });
     this.store.setState({ seed: this.#connection.seed });
   }

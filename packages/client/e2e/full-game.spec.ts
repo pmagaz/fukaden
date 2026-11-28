@@ -3,7 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 // Phase 4 gate: games run at 2× animation speed.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('card-game.settings.v1', JSON.stringify({ speed: 2 }));
+    localStorage.setItem(
+      'card-game.settings.v1',
+      JSON.stringify({ speed: 2, difficulty: 'normal' }),
+    );
   });
 });
 
@@ -14,7 +17,7 @@ async function waitIdle(page: Page) {
   });
 }
 
-test('mulligan and play a full game against the random bot', async ({ page }) => {
+test('mulligan and play a full game against the Normal bot', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -79,6 +82,12 @@ test('mulligan and play a full game against the random bot', async ({ page }) =>
     return null;
   });
   expect(leak).toBeNull();
+
+  // Phase 5.8: the Normal bot decides well within the think pause, worker round trip included.
+  const timing = await page.evaluate(() => window.__cardGame?.store.getState().botTiming);
+  expect(timing?.count).toBeGreaterThan(5);
+  expect(timing?.averageMs).toBeLessThan(550);
+  console.log(`bot decisions: ${JSON.stringify(timing)}`);
 
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();

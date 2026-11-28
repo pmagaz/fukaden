@@ -371,3 +371,51 @@ body,
   font-size: 0.85rem;
   opacity: 0.7;
 }
+
+/* Difficulty picker */
+.menu__difficulty {
+  display: flex;
+  gap: 0.5rem;
+  border: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.menu__difficulty legend {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.menu__level {
+  position: relative;
+  cursor: pointer;
+}
+
+.menu__level input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.menu__level span {
+  display: inline-block;
+  min-width: 7rem;
+  padding: 0.6rem 1rem;
+  border: 2px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.menu__level input:checked + span {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+
+.menu__level input:focus-visible + span {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+}

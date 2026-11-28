@@ -36,4 +36,12 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
+
+  it('remembers the chosen difficulty', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Easy' }));
+    expect(settingsStore.getState().difficulty).toBe('easy');
+    fireEvent.click(screen.getByRole('radio', { name: 'Normal' }));
+    expect(settingsStore.getState().difficulty).toBe('normal');
+  });
 });

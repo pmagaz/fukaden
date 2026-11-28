@@ -53,6 +53,7 @@ export class LocalConnection implements GameConnection {
   #disposed = false;
   #botRunning = false;
   #botError: ((error: Error) => void) | null = null;
+  #botTiming: ((ms: number) => void) | null = null;
 
   constructor(options: LocalConnectionOptions) {
     this.#options = options;
@@ -70,6 +71,10 @@ export class LocalConnection implements GameConnection {
   /** Called when the bot fails; the game cannot continue without it. */
   onBotError(callback: (error: Error) => void): void {
     this.#botError = callback;
+  }
+  /** Reports how long each bot decision took, worker round trip included (phase 5.8). */
+  onBotDecision(listener: (ms: number) => void): void {
+    this.#botTiming = listener;
   }
 
   start(options: StartOptions = {}): void {
@@ -170,7 +175,9 @@ export class LocalConnection implements GameConnection {
           const base = this.#options.botDelayMs ?? 0;
           await sleep(base > 0 ? base * (1 + Math.random() * 0.7) : 0);
           if (this.#disposed) return;
+          const started = performance.now();
           action = await bot.chooseAction(view, legal);
+          this.#botTiming?.(performance.now() - started);
         }
         if (this.#disposed) return;
         // The human may have acted meanwhile (e.g. conceded); decide again on the new state.
