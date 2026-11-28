@@ -18,6 +18,8 @@ export interface QueueOptions {
   /** Plays a timeline to the end; injectable for tests. */
   play?: (tl: Timeline) => Promise<void>;
   onError?: (error: unknown) => void;
+  /** Called when an event's animation starts (sounds); not called while skipping. */
+  onEventStart?: (event: GameEvent) => void;
 }
 
 const defaultPlay = (tl: Timeline) =>
@@ -80,6 +82,16 @@ export class AnimationQueue {
           for (const event of group) {
             try {
               tl.add(buildTimeline(event, this.#opts.scene), 0);
+              const onStart = this.#opts.onEventStart;
+              if (onStart) {
+                tl.call(
+                  () => {
+                    if (!this.#skipping) onStart(event);
+                  },
+                  [],
+                  0,
+                );
+              }
             } catch (error) {
               this.#opts.onError?.(error);
             }

@@ -1,3 +1,4 @@
+import { soundFor, sounds } from '../audio/sound.ts';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics } from 'pixi.js';
 import { useEffect, useRef } from 'react';
@@ -20,7 +21,10 @@ function SceneHost({ session }: { session: GameSession }) {
     const root = new Container();
     const scene = new BoardScene(gameData.db, session.localPlayer, {
       onClick: (click) => session.click(click),
-      onEndTurn: () => void session.endTurn(),
+      onEndTurn: () => {
+        sounds.play('click');
+        void session.endTurn();
+      },
     });
     root.addChild(scene);
     app.stage.addChild(root);
@@ -50,6 +54,10 @@ function SceneHost({ session }: { session: GameSession }) {
         scene.render(view);
       },
       onError: (error) => console.error('animation failed', error),
+      onEventStart: (event) => {
+        const name = soundFor(event, session.localPlayer);
+        if (name) sounds.play(name);
+      },
     });
     const detach = session.attachAnimator(
       (batch) => queue.enqueue(batch),

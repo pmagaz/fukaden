@@ -172,4 +172,42 @@ describe('AnimationQueue', () => {
     q.enqueue({ events: [ev(1, { type: 'TurnEnded', player: 0 })], view });
     await vi.waitFor(() => expect(scales).toEqual([1.5]));
   });
+
+  it('reports each event start for sounds, but not while skipping', async () => {
+    const started: string[] = [];
+    const onIdle = vi.fn();
+    const q = new AnimationQueue({
+      scene: stubScene(),
+      onBusy: () => {},
+      onIdle,
+      getSpeed: () => 1,
+      play: instant,
+      onEventStart: (e) => started.push(e.type),
+    });
+    q.enqueue({
+      events: [
+        ev(1, { type: 'TurnEnded', player: 0 }),
+        ev(2, { type: 'TurnStarted', player: 1, turn: 2 }),
+      ],
+      view,
+    });
+    await vi.waitFor(() => expect(onIdle).toHaveBeenCalledTimes(1));
+    expect(started).toEqual(['TurnEnded', 'TurnStarted']);
+
+    started.length = 0;
+    let release: () => void = () => {};
+    const slow = new AnimationQueue({
+      scene: stubScene(),
+      onBusy: () => {},
+      onIdle,
+      getSpeed: () => 1,
+      play: (tl) => new Promise<void>((r) => (release = () => (tl.progress(1), r()))),
+      onEventStart: (e) => started.push(e.type),
+    });
+    slow.enqueue({ events: [ev(3, { type: 'TurnEnded', player: 1 })], view });
+    slow.skip();
+    release();
+    await vi.waitFor(() => expect(onIdle).toHaveBeenCalledTimes(2));
+    expect(started).toEqual([]);
+  });
 });

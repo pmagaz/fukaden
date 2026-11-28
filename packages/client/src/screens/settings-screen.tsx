@@ -1,3 +1,4 @@
+import { sounds } from '../audio/sound.ts';
 import { useStore } from 'zustand';
 import { SPEEDS, settingsStore, type Settings } from '../settings/settings-store.ts';
 
@@ -75,9 +76,10 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               value={settings.volume}
               disabled={!settings.sound}
               onChange={(e) => set({ volume: Number(e.target.value) })}
+              onPointerUp={() => sounds.play('click')}
             />
           </label>
-          <p className="settings__hint">Sounds arrive in a later update.</p>
+          <p className="settings__hint">All sounds are generated in the browser.</p>
         </fieldset>
       </form>
       <button type="button" className="menu__button" onClick={onBack}>

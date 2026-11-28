@@ -1,0 +1,90 @@
+import type { GameEvent, PlayerId } from '@card-game/engine';
+import { settingsStore } from '../settings/settings-store.ts';
+import { RECIPES, type SoundName } from './synth.ts';
+
+/** Never play the same sound more than once per this many seconds (area effects hit many targets). */
+const MIN_GAP = 0.05;
+
+/**
+ * Plays synthesised sounds at the volume from settings. The audio context is created on the first
+ * user gesture (browsers block audio before one); until then, and when sound is off, calls do
+ * nothing.
+ */
+class SoundPlayer {
+  #ctx: AudioContext | null = null;
+  #master: GainNode | null = null;
+  readonly #last = new Map<SoundName, number>();
+
+  /** Call from a user gesture. Safe to call often. */
+  unlock(): void {
+    try {
+      if (!this.#ctx) {
+        const Ctor = window.AudioContext;
+        if (!Ctor) return;
+        this.#ctx = new Ctor();
+        this.#master = this.#ctx.createGain();
+        this.#master.connect(this.#ctx.destination);
+      }
+      if (this.#ctx.state === 'suspended') void this.#ctx.resume();
+    } catch {
+      this.#ctx = null;
+    }
+  }
+
+  play(name: SoundName): void {
+    const { sound, volume } = settingsStore.getState();
+    const ctx = this.#ctx;
+    if (!sound || volume <= 0 || !ctx || !this.#master || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
+    this.#last.set(name, now);
+    this.#master.gain.value = volume;
+    try {
+      RECIPES[name](ctx, this.#master, now + 0.005);
+    } catch {
+      // A failing sound must never break the game.
+    }
+  }
+}
+
+export const sounds = new SoundPlayer();
+
+/** Which sound an engine event makes, from the local player's point of view. */
+export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
+  switch (event.type) {
+    case 'CardDrawn':
+    case 'CardGenerated':
+      return 'draw';
+    case 'CardBurned':
+    case 'FatigueDamage':
+      return 'burn';
+    case 'CardPlayed':
+      return 'play';
+    case 'MinionSummoned':
+      return 'summon';
+    case 'SpellCast':
+      return 'spell';
+    case 'HeroPowerUsed':
+      return 'heroPower';
+    case 'AttackDeclared':
+      return 'attack';
+    case 'DamageDealt':
+      return 'damage';
+    case 'Healed':
+      return 'heal';
+    case 'DivineShieldLost':
+      return 'shield';
+    case 'MinionDied':
+      return 'death';
+    case 'Frozen':
+      return 'freeze';
+    case 'Silenced':
+      return 'silence';
+    case 'TurnStarted':
+      return event.player === me ? 'turnStart' : null;
+    case 'GameOver':
+      return event.result === 'win' && event.winner === me ? 'win' : 'lose';
+    default:
+      return null;
+  }
+}

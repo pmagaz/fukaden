@@ -55,3 +55,7 @@ Checked on 2026-11-28.
 ## Planning doc
 
 - [Web Card Battler — Stack & Build Plan (Claude doc)](https://claude.ai/artifact/Y1urDifRS1jHT85DwSfpDq)
+
+## Sound effects
+
+All sound effects are synthesised at run time with the Web Audio API (`packages/client/src/audio/synth.ts`): oscillators and filtered white noise with short envelopes. No recorded or third-party audio is used, so there is nothing to license.
