@@ -534,7 +534,8 @@ export class BoardScene extends Container implements SceneApi {
     // While aiming, characters that are not legal targets are dimmed.
     const aiming = !!h && !!sel && h.targets.size > 0;
     const dim = (v: Container, uid: number) => {
-      v.tint = aiming && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
+      const source = (sel?.kind === 'attacker' || sel?.kind === 'card') && sel.uid === uid;
+      v.tint = aiming && !source && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
     };
     for (const side of Object.values(this.#sides)) dim(side.hero, side.hero.entityUid);
     for (const [uid, v] of this.#minions) dim(v, uid);
@@ -608,6 +609,8 @@ export class BoardScene extends Container implements SceneApi {
     const view = this.#handViews.get(uid);
     const h = this.#highlights;
     if (!view || !h) return;
+    // Unplayable cards are not picked up; a press still selects nothing via the click path.
+    if (!h.playable.has(uid)) return;
     const p = this.#local(e);
     const card = this.#card(this.#handCardIds.get(uid) ?? null);
     const isMinion = card?.type === 'minion';
