@@ -2,14 +2,18 @@ import type { Bot } from '@card-game/ai';
 import {
   applyAction,
   checkInvariants,
+  checkTransition,
   createGame,
   getLegalActions,
   getPlayerView,
   hashState,
   type Action,
   type CardDefinition,
+  type ClassDefinition,
+  type ClassId,
   type GameResult,
   type GameState,
+  type HeroPowerDefinition,
   type PlayerId,
 } from '@card-game/engine';
 
@@ -17,6 +21,8 @@ import {
 export interface GameLog {
   seed: number;
   decks: [string[], string[]];
+  /** Omitted = classless. */
+  classes?: [ClassId | null, ClassId | null];
   actions: Action[];
   finalHash: string;
 }
@@ -38,6 +44,9 @@ export interface RunGameOptions {
   cards: CardDefinition[];
   decks: [string[], string[]];
   bots: [Bot, Bot];
+  classes?: [ClassId | null, ClassId | null];
+  classDefinitions?: ClassDefinition[];
+  heroPowers?: HeroPowerDefinition[];
   /** Safety net against engine loops; a real game ends at turn 90. */
   maxActions?: number;
 }
@@ -48,7 +57,14 @@ export function runGame(options: RunGameOptions): GameOutcome {
   const invariantFailures: string[] = [];
   let crash: string | null = null;
 
-  const created = createGame({ seed, decks: options.decks, cards: options.cards });
+  const created = createGame({
+    seed,
+    decks: options.decks,
+    cards: options.cards,
+    ...(options.classes ? { classes: options.classes } : {}),
+    ...(options.classDefinitions ? { classDefinitions: options.classDefinitions } : {}),
+    ...(options.heroPowers ? { heroPowers: options.heroPowers } : {}),
+  });
   if (!created.ok) throw new Error(created.errors.join('\n'));
   let state: GameState = created.state;
 
@@ -61,6 +77,7 @@ export function runGame(options: RunGameOptions): GameOutcome {
       return false;
     }
     const entitiesBefore = state.entities.length;
+    for (const p of checkTransition(state, action, r.events)) invariantFailures.push(p);
     state = r.state;
     actions.push(action);
     if (state.entities.length < entitiesBefore) invariantFailures.push('entities disappeared');
@@ -105,6 +122,7 @@ export function runGame(options: RunGameOptions): GameOutcome {
     log: {
       seed,
       decks: [[...options.decks[0]], [...options.decks[1]]],
+      ...(options.classes ? { classes: options.classes } : {}),
       actions,
       finalHash: hashState(state),
     },
@@ -115,8 +133,15 @@ export function runGame(options: RunGameOptions): GameOutcome {
 export function replay(
   log: GameLog,
   cards: CardDefinition[],
+  classData: { classDefinitions?: ClassDefinition[]; heroPowers?: HeroPowerDefinition[] } = {},
 ): { ok: true; hash: string } | { ok: false; error: string } {
-  const created = createGame({ seed: log.seed, decks: log.decks, cards });
+  const created = createGame({
+    seed: log.seed,
+    decks: log.decks,
+    cards,
+    ...(log.classes ? { classes: log.classes } : {}),
+    ...classData,
+  });
   if (!created.ok) return { ok: false, error: created.errors.join('\n') };
   let state = created.state;
   for (const [i, action] of log.actions.entries()) {

@@ -1,3 +1,4 @@
+import type { ClassId } from '@card-game/engine';
 import { createEasyBot, createNormalBot, createRandomBot, type Bot } from '@card-game/ai';
 import type { GameOutcome } from './run-game.ts';
 import { runGame } from './run-game.ts';
@@ -5,12 +6,12 @@ import { loadGameData } from './game-data.ts';
 
 export type BotFactory = (seed: number) => Bot;
 
-const { cards: CARDS } = loadGameData();
+const { cards: CARDS, heroPowers: POWERS } = loadGameData();
 
 export const BOTS: Record<string, BotFactory> = {
   random: createRandomBot,
-  easy: (seed) => createEasyBot(CARDS, seed),
-  normal: (seed) => createNormalBot(CARDS, seed),
+  easy: (seed) => createEasyBot(CARDS, seed, POWERS),
+  normal: (seed) => createNormalBot(CARDS, seed, POWERS),
 };
 
 export interface SimulationOptions {
@@ -19,6 +20,8 @@ export interface SimulationOptions {
   /** Deck both seats play (default: the starter deck). */
   deck?: string;
   bots: [BotFactory, BotFactory];
+  /** Class per seat; each plays its class starter deck. */
+  classes?: [ClassId, ClassId];
 }
 
 export interface SimulationReport {
@@ -60,7 +63,8 @@ function timed(bot: Bot, acc: { count: number; total: number; max: number }): Bo
 }
 
 export function simulate(options: SimulationOptions): SimulationReport {
-  const { cards, starter } = loadGameData(options.deck);
+  const { cards, starter, heroPowers, classDefinitions, classDecks } = loadGameData(options.deck);
+  const { classes } = options;
   const crashes: GameOutcome[] = [];
   const invariantFailures: GameOutcome[] = [];
   const wins: [number, number] = [0, 0];
@@ -79,7 +83,10 @@ export function simulate(options: SimulationOptions): SimulationReport {
     const outcome = runGame({
       seed,
       cards,
-      decks: [starter, starter],
+      decks: classes ? [classDecks[classes[0]], classDecks[classes[1]]] : [starter, starter],
+      heroPowers,
+      classDefinitions,
+      ...(classes ? { classes } : {}),
       bots: [
         timed(options.bots[0](seed * 2 + 1), timing[0]),
         timed(options.bots[1](seed * 2 + 2), timing[1]),
