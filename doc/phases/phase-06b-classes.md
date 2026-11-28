@@ -1,0 +1,121 @@
+# Phase 6b — Classes
+
+**Status:** Not started · **Estimate:** 3–4 weeks · **Depends on:** Phase 6 steps 6.1–6.4 (wave-2 keywords, cards, visuals, bot) · **Decisions needed:** owner answers to `13-classes.md` §13 (at least C-1 names and C-2 timing)
+
+## Goal
+
+Three playable classes — Ninja, Ronin, Archer — with their hero powers, class mechanics (Traps, Duel, Ranged/Reload, Volley), class cards, starter decks, animations and AI support, exactly as specified in `13-classes.md`. The classless mode keeps working for tests and replays.
+
+## Prerequisites
+
+- [ ] Phase 6 steps 6.1–6.4 done (Stealth, Poisonous, Freeze, Silence in the engine).
+- [ ] Owner has answered C-1 (names) and C-2 (timing) in `13-classes.md` §13. If not, **stop and ask**.
+
+## Read first
+
+`13-classes.md` (all), `01-game-rules.md` §4, §6, §8–§13, `03-architecture.md` §4, `04-cards.md` §1–§3, `05-animations.md`, `06-ai-opponent.md`, `09-agent-playbook.md`.
+
+## Steps
+
+### 6b.1 Rename Taunt → Guard
+- [ ] One change across docs, card data, engine (keyword id `taunt` → `guard`, error `MUST_ATTACK_TAUNT` → `MUST_ATTACK_GUARD`), client labels and AI. Card ids stay the same.
+- [ ] Update replay fixtures only if their hashes change because of the rename; note it in the commit.
+- Skip this step if the owner rejects the name in C-1 (use the approved name instead).
+
+### 6b.2 Docs first
+- [ ] Merge the rules from `13-classes.md` §2, §4 and the class mechanics into `01-game-rules.md` (new sections), the data model into `04-cards.md`, the events into `03-architecture.md` §4.4, the animations into `05-animations.md`, the AI notes into `06-ai-opponent.md`. Keep `13-classes.md` as the class overview.
+
+### 6b.3 Class data model
+- [ ] `classes.json`; card field `class`; card type `trap`; new keyword ids; deck field `class`; validation per `13-classes.md` §11.1.
+- Tests: class cards rejected in another class's deck; neutral cards accepted everywhere.
+
+### 6b.4 Data-driven hero powers
+- [ ] Replace the Jab constants with hero power definitions (cost, targeting, effect or script). Jab becomes the classless power.
+- Tests: existing replay fixtures still pass in classless mode.
+
+### 6b.5 Durations and hero Stealth
+- [ ] "Until your next turn" expiry (`13-classes.md` §4.2); hero Stealth rules (§4.3).
+
+### 6b.6 Hero powers
+- [ ] Vanish with the hero-not-twice-in-a-row rule (§5.1).
+- [ ] Katana Strike as a hero attack: strike-back, Guard, Stealth, Frozen hero, Traps (§6.1).
+- [ ] Long Shot (§7.1).
+
+### 6b.7 Traps
+- [ ] Card type, attach, limits, hidden identity in player views and filtered events, trigger timing, reveal, removal on death/Silence (§5.2).
+- [ ] Caltrops, Feint, Shoulder Throw with their card rules (§5.3).
+
+### 6b.8 Fight, Duel, Victory, Challenge
+- [ ] Fight rules (§4.4), Duel and Victory (§6.2), Challenge, Reversal, Swallow Cut, Slash (§6.3).
+
+### 6b.9 Ranged, Reload, Volley
+- [ ] Ranged + Reload (§7.2), Volley (§7.3), Quick Draw, Arrow Rain, Piercing Shot, Pinning Arrow, Spotter (§7.4).
+
+### 6b.10 Effect language and scripts
+- [ ] Additions in §11.2. Scripts only for Piercing Shot and Reversal.
+
+### 6b.11 Class cards and starter decks
+- [ ] All class cards in `13-classes.md` §5.3, §6.3, §7.4; three starter decks (§9). One test per card.
+
+### 6b.12 Interaction tests (minimum)
+- [ ] Caltrops vs an attacker with Divine Shield; Caltrops killing the attacker cancels the attack.
+- [ ] Feint with no other valid target (doesn't trigger, stays attached); Feint redirecting a Katana Strike.
+- [ ] Shoulder Throw with a full hand; returned minion loses buffs.
+- [ ] Trap host Silenced or killed → Trap destroyed, identity never sent to the opponent.
+- [ ] Max Traps per player; 1 Trap per character.
+- [ ] Duel vs Divine Shield and Poisonous; Duel with no enemy minions; Duel ignores Guard and Traps.
+- [ ] Katana Strike vs Guard, vs Stealth, with a Frozen hero; strike-back damage.
+- [ ] Vanish on the hero two turns in a row is illegal; Long Shot illegal vs a Stealth hero; Spotter removes Vanish Stealth.
+- [ ] Ranged: no strike-back; Reload skips exactly one owner turn; Reload + Freeze; Quick Draw.
+- [ ] Volley at the board edge (one neighbour) and with neighbours dying in the same death check.
+- [ ] Arrow Rain with fewer minions than arrows; with Spell Damage (+arrows).
+- [ ] Piercing Shot excess vs Divine Shield (no excess).
+- [ ] Reversal vs a Poisonous defender.
+
+### 6b.13 Simulator and invariants
+- [ ] Simulator accepts classes; new invariants: Trap count ≤ limit, at most 1 Trap per character, no Ranged minion attacks while reloading, hero Vanish never on two consecutive own turns.
+- [ ] 10,000 random-bot games per class pairing: 0 crashes, 0 invariant failures.
+
+### 6b.14 Client
+- [ ] Class selection screen; class hero labels; hero power buttons and targeting per class; Trap tokens (face-down for the opponent); reload indicator; Duel targeting flow (§11.7).
+
+### 6b.15 Animations
+- [ ] Every row in `13-classes.md` §11.6; every new event has a builder (test enforced).
+- [ ] Hit effects match the attack (§11.6 "Hit effects by attack type"): cut direction follows the swing, stars burst on impact, arrows arc and stick, poison drips, damage numbers appear on the impact frame.
+- [ ] Every class card and hero power has an `fx` style in data (test enforced); neutral cards default to `blunt` (minions) or `magic` (spells).
+- [ ] Visual review with the owner: one short recording per hit style.
+
+### 6b.16 AI
+- [ ] Changes in `13-classes.md` §11.8; bots never learn hidden Trap identities (test the worker input).
+
+### 6b.17 Balance
+- [ ] 9 pairings × 10,000 Normal-vs-Normal games; report against `13-classes.md` §12; propose changes to the owner; apply only approved ones.
+
+### 6b.18 Play-test
+- [ ] At least 5 people play each class at least once; fix blockers.
+
+## Gate
+
+- [ ] All three classes playable end to end with their starter decks.
+- [ ] All interaction tests (6b.12) pass; simulation clean for all pairings.
+- [ ] Classless mode and existing replay fixtures still pass.
+- [ ] Trap identity never reaches the opponent (view, events, AI worker).
+- [ ] Hit effects reviewed by the owner and aligned with each attack type.
+- [ ] Balance report reviewed by the owner.
+- [ ] Docs merged (6b.2) and `13-classes.md` §13 questions answered or recorded.
+- [ ] Phase summary written below.
+
+## Out of scope
+
+Deck builder (iteration 2), more classes, card art, class-specific hero health (unless C-3 says otherwise).
+
+## Pitfalls
+
+- Letting Duel/Challenge count as attacks (they must not trigger Traps or use attacks).
+- Sending a Trap's card id to the opponent in any view, event or AI message.
+- Arrow Rain choosing all targets up front (each arrow picks among living minions).
+- Breaking classless replays when making hero powers data-driven.
+
+## Phase summary
+
+_(Fill in at the end.)_

@@ -35,8 +35,9 @@ The pending decision (D2) is explained in `07-backend-decision.md`. Agents must 
 | `10-risks.md` | Risks and mitigations |
 | `11-glossary.md` | Terms used across the docs |
 | `12-decision-log.md` | Every decision taken, with date and reason |
+| `13-classes.md` | Classes spec: Ninja, Ronin, Archer — hero powers, Traps, Duel, Ranged/Volley, class cards, starter decks |
 | `sources.md` | External references |
-| `phases/phase-01…09` | Step-by-step build guides, one per phase |
+| `phases/phase-01…09`, `phase-06b` | Step-by-step build guides, one per phase (6b = classes) |
 
 ## Reading order
 

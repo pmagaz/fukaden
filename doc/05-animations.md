@@ -60,6 +60,9 @@ Durations are **starting values** at 1× speed; tune by feel.
 
 ## 4. Look and feel rules
 
+- **Hit effects match the attack.** A sword leaves a slash line in the direction of the swing (horizontal, vertical or diagonal), a thrown star leaves a sharp impact burst, an arrow arcs and sticks, poison drips, magic bursts. Plain neutral minion attacks use a round shockwave. Full table: `13-classes.md` §11.6.
+- The damage number appears on the impact frame, never before the hit lands.
+
 - Use one easing family consistently (e.g. power curves for travel, back/elastic only for landings and springs).
 - Anticipation before big moves (attack wind-up, card lift).
 - Screen shake only for big hits (≥ 5 damage) and deaths of big minions; keep it short.

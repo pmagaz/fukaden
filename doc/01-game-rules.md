@@ -136,6 +136,7 @@ Heroes have 0 attack in iteration 1, so heroes do not attack.
 
 - Cost 2 mana *(tunable)*, once per turn.
 - Iteration 1 power, **Jab**: "Deal 1 damage to any character." Requires a target. It is not a spell (Spell Damage does not apply).
+- **Classes (phase 6b):** each class has its own hero power (Vanish, Katana Strike, Long Shot) and Jab stays for classless mode. Spec: `13-classes.md`; its rules are merged into this file in phase 6b step 6b.2.
 
 ## 8. Damage and healing
 

@@ -12,7 +12,8 @@ Build the rules headless first, then the board, then motion, then the bot, then 
 | 4 | Animations | 3 weeks | Phase 3 | Every event type animated; drag/drop, targeting, attacks work; no stuck input | `phases/phase-04-animations.md` |
 | 5 | AI opponent | 2 weeks | Phase 2 (can overlap 4) | Greedy beats random; no illegal actions; Easy/Normal selectable | `phases/phase-05-ai-opponent.md` |
 | 6 | Content and polish | 2 weeks | Phases 4 and 5 | All cards + wave-2 keywords; mulligan/game-over screens; outside play-test done | `phases/phase-06-content-and-polish.md` |
-| — | **Release 1: playable PvE game** | ~13 weeks | | | |
+| 6b | Classes (Ninja, Ronin, Archer) | 3–4 weeks | Phase 6 steps 6.1–6.4; owner answers `13-classes.md` §13 | Three classes playable; interaction tests and simulations clean; Trap identity never leaks | `phases/phase-06b-classes.md` |
+| — | **Release 1: playable PvE game** | ~13 weeks + 3–4 for classes | | Owner may move 6b to Release 1.1 (`13-classes.md` C-2) | |
 | 7 | Authoritative server | 3 weeks | Phase 6, **D2 decided** | Two players in two browsers finish a game; hidden info never leaks | `phases/phase-07-authoritative-server.md` |
 | 8 | Accounts and matchmaking | 2 weeks | Phase 7 | Sign-in, saved decks, queue matches strangers, results saved | `phases/phase-08-accounts-and-matchmaking.md` |
 | 9 | Launch | 2 weeks | Phase 8 | Production deploy, monitoring, load test passed | `phases/phase-09-launch.md` |
@@ -36,7 +37,8 @@ Tick a gate only when every item in that phase's "Gate" checklist is met.
 - [x] Phase 3 gate (2026-11-28; real-phone play-test still to do)
 - [x] Phase 4 gate (device measurements pending, see phase file)
 - [x] Phase 5 gate (reference-laptop timing pending, see phase file)
-- [ ] Phase 6 gate — Release 1
+- [ ] Phase 6 gate
+- [ ] Phase 6b gate — Classes — Release 1
 - [ ] D2 decided
 - [ ] Phase 7 gate
 - [ ] Phase 8 gate
