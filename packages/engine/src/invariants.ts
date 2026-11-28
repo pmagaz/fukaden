@@ -42,6 +42,13 @@ export function checkInvariants(state: GameState): string[] {
       }
     }
     if (p.traps.length > MAX_TRAPS) problems.push(`${tag}: ${p.traps.length} Traps`);
+    for (const uid of p.board) {
+      const by = state.entities[uid]?.challengedBy ?? null;
+      const challenger = by === null ? null : state.entities[by];
+      if (challenger && (challenger.zone !== 'board' || challenger.owner === p.id)) {
+        problems.push(`minion ${uid} is challenged by ${by}, which is not an enemy on the board`);
+      }
+    }
     const hosts = [p.heroUid, ...p.board];
     for (const uid of p.traps) {
       const n = hosts.filter((h) => state.entities[h]?.trapUid === uid).length;

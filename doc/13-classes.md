@@ -59,7 +59,7 @@ A hero can now have Stealth (from Vanish or Smoke Bomb). While it does:
 
 ### 4.4 Fight
 
-Used by Duel and Challenge. Two minions **fight**: each deals damage equal to its Attack to the other at the same time. Normal damage rules apply (Divine Shield, Poisonous, Lifesteal). A fight is **not an attack**: it ignores Guard, does not use attacks this turn, does not remove Stealth, and does not trigger Traps. Stealthed enemy minions can't be chosen.
+Used by Duel. Two minions **fight**: each deals damage equal to its Attack to the other at the same time. Normal damage rules apply (Omamori, Poisonous, Lifesteal). A fight is **not an attack**: it ignores Guard, does not use attacks this turn, does not remove Stealth, and does not trigger Traps. Stealthed enemy minions can't be chosen.
 
 ## 5. Ninja
 
@@ -84,7 +84,7 @@ A **Trap** is a new card type, played on one of your characters (your hero or a 
 | Resolution | The Trap is revealed to both players, its effect resolves **before** combat damage, then it goes to the graveyard. |
 | Removal | If the host leaves the board or is Silenced, the Trap is destroyed without being revealed. |
 | Not a spell | Spell Damage does not apply to Trap damage. |
-| What counts as an attack | Minion attacks and Katana Strike. Fights (Duel, Challenge), spells and Long Shot do **not** trigger Traps. |
+| What counts as an attack | Minion attacks and Katana Strike. Fights (Duel), spells and Long Shot do **not** trigger Traps. |
 
 ### 5.3 Ninja cards
 
@@ -106,7 +106,7 @@ A **Trap** is a new card type, played on one of your characters (your hero or a 
 Card rules:
 - **Feint:** the new target is chosen at random among the attacker's side (minions and hero), never the attacker itself and never a Stealth character. The attacker and the new target fight as in a normal attack (the attacker still uses its attack). If there is no valid new target, Feint does not trigger and stays attached. A redirected Katana Strike deals 1 damage if the new target is a minion.
 - **Shoulder Throw:** the returned minion loses all damage, buffs and status. If its owner's hand is full, it is destroyed instead. The attack counts as used.
-- **Caltrops:** if the attacker survives, the attack continues normally. Divine Shield on the attacker absorbs the 4 damage.
+- **Caltrops:** if the attacker survives, the attack continues normally. Omamori on the attacker absorbs the 4 damage.
 
 ## 6. Ronin
 
@@ -120,7 +120,7 @@ Hits hard, fights face to face, and wins duels.
 - The struck minion deals damage equal to its Attack to the Ronin hero. Killing a 3/1 costs the Ronin 3 health.
 - Guard applies: if the enemy has a Guard minion, the strike must target a Guard minion. It can't target Stealth characters.
 - It triggers enemy Traps, and a Frozen hero can't use it.
-- Damage rules apply (Divine Shield absorbs it). Spell Damage does not apply.
+- Damage rules apply (Omamori absorbs it). Spell Damage does not apply.
 
 Alternatives considered and not chosen: "can't reduce a minion below 1 health" (makes the power weak and confusing), "only damaged minions", "2-turn cooldown".
 
@@ -144,12 +144,12 @@ Alternatives considered and not chosen: "can't reduce a minion below 1 health" (
 | slash | Slash | 2 | Spell | — | — | Deal 3 damage to a minion and 1 damage to the minions next to it. |
 | swallow_cut | Swallow Cut | 3 | Spell | — | — | Deal 2 damage to an enemy minion, then 2 damage to it again. |
 | reversal | Reversal | 2 | Spell | — | — | Give a friendly minion +2 Attack this turn. It takes no damage while attacking this turn. |
-| challenge | Challenge | 2 | Spell | — | — | Choose a friendly minion and an enemy minion. They fight. |
+| challenge | Challenge | 2 | Spell | — | — | Give a friendly minion +1/+2. Until your next turn, an enemy minion you choose can only attack it. |
 
 Card rules:
-- **Swallow Cut:** two separate damage instances (the first can pop Divine Shield, the second hits). If the minion dies after the first, the second fizzles. Spell Damage adds to each instance.
+- **Swallow Cut:** two separate damage instances (the first can pop Omamori, the second hits). If the minion dies after the first, the second fizzles. Spell Damage adds to each instance.
 - **Reversal:** "takes no damage while attacking" also stops Poisonous from the defender (no damage taken, so no poison).
-- **Challenge:** the friendly minion can be summoning sick or have already attacked; a fight is not an attack.
+- **Challenge:** a friendly minion gets +1/+2 and challenges an enemy minion. Until the challenging player's next turn, that minion can only attack its challenger, even past Guard. It may also not attack at all; it can't attack while the challenger has Stealth. The challenge ends early if either minion leaves the board or the challenged minion is Silenced. It deals no damage by itself and is not a fight. Traps on the challenger trigger as normal. Duel strikes now, Challenge forces the enemy's next attack.
 
 ## 7. Archer
 
@@ -191,7 +191,7 @@ Shoots from a distance, slowly, and hits several targets at once.
 
 Card rules:
 - **Arrow Rain:** each arrow picks a random living enemy minion at the moment it fires. If none are left, the remaining arrows are lost. **Spell Damage +N adds N arrows** (not +N per arrow). One death check after all arrows.
-- **Piercing Shot:** excess = damage beyond the minion's remaining health. If Divine Shield absorbs the hit, there is no excess. Spell Damage adds to the 4.
+- **Piercing Shot:** excess = damage beyond the minion's remaining health. If Omamori absorbs the hit, there is no excess. Spell Damage adds to the 4.
 - **Spotter:** removes Stealth from all enemy minions and the enemy hero, including Vanish and Smoke Bomb Stealth.
 
 ## 8. Neutral cards
@@ -214,7 +214,7 @@ Class cards not in a starter deck (smoke_bomb, venom_coat, honor_guard, reversal
 
 | Matchup | Intended dynamic |
 | --- | --- |
-| Ninja vs Ronin | Ronin attacks into Traps (Caltrops, Shoulder Throw punish big attackers); Ronin answers with Duel and Challenge, which ignore Traps and Guard. |
+| Ninja vs Ronin | Ronin attacks into Traps (Caltrops, Shoulder Throw punish big attackers); Ronin answers with Duel, which ignores Traps and Guard. |
 | Ronin vs Archer | Rush and Duel kill fragile archers before they fire; Archer trades without taking damage (Ranged) and Freezes big Ronin minions. |
 | Archer vs Ninja | Long Shot pressures the Ninja hero every turn; Vanish blocks it every other turn; Spotter strips Stealth. |
 
@@ -237,13 +237,13 @@ Class cards not in a starter deck (smoke_bomb, venom_coat, honor_guard, reversal
 | Part | New values |
 | --- | --- |
 | Trigger | `on_enemy_attack` (Traps), `victory` (after a won Duel) |
-| Action | `fight`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(arrows, damage)`, `cancel_attack`, `redirect_attack`, `ready` (finish reloading), `add_random_card(filter)` |
+| Action | `challenge`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(arrows, damage)`, `cancel_attack`, `redirect_attack`, `ready` (finish reloading), `add_random_card(filter)` |
 | Target selector | `attacker`, `friendly_ranged_minions`, `two_random_enemy_characters` |
 | Scripts (exceptions) | Piercing Shot (excess damage), Reversal (no damage while attacking) |
 
 ### 11.3 State additions
 
-Player: `class`, `heroPowerId`, `heroVanishedLastTurn`, active Trap count. Character: attached Trap uid, `reloading`, temporary keywords with expiry (`untilTurnStartOf`), `noDamageWhileAttacking` (this turn).
+Player: `class`, `heroPowerId`, `heroVanishedLastTurn`, active Trap count. Character: attached Trap uid, `reloading`, temporary keywords with expiry (`untilTurnStartOf`), `challengedBy`, `noDamageWhileAttacking` (this turn).
 
 ### 11.4 Events (add to `03-architecture.md` §4.4)
 
@@ -255,7 +255,8 @@ Player: `class`, `heroPowerId`, `heroVanishedLastTurn`, active Trap count. Chara
 | `AttackRedirected` | attacker uid, old defender uid, new defender uid | — |
 | `AttackCancelled` | attacker uid, reason | — |
 | `MinionReturnedToHand` | uid, owner | — |
-| `FightStarted` | uid A, uid B, source (duel / challenge) | — |
+| `FightStarted` | uid A, uid B | — |
+| `ChallengeChanged` | uid, challenger uid or none | — |
 | `VictoryTriggered` | uid | — |
 | `ReloadChanged` | uid, reloading | — |
 
@@ -277,7 +278,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Sword cut — vertical | Same, overhead swing | **Vertical** slash line top to bottom; short hit-stop; target is pushed down | Heavy/finishing blows: Kensei, Masterless Samurai, Victory finishers |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
-| Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel, Challenge |
+| Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
 | Thrown star | Spinning star on a fast straight line | Small star-shaped **impact burst** with sparks; the star sticks for a moment, then fades; slight knock-back | Ninja Star (two stars, two targets) |
 | Arrow | Arcing flight (higher arc for Long Shot) | Thud with a small dust/feather burst; the arrow sticks, then fades | Long Shot, Ranged attacks, Arrow Rain (arrows falling from above) |
 | Volley arrow | Single arrow | Splits on impact into smaller arrows that hit the neighbours | Volley minions |
@@ -299,13 +300,14 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Event / action | Animation |
 | --- | --- |
 | Vanish / Smoke Bomb | Smoke puff; character fades to the Stealth look |
-| `TrapAttached` | Face-down trap token drops onto the host; small lock icon stays visible |
+| `TrapAttached` | Face-down trap token drops onto the host; a shuriken token stays visible |
 | `TrapTriggered` | Token flips face up, card shown large, then its effect |
 | Caltrops | Spikes burst from the floor under the attacker |
 | Feint (`AttackRedirected`) | Attacker veers mid-lunge to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
 | Katana Strike | Hero slash arc to the target; strike-back hit on the hero |
-| Duel / Challenge (`FightStarted`) | Both minions meet in the middle, clash, return |
+| Duel (`FightStarted`) | Both minions meet in the middle, clash, return |
+| Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |
 | Long Shot | Arrow arcs from hero to hero |
 | Ranged attack | Arrow flies from attacker to defender; no strike-back |
@@ -333,7 +335,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 - Simulate all 9 class pairings (including mirrors), 10,000 games each, Normal vs Normal.
 - Targets *(owner to confirm)*: each class wins 45–55% overall; no pairing worse than 40/60; first-player win rate close to 50%.
-- **Result (2026-11-28, 300 Normal-vs-Normal games per pairing, seed 5001):** Ninja 50.2%, Ronin 46.8%, Archer 53.0% of non-mirror games. Pairings (both seats): Ninja beats Ronin 60.5%, Archer beats Ninja 60.2%, Ronin beats Archer 54.2%. 0 crashes. Before tuning (100 per pairing): 14.5 / 77.0 / 58.5%. The first two pairings sit on the 60/40 limit and the mean first-player win rate was 54.0%; a 10,000-game run is still open.
+- **Result (2026-11-28, before the new Challenge, 300 Normal-vs-Normal games per pairing, seed 5001):** Ninja 50.2%, Ronin 46.8%, Archer 53.0% of non-mirror games. Pairings (both seats): Ninja beats Ronin 60.5%, Archer beats Ninja 60.2%, Ronin beats Archer 54.2%. 0 crashes. Before tuning (100 per pairing): 14.5 / 77.0 / 58.5%. The first two pairings sit on the 60/40 limit and the mean first-player win rate was 54.0%; a 10,000-game run is still open.
 - Tuning knobs: card stats and costs, Vanish hero limit, max Traps per player, Reload length, Long Shot damage.
 
 ## 13. Open questions for the owner

@@ -1,7 +1,7 @@
 // Pure string helper shared by the DOM card face and the Pixi board; must not import PixiJS.
 
 const KEYWORD_NAMES = [
-  'Divine Shield',
+  'Omamori',
   'Spell Damage',
   'Battlecry',
   'Deathrattle',

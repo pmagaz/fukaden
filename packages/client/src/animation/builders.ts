@@ -28,7 +28,7 @@ export const BUILDERS = {
   HeroPowerUsed: (e, s) => s.heroPower(e.player, e.powerId, e.target),
   AttackDeclared: (e, s) => s.attack(e.attacker, e.defender),
   DamageDealt: (e, s) => s.damage(e.source, e.target, e.amount, e.healthAfter),
-  DivineShieldLost: (e, s) => s.shieldLost(e.uid),
+  OmamoriBroken: (e, s) => s.omamoriBroken(e.uid),
   Healed: (e, s) => s.heal(e.target, e.amount, e.healthAfter),
   StatsChanged: (e, s) => s.stats(e.uid, e.attack, e.health, e.maxHealth),
   KeywordChanged: (e, s) => s.keyword(e.uid, e.keyword, e.gained),
@@ -43,6 +43,7 @@ export const BUILDERS = {
   AttackCancelled: (e, s) => s.attackCancelled(e.attacker),
   MinionReturnedToHand: (e, s) => s.returnToHand(e.uid, e.owner),
   FightStarted: (e, s) => s.fight(e.a, e.b),
+  ChallengeChanged: (e, s) => s.challenge(e.uid, e.challenger),
   VictoryTriggered: (e, s) => s.victory(e.uid),
   ReloadChanged: (e, s) => s.reload(e.uid, e.reloading),
   TurnEnded: (e, s) => s.turnEnded(e.player),
@@ -58,7 +59,7 @@ export function buildTimeline(event: GameEvent, scene: SceneApi): Timeline {
 const PARALLEL: ReadonlySet<EventType> = new Set([
   'DamageDealt',
   'Healed',
-  'DivineShieldLost',
+  'OmamoriBroken',
   'StatsChanged',
   'KeywordChanged',
   'MinionDied',
@@ -66,6 +67,7 @@ const PARALLEL: ReadonlySet<EventType> = new Set([
   'Thawed',
   'TrapDestroyed',
   'ReloadChanged',
+  'ChallengeChanged',
 ]);
 
 /** Splits an event list into groups; each group plays in parallel, groups play in order. */

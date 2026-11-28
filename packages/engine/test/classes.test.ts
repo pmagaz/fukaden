@@ -280,7 +280,7 @@ describe('Ronin hero power: Katana Strike', () => {
     expect(getLegalActions(s, 0).some((a) => a.type === 'HeroPower')).toBe(false);
   });
 
-  it('Divine Shield absorbs it; Spell Damage does not apply', () => {
+  it('Omamori absorbs it; Spell Damage does not apply', () => {
     const s = classBlank('ronin', 'ninja');
     put(s, 0, 'adept', 'board');
     const m = put(s, 1, 'shieldling', 'board');
@@ -540,7 +540,7 @@ describe('Ninja cards', () => {
     const q = attack(s, strong.uid, h);
     expect(get(q.state, strong.uid).health).toBe(3);
     expect(hero(q.state, 1).health).toBe(24);
-    // Divine Shield absorbs the 4 damage.
+    // Omamori absorbs the 4 damage.
     const shield = put(s, 0, 'shieldling', 'board');
     const u = attack(s, shield.uid, h);
     expect(get(u.state, shield.uid).health).toBe(1);
@@ -642,7 +642,7 @@ describe('Duel and Victory', () => {
     expect(get(r.state, d.uid).attacksThisTurn).toBe(0);
   });
 
-  it('cannot choose a Stealth minion, and Divine Shield and Poisonous apply', () => {
+  it('cannot choose a Stealth minion, and Omamori and Poisonous apply', () => {
     const s = classBlank('ronin', 'ninja');
     const hidden = put(s, 1, 'shade', 'board');
     const d = put(s, 0, 'kensei');
@@ -678,7 +678,7 @@ describe('Ronin cards', () => {
     const m = put(s, 0, 'ronin_duelist');
     const r = play(s, m, { target: foe.uid });
     expect(get(r.state, m.uid).health).toBe(1);
-    expect(r.events.find((e) => e.type === 'FightStarted')).toMatchObject({ source: 'duel' });
+    expect(r.events.find((e) => e.type === 'FightStarted')).toMatchObject({ a: m.uid, b: foe.uid });
   });
   card('iron_retainer', () => {
     expect(DB['iron_retainer']).toMatchObject({ attack: 2, health: 4, keywords: ['guard'] });
@@ -720,7 +720,7 @@ describe('Ronin cards', () => {
   });
   card('swallow_cut', () => {
     const s = classBlank('ronin', 'ninja');
-    const champ = put(s, 1, 'champion', 'board'); // 4/4 Divine Shield
+    const champ = put(s, 1, 'champion', 'board'); // 4/4 Omamori
     const r = play(s, put(s, 0, 'swallow_cut'), { target: champ.uid });
     expect(get(r.state, champ.uid).health).toBe(2);
     put(s, 0, 'adept', 'board');
@@ -750,14 +750,34 @@ describe('Ronin cards', () => {
   });
   card('challenge', () => {
     const s = classBlank('ronin', 'ninja');
-    const mine = put(s, 0, 'bulwark', 'board', { ready: false });
-    const guard = put(s, 1, 'sentry', 'board');
-    const other = put(s, 1, 'raider', 'board');
+    const mine = put(s, 0, 'bulwark', 'board', { ready: false }); // 3/5 Guard
+    const guard = put(s, 0, 'sentry', 'board');
+    const other = put(s, 1, 'raider', 'board'); // 3/2
     const c = put(s, 0, 'challenge');
+    put(s, 1, 'sentry', 'board');
     const r = play(s, c, { target: mine.uid, target2: other.uid });
-    expect(get(r.state, other.uid).zone).toBe('graveyard');
-    expect(get(r.state, mine.uid)).toMatchObject({ health: 2, attacksThisTurn: 0 });
-    expect(get(r.state, guard.uid).health).toBe(3);
+    // No damage now: that is Duel.
+    expect(types(r.events)).not.toContain('FightStarted');
+    expect(get(r.state, other.uid)).toMatchObject({ health: 2, challengedBy: mine.uid });
+    expect(get(r.state, mine.uid)).toMatchObject({ attack: 4, health: 7 });
+    expect(r.events.find((e) => e.type === 'ChallengeChanged')).toMatchObject({
+      uid: other.uid,
+      challenger: mine.uid,
+    });
+    // On the enemy turn it may only attack the challenger.
+    const enemyTurn = endTurn(r.state);
+    const options = getLegalActions(enemyTurn.state, 1).flatMap((x) =>
+      x.type === 'Attack' && x.attacker === other.uid ? [x.defender] : [],
+    );
+    expect(options).toEqual([mine.uid]);
+    expectError(
+      enemyTurn.state,
+      { type: 'Attack', player: 1, attacker: other.uid, defender: guard.uid },
+      'INVALID_TARGET',
+    );
+    // Over at the start of the challenger's next turn.
+    const later = endTurn(enemyTurn.state);
+    expect(get(later.state, other.uid).challengedBy).toBeNull();
     const a = { type: 'PlayCard', player: 0, uid: c.uid };
     expectError(s, { ...a, target: mine.uid }, 'TARGET_REQUIRED');
     expectError(s, { ...a, target: other.uid, target2: mine.uid }, 'INVALID_TARGET');
@@ -765,7 +785,7 @@ describe('Ronin cards', () => {
     expectError(s, { ...a, target: mine.uid, target2: hero(s, 1).uid }, 'INVALID_TARGET');
     expect(
       getLegalActions(s, 0).filter((x) => x.type === 'PlayCard' && x.uid === c.uid),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
     // target2 is only for cards that use it.
     const bolt = put(s, 0, 'bolt');
     expectError(
@@ -773,6 +793,35 @@ describe('Ronin cards', () => {
       { type: 'PlayCard', player: 0, uid: bolt.uid, target: other.uid, target2: other.uid },
       'INVALID_TARGET',
     );
+  });
+
+  it('Challenge goes past Guard and Stealth blocks it', () => {
+    const s = classBlank('ronin', 'ninja');
+    const mine = put(s, 0, 'brute', 'board');
+    put(s, 0, 'sentry', 'board');
+    const foe = put(s, 1, 'raider', 'board');
+    const r = play(s, put(s, 0, 'challenge'), { target: mine.uid, target2: foe.uid });
+    const turn = endTurn(r.state).state;
+    const attacks = () =>
+      getLegalActions(turn, 1).flatMap((x) =>
+        x.type === 'Attack' && x.attacker === foe.uid ? [x.defender] : [],
+      );
+    expect(attacks()).toEqual([mine.uid]);
+    get(turn, mine.uid).keywords.push('stealth');
+    expect(attacks()).toEqual([]);
+  });
+
+  it('Challenge ends when the challenger leaves the board or the challenged is silenced', () => {
+    const s = classBlank('ronin', 'ninja');
+    const mine = put(s, 0, 'raider', 'board');
+    const foe = put(s, 1, 'raider', 'board');
+    const r = play(s, put(s, 0, 'challenge'), { target: mine.uid, target2: foe.uid });
+    const purge = put(r.state, 0, 'purge');
+    const gone = play(r.state, purge, { target: mine.uid });
+    expect(get(gone.state, foe.uid).challengedBy).toBeNull();
+    const hush = put(r.state, 0, 'hush');
+    const quiet = play(r.state, hush, { target: foe.uid });
+    expect(get(quiet.state, foe.uid).challengedBy).toBeNull();
   });
 });
 

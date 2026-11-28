@@ -115,7 +115,7 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `HeroPowerUsed` | player, hero power id, target (or none) | — |
 | `AttackDeclared` | attacker uid, defender uid | — |
 | `DamageDealt` | source uid, target uid, amount, target health after | — |
-| `DivineShieldLost` | uid | — |
+| `OmamoriBroken` | uid | — |
 | `Healed` | source uid, target uid, amount, health after | — |
 | `StatsChanged` | uid, attack, health, max health | — |
 | `KeywordChanged` | uid, keyword, gained or lost | — |
@@ -128,7 +128,8 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `AttackRedirected` | attacker uid, old defender uid, new defender uid | — |
 | `AttackCancelled` | attacker uid, reason (`attacker_died`, `returned`, `destroyed`) | — |
 | `MinionReturnedToHand` | uid, owner | — |
-| `FightStarted` | uid A, uid B, source (duel / challenge) | — |
+| `FightStarted` | uid A, uid B | — |
+| `ChallengeChanged` | uid, challenger uid (or none when it ends) | — |
 | `VictoryTriggered` | uid | — |
 | `ReloadChanged` | uid, reloading | — |
 | `TurnEnded` | player | — |

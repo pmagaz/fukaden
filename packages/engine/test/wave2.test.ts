@@ -104,14 +104,14 @@ describe('Lifesteal', () => {
     expect(hero(r2.state, 0).health).toBe(30);
   });
 
-  it('hitting a Divine Shield deals no damage and heals nothing', () => {
+  it('hitting an Omamori deals no damage and heals nothing', () => {
     const s = blank();
     hero(s, 0).health = 20;
     const leech = put(s, 0, 'leech', 'board');
     const shield = put(s, 1, 'shieldling', 'board');
     const r = act(s, { type: 'Attack', player: 0, attacker: leech.uid, defender: shield.uid });
     expect(hero(r.state, 0).health).toBe(20);
-    expect(get(r.state, shield.uid).keywords).not.toContain('divine_shield');
+    expect(get(r.state, shield.uid).keywords).not.toContain('omamori');
     expect(types(r.events)).not.toContain('Healed');
   });
 });
@@ -126,7 +126,7 @@ describe('Poisonous', () => {
     expect(get(r.state, viper.uid).zone).toBe('graveyard');
   });
 
-  it('does not go through Divine Shield', () => {
+  it('does not go through Omamori', () => {
     const s = blank();
     const viper = put(s, 0, 'viper', 'board');
     const champ = put(s, 1, 'champion', 'board');

@@ -79,7 +79,7 @@ export function computeHighlights(legal: readonly Action[], selection: Selection
         h.hint =
           selection.target === undefined
             ? 'Choose a friendly minion'
-            : 'Choose an enemy minion to fight';
+            : 'Choose an enemy minion to challenge';
       }
     }
   } else if (selection.kind === 'attacker') {

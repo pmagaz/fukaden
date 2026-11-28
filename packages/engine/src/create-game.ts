@@ -60,6 +60,7 @@ function newHero(uid: number, owner: PlayerId): Entity {
     markedToDie: false,
     tempKeywords: [],
     trapUid: null,
+    challengedBy: null,
     faceDown: false,
     reloading: false,
     reloadingAtTurnStart: false,

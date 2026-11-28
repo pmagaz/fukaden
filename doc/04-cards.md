@@ -13,7 +13,7 @@ Cards are data. A **card definition** is what is printed; a **card instance** is
 | `cost` | integer 0–10 | yes | |
 | `attack` | integer ≥ 0 | minions | |
 | `health` | integer ≥ 1 | minions | |
-| `keywords` | list of keyword ids | yes (may be empty) | `guard`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount), `duel`, `ranged`, `volley` |
+| `keywords` | list of keyword ids | yes (may be empty) | `guard`, `charge`, `rush`, `omamori`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount), `duel`, `ranged`, `volley` |
 | `text` | string | yes | Exactly what the card shows |
 | `effects` | list of effects | yes (may be empty) | See section 3 |
 | `collectible` | boolean | yes | `false` for The Coin and summoned tokens |
@@ -54,7 +54,7 @@ An effect = **trigger** + **action** + **target selector** (+ optional amount / 
 | Part | Allowed values |
 | --- | --- |
 | Trigger | `battlecry`, `deathrattle`, `on_cast` (spells), `start_of_turn`, `end_of_turn`, `on_enemy_attack` (Traps), `victory`, `hero_power` |
-| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_mana_this_turn(n)`, `freeze`, `silence`, `fight`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(hits, damage)`, `redirect_attack`, `ready`, `add_card(cardId)`, `add_random_card(type, class)` |
+| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_mana_this_turn(n)`, `freeze`, `silence`, `challenge`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(hits, damage)`, `redirect_attack`, `ready`, `add_card(cardId)`, `add_random_card(type, class)` |
 | Target selector | `chosen`, `self`, `friendly_hero`, `enemy_hero`, `all_enemy_minions`, `all_friendly_minions`, `all_minions`, `all_enemies`, `random_enemy_minion`, `random_enemy_character`, `adjacent_minions`, `adjacent_to_chosen`, `other_friendly_minions`, `random_friendly_minion`, `friendly_ranged_minions`, `two_random_enemy_characters`, `attacker` (Traps) |
 
 Rules:
@@ -69,7 +69,7 @@ Rules:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | recruit | Recruit | 1 | Minion | 1/2 | — | — | MVP | Vanilla stats |
 | 2 | scout | Scout | 1 | Minion | 2/1 | — | — | MVP | Trades |
-| 3 | shieldling | Shieldling | 1 | Minion | 1/1 | Divine Shield | Divine Shield | MVP | Shield pop |
+| 3 | shieldling | Shrine Novice | 1 | Minion | 1/1 | Omamori | Omamori | MVP | Shield pop |
 | 4 | wall_guard | Wall Guard | 1 | Minion | 0/4 | Guard | Guard | MVP | Guard, 0-attack minion |
 | 5 | raider | Raider | 2 | Minion | 3/2 | — | — | MVP | Vanilla stats |
 | 6 | sentry | Sentry | 2 | Minion | 2/3 | Guard | Guard | MVP | Guard |
@@ -82,7 +82,7 @@ Rules:
 | 13 | bulwark | Bulwark | 4 | Minion | 3/5 | Guard | Guard | MVP | Big Guard |
 | 14 | twin_striker | Twin Striker | 4 | Minion | 2/4 | Windfury | Windfury | Wave 2 | Two attacks |
 | 15 | shade | Shade | 4 | Minion | 4/3 | Stealth | Stealth | Wave 2 | Stealth targeting |
-| 16 | champion | Champion | 5 | Minion | 4/4 | Guard, Divine Shield | Guard. Divine Shield | MVP | Keyword stacking |
+| 16 | champion | Champion | 5 | Minion | 4/4 | Guard, Omamori | Guard. Omamori | MVP | Keyword stacking |
 | 17 | bomber | Bomber | 5 | Minion | 4/4 | — | Deathrattle: Deal 2 damage to all enemy minions. | MVP | Death chains |
 | 18 | brute | Brute | 6 | Minion | 6/7 | — | — | MVP | Late game |
 | 19 | colossus | Colossus | 8 | Minion | 8/8 | Guard | Guard | MVP | Top of curve |
@@ -91,7 +91,7 @@ Rules:
 | 22 | empower | Empower | 1 | Spell | — | — | Give a minion +2/+2. | MVP | Buffs, Silence later |
 | 23 | insight | Insight | 3 | Spell | — | — | Draw 2 cards. | MVP | Multi-draw, burn |
 | 24 | barrage | Barrage | 4 | Spell | — | — | Deal 2 damage to all enemy minions. | MVP | Area damage, multi-death |
-| 25 | purge | Purge | 5 | Spell | — | — | Destroy a minion. | MVP | Destroy ignores Divine Shield |
+| 25 | purge | Purge | 5 | Spell | — | — | Destroy a minion. | MVP | Destroy ignores Omamori |
 | — | the_coin | The Coin | 0 | Spell | — | — | Gain 1 Mana Crystal this turn only. | MVP | Given to second player; `collectible: false` |
 
 Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
@@ -101,7 +101,7 @@ Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
 | frost_shard | Frost Shard | 2 | Spell | — | Deal 1 damage to a character and Freeze it. | Freeze timing |
 | hush | Hush | 0 | Spell | — | Silence a minion. | Silence rules |
 | leech | Leech | 3 | Minion | 2/4 | Lifesteal | Lifesteal |
-| viper | Viper | 2 | Minion | 1/2 | Poisonous | Poisonous vs Divine Shield |
+| viper | Viper | 2 | Minion | 1/2 | Poisonous | Poisonous vs Omamori |
 | adept | Adept | 3 | Minion | 2/3 | Spell Damage +1 | Spell Damage stacking |
 
 ## 5. Starter deck (`packages/cards/decks/starter.json`)
@@ -123,7 +123,7 @@ The card face shows, and nothing else:
 - Attack (bottom-left) and health (bottom-right) for minions
 - Icon badges on the top edge for keywords, Battlecry, Deathrattle and turn triggers (owner request)
 
-On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Deathrattle, turn trigger, Frozen and Silenced. Damaged health shows in red, buffed stats in green.
+On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Deathrattle, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
 
 ## 7. Balance process
 

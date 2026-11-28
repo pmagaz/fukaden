@@ -33,11 +33,13 @@
 | Wave (MVP / 2) | Groups of keywords added in phase 2 (MVP) and phase 6 (wave 2) |
 | WebAssembly (WASM) | Format that lets Rust code run in the browser and in Node |
 | Class | Ninja, Ronin or Archer: sets the hero power, class mechanics and which class cards a deck may use (`13-classes.md`) |
+| Challenge | Ronin spell: an enemy minion can only attack the minion that challenged it until the Ronin's next turn |
 | Duel | Ronin keyword: when played, may fight an enemy minion; ignores Guard and Traps |
 | Fight | Two minions deal their Attack to each other at once; not an attack |
 | Guard | Enemies must attack a Guard minion first (called Taunt before phase 6b) |
 | Katana Strike | Ronin hero power: 1 damage to a minion or 2 to the hero; the minion strikes back |
 | Long Shot | Archer hero power: 2 damage to the enemy hero only |
+| Omamori | Shrine charm on a minion: absorbs one hit completely, then breaks (called Divine Shield before) |
 | Ranged | Archer keyword: the defender doesn't strike back; the minion then Reloads |
 | Reload | After a Ranged minion attacks, it skips its owner's next turn of attacking |
 | Trap | Ninja card type attached face-down to a friendly character; triggers on enemy attacks |

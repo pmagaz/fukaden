@@ -10,7 +10,7 @@ export const KEYWORDS = [
   'guard',
   'charge',
   'rush',
-  'divine_shield',
+  'omamori',
   'windfury',
   'stealth',
   'lifesteal',
@@ -117,8 +117,8 @@ export type EffectAction =
   | { type: 'gain_mana_this_turn'; amount: number }
   | { type: 'freeze' }
   | { type: 'silence' }
-  /** The chosen minion and the second chosen minion fight (13-classes.md §4.4). */
-  | { type: 'fight' }
+  /** The second chosen minion can only attack the chosen one (13-classes.md §6.3). */
+  | { type: 'challenge' }
   | { type: 'return_to_hand' }
   | { type: 'remove_keyword'; keyword: Keyword }
   | { type: 'give_keyword_until_next_turn'; keyword: Keyword }
@@ -246,6 +246,8 @@ export interface Entity {
   tempKeywords: TempKeyword[];
   /** The Trap attached to this character. */
   trapUid: number | null;
+  /** Challenge: until the challenger's owner's next turn this minion can only attack it. */
+  challengedBy: number | null;
   /** Traps: not revealed, so the opponent must not learn its card id. */
   faceDown: boolean;
   /** Ranged minions that attacked (13-classes.md §7.2). */
@@ -408,7 +410,7 @@ export type EventBody =
       amount: number;
       healthAfter: number;
     }
-  | { type: 'DivineShieldLost'; uid: number }
+  | { type: 'OmamoriBroken'; uid: number }
   | { type: 'Healed'; source: number | null; target: number; amount: number; healthAfter: number }
   | { type: 'StatsChanged'; uid: number; attack: number; health: number; maxHealth: number }
   | { type: 'KeywordChanged'; uid: number; keyword: Keyword; gained: boolean }
@@ -445,7 +447,9 @@ export type EventBody =
       reason: 'attacker_died' | 'returned' | 'destroyed';
     }
   | { type: 'MinionReturnedToHand'; uid: number; owner: PlayerId }
-  | { type: 'FightStarted'; a: number; b: number; source: 'duel' | 'challenge' }
+  | { type: 'FightStarted'; a: number; b: number }
+  /** `challenger: null` = the challenge is over. */
+  | { type: 'ChallengeChanged'; uid: number; challenger: number | null }
   | { type: 'VictoryTriggered'; uid: number }
   | { type: 'ReloadChanged'; uid: number; reloading: boolean }
   | { type: 'TurnEnded'; player: PlayerId }
@@ -471,7 +475,7 @@ export const EVENT_TYPES = [
   'HeroPowerUsed',
   'AttackDeclared',
   'DamageDealt',
-  'DivineShieldLost',
+  'OmamoriBroken',
   'Healed',
   'StatsChanged',
   'KeywordChanged',
@@ -486,6 +490,7 @@ export const EVENT_TYPES = [
   'AttackCancelled',
   'MinionReturnedToHand',
   'FightStarted',
+  'ChallengeChanged',
   'VictoryTriggered',
   'ReloadChanged',
   'TurnEnded',

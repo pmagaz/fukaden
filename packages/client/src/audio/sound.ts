@@ -92,6 +92,8 @@ export function soundFor(
       return 'trap';
     case 'FightStarted':
       return 'clash';
+    case 'ChallengeChanged':
+      return event.challenger === null ? null : 'clash';
     case 'VictoryTriggered':
       return 'victory';
     case 'MinionReturnedToHand':
@@ -102,7 +104,7 @@ export function soundFor(
       return event.keyword === 'stealth' && event.gained ? 'smoke' : null;
     case 'Healed':
       return 'heal';
-    case 'DivineShieldLost':
+    case 'OmamoriBroken':
       return 'shield';
     case 'MinionDied':
       return 'death';

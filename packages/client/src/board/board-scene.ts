@@ -115,6 +115,7 @@ function baseEntity(uid: number, owner: PlayerId, card: CardDefinition): Entity 
     markedToDie: false,
     tempKeywords: [],
     trapUid: null,
+    challengedBy: null,
     faceDown: false,
     reloading: false,
     reloadingAtTurnStart: false,
@@ -1835,6 +1836,35 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
+  /** The challenger calls out the enemy minion: a spark flies over and a banner stays on it. */
+  challenge(uid: number, challenger: number | null): Timeline {
+    const tl = gsap.timeline();
+    const fly = challenger === null ? 0 : this.#d(0.3);
+    tl.call(
+      () => {
+        const e = this.#entities.get(uid);
+        if (!e) return;
+        e.challengedBy = challenger;
+        this.#refresh(uid);
+      },
+      [],
+      fly,
+    );
+    if (challenger === null) {
+      tl.to({}, { duration: 0.01 }, 0);
+      return tl;
+    }
+    const from = this.#pos(challenger);
+    const to = this.#pos(uid);
+    const red = COLORS.lethal;
+    tl.addLabel(IMPACT, fly);
+    tl.add(this.#fxLayer.ring(from.x, from.y, red, 70, this.#d(0.25)), 0);
+    tl.add(this.#fxLayer.projectile(from.x, from.y, to.x, to.y, red, fly), 0);
+    tl.add(this.#fxLayer.ring(to.x, to.y, red, 80, this.#d(0.35)), fly);
+    tl.add(this.#fxLayer.floatText(to.x, to.y - 50, 'Challenged!', red, 32, this.#d(0.6)), fly);
+    return tl;
+  }
+
   victory(uid: number): Timeline {
     const tl = gsap.timeline();
     const p = this.#home(uid) ?? this.#pos(uid);
@@ -1883,10 +1913,10 @@ export class BoardScene extends Container implements SceneApi {
     this.#refresh(uid);
   }
 
-  shieldLost(uid: number): Timeline {
+  omamoriBroken(uid: number): Timeline {
     const tl = gsap.timeline();
     const p = this.#pos(uid);
-    // A shielded hit still shows its weapon, then the shield breaking.
+    // A warded hit still shows its weapon, then the charm breaking.
     const a = this.#attack;
     let impact = 0;
     if (a?.defender === uid) {
@@ -1896,8 +1926,9 @@ export class BoardScene extends Container implements SceneApi {
       tl.call(() => this.#releaseAttack(), [], impact);
     }
     tl.addLabel(IMPACT, impact);
-    tl.call(() => this.#setKeyword(uid, 'divine_shield', false), [], impact);
+    tl.call(() => this.#setKeyword(uid, 'omamori', false), [], impact);
     tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.shield, 80, this.#d(0.3)), impact);
+    tl.add(this.#fxLayer.burst(p.x, p.y, COLORS.shield, 12, 80, this.#d(0.35)), impact);
     return tl;
   }
 
@@ -1965,6 +1996,7 @@ export class BoardScene extends Container implements SceneApi {
       e.silenced = true;
       e.keywords = [];
       e.reloading = false;
+      e.challengedBy = null;
       this.#refresh(uid);
     });
     tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.muted, 70, this.#d(0.4)), 0);

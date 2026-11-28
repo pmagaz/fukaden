@@ -30,7 +30,7 @@ export interface SceneApi {
   attack(attacker: number, defender: number): Timeline;
   damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline;
   heal(target: number, amount: number, healthAfter: number): Timeline;
-  shieldLost(uid: number): Timeline;
+  omamoriBroken(uid: number): Timeline;
   stats(uid: number, attack: number, health: number, maxHealth: number): Timeline;
   keyword(uid: number, keyword: Keyword, gained: boolean): Timeline;
   frozen(uid: number, frozen: boolean): Timeline;
@@ -43,6 +43,7 @@ export interface SceneApi {
   attackCancelled(attacker: number): Timeline;
   returnToHand(uid: number, owner: PlayerId): Timeline;
   fight(a: number, b: number): Timeline;
+  challenge(uid: number, challenger: number | null): Timeline;
   victory(uid: number): Timeline;
   reload(uid: number, reloading: boolean): Timeline;
   /** How hits from this source look and sound. */

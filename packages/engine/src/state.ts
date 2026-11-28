@@ -102,6 +102,7 @@ const PLAYER_DEFAULTS: Partial<PlayerState> = {
 const ENTITY_DEFAULTS: Partial<Entity> = {
   tempKeywords: [],
   trapUid: null,
+  challengedBy: null,
   faceDown: false,
   reloading: false,
   reloadingAtTurnStart: false,

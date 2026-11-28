@@ -45,8 +45,8 @@ export function describeEvent(
       return `${nameOf(e.attacker)} attacks ${nameOf(e.defender)}`;
     case 'DamageDealt':
       return `${nameOf(e.target)} takes ${e.amount} (now ${e.healthAfter})`;
-    case 'DivineShieldLost':
-      return `${nameOf(e.uid)} lost Divine Shield`;
+    case 'OmamoriBroken':
+      return `${nameOf(e.uid)}'s Omamori broke`;
     case 'Healed':
       return `${nameOf(e.target)} healed ${e.amount} (now ${e.healthAfter})`;
     case 'StatsChanged':
@@ -75,6 +75,10 @@ export function describeEvent(
       return `${nameOf(e.uid)} returned to hand`;
     case 'FightStarted':
       return `${nameOf(e.a)} fights ${nameOf(e.b)}`;
+    case 'ChallengeChanged':
+      return e.challenger === null
+        ? `${nameOf(e.uid)} is no longer challenged`
+        : `${nameOf(e.challenger)} challenges ${nameOf(e.uid)}`;
     case 'VictoryTriggered':
       return `Victory: ${nameOf(e.uid)}`;
     case 'ReloadChanged':

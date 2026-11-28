@@ -70,6 +70,7 @@ function hiddenEntity(uid: number, owner: PlayerId, zone: 'hand' | 'deck' | 'gra
     markedToDie: false,
     tempKeywords: [],
     trapUid: null,
+    challengedBy: null,
     faceDown: false,
     reloading: false,
     reloadingAtTurnStart: false,

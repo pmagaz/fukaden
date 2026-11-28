@@ -10,9 +10,9 @@ export interface Weights {
   /** Per point of attack + health of each enemy minion (negative). */
   enemyMinionStats: number;
   ownGuard: number;
-  ownDivineShield: number;
+  ownOmamori: number;
   enemyGuard: number;
-  enemyDivineShield: number;
+  enemyOmamori: number;
   /** Wave-2 keywords (phase 6.4), applied with + for own minions and − for enemy minions. */
   /** Windfury: per point of attack (the second attack is worth the attack again). */
   windfuryPerAttack: number;
@@ -34,6 +34,8 @@ export interface Weights {
   attackIntoTrap: number;
   /** Reloading minions: per point of attack that cannot be used next turn. */
   reloadPerAttack: number;
+  /** Challenged minions: per point of attack that can only be used on the challenger. */
+  challengedPerAttack: number;
   /** Per card in the bot's own hand. */
   handCard: number;
   enemyHeroDead: number;
@@ -48,9 +50,9 @@ export const WEIGHTS: Weights = {
   ownMinionStats: 1,
   enemyMinionStats: -1,
   ownGuard: 2,
-  ownDivineShield: 2,
+  ownOmamori: 2,
   enemyGuard: -2,
-  enemyDivineShield: -2,
+  enemyOmamori: -2,
   windfuryPerAttack: 1,
   stealth: 1,
   lifesteal: 2,
@@ -63,6 +65,7 @@ export const WEIGHTS: Weights = {
   enemyTrap: -1,
   attackIntoTrap: -3,
   reloadPerAttack: 0.25,
+  challengedPerAttack: 0.4,
   handCard: 1,
   enemyHeroDead: 1000,
   ownHeroDead: -1000,

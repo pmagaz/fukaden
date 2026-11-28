@@ -3,7 +3,7 @@ import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi
 import { CARD_H, CARD_W, HERO_POWER_R, HERO_R, MINION_H, MINION_W } from './board-layout.ts';
 import { typeLine } from './card-text.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
-import { IconRow } from './icon-badge.ts';
+import { drawShuriken, IconRow } from './icon-badge.ts';
 import { makeNumber, makeRulesText, makeText } from './text.ts';
 import { COLORS, frameColor } from './theme.ts';
 
@@ -133,7 +133,7 @@ export class CardView extends Container {
 /** What a board character shows about its attached Trap; `name` only for the Trap's owner. */
 export type TrapMark = { name: string | null } | null;
 
-/** The small face-down card with a lock on a trapped character. */
+/** The small face-down card with a shuriken on a trapped character. */
 class TrapToken extends Container {
   #key = '';
 
@@ -152,14 +152,8 @@ class TrapToken extends Container {
       new Graphics()
         .roundRect(-15, -20, 30, 40, 5)
         .fill(COLORS.trapFrame)
-        .stroke({ width: 2.5, color: 0xe0b36a })
-        .roundRect(-8, -2, 16, 13, 3)
-        .fill(0xe0b36a)
-        .moveTo(-5, -2)
-        .lineTo(-5, -7)
-        .quadraticCurveTo(0, -14, 5, -7)
-        .lineTo(5, -2)
         .stroke({ width: 2.5, color: 0xe0b36a }),
+      drawShuriken(new Graphics(), 13, 0xe0b36a, COLORS.trapFrame),
     );
     if (mark.name) {
       const label = makeText(mark.name, {
@@ -272,7 +266,7 @@ export class MinionView extends Container {
         .stroke({ width: 2, color: 0x10131c });
     }
     this.#shield.clear();
-    if (has('divine_shield')) {
+    if (has('omamori')) {
       this.#shield
         .roundRect(-MINION_W / 2 - 4, -MINION_H / 2 - 4, MINION_W + 8, MINION_H + 8, 26)
         .stroke({ width: 5, color: COLORS.shield, alpha: 0.9 });

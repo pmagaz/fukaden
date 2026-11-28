@@ -101,7 +101,7 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
     case 'destroy':
     case 'freeze':
     case 'silence':
-    case 'fight':
+    case 'challenge':
     case 'return_to_hand':
     case 'redirect_attack':
     case 'ready':
@@ -258,17 +258,17 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     errors.push(`${here}: optional targeting is for duel minions`);
   }
   const secondTargets = raw['secondTargets'];
-  const fights = effects.some((e) => e.action.type === 'fight');
+  const challenges = effects.some((e) => e.action.type === 'challenge');
   if (secondTargets !== undefined) {
     if (!oneOf(TARGET_FILTERS, secondTargets) || type !== 'spell' || targeting !== 'required') {
       errors.push(`${here}: secondTargets is a target filter for targeted spells`);
     }
   }
-  if (fights !== (secondTargets !== undefined)) {
-    errors.push(`${here}: fight and secondTargets go together`);
+  if (challenges !== (secondTargets !== undefined)) {
+    errors.push(`${here}: challenge and secondTargets go together`);
   }
-  if (fights && (validTargets !== 'friendly_minion' || secondTargets !== 'enemy_minion')) {
-    errors.push(`${here}: fight chooses a friendly_minion and an enemy_minion`);
+  if (challenges && (validTargets !== 'friendly_minion' || secondTargets !== 'enemy_minion')) {
+    errors.push(`${here}: challenge chooses a friendly_minion and an enemy_minion`);
   }
   if (keywords.includes('ranged') && (keywords.includes('rush') || keywords.includes('charge'))) {
     errors.push(`${here}: ranged minions never have rush or charge`);

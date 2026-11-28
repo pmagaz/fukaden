@@ -112,7 +112,7 @@ export class Effects extends Container {
     return tl;
   }
 
-  /** Expanding ring (Divine Shield lost, impact flash). */
+  /** Expanding ring (Omamori broken, impact flash). */
   ring(x: number, y: number, color: number, radius = 70, duration = 0.3): gsap.core.Timeline {
     const g = new Graphics().circle(0, 0, radius).stroke({ width: 8, color });
     g.position.set(x, y);

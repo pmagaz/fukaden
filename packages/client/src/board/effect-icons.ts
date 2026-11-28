@@ -3,7 +3,7 @@ import type { CardDefinition, Entity } from '@card-game/engine';
 /** Pure part of the icon badges (must not import PixiJS); drawing lives in icon-badge.ts. */
 export const ICON_NAMES = [
   'guard',
-  'divine_shield',
+  'omamori',
   'charge',
   'rush',
   'windfury',
@@ -21,6 +21,7 @@ export const ICON_NAMES = [
   'end_of_turn',
   'on_enemy_attack',
   'reloading',
+  'challenged',
   'frozen',
   'silenced',
 ] as const;
@@ -49,6 +50,7 @@ export function minionIcons(e: Entity, card: CardDefinition): IconName[] {
   return sorted([
     ...e.keywords.filter((k) => !PLAYED.has(k)),
     ...(e.reloading ? (['reloading'] as const) : []),
+    ...(e.challengedBy !== null ? (['challenged'] as const) : []),
     ...(e.silenced ? [] : triggers(card).filter((t) => !PLAYED.has(t))),
     ...(e.frozen ? (['frozen'] as const) : []),
     ...(e.silenced ? (['silenced'] as const) : []),

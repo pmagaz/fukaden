@@ -8,7 +8,7 @@ const line = { width: 2.5, color: INK, cap: 'round', join: 'round' } as const;
 
 const BACK: Record<IconName, number> = {
   guard: 0x5b6785,
-  divine_shield: 0xb8860b,
+  omamori: 0xb8860b,
   charge: 0xc2571a,
   rush: 0xb03a48,
   windfury: 0x2a8c82,
@@ -28,7 +28,25 @@ const BACK: Record<IconName, number> = {
   volley: 0x2f7a4f,
   on_enemy_attack: 0x4b3a2a,
   reloading: 0x6b6f7d,
+  challenged: 0xb3261e,
 };
+
+/** A four-bladed throwing star with swept blades and a hole in the middle. */
+export function drawShuriken(g: Graphics, radius: number, ink: number, hole: number): Graphics {
+  const points: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const tip = (i * Math.PI) / 2 - Math.PI / 2;
+    points.push(Math.cos(tip) * radius, Math.sin(tip) * radius);
+    // The inner corner sits close to the tip's trailing side, so the blades look swept.
+    const inner = tip + Math.PI / 2 - 0.5;
+    points.push(Math.cos(inner) * radius * 0.4, Math.sin(inner) * radius * 0.4);
+  }
+  return g
+    .poly(points)
+    .fill(ink)
+    .circle(0, 0, radius * 0.17)
+    .fill(hole);
+}
 
 /** Simple original shapes, drawn inside a circle of radius 15. */
 const DRAW: Record<IconName, (g: Graphics) => void> = {
@@ -43,8 +61,19 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .lineTo(-8, -6)
       .closePath()
       .fill(INK),
-  // Bubble around a dot.
-  divine_shield: (g) => g.circle(0, 0, 8.5).stroke(line).circle(0, 0, 3.5).fill(INK),
+  // Charm pouch tied with a bow, with a flower on it.
+  omamori: (g) => {
+    g.ellipse(-4.5, -8, 4, 2.2)
+      .ellipse(4.5, -8, 4, 2.2)
+      .stroke({ ...line, width: 1.8 })
+      .poly([-3, -6, 3, -6, 8, 0, 5.5, 11, -5.5, 11, -8, 0])
+      .fill(INK);
+    for (let i = 0; i < 5; i++) {
+      const turn = (i * Math.PI * 2) / 5 - Math.PI / 2;
+      g.circle(Math.cos(turn) * 2.6, 3 + Math.sin(turn) * 2.6, 1.6);
+    }
+    g.fill(BACK.omamori);
+  },
   // Lightning bolt.
   charge: (g) => g.poly([2, -10, -6, 2, -1, 2, -2, 10, 6, -3, 1, -3]).fill(INK),
   // Double chevron.
@@ -176,9 +205,16 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .moveTo(-8, 0)
       .lineTo(6, 8)
       .stroke(line),
-  // Jagged jaws.
-  on_enemy_attack: (g) =>
-    g.poly([-9, -5, -5, 1, -2, -5, 1, 1, 4, -5, 7, 1, 9, -5, 9, 7, -9, 7]).fill(INK),
+  // Shuriken, as on the Trap token.
+  on_enemy_attack: (g) => drawShuriken(g, 11, INK, BACK.on_enemy_attack),
+  // War banner on a pole.
+  challenged: (g) =>
+    g
+      .moveTo(-5, -10)
+      .lineTo(-5, 10)
+      .stroke(line)
+      .poly([-4, -9, 8, -9, 5, -4.5, 8, 0, -4, 0])
+      .fill(INK),
   // Circular arrow.
   reloading: (g) =>
     g

@@ -53,9 +53,9 @@ describe('forecastDeaths', () => {
     expect(trade.dead().get(trade.b)).toEqual(new Set([trade.a, trade.b]));
   });
 
-  it('respects Divine Shield', () => {
+  it('respects Omamori', () => {
     const p = position([3, 5], [2, 3]);
-    (p.s.entities[p.b] as Entity).keywords = ['divine_shield'];
+    (p.s.entities[p.b] as Entity).keywords = ['omamori'];
     expect(p.dead().size).toBe(0);
   });
 

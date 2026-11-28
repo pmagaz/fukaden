@@ -141,7 +141,7 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 1. `attacksThisTurn += 1`. The attacker loses Stealth. A Ranged attacker starts reloading.
 2. If the defender has an enemy Trap whose condition is met, it triggers (section 15.2). It may cancel the attack or change the defender.
 3. Damage is dealt at the same time: attacker deals its attack to the defender; defender deals its attack to the attacker (heroes deal 0; nothing strikes back against Ranged). A Volley attacker that attacks a minion also damages the minions next to it.
-4. Apply damage rules (section 8) to all, including Divine Shield, Poisonous and Lifesteal.
+4. Apply damage rules (section 8) to all, including Omamori, Poisonous and Lifesteal.
 5. Death check, then game over check.
 
 ## 7. Hero power
@@ -157,13 +157,13 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 
 - **Damage instance:** a source deals N damage to a target.
   - If N ≤ 0, nothing happens.
-  - Target has **Divine Shield** → the shield is removed, the target takes 0 damage, and the instance counts as no damage (no Poisonous, no Lifesteal).
+  - Target has **Omamori** → the Omamori breaks, the target takes 0 damage, and the instance counts as no damage (no Poisonous, no Lifesteal).
   - Otherwise health −= N.
   - Source has **Poisonous** and the target is a minion that took > 0 damage → the target is destroyed (marked to die).
   - Source has **Lifesteal** → the source's hero is healed by the damage actually dealt.
 - **Area damage** (e.g. "all enemy minions"): build the target list first (left to right), deal all damage, then run one death check.
 - **Healing:** health += N, never above max health. Healing a full-health character does nothing.
-- **Destroy:** marks the minion to die; Divine Shield does not stop it.
+- **Destroy:** marks the minion to die; Omamori does not stop it.
 - A minion is dead when health ≤ 0 or it is marked to die. A hero is dead when health ≤ 0.
 
 ## 9. Death check (resolution order)
@@ -188,13 +188,13 @@ Then the **game over check**:
 | Trap *(Ninja)* | Card type; see section 15.2. |
 | Duel, Victory *(Ronin)* | See section 15.3. |
 | Ranged, Volley *(Archer)* | See section 15.4. |
-| Divine Shield | Absorbs the next damage instance completely, then is removed (section 8). |
+| Omamori | Absorbs the next damage instance completely, then breaks (section 8). A charm from a shrine; called Divine Shield before. |
 | Battlecry | Effect resolves when the card is **played from hand** only. Summoned by other effects → no Battlecry. |
 | Deathrattle | Effect resolves when the minion dies (section 9). Removed by Silence. |
 | Windfury *(wave 2)* | Can attack twice per turn. |
 | Stealth *(wave 2)* | Cannot be attacked or targeted by enemy spells, Battlecries or hero powers. Lost when it attacks. Area effects still hit it. |
 | Lifesteal *(wave 2)* | Damage this deals heals its hero by the same amount. |
-| Poisonous *(wave 2)* | Destroys any minion it damages (not through Divine Shield). |
+| Poisonous *(wave 2)* | Destroys any minion it damages (not through Omamori). |
 | Freeze *(wave 2)* | A frozen character cannot attack. It thaws at the end of its controller's turn if it was already frozen when that turn started (section 4.3). |
 | Silence *(wave 2)* | Removes all keywords, triggered effects and stat changes from a minion. Max health returns to the card's base value; current health = min(current, new max). Does not undo damage. |
 | Spell Damage +N *(wave 2)* | Your spells deal N extra damage per damage instance while this minion is on your board. Several sources add up. Hero power is not a spell. |
@@ -267,6 +267,7 @@ Overview, cards and decks: `13-classes.md`.
 ### 15.3 Duel and Victory
 
 - When a Duel minion is played from hand, the player may choose an enemy minion; they fight.
+- **Challenge:** a friendly minion gets +1/+2 and challenges an enemy minion. Until the challenging player's next turn, that minion can only attack its challenger, even past Guard. It may also not attack at all; it can't attack while the challenger has Stealth. The challenge ends early if either minion leaves the board or the challenged minion is Silenced. It deals no damage by itself and is not a fight.
 - **Victory** resolves right after the fight if the chosen minion died and this minion survived.
 
 ### 15.4 Ranged, Reload, Volley
@@ -274,5 +275,5 @@ Overview, cards and decks: `13-classes.md`.
 - **Ranged:** the defender does not strike back. After attacking, the minion reloads: it can't attack during its owner's next turn.
 - **Volley:** when it attacks a minion, the minions next to the defender take the same damage (targets collected first, one death check).
 - **Arrow Rain:** each arrow picks a random living enemy minion; Spell Damage adds arrows.
-- **Piercing Shot:** damage beyond the minion's health hits the enemy hero; Divine Shield stops it all.
+- **Piercing Shot:** damage beyond the minion's health hits the enemy hero; Omamori stops it all.
 - **Reversal:** +2 attack this turn and no damage while attacking (so no Poisonous either).

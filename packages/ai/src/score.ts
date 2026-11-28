@@ -22,7 +22,7 @@ function boardThreat(s: GameState, me: PlayerId): number {
   let total = 0;
   for (const uid of (s.players[1 - me] as GameState['players'][0]).board) {
     const m = ent(s, uid);
-    if (m.frozen || m.reloading || m.attack <= 0) continue;
+    if (m.frozen || m.reloading || m.challengedBy !== null || m.attack <= 0) continue;
     total += m.keywords.includes('windfury') ? m.attack * 2 : m.attack;
   }
   return total;
@@ -58,6 +58,11 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
     v += w.spellDamage * m.spellDamage;
     if (m.frozen) v -= w.frozenPerAttack * m.attack;
     if (m.reloading) v -= w.reloadPerAttack * m.attack;
+    if (m.challengedBy !== null) {
+      // Worth less when it would kill the challenger.
+      const safe = ent(s, m.challengedBy).health > m.attack;
+      v -= w.challengedPerAttack * m.attack * (safe ? 1 : 0.5);
+    }
     // Attack that is gone at the end of the turn is worth nothing on its own (Reversal).
     for (const x of m.enchantments) if (x.untilEndOfTurn) v -= w.ownMinionStats * x.attack;
     return v;
@@ -71,14 +76,14 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
       score += w.ownGuard;
       ownGuards += 1;
     }
-    if (m.keywords.includes('divine_shield')) score += w.ownDivineShield;
+    if (m.keywords.includes('omamori')) score += w.ownOmamori;
     score += extras(m);
   }
   for (const uid of foe.board) {
     const m = ent(s, uid);
     score += w.enemyMinionStats * (m.attack + m.health);
     if (m.keywords.includes('guard')) score += w.enemyGuard;
-    if (m.keywords.includes('divine_shield')) score += w.enemyDivineShield;
+    if (m.keywords.includes('omamori')) score += w.enemyOmamori;
     score -= extras(m);
   }
   score += w.handCard * own.hand.length;

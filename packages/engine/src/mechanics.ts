@@ -201,6 +201,7 @@ export function newCardEntity(
     markedToDie: false,
     tempKeywords: [],
     trapUid: null,
+    challengedBy: null,
     faceDown: false,
     reloading: false,
     reloadingAtTurnStart: false,
@@ -247,7 +248,7 @@ export function drawCard(ctx: Ctx, player: PlayerId): void {
 // Damage and healing (rules §8)
 // ---------------------------------------------------------------------------
 
-/** Returns the damage actually dealt (0 when a Divine Shield absorbs it). */
+/** Returns the damage actually dealt (0 when an Omamori absorbs it). */
 export function dealDamage(
   ctx: Ctx,
   sourceUid: number | null,
@@ -257,9 +258,9 @@ export function dealDamage(
   if (amount <= 0) return 0;
   const { state } = ctx;
   const target = ent(state, targetUid);
-  if (has(target, 'divine_shield')) {
-    removeKeyword(target, 'divine_shield');
-    emit(ctx, { type: 'DivineShieldLost', uid: target.uid });
+  if (has(target, 'omamori')) {
+    removeKeyword(target, 'omamori');
+    emit(ctx, { type: 'OmamoriBroken', uid: target.uid });
     return 0;
   }
   target.health -= amount;
@@ -333,6 +334,20 @@ export function setReloading(ctx: Ctx, e: Entity, reloading: boolean): void {
   emit(ctx, { type: 'ReloadChanged', uid: e.uid, reloading });
 }
 
+function setChallenger(ctx: Ctx, e: Entity, challenger: number | null): void {
+  if (e.challengedBy === challenger) return;
+  e.challengedBy = challenger;
+  emit(ctx, { type: 'ChallengeChanged', uid: e.uid, challenger });
+}
+
+/** `left` is no longer on the board: challenges by it and on it are over. */
+function endChallengesOf(ctx: Ctx, left: Entity): void {
+  left.challengedBy = null;
+  for (const c of charactersInPlay(ctx.state, left.owner)) {
+    if (c.challengedBy === left.uid) setChallenger(ctx, c, null);
+  }
+}
+
 function emitStats(ctx: Ctx, e: Entity): void {
   emit(ctx, {
     type: 'StatsChanged',
@@ -362,6 +377,7 @@ function silence(ctx: Ctx, e: Entity): void {
     emitStats(ctx, e);
   }
   setReloading(ctx, e, false);
+  setChallenger(ctx, e, null);
   destroyTrap(ctx, e);
 }
 
@@ -472,6 +488,7 @@ function returnToHand(ctx: Ctx, e: Entity): boolean {
   e.reloadingAtTurnStart = false;
   e.noDamageWhileAttacking = false;
   emit(ctx, { type: 'MinionReturnedToHand', uid: e.uid, owner: e.owner });
+  endChallengesOf(ctx, e);
   return true;
 }
 
@@ -491,7 +508,7 @@ export function addToHand(ctx: Ctx, player: PlayerId, cardId: string, hidden: bo
 }
 
 // ---------------------------------------------------------------------------
-// Combat (rules §6.3) and fights (13-classes.md §4.4)
+// Combat (rules §6.3) and fights (13-classes.md §6.2)
 // ---------------------------------------------------------------------------
 
 /** An attack while it resolves; Traps may redirect or cancel it. */
@@ -548,9 +565,9 @@ export function performAttack(
 }
 
 /** Not an attack: ignores Guard, Traps and attack counts. Returns true if `a` won. */
-export function fight(ctx: Ctx, a: number, b: number, source: 'duel' | 'challenge'): boolean {
+export function fight(ctx: Ctx, a: number, b: number): boolean {
   const [x, y] = [ent(ctx.state, a), ent(ctx.state, b)];
-  emit(ctx, { type: 'FightStarted', a, b, source });
+  emit(ctx, { type: 'FightStarted', a, b });
   const [fromX, fromY] = [x.attack, y.attack];
   dealDamage(ctx, a, b, fromX);
   dealDamage(ctx, b, a, fromY);
@@ -801,10 +818,10 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
       case 'ready':
         setReloading(ctx, t, false);
         break;
-      case 'fight':
-        if (ec.chosen2 != null) {
+      case 'challenge':
+        if (ec.chosen2 != null && isMinion(t)) {
           const other = ent(state, ec.chosen2);
-          if (isMinion(other) && !isDead(other)) fight(ctx, uid, other.uid, 'challenge');
+          if (isMinion(other) && !isDead(other)) setChallenger(ctx, other, uid);
         }
         break;
       case 'return_to_hand': {
@@ -869,6 +886,7 @@ export function deathCheck(ctx: Ctx): void {
       m.markedToDie = false;
       emit(ctx, { type: 'MinionDied', uid: m.uid, position: positions.get(m.uid) ?? 0 });
       destroyTrap(ctx, m);
+      endChallengesOf(ctx, m);
     }
     for (const m of dead) {
       if (!hasTrigger(state, m, 'deathrattle')) continue;
@@ -947,6 +965,7 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
     for (const t of c.tempKeywords.filter((x) => x.untilTurnStartOf === player)) {
       loseKeyword(ctx, c, t.keyword);
     }
+    if (c.owner !== player) setChallenger(ctx, c, null);
   }
 
   const p = state.players[player];

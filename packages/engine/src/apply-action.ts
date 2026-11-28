@@ -202,6 +202,11 @@ export function defenderProblem(
   ) {
     return fail('INVALID_TARGET', 'Rush minions can only attack minions this turn.');
   }
+  if (attacker.challengedBy !== null) {
+    // Answering a challenge goes past Guard.
+    if (attacker.challengedBy === d.uid) return null;
+    return fail('INVALID_TARGET', 'It must attack the minion that challenged it.');
+  }
   const guards = boardOf(state, d.owner).filter((m) => has(m, 'guard') && !has(m, 'stealth'));
   if (guards.length > 0 && !guards.some((m) => m.uid === d.uid)) {
     return fail('MUST_ATTACK_GUARD', 'A Guard minion must be attacked first.');
@@ -368,7 +373,7 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
         isSpell: false,
       });
     }
-    if (has(card, 'duel') && target !== null && fight(ctx, card.uid, target, 'duel')) {
+    if (has(card, 'duel') && target !== null && fight(ctx, card.uid, target)) {
       if (hasTrigger(state, card, 'victory')) {
         emit(ctx, { type: 'VictoryTriggered', uid: card.uid });
         runTrigger(ctx, 'victory', {

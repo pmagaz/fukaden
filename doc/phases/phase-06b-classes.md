@@ -111,7 +111,7 @@ Deck builder (iteration 2), more classes, card art, class-specific hero health (
 
 ## Pitfalls
 
-- Letting Duel/Challenge count as attacks (they must not trigger Traps or use attacks).
+- Letting Duel count as an attack (it must not trigger Traps or use attacks).
 - Sending a Trap's card id to the opponent in any view, event or AI message.
 - Arrow Rain choosing all targets up front (each arrow picks among living minions).
 - Breaking classless replays when making hero powers data-driven.
@@ -127,4 +127,5 @@ The three classes are implemented: rules, 33 class cards, hero powers, starter d
 - Balance (6b.17): a first pass of owner-approved changes was applied; results in `13-classes.md` §12. The full 10,000-game run per pairing is open: `pnpm simulate --games 10000 --classes all --bots normal,normal`.
 - Visual check: the class screen and the Ninja board were checked on desktop. Trap tokens, the Duel drop, the hit effects and the compact phone layout were not.
 - 6b.15 owner recordings and 6b.18 play-test.
+- Owner review (2026-11-29): Trap token is a shuriken, Challenge forces an enemy to attack its challenger instead of fighting, Divine Shield is now Omamori. The balance numbers in `13-classes.md` §12 predate the new Challenge.
 - Rule details to confirm: `01-game-rules.md` §14, Q-11 to Q-15.

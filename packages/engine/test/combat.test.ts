@@ -113,14 +113,14 @@ describe('attacking (rules §6)', () => {
 });
 
 describe('damage and healing (rules §8)', () => {
-  it('Divine Shield absorbs one damage instance completely', () => {
+  it('Omamori absorbs one damage instance completely', () => {
     const s = blank();
     const a = put(s, 0, 'brute', 'board');
     const d = put(s, 1, 'shieldling', 'board');
     let r = act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: d.uid });
     expect(get(r.state, d.uid).health).toBe(1);
-    expect(get(r.state, d.uid).keywords).not.toContain('divine_shield');
-    expect(types(r.events)).toContain('DivineShieldLost');
+    expect(get(r.state, d.uid).keywords).not.toContain('omamori');
+    expect(types(r.events)).toContain('OmamoriBroken');
     const bolt = put(r.state, 0, 'bolt');
     r = act(r.state, { type: 'PlayCard', player: 0, uid: bolt.uid, target: d.uid });
     expect(get(r.state, d.uid).zone).toBe('graveyard');
@@ -144,7 +144,7 @@ describe('damage and healing (rules §8)', () => {
     expect(types(r2.events)).not.toContain('Healed');
   });
 
-  it('destroy ignores Divine Shield', () => {
+  it('destroy ignores Omamori', () => {
     const s = blank();
     const champ = put(s, 1, 'champion', 'board');
     const purge = put(s, 0, 'purge');

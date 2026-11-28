@@ -27,13 +27,13 @@
   },
   {
     "id": "shieldling",
-    "name": "Shieldling",
+    "name": "Shrine Novice",
     "type": "minion",
     "cost": 1,
     "attack": 1,
     "health": 1,
-    "keywords": ["divine_shield"],
-    "text": "Divine Shield",
+    "keywords": ["omamori"],
+    "text": "Omamori",
     "effects": [],
     "collectible": true,
     "targeting": "none"
@@ -211,8 +211,8 @@
     "cost": 5,
     "attack": 4,
     "health": 4,
-    "keywords": ["guard", "divine_shield"],
-    "text": "Guard. Divine Shield",
+    "keywords": ["guard", "omamori"],
+    "text": "Guard. Omamori",
     "effects": [],
     "collectible": true,
     "targeting": "none"
@@ -1009,12 +1009,21 @@
     "class": "ronin",
     "cost": 2,
     "keywords": [],
-    "text": "Choose a friendly minion and an enemy minion. They fight.",
+    "text": "Give a friendly minion +1/+2. Until your next turn, an enemy minion you choose can only attack it.",
     "effects": [
       {
         "trigger": "on_cast",
         "action": {
-          "type": "fight"
+          "type": "buff",
+          "attack": 1,
+          "health": 2
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "challenge"
         },
         "target": "chosen"
       }
