@@ -1,6 +1,16 @@
-import { AI_ENGINE_VERSION } from '@card-game/ai';
-import { ENGINE_VERSION } from '@card-game/engine';
-
-export function describeSimulator(): string {
-  return `simulate: not implemented (engine ${ENGINE_VERSION}, ai ${AI_ENGINE_VERSION})`;
-}
+export { loadGameData, type GameData } from './game-data.ts';
+export {
+  replay,
+  runGame,
+  type GameLog,
+  type GameOutcome,
+  type RunGameOptions,
+} from './run-game.ts';
+export {
+  BOTS,
+  formatReport,
+  simulate,
+  type BotFactory,
+  type SimulationOptions,
+  type SimulationReport,
+} from './simulate.ts';

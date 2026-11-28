@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@card-game/engine": "workspace:*",
-    "@card-game/ai": "workspace:*"
+    "@card-game/ai": "workspace:*",
+    "@card-game/cards": "workspace:*"
   }
 }
