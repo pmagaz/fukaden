@@ -1,0 +1,55 @@
+import { DESIGN_WIDTH } from './layout.ts';
+
+/** All board geometry in design-area units (1920×1080). */
+export const CENTER_X = DESIGN_WIDTH / 2;
+
+export const CARD_W = 150;
+export const CARD_H = 210;
+export const MINION_W = 124;
+export const MINION_H = 150;
+export const MINION_SPACING = 146;
+export const HERO_R = 72;
+export const HERO_POWER_R = 44;
+
+export const Y = {
+  opponentHand: 24,
+  opponentHero: 150,
+  opponentBoard: 362,
+  divider: 480,
+  playerBoard: 598,
+  playerHero: 806,
+  playerHand: 990,
+} as const;
+
+export const X = {
+  heroPowerOffset: 168,
+  mana: 1560,
+  deck: 1790,
+  endTurn: 1760,
+} as const;
+
+/** Centre x of minion `i` on a board holding `count` minions. */
+export function minionX(i: number, count: number): number {
+  return CENTER_X + (i - (count - 1) / 2) * MINION_SPACING;
+}
+
+/** Centre x of insertion slot `j` (0…count): between minions, or at either end. */
+export function slotX(j: number, count: number): number {
+  return CENTER_X + (j - count / 2) * MINION_SPACING;
+}
+
+/** Overlap grows as the hand fills so 10 cards fit in about 900 units. */
+export function handSpacing(count: number): number {
+  return count <= 1 ? 0 : Math.min(CARD_W + 8, 900 / (count - 1));
+}
+
+export function handX(i: number, count: number): number {
+  return CENTER_X + (i - (count - 1) / 2) * handSpacing(count);
+}
+
+/** Gentle arc: outer cards sit lower and tilt outwards. */
+export function handArc(i: number, count: number): { dy: number; rotation: number } {
+  if (count <= 1) return { dy: 0, rotation: 0 };
+  const t = (i - (count - 1) / 2) / ((count - 1) / 2); // -1 … 1
+  return { dy: t * t * 24, rotation: t * 0.12 };
+}

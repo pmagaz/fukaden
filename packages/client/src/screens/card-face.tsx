@@ -1,0 +1,29 @@
+import type { CardDefinition } from '@card-game/engine';
+import { markKeywords } from '../board/text.ts';
+
+/** DOM version of the abstract card face (mulligan screen). */
+export function CardFace({ card }: { card: CardDefinition }) {
+  const parts = markKeywords(card.text).split(/(<b>.*?<\/b>)/);
+  return (
+    <div className={`card-face card-face--${card.type}`}>
+      <span className="card-face__cost">{card.cost}</span>
+      <span className="card-face__name">{card.name}</span>
+      <span className="card-face__type">{card.type === 'minion' ? 'Minion' : 'Spell'}</span>
+      <span className="card-face__text">
+        {parts.map((p, i) =>
+          p.startsWith('<b>') ? (
+            <strong key={i}>{p.slice(3, -4)}</strong>
+          ) : (
+            <span key={i}>{p}</span>
+          ),
+        )}
+      </span>
+      {card.type === 'minion' && (
+        <>
+          <span className="card-face__attack">{card.attack}</span>
+          <span className="card-face__health">{card.health}</span>
+        </>
+      )}
+    </div>
+  );
+}

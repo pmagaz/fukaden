@@ -31,7 +31,7 @@ const cast = (s: GameState, uid: number, target?: number) =>
       : { type: 'PlayCard', player: 0, uid, target },
   );
 
-const dmg = (target: Effect['target'], amount = 1): Effect => ({
+const dmg = (target: NonNullable<Effect['target']>, amount = 1): Effect => ({
   trigger: 'on_cast',
   action: { type: 'damage', amount },
   target,

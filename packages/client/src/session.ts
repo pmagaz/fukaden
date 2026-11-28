@@ -17,7 +17,11 @@ export interface SessionOptions {
 }
 
 /** One local game: wires a LocalConnection to a store and turns clicks into actions. */
+let nextSessionId = 1;
+
 export class GameSession {
+  /** Distinct per game, so React remounts the board for a new game. */
+  readonly id = nextSessionId++;
   readonly store: GameStore;
   readonly #connection: LocalConnection;
 
@@ -28,7 +32,7 @@ export class GameSession {
       cards: gameData.cards,
       decks: [gameData.starter, gameData.starter] as [string[], string[]],
       bot: options.bot ?? createWorkerBotClient(options.level ?? 'random', botSeed),
-      botDelayMs: options.botDelayMs ?? 600,
+      botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 600),
       ...(options.sleep ? { sleep: options.sleep } : {}),
     };
     this.#connection = new LocalConnection(connOptions);

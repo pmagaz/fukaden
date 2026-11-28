@@ -1,86 +1,73 @@
 import { Application, extend, useApplication } from '@pixi/react';
-import { gsap } from 'gsap';
 import { Container, Graphics } from 'pixi.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, fitDesignArea, type Fit } from './layout.ts';
+import { useEffect, useRef } from 'react';
+import { gameData } from '../game-data.ts';
+import { computeHighlights } from '../input/selection.ts';
+import type { GameSession } from '../session.ts';
+import { BoardScene } from './board-scene.ts';
+import { fitDesignArea } from './layout.ts';
+import { COLORS } from './theme.ts';
 
 extend({ Container, Graphics });
 
-const BACKGROUND = 0x14161f;
-const TABLE = 0x232838;
-
-function useDesignFit(): Fit {
-  const { app } = useApplication();
-  const [fit, setFit] = useState<Fit>(() => fitDesignArea(app.screen.width, app.screen.height));
+function SceneHost({ session }: { session: GameSession }) {
+  const { app, isInitialised } = useApplication();
 
   useEffect(() => {
-    const update = () => setFit(fitDesignArea(app.screen.width, app.screen.height));
-    update();
-    app.renderer.on('resize', update);
-    return () => {
-      app.renderer.off('resize', update);
-    };
-  }, [app]);
-
-  return fit;
-}
-
-function DevPulse() {
-  const ref = useRef<Graphics>(null);
-
-  // Dev-only check that GSAP drives Pixi display objects; removed once real animations land.
-  useEffect(() => {
-    const target = ref.current;
-    if (!target || !import.meta.env.DEV) return;
-    const tween = gsap.to(target.scale, {
-      x: 1.15,
-      y: 1.15,
-      duration: 0.8,
-      yoyo: true,
-      repeat: -1,
-      ease: 'sine.inOut',
+    if (!isInitialised) return;
+    const root = new Container();
+    const scene = new BoardScene(gameData.db, session.localPlayer, {
+      onClick: (click) => session.click(click),
+      onEndTurn: () => void session.endTurn(),
     });
-    return () => {
-      tween.kill();
+    root.addChild(scene);
+    app.stage.addChild(root);
+
+    const fit = () => {
+      const f = fitDesignArea(app.screen.width, app.screen.height);
+      root.position.set(f.x, f.y);
+      root.scale.set(f.scale);
     };
-  }, []);
+    fit();
+    app.renderer.on('resize', fit);
 
-  const draw = useCallback((g: Graphics) => {
-    g.clear().circle(0, 0, 40).fill({ color: 0x6c8cff, alpha: 0.6 });
-  }, []);
+    const render = () => {
+      const { view, legal, selection } = session.store.getState();
+      if (view) scene.render(view, computeHighlights(legal, selection), selection);
+    };
+    render();
+    const unsubscribe = session.store.subscribe(render);
 
-  if (!import.meta.env.DEV) return null;
-  return <pixiGraphics ref={ref} x={DESIGN_WIDTH / 2} y={DESIGN_HEIGHT / 2} draw={draw} />;
+    return () => {
+      unsubscribe();
+      // The Pixi application may already be destroyed when React unmounts children.
+      app.renderer?.off('resize', fit);
+      app.stage.removeChild(root);
+      root.destroy({ children: true });
+    };
+  }, [app, isInitialised, session]);
+
+  return null;
 }
 
-function DesignArea() {
-  const fit = useDesignFit();
-
-  const drawTable = useCallback((g: Graphics) => {
-    g.clear().roundRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 32).fill(TABLE);
-  }, []);
-
-  return (
-    <pixiContainer x={fit.x} y={fit.y} scale={fit.scale}>
-      <pixiGraphics draw={drawTable} />
-      <DevPulse />
-    </pixiContainer>
-  );
-}
-
-export function BoardStage() {
+export function BoardStage({ session }: { session: GameSession }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={hostRef} className="board-stage" data-testid="board-stage">
+    <div
+      ref={hostRef}
+      className="board-stage"
+      data-testid="board-stage"
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <Application
         resizeTo={hostRef}
-        background={BACKGROUND}
+        background={COLORS.background}
         resolution={window.devicePixelRatio || 1}
         autoDensity
         antialias
       >
-        <DesignArea />
+        <SceneHost session={session} />
       </Application>
     </div>
   );

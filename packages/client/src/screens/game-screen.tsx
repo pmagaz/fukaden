@@ -1,23 +1,96 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useStore } from 'zustand';
+import { GameSession } from '../session.ts';
+import { DevPanel } from './dev-panel.tsx';
+import { GameOverOverlay } from './game-over-overlay.tsx';
+import { MulliganOverlay } from './mulligan-overlay.tsx';
 
 // PixiJS is most of the bundle; load it only when a game starts so the menu appears fast.
 const BoardStage = lazy(() =>
   import('../board/board-stage.tsx').then((m) => ({ default: m.BoardStage })),
 );
 
+declare global {
+  interface Window {
+    /** Playwright test hook; only present in builds made with VITE_TEST_HOOKS=true. */
+    __cardGame?: GameSession;
+  }
+}
+
 interface GameScreenProps {
   onExit: () => void;
 }
 
-export function GameScreen({ onExit }: GameScreenProps) {
+function Game({
+  session,
+  onExit,
+  onPlayAgain,
+}: {
+  session: GameSession;
+  onExit: () => void;
+  onPlayAgain: () => void;
+}) {
+  const view = useStore(session.store, (s) => s.view);
+  const error = useStore(session.store, (s) => s.lastError);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') session.click({ kind: 'cancel' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session]);
+
   return (
-    <main className="game" data-testid="game-screen">
+    <>
       <Suspense fallback={<p className="game__loading">Loading…</p>}>
-        <BoardStage />
+        <BoardStage session={session} />
       </Suspense>
       <button type="button" className="game__exit" onClick={onExit}>
         Menu
       </button>
+      {error && (
+        <p className="game__error" role="status">
+          {error}
+        </p>
+      )}
+      {view?.phase === 'mulligan' && (
+        <MulliganOverlay view={view} onConfirm={(uids) => void session.mulligan(uids)} />
+      )}
+      {view?.phase === 'over' && (
+        <GameOverOverlay view={view} onPlayAgain={onPlayAgain} onMenu={onExit} />
+      )}
+      {import.meta.env.DEV && <DevPanel session={session} />}
+    </>
+  );
+}
+
+export function GameScreen({ onExit }: GameScreenProps) {
+  const [round, setRound] = useState(0);
+  const [session, setSession] = useState<GameSession | null>(null);
+
+  useEffect(() => {
+    // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
+    const s = new GameSession();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- publishing an external resource
+    setSession(s);
+    if (import.meta.env.VITE_TEST_HOOKS === 'true') window.__cardGame = s;
+    return () => {
+      s.dispose();
+      if (window.__cardGame === s) delete window.__cardGame;
+    };
+  }, [round]);
+
+  return (
+    <main className="game" data-testid="game-screen">
+      {session && (
+        <Game
+          key={session.id}
+          session={session}
+          onExit={onExit}
+          onPlayAgain={() => setRound((r) => r + 1)}
+        />
+      )}
     </main>
   );
 }
