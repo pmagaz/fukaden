@@ -375,6 +375,11 @@ export class BoardScene extends Container implements SceneApi {
 
     // Own hand.
     this.#hand = view.hand.map((e) => e.uid);
+    if (this.#dropped && !this.#hand.includes(this.#dropped.uid)) {
+      // Played while animations were skipped: nothing else will release the gap.
+      this.#dropped = null;
+      this.#gap = null;
+    }
     for (const [uid, v] of this.#handViews) {
       if (!this.#hand.includes(uid)) {
         destroyView(v);
@@ -694,7 +699,7 @@ export class BoardScene extends Container implements SceneApi {
     const release = () => {
       if (this.#dropped !== held) return;
       // Still animating earlier events: CardPlayed may be queued behind them.
-      if (this.#locked && this.#hand.includes(uid)) {
+      if (this.#locked) {
         setTimeout(release, 300);
         return;
       }
@@ -1000,8 +1005,8 @@ export class BoardScene extends Container implements SceneApi {
     const card = this.#card(cardId);
     let v: CardView | null;
     if (player === this.me) {
-      if (this.#dropped?.uid === uid) {
-        // Played by drag and drop: start from where the card was released.
+      if (this.#dropped?.uid === uid && card?.type !== 'minion') {
+        // A dropped minion keeps its gap until summon() fills it, so the others never move.
         this.#dropped = null;
         this.#gap = null;
       }
@@ -1054,6 +1059,10 @@ export class BoardScene extends Container implements SceneApi {
     this.#entities.set(uid, e);
     const board = this.#boards[player];
     board.splice(Math.min(position, board.length), 0, uid);
+    if (this.#dropped?.uid === uid) {
+      this.#dropped = null;
+      this.#gap = null;
+    }
     const v = this.#minions.get(uid) ?? this.#createMinion(e);
     if (!v) return tl;
     const target = this.#minionTarget(player, uid);
