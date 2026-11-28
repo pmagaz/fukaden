@@ -20,8 +20,26 @@ TypeScript end to end, including the rules engine (D1). PixiJS v8 draws the boar
 | CI | GitHub Actions | Tests, bot simulations, build on every push |
 | Hosting (iteration 1) | Static host: Cloudflare Pages, Netlify or Vercel | No server needed |
 | Runtime versions | Current Node.js LTS for tooling | Pin in the repo |
+| Client test environment | jsdom + Testing Library (React) | Lets Vitest render React screens without a browser; the Pixi canvas is mocked and covered by Playwright instead |
 
 Use the latest stable versions at the time phase 1 starts and pin them. Known current lines (Nov 2026): PixiJS 8.x, Phaser 4.2.x (not used), GSAP 3.x, React 19, `@pixi/react` 8.x, Colyseus 0.18.
+
+### Pinned in phase 1 (2026-11-28)
+
+| Tool | Version | Note |
+| --- | --- | --- |
+| Node.js | 24 (LTS, `.nvmrc`) | ESLint 10 needs ≥ 22.13 |
+| pnpm | 12.23.0 (`packageManager`) | via Corepack |
+| TypeScript | 6.0.2 | 7.x (native compiler) skipped until typescript-eslint supports it |
+| React / React DOM | 19.3.1 | |
+| PixiJS | 8.23.0 | |
+| `@pixi/react` | 8.0.5 | 9.x exists; stayed on v8 as decided |
+| GSAP | 3.15.1 | |
+| Vite / `@vitejs/plugin-react` | 8.4.0 / 6.3.0 | |
+| Vitest / coverage-v8 | 5.1.2 | |
+| Playwright | 1.65.1 | Chromium only for now |
+| ESLint / typescript-eslint / Prettier | 10.16.0 / 8.74.0 / 3.10.1 | |
+| jsdom / Testing Library React | 28.1.0 / 16.3.3 | jsdom 30+ needs Node ≥ 22.22 |
 
 ## Pending
 
