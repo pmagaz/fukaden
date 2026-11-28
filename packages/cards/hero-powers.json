@@ -3,7 +3,7 @@
     "id": "vanish",
     "name": "Vanish",
     "text": "Give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen two turns in a row.",
-    "cost": 2,
+    "cost": 1,
     "targeting": "required",
     "validTargets": "friendly_character",
     "effects": [

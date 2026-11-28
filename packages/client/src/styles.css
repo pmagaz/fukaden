@@ -481,8 +481,7 @@ body,
   font-weight: 600;
 }
 
-.class-panel__text,
-.class-panel__difficulty {
+.class-panel__text {
   color: #b4b9cc;
   font-size: 0.9rem;
 }
@@ -495,10 +494,6 @@ body,
   border-radius: 0.5rem;
   background: rgb(0 0 0 / 0.25);
   font-size: 0.85rem;
-}
-
-.class-panel__difficulty {
-  margin-top: auto;
 }
 
 .classes__footer {

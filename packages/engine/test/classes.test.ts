@@ -56,21 +56,29 @@ const filler = (s: GameState, player: PlayerId, n: number) => {
 };
 
 describe('class data', () => {
-  it('rejects class cards in other decks and accepts neutral cards everywhere', () => {
+  it('rejects class cards in other decks and neutral spells in class decks', () => {
+    const ninja = rawClassDecks.ninja as { cards: string[] };
+    expect(validateDeck(ninja.cards, DB, 'ninja')).toEqual([]);
     const list = [...STARTER.slice(0, 28), 'shadow_initiate', 'shadow_initiate'];
-    expect(validateDeck(list, DB, 'ninja')).toEqual([]);
-    expect(validateDeck(list, DB, 'ronin')[0]).toContain('belongs to class "ninja"');
+    expect(validateDeck(list, DB, 'ronin').join()).toContain('belongs to class "ninja"');
     expect(validateDeck(list, DB, null)[0]).toContain('belongs to class "ninja"');
-    for (const c of CLASSES) expect(validateDeck(STARTER, DB, c.id)).toEqual([]);
+    // Spells belong to a class; neutral ones are for classless decks only.
+    expect(validateDeck(STARTER, DB, null)).toEqual([]);
+    for (const c of CLASSES) {
+      expect(validateDeck(STARTER, DB, c.id).join()).toContain('neutral spell "bolt"');
+    }
   });
 
-  it('loads three starter decks with 8 class and 7 neutral cards', () => {
+  it('loads three starter decks whose spells all belong to the class', () => {
     for (const id of ['ninja', 'ronin', 'archer'] as const) {
       const deck = parseDeck(rawClassDecks[id], DB);
       if (!deck.ok) throw new Error(deck.errors.join('\n'));
       expect(deck.value.class).toBe(id);
       const own = new Set(deck.value.cards.filter((c) => DB[c]?.class === id));
-      expect(own.size).toBe(8);
+      expect(own.size).toBeGreaterThanOrEqual(8);
+      for (const c of deck.value.cards) {
+        if (DB[c]?.type !== 'minion') expect(DB[c]?.class, c).toBe(id);
+      }
     }
   });
 
@@ -286,7 +294,7 @@ describe('Ronin hero power: Katana Strike', () => {
     const h = hero(s, 1).uid;
     trap(s, 1, 'caltrops', h);
     const r = strike(s, h);
-    expect(hero(r.state, 0).health).toBe(27);
+    expect(hero(r.state, 0).health).toBe(26);
     expect(hero(r.state, 1).health).toBe(28);
 
     const t = classBlank('ronin', 'ninja');
@@ -434,7 +442,7 @@ describe('Ninja cards', () => {
     const s = classBlank('ninja', 'ronin');
     const r = play(s, put(s, 0, 'shadow_initiate'));
     const m = get(r.state, r.state.players[0].board[0] as number);
-    expect([m.attack, m.health, m.keywords]).toEqual([1, 1, ['stealth']]);
+    expect([m.attack, m.health, m.keywords]).toEqual([2, 1, ['stealth']]);
   });
   card('kunai_runner', () => {
     const s = classBlank('ninja', 'ronin');
@@ -530,16 +538,16 @@ describe('Ninja cards', () => {
     // Survives: the attack continues.
     const strong = put(s, 0, 'brute', 'board');
     const q = attack(s, strong.uid, h);
-    expect(get(q.state, strong.uid).health).toBe(4);
+    expect(get(q.state, strong.uid).health).toBe(3);
     expect(hero(q.state, 1).health).toBe(24);
-    // Divine Shield absorbs the 3 damage.
+    // Divine Shield absorbs the 4 damage.
     const shield = put(s, 0, 'shieldling', 'board');
     const u = attack(s, shield.uid, h);
     expect(get(u.state, shield.uid).health).toBe(1);
     expect(hero(u.state, 1).health).toBe(29);
     // Spell Damage does not apply to Traps.
     put(s, 1, 'adept', 'board');
-    expect(get(attack(s, strong.uid, h).state, strong.uid).health).toBe(4);
+    expect(get(attack(s, strong.uid, h).state, strong.uid).health).toBe(3);
   });
   card('feint', () => {
     const s = classBlank('ronin', 'ninja');
@@ -673,14 +681,14 @@ describe('Ronin cards', () => {
     expect(r.events.find((e) => e.type === 'FightStarted')).toMatchObject({ source: 'duel' });
   });
   card('iron_retainer', () => {
-    expect(DB['iron_retainer']).toMatchObject({ attack: 3, health: 4, keywords: ['guard'] });
+    expect(DB['iron_retainer']).toMatchObject({ attack: 2, health: 4, keywords: ['guard'] });
   });
   card('blade_challenger', () => {
     const s = classBlank('ronin', 'ninja');
     const foe = put(s, 1, 'recruit', 'board');
     const m = put(s, 0, 'blade_challenger');
     const r = play(s, m, { target: foe.uid });
-    expect(get(r.state, m.uid)).toMatchObject({ attack: 5, health: 2, maxHealth: 3 });
+    expect(get(r.state, m.uid)).toMatchObject({ attack: 4, health: 2, maxHealth: 3 });
   });
   card('masterless_samurai', () => {
     const s = classBlank('ronin', 'ninja');

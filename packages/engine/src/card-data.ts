@@ -437,22 +437,17 @@ export function parseClassDefinitions(
       return;
     }
     const id = r['id'];
-    const { name, heroPower, description, style, difficulty } = r;
+    const { name, heroPower, description, style } = r;
     if (classes.some((c) => c.id === id)) errors.push(`class "${id}": duplicate id`);
-    if (
-      typeof name !== 'string' ||
-      typeof description !== 'string' ||
-      typeof style !== 'string' ||
-      typeof difficulty !== 'string'
-    ) {
-      errors.push(`class "${id}": name, description, style and difficulty are required`);
+    if (typeof name !== 'string' || typeof description !== 'string' || typeof style !== 'string') {
+      errors.push(`class "${id}": name, description and style are required`);
       return;
     }
     if (typeof heroPower !== 'string' || !heroPowers.some((p) => p.id === heroPower)) {
       errors.push(`class "${id}": unknown hero power "${String(heroPower)}"`);
       return;
     }
-    classes.push({ id, name, heroPower, description, style, difficulty });
+    classes.push({ id, name, heroPower, description, style });
   });
   return errors.length ? { ok: false, errors } : { ok: true, value: classes };
 }
@@ -483,6 +478,10 @@ export function validateDeck(
     }
     if (card.class !== undefined && card.class !== 'neutral' && card.class !== deckClass) {
       errors.push(`card "${id}" belongs to class "${card.class}"`);
+    }
+    // Spells belong to a class; neutral ones are for classless decks only.
+    if (deckClass !== null && card.type === 'spell' && (card.class ?? 'neutral') === 'neutral') {
+      errors.push(`neutral spell "${id}" is not allowed in a class deck`);
     }
     if (!card.collectible) errors.push(`card "${id}" is not collectible`);
     counts.set(id, (counts.get(id) ?? 0) + 1);

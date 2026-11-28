@@ -40,7 +40,6 @@ export function ClassScreen({ onChoose, onBack }: Props) {
                   <span>{power.text}</span>
                 </span>
               )}
-              <span className="class-panel__difficulty">Difficulty: {c.difficulty}</span>
             </button>
           );
         })}

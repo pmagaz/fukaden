@@ -189,7 +189,6 @@ export interface ClassDefinition {
   heroPower: string;
   description: string;
   style: string;
-  difficulty: string;
 }
 
 export interface DeckDefinition {

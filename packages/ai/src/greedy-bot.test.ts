@@ -241,7 +241,7 @@ describe('classes', () => {
   });
 
   it('plays a Trap rather than keeping it', () => {
-    const s = classBlank('ninja', 'ronin', 1);
+    const s = classBlank('ninja', 'ronin', 2);
     const t = add(s, 0, 'caltrops', 'hand');
     expect(choose(s)).toMatchObject({ type: 'PlayCard', uid: t.uid });
   });
