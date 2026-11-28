@@ -12,12 +12,14 @@
   },
   "dependencies": {
     "@card-game/ai": "workspace:*",
+    "@card-game/cards": "workspace:*",
     "@card-game/engine": "workspace:*",
     "@pixi/react": "8.0.5",
     "gsap": "3.15.1",
     "pixi.js": "8.23.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
