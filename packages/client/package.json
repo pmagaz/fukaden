@@ -1,0 +1,17 @@
+{
+  "name": "@card-game/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@card-game/ai": "workspace:*",
+    "@card-game/engine": "workspace:*"
+  }
+}
