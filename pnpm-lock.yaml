@@ -224,6 +224,10 @@ importers:
       '@card-game/engine':
         specifier: workspace:*
         version: link:../engine
+    devDependencies:
+      '@card-game/cards':
+        specifier: workspace:*
+        version: link:../cards
 
   packages/cards: {}
 
@@ -284,6 +288,9 @@ importers:
       '@card-game/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@card-game/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
       '@card-game/engine':
         specifier: workspace:*
         version: link:../../packages/engine
