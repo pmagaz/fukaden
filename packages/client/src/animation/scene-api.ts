@@ -3,6 +3,12 @@ import type { Keyword, PlayerId } from '@card-game/engine';
 export type Timeline = gsap.core.Timeline;
 
 /**
+ * Optional label on a scene timeline: the moment of impact (a minion landing, for example). Sounds
+ * play there; without the label they play when the animation starts.
+ */
+export const IMPACT = 'impact';
+
+/**
  * What animation builders may ask the board to do. Each method updates the board's display model
  * and returns a timeline that shows the change. The board implements it; tests use a stub.
  */

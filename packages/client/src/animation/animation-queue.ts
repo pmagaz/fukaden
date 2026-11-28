@@ -1,7 +1,7 @@
 import type { GameEvent, PlayerView } from '@card-game/engine';
 import { gsap } from 'gsap';
 import { buildTimeline, groupEvents } from './builders.ts';
-import type { SceneApi, Timeline } from './scene-api.ts';
+import { IMPACT, type SceneApi, type Timeline } from './scene-api.ts';
 
 export interface Batch {
   events: GameEvent[];
@@ -18,8 +18,8 @@ export interface QueueOptions {
   /** Plays a timeline to the end; injectable for tests. */
   play?: (tl: Timeline) => Promise<void>;
   onError?: (error: unknown) => void;
-  /** Called when an event's animation starts (sounds); not called while skipping. */
-  onEventStart?: (event: GameEvent) => void;
+  /** Called at an event's impact moment, or its start without one (sounds); not while skipping. */
+  onEventImpact?: (event: GameEvent) => void;
 }
 
 const defaultPlay = (tl: Timeline) =>
@@ -81,15 +81,16 @@ export class AnimationQueue {
           const tl = gsap.timeline({ paused: true });
           for (const event of group) {
             try {
-              tl.add(buildTimeline(event, this.#opts.scene), 0);
-              const onStart = this.#opts.onEventStart;
-              if (onStart) {
+              const built = buildTimeline(event, this.#opts.scene);
+              tl.add(built, 0);
+              const onImpact = this.#opts.onEventImpact;
+              if (onImpact) {
                 tl.call(
                   () => {
-                    if (!this.#skipping) onStart(event);
+                    if (!this.#skipping) onImpact(event);
                   },
                   [],
-                  0,
+                  built.labels[IMPACT] ?? 0,
                 );
               }
             } catch (error) {

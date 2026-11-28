@@ -173,7 +173,7 @@ describe('AnimationQueue', () => {
     await vi.waitFor(() => expect(scales).toEqual([1.5]));
   });
 
-  it('reports each event start for sounds, but not while skipping', async () => {
+  it('reports each event for sounds, but not while skipping', async () => {
     const started: string[] = [];
     const onIdle = vi.fn();
     const q = new AnimationQueue({
@@ -182,7 +182,7 @@ describe('AnimationQueue', () => {
       onIdle,
       getSpeed: () => 1,
       play: instant,
-      onEventStart: (e) => started.push(e.type),
+      onEventImpact: (e) => started.push(e.type),
     });
     q.enqueue({
       events: [
@@ -202,12 +202,41 @@ describe('AnimationQueue', () => {
       onIdle,
       getSpeed: () => 1,
       play: (tl) => new Promise<void>((r) => (release = () => (tl.progress(1), r()))),
-      onEventStart: (e) => started.push(e.type),
+      onEventImpact: (e) => started.push(e.type),
     });
     slow.enqueue({ events: [ev(3, { type: 'TurnEnded', player: 1 })], view });
     slow.skip();
     release();
     await vi.waitFor(() => expect(onIdle).toHaveBeenCalledTimes(2));
     expect(started).toEqual([]);
+  });
+
+  it('reports an event at the impact label of its animation', async () => {
+    const scene = stubScene();
+    const summon = () => gsap.timeline().to({}, { duration: 0.4 }).addLabel('impact', 0.22);
+    const onImpact = vi.fn();
+    const onIdle = vi.fn();
+    const q = new AnimationQueue({
+      scene: new Proxy(scene, {
+        get: (t, prop: string) => (prop === 'summon' ? summon : t[prop as keyof typeof t]),
+      }),
+      onBusy: () => {},
+      onIdle,
+      getSpeed: () => 1,
+      onEventImpact: onImpact,
+      play: (tl) => {
+        tl.time(0.2);
+        expect(onImpact).not.toHaveBeenCalled();
+        tl.time(0.23);
+        expect(onImpact).toHaveBeenCalledTimes(1);
+        return Promise.resolve();
+      },
+    });
+    q.enqueue({
+      events: [ev(1, { type: 'MinionSummoned', player: 0, uid: 5, cardId: 'raider', position: 0 })],
+      view,
+    });
+    await vi.waitFor(() => expect(onIdle).toHaveBeenCalled());
+    expect(onImpact).toHaveBeenCalledTimes(1);
   });
 });

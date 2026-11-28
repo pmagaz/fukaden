@@ -8,6 +8,9 @@ const ev = (body: Record<string, unknown>) => ({ seq: 1, ...body }) as GameEvent
 describe('sounds', () => {
   it('maps events to sounds from the local player point of view', () => {
     expect(soundFor(ev({ type: 'MinionSummoned' }), 0)).toBe('summon');
+    expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'raider' }), 0)).toBeNull();
+    expect(soundFor(ev({ type: 'CardPlayed', player: 1, cardId: 'raider' }), 0)).toBe('play');
+    expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'bolt' }), 0)).toBe('play');
     expect(soundFor(ev({ type: 'TurnStarted', player: 0 }), 0)).toBe('turnStart');
     expect(soundFor(ev({ type: 'TurnStarted', player: 1 }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 0 }), 0)).toBe('win');

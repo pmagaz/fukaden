@@ -1,4 +1,5 @@
 import type { GameEvent, PlayerId } from '@card-game/engine';
+import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { RECIPES, type SoundName } from './synth.ts';
 
@@ -59,7 +60,8 @@ export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
     case 'FatigueDamage':
       return 'burn';
     case 'CardPlayed':
-      return 'play';
+      // The player's own minion is already over the board; its only sound is the landing.
+      return event.player === me && gameData.db[event.cardId]?.type === 'minion' ? null : 'play';
     case 'MinionSummoned':
       return 'summon';
     case 'SpellCast':

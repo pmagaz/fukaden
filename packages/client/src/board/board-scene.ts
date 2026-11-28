@@ -9,7 +9,7 @@ import {
 } from '@card-game/engine';
 import { gsap } from 'gsap';
 import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi.js';
-import type { SceneApi, Timeline } from '../animation/scene-api.ts';
+import { IMPACT, type SceneApi, type Timeline } from '../animation/scene-api.ts';
 import type { Click, Highlights, Selection } from '../input/selection.ts';
 import {
   arrowControl,
@@ -891,12 +891,17 @@ export class BoardScene extends Container implements SceneApi {
   mana(player: PlayerId, current: number, max: number): Timeline {
     const view = this.#sides[player].mana;
     const tl = gsap.timeline();
-    tl.call(() => view.update(current, max));
-    tl.fromTo(
-      view.scale,
-      { x: 1.08, y: 1.08 },
-      { x: 1, y: 1, duration: this.#d(0.3), ease: 'power2.out' },
-    );
+    // The pulse runs alongside whatever comes next; it must not delay a card just played.
+    tl.call(() => {
+      if (view.destroyed) return;
+      view.update(current, max);
+      gsap.fromTo(
+        view.scale,
+        { x: 1.08, y: 1.08 },
+        { x: 1, y: 1, duration: this.#d(0.3), ease: 'power2.out', overwrite: 'auto' },
+      );
+    });
+    tl.to({}, { duration: 0.01 });
     return tl;
   }
 
@@ -1012,7 +1017,9 @@ export class BoardScene extends Container implements SceneApi {
         this.#pendingMinionCards.set(uid, v);
         v = null;
       }
-      this.#layout(this.#d(0.25), tl);
+      // The hand closes its gap alongside the summon or spell that follows.
+      this.#layout(this.#d(0.25));
+      tl.to({}, { duration: 0.01 });
     } else {
       // Opponent: a card back flies to the centre and is shown face up.
       const key = this.#opponentHandKeys.includes(uid)
@@ -1053,10 +1060,13 @@ export class BoardScene extends Container implements SceneApi {
     const played = this.#pendingMinionCards.get(uid);
     this.#pendingMinionCards.delete(uid);
     this.#layout(this.#d(0.2), tl);
+    // Touchdown: the sound, dust and shake all happen here.
+    const landing = this.#d(played && !played.destroyed ? 0.22 : 0.26);
+    tl.addLabel(IMPACT, landing);
     if (played && !played.destroyed) {
       // Continuous: the card flies into its slot, shrinks to minion size and is replaced by the
       // minion in the same frame, so nothing ever disappears.
-      const move = this.#d(0.22);
+      const move = landing;
       v.position.set(target.x, target.y);
       v.scale.set(1);
       v.alpha = 0;
@@ -1087,11 +1097,8 @@ export class BoardScene extends Container implements SceneApi {
       tl.to(v, { y: target.y, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
       tl.to(v.scale, { x: 1, y: 1, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
     }
-    tl.add(
-      this.#fxLayer.burst(target.x, target.y + MINION_H / 2, 0xb0a48a, 10, 70, 0.35),
-      this.#d(0.35),
-    );
-    if (card.cost >= 5) tl.add(shake(this.#world, 6, this.reducedMotion), this.#d(0.35));
+    tl.add(this.#fxLayer.burst(target.x, target.y + MINION_H / 2, 0xb0a48a, 10, 70, 0.35), landing);
+    if (card.cost >= 5) tl.add(shake(this.#world, 6, this.reducedMotion), landing);
     return tl;
   }
 
