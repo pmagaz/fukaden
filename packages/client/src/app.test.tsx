@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
+import { settingsStore } from './settings/settings-store.ts';
 
 // jsdom has no WebGL; the real canvas is covered by the Playwright smoke test.
 vi.mock('./board/board-stage.tsx', () => ({
@@ -21,6 +22,18 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+  });
+
+  it('changes and keeps settings', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('radio', { name: '2×' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sound effects' }));
+    expect(settingsStore.getState().speed).toBe(2);
+    expect(settingsStore.getState().sound).toBe(false);
+    expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').speed).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 });

@@ -1,8 +1,9 @@
 interface MainMenuProps {
   onPlay: () => void;
+  onSettings: () => void;
 }
 
-export function MainMenu({ onPlay }: MainMenuProps) {
+export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
   return (
     <main className="menu">
       <h1 className="menu__title">Card Game</h1>
@@ -10,7 +11,7 @@ export function MainMenu({ onPlay }: MainMenuProps) {
         <button type="button" className="menu__button" onClick={onPlay}>
           Play vs Computer
         </button>
-        <button type="button" className="menu__button" disabled title="Coming soon">
+        <button type="button" className="menu__button" onClick={onSettings}>
           Settings
         </button>
       </nav>
