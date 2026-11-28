@@ -7,7 +7,10 @@ export const CARD_W = 150;
 export const CARD_H = 210;
 export const MINION_W = 124;
 export const MINION_H = 150;
-export const MINION_SPACING = 146;
+/** How far a minion's glow outline reaches beyond its body on every side. */
+export const MINION_GLOW_REACH = 17;
+/** Leaves a clear gap between the glow outlines of neighbours. */
+export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
 export const HERO_R = 72;
 export const HERO_POWER_R = 44;
 

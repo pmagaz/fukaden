@@ -46,7 +46,16 @@ export class CardView extends Container {
     this.addChild(this.#glow);
     if (card) this.#buildFace(card);
     else this.#buildBack();
-    this.hitArea = new Rectangle(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H);
+    this.setLifted(false);
+  }
+
+  /**
+   * A lifted card keeps catching the pointer all the way below itself. Otherwise lifting it would
+   * move it off a pointer near the bottom of the screen, drop it, and lift it again forever.
+   */
+  setLifted(lifted: boolean): void {
+    const below = lifted ? CARD_H * 3 : 0;
+    this.hitArea = new Rectangle(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H + below);
   }
 
   setGlow(glow: Glow): void {

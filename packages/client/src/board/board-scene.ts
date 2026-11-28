@@ -476,15 +476,29 @@ export class BoardScene extends Container implements SceneApi {
     return { x: minionX(i, board.length), y };
   }
 
-  #handTarget(uid: number): { x: number; y: number; rotation: number; scale: number; z: number } {
+  #handTarget(uid: number): {
+    x: number;
+    y: number;
+    rotation: number;
+    scale: number;
+    z: number;
+    lifted: boolean;
+  } {
     const i = this.#hand.indexOf(uid);
     const n = this.#hand.length;
     const selected = this.#selection?.kind === 'card' && this.#selection.uid === uid;
     const lifted = (selected || this.#hovered === uid) && !this.#drag;
     const arc = handArc(i, n);
     return lifted
-      ? { x: handX(i, n), y: Y.playerHand - 110, rotation: 0, scale: 1.25, z: 100 }
-      : { x: handX(i, n), y: Y.playerHand + arc.dy, rotation: arc.rotation, scale: 1, z: i };
+      ? { x: handX(i, n), y: Y.playerHand - 110, rotation: 0, scale: 1.25, z: 100, lifted }
+      : {
+          x: handX(i, n),
+          y: Y.playerHand + arc.dy,
+          rotation: arc.rotation,
+          scale: 1,
+          z: i,
+          lifted,
+        };
   }
 
   /** Moves every view to where the display model says it belongs. */
@@ -509,6 +523,7 @@ export class BoardScene extends Container implements SceneApi {
       if (this.#dropped?.uid === uid) continue;
       const t = this.#handTarget(uid);
       v.zIndex = t.z;
+      v.setLifted(t.lifted);
       move(v, { x: t.x, y: t.y, rotation: t.rotation });
       move(v.scale as unknown as Container, { x: t.scale, y: t.scale });
     }

@@ -6,7 +6,10 @@ import {
   handSpacing,
   handX,
   minionX,
+  MINION_GLOW_REACH,
   MINION_SPACING,
+  MINION_W,
+  X,
   slotX,
 } from './board-layout.ts';
 
@@ -17,6 +20,12 @@ describe('board layout', () => {
     expect(slotX(0, 0)).toBe(CENTER_X);
     expect(slotX(1, 2)).toBe(CENTER_X);
     expect(slotX(0, 2)).toBe(minionX(0, 2) - MINION_SPACING / 2);
+  });
+
+  it('never lets neighbouring minions or their glows overlap, and 7 fit beside End Turn', () => {
+    const half = MINION_W / 2 + MINION_GLOW_REACH;
+    expect(minionX(0, 7) + half).toBeLessThan(minionX(1, 7) - half);
+    expect(minionX(6, 7) + half).toBeLessThan(X.endTurn - 100);
   });
 
   it('keeps a 10-card hand within 900 units', () => {
