@@ -34,7 +34,7 @@ Tick a gate only when every item in that phase's "Gate" checklist is met.
 - [x] D1 decided — TypeScript (2026-11-28)
 - [x] Phase 2 gate (2026-11-28)
 - [x] Phase 3 gate (2026-11-28; real-phone play-test still to do)
-- [ ] Phase 4 gate
+- [x] Phase 4 gate (device measurements pending, see phase file)
 - [ ] Phase 5 gate
 - [ ] Phase 6 gate — Release 1
 - [ ] D2 decided
