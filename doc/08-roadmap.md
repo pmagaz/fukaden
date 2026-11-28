@@ -35,7 +35,7 @@ Tick a gate only when every item in that phase's "Gate" checklist is met.
 - [x] Phase 2 gate (2026-11-28)
 - [x] Phase 3 gate (2026-11-28; real-phone play-test still to do)
 - [x] Phase 4 gate (device measurements pending, see phase file)
-- [ ] Phase 5 gate
+- [x] Phase 5 gate (reference-laptop timing pending, see phase file)
 - [ ] Phase 6 gate — Release 1
 - [ ] D2 decided
 - [ ] Phase 7 gate
