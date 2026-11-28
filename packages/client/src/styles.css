@@ -515,3 +515,55 @@ body,
   justify-content: center;
   gap: 0.75rem;
 }
+
+/* Landscape phones: everything on the class screen fits without scrolling. */
+@media (max-height: 520px) {
+  .classes {
+    gap: 0.4rem;
+    padding: 0.5rem;
+  }
+
+  .classes__title {
+    font-size: 1.25rem;
+  }
+
+  .classes__panels {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .class-panel {
+    gap: 0.25rem;
+    padding: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .class-panel__name {
+    font-size: 1.1rem;
+  }
+
+  .class-panel__text {
+    display: none;
+  }
+
+  .classes .menu__difficulty {
+    align-items: center;
+    margin: 0;
+  }
+
+  .classes .menu__difficulty legend {
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+  }
+
+  .classes .menu__level span {
+    min-width: 5rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .classes .menu__button {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+  }
+}

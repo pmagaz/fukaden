@@ -58,7 +58,7 @@ export const EASY: GreedyOptions = {
 const ent = (s: GameState, uid: number) => s.entities[uid] as Entity;
 
 /**
- * Minion position only matters for adjacency effects, which no card has yet; evaluate only the
+ * Minion position only matters for enemy adjacency effects (Volley, Slash); evaluate only the
  * rightmost slot to keep the branching factor small.
  */
 function candidates(s: GameState, legal: readonly Action[]): Action[] {
