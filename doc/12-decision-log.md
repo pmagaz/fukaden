@@ -1,0 +1,15 @@
+# 12 — Decision log
+
+Every decision about scope, rules, stack or architecture gets a row. Newest first. Status: `Decided`, `Pending`, `Superseded`.
+
+| ID | Date | Decision | Status | Reason | Details |
+| --- | --- | --- | --- | --- | --- |
+| D2 | — | Iteration-2 server stack: Node + Colyseus / custom Rust / SpacetimeDB | **Pending** | Needs owner input; deadline before phase 7 | `07-backend-decision.md` |
+| D1 | 2026-11-28 | Rules engine language: **TypeScript** | Decided | Rules are light and run instantly in TypeScript; Easy/Normal bots don't need more speed; one toolchain, simpler debugging and agent work. Trade-off accepted: a Hard MCTS bot will be weaker or slower, and a custom Rust server is ruled out unless the rules are rewritten | `07-backend-decision.md` |
+| DEC-07 | 2026-11-28 | Single-player stays in the browser; moves to the server only when games give rewards | Decided | No server cost, offline play; cheating only matters when something is at stake | `03-architecture.md` |
+| DEC-06 | 2026-11-28 | Iteration 1 ships with no server (static hosting) | Decided | Everything runs in the browser; faster start | `00-vision-and-scope.md` |
+| DEC-05 | 2026-11-28 | One rules engine shared by browser, AI and server; never two implementations | Decided | Avoids double work and desyncs | `03-architecture.md`, `07-backend-decision.md` §1 |
+| DEC-04 | 2026-11-28 | Engine is pure and deterministic: actions in, events out, seeded randomness | Decided | Testing, replays, PvP without rewrite | `03-architecture.md` |
+| DEC-03 | 2026-11-28 | Cards are data with a small effect language; scripts only for exceptions | Decided | New cards without new code | `04-cards.md` |
+| DEC-02 | 2026-11-28 | Board: PixiJS v8; animation: GSAP 3; screens: React 19; build: Vite; tests: Vitest + Playwright | Decided | Hearthstone-style effects, art-ready, good DOM screens | `02-tech-stack.md` |
+| DEC-01 | 2026-11-28 | TypeScript monorepo with pnpm workspaces | Decided | One language for client, AI and tooling | `02-tech-stack.md` |

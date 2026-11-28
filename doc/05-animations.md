@@ -1,0 +1,73 @@
+# 05 — Animations
+
+Every engine event maps to one GSAP timeline. An **animation queue** plays them in order. The rules never wait for animations; animations only show what already happened.
+
+## 1. Animation queue
+
+- Input: the ordered event list returned by the engine (already filtered for the local player).
+- For each event, build a GSAP timeline with the builder registered for that event type and wait for it to finish.
+- Lock player input while the queue is playing. Unlock when it is empty.
+- Consecutive events that belong together play **in parallel** (e.g. area damage on 5 minions = 5 damage splashes at once; deaths from one death check = one group).
+- Global speed setting: 0.5×, 1×, 1.5×, 2× (applied as GSAP time scale). "Skip" jumps to the end of the queue and renders the final view.
+- Reduced motion (OS setting or in-game toggle): no shakes, no particles, shorter fades.
+- After the queue finishes, re-render the board from the latest player view to correct any drift.
+- Every event type must have a builder. A missing builder is a test failure.
+
+## 2. Event → animation map
+
+Durations are **starting values** at 1× speed; tune by feel.
+
+| Event | Animation | Start duration |
+| --- | --- | --- |
+| `GameStarted` | Board fades in; heroes slide into place | 600 ms |
+| Mulligan screen | Starting cards fan out large in the centre; selected cards marked; replaced cards fly to the deck and new ones fly back | 800 ms |
+| `TurnStarted` | "Your turn" / "Opponent's turn" banner scales in and out; End Turn button changes state | 900 ms |
+| `ManaChanged` | Crystals fill (or empty) one by one with a small stagger | 300 ms |
+| `CardDrawn` (own) | Card back leaves the deck pile, travels to the hand, flips face up mid-way; hand re-fans | 450 ms |
+| `CardDrawn` (opponent) | Card back travels from their deck to their hand | 350 ms |
+| `CardBurned` | Card shown large near the deck, then burns away (dissolve + particles) | 900 ms |
+| `FatigueDamage` | Empty deck shakes; fatigue number appears; hero takes damage | 700 ms |
+| `CardPlayed` (opponent) | Card flies from their hand to the centre and is shown face up briefly | 600 ms |
+| `MinionSummoned` | Card shrinks into a minion token, drops onto its slot with overshoot, small board shake, dust particles; neighbours slide apart before it lands | 450 ms |
+| `SpellCast` | Card grows in the centre, then dissolves; a projectile flies along a curved path to the target | 600 ms |
+| `BattlecryTriggered` / `DeathrattleTriggered` | Source pulses; icon flash | 250 ms |
+| `HeroPowerUsed` | Hero power button flips; projectile to target | 400 ms |
+| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), impact flash, both shake, attacker returns | 550 ms |
+| `DamageDealt` | Damage splash with the number pops and fades; health text flashes red | 500 ms |
+| `Healed` | Green splash with the number; health text flashes green | 450 ms |
+| `DivineShieldLost` | Glow ring expands and fades | 300 ms |
+| `StatsChanged` | Stat numbers pop; buffed values turn green | 300 ms |
+| `KeywordChanged` | Keyword indicator appears or fades | 250 ms |
+| `Frozen` / `Thawed` | Blue tint + frost overlay in / out | 300 ms |
+| `Silenced` | Card text greys out; indicators fade | 400 ms |
+| `MinionDied` | Desaturate, crack/dissolve, shrink; neighbours close the gap | 500 ms |
+| `TurnEnded` | End Turn button press feedback | 150 ms |
+| `GameOver` | Losing hero cracks and explodes; victory/defeat screen | 1500 ms |
+
+## 3. Interaction animations (not engine events)
+
+| Interaction | Behaviour |
+| --- | --- |
+| Hand layout | Cards on an arc; overlap grows as the hand fills |
+| Hover a hand card | Card scales up and rises fully into view; neighbours spread apart |
+| Playable cards | Glow outline (from `getLegalActions`) |
+| Drag a card | Card follows the pointer and tilts with drag speed; board shows an insertion gap for minions |
+| Invalid drop | Card springs back to the hand (elastic ease) |
+| Targeting | Curved arrow from source to pointer, redrawn each frame; valid targets highlight; invalid targets dim |
+| Attack drag | Same arrow from attacker; Taunt minions pulse if they must be attacked |
+| Opponent hover | Opponent's hand cards wiggle slightly while the computer "thinks" |
+
+## 4. Look and feel rules
+
+- Use one easing family consistently (e.g. power curves for travel, back/elastic only for landings and springs).
+- Anticipation before big moves (attack wind-up, card lift).
+- Screen shake only for big hits (≥ 5 damage) and deaths of big minions; keep it short.
+- Particles capped per effect; pool them.
+- Text must stay sharp: set Pixi resolution to the device pixel ratio with auto density; use bitmap text for numbers.
+- The computer waits ~0.5–1 s between its actions so the player can follow.
+
+## 5. Test approach
+
+- Unit test: every event type has a registered timeline builder.
+- Snapshot test: a fixed event list produces timelines with the expected total durations.
+- End-to-end: a scripted game runs to the end at 2× speed with no errors and no stuck input lock.

@@ -1,0 +1,121 @@
+# 04 — Cards
+
+Cards are data. A **card definition** is what is printed; a **card instance** is the live copy in a game. New cards should need new data, not new engine code, whenever the effect language can express them.
+
+## 1. Card definition (stored in `packages/cards/cards.json`)
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string, snake_case | yes | Stable forever; used in decks, logs, saves |
+| `name` | string | yes | Original name, never a Hearthstone name |
+| `type` | `minion` or `spell` | yes | Weapons/heroes are out of scope |
+| `cost` | integer 0–10 | yes | |
+| `attack` | integer ≥ 0 | minions | |
+| `health` | integer ≥ 1 | minions | |
+| `keywords` | list of keyword ids | yes (may be empty) | `taunt`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount) |
+| `text` | string | yes | Exactly what the card shows |
+| `effects` | list of effects | yes (may be empty) | See section 3 |
+| `collectible` | boolean | yes | `false` for The Coin and summoned tokens |
+| `targeting` | `none`, `required`, `optional_if_any` | yes | `required` for targeted spells/hero power; `optional_if_any` for targeted Battlecries |
+| `validTargets` | target filter | when targeting ≠ none | e.g. `any_character`, `any_minion`, `enemy_minion`, `friendly_minion` |
+
+Validate the whole file at load time with a schema (e.g. Zod); invalid data must fail the build.
+
+## 2. Card instance (inside game state)
+
+| Field | Notes |
+| --- | --- |
+| `uid` | Unique per game |
+| `cardId` | Points to the definition |
+| `owner` | 0 or 1 |
+| `zone` | `deck`, `hand`, `board`, `graveyard` |
+| `attack`, `health`, `maxHealth` | Current values after buffs and damage |
+| `keywords` | Current set (after buffs and Silence) |
+| `enchantments` | List of applied changes (e.g. +2/+2 from Empower), so Silence can remove them |
+| `attacksThisTurn` | |
+| `summoningSick` | |
+| `frozen`, `frozenAtTurnStart` | |
+| `silenced` | |
+| `playOrder` | Set when entering the board |
+
+## 3. Effect language
+
+An effect = **trigger** + **action** + **target selector** (+ optional amount / card id).
+
+| Part | Allowed values (iteration 1) |
+| --- | --- |
+| Trigger | `battlecry`, `deathrattle`, `on_cast` (spells), `start_of_turn`, `end_of_turn` |
+| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_mana_this_turn(n)`, `freeze`, `silence` |
+| Target selector | `chosen`, `self`, `friendly_hero`, `enemy_hero`, `all_enemy_minions`, `all_friendly_minions`, `all_minions`, `all_enemies`, `random_enemy_minion`, `random_enemy_character`, `adjacent_minions` |
+
+Rules:
+- Effects on one card resolve in the order listed.
+- `chosen` uses the target picked when the card was played.
+- Spell `damage` adds Spell Damage (rules §10).
+- Anything the language cannot express gets a **named script** in the engine, registered by card id, with its own tests. Keep scripts rare.
+
+## 4. Initial card set (25 + The Coin)
+
+| # | id | Name | Cost | Type | Atk/HP | Keywords | Text | Wave | Tests mechanic |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | recruit | Recruit | 1 | Minion | 1/2 | — | — | MVP | Vanilla stats |
+| 2 | scout | Scout | 1 | Minion | 2/1 | — | — | MVP | Trades |
+| 3 | shieldling | Shieldling | 1 | Minion | 1/1 | Divine Shield | Divine Shield | MVP | Shield pop |
+| 4 | wall_guard | Wall Guard | 1 | Minion | 0/4 | Taunt | Taunt | MVP | Taunt, 0-attack minion |
+| 5 | raider | Raider | 2 | Minion | 3/2 | — | — | MVP | Vanilla stats |
+| 6 | sentry | Sentry | 2 | Minion | 2/3 | Taunt | Taunt | MVP | Taunt |
+| 7 | spark_caller | Spark Caller | 2 | Minion | 2/2 | — | Battlecry: Deal 1 damage. | MVP | Targeted Battlecry (`optional_if_any`, any character) |
+| 8 | quickblade | Quickblade | 2 | Minion | 2/1 | Rush | Rush | MVP | Rush rules |
+| 9 | martyr | Martyr | 3 | Minion | 2/2 | — | Deathrattle: Summon a 1/1 Recruit. | MVP | Deathrattle summon, board position |
+| 10 | field_medic | Field Medic | 3 | Minion | 3/2 | — | Battlecry: Restore 3 Health. | MVP | Healing cap |
+| 11 | charger | Charger | 3 | Minion | 3/1 | Charge | Charge | MVP | Charge to hero |
+| 12 | scholar | Scholar | 3 | Minion | 2/3 | — | Battlecry: Draw a card. | MVP | Draw, burn, fatigue |
+| 13 | bulwark | Bulwark | 4 | Minion | 3/5 | Taunt | Taunt | MVP | Big Taunt |
+| 14 | twin_striker | Twin Striker | 4 | Minion | 2/4 | Windfury | Windfury | Wave 2 | Two attacks |
+| 15 | shade | Shade | 4 | Minion | 4/3 | Stealth | Stealth | Wave 2 | Stealth targeting |
+| 16 | champion | Champion | 5 | Minion | 4/4 | Taunt, Divine Shield | Taunt. Divine Shield | MVP | Keyword stacking |
+| 17 | bomber | Bomber | 5 | Minion | 4/4 | — | Deathrattle: Deal 2 damage to all enemy minions. | MVP | Death chains |
+| 18 | brute | Brute | 6 | Minion | 6/7 | — | — | MVP | Late game |
+| 19 | colossus | Colossus | 8 | Minion | 8/8 | Taunt | Taunt | MVP | Top of curve |
+| 20 | spark | Spark | 1 | Spell | — | — | Deal 2 damage to a minion. | MVP | Required target, minions only |
+| 21 | bolt | Bolt | 2 | Spell | — | — | Deal 3 damage. | MVP | Required target, any character |
+| 22 | empower | Empower | 1 | Spell | — | — | Give a minion +2/+2. | MVP | Buffs, Silence later |
+| 23 | insight | Insight | 3 | Spell | — | — | Draw 2 cards. | MVP | Multi-draw, burn |
+| 24 | barrage | Barrage | 4 | Spell | — | — | Deal 2 damage to all enemy minions. | MVP | Area damage, multi-death |
+| 25 | purge | Purge | 5 | Spell | — | — | Destroy a minion. | MVP | Destroy ignores Divine Shield |
+| — | the_coin | The Coin | 0 | Spell | — | — | Gain 1 Mana Crystal this turn only. | MVP | Given to second player; `collectible: false` |
+
+Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
+
+| id | Name | Cost | Type | Atk/HP | Text | Tests |
+| --- | --- | --- | --- | --- | --- | --- |
+| frost_shard | Frost Shard | 2 | Spell | — | Deal 1 damage to a character and Freeze it. | Freeze timing |
+| hush | Hush | 0 | Spell | — | Silence a minion. | Silence rules |
+| leech | Leech | 3 | Minion | 2/4 | Lifesteal | Lifesteal |
+| viper | Viper | 2 | Minion | 1/2 | Poisonous | Poisonous vs Divine Shield |
+| adept | Adept | 3 | Minion | 2/3 | Spell Damage +1 | Spell Damage stacking |
+
+## 5. Starter deck (`packages/cards/decks/starter.json`)
+
+2 copies each of cards 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 20, 21, 24 (30 cards).
+
+Mana curve: 8 cards at cost 1, 10 at cost 2, 6 at cost 3, 4 at cost 4, 2 at cost 5.
+
+Both the player and the computer use this deck in iteration 1. Mirror matches make balance problems easy to spot.
+
+## 6. Card view (abstract, text only)
+
+The card face shows, and nothing else:
+- Cost (top-left, in a circle)
+- Name (centre band)
+- Type line (`Minion` / `Spell`)
+- Rules text (centre, wraps, keywords in bold)
+- Attack (bottom-left) and health (bottom-right) for minions
+
+On the board, a minion shows attack, health, and keyword indicators (Taunt = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint, Windfury = small icon). Damaged health shows in red, buffed stats in green.
+
+## 7. Balance process
+
+- Run at least 10,000 bot-vs-bot games after each card change (`tools/simulate`).
+- Report: win rate by first/second player, average game length, how often each card is played and its win rate when played.
+- First-player win rate should stay close to 50%; adjust The Coin or card costs if not.
