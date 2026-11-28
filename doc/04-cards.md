@@ -111,8 +111,9 @@ The card face shows, and nothing else:
 - Type line (`Minion` / `Spell`)
 - Rules text (centre, wraps, keywords in bold)
 - Attack (bottom-left) and health (bottom-right) for minions
+- Icon badges on the top edge for keywords, Battlecry, Deathrattle and turn triggers (owner request)
 
-On the board, a minion shows attack, health, and keyword indicators (Taunt = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint, Windfury = small icon). Damaged health shows in red, buffed stats in green.
+On the board, a minion shows attack, health, and keyword indicators (Taunt = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Deathrattle, turn trigger, Frozen and Silenced. Damaged health shows in red, buffed stats in green.
 
 ## 7. Balance process
 

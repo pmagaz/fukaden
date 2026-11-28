@@ -1,6 +1,8 @@
 import type { CardDefinition, Entity, Keyword } from '@card-game/engine';
 import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi.js';
 import { CARD_H, CARD_W, HERO_POWER_R, HERO_R, MINION_H, MINION_W } from './board-layout.ts';
+import { cardIcons, minionIcons } from './effect-icons.ts';
+import { IconRow } from './icon-badge.ts';
 import { makeNumber, makeRulesText, makeText } from './text.ts';
 import { COLORS } from './theme.ts';
 
@@ -90,6 +92,11 @@ export class CardView extends Container {
     rules.position.set(0, 34);
     this.addChild(name, type, rules);
 
+    const icons = new IconRow(CARD_W - 44);
+    icons.set(cardIcons(card), card.spellDamage);
+    icons.position.set(18, -CARD_H / 2 + 2);
+    this.addChild(icons);
+
     const cost = badge(COLORS.cost, 20);
     cost.position.set(-CARD_W / 2 + 14, -CARD_H / 2 + 14);
     const costText = makeNumber(card.cost, 26);
@@ -114,13 +121,6 @@ export class CardView extends Container {
 // Minion on the board
 // ---------------------------------------------------------------------------
 
-const KEYWORD_ICON: Partial<Record<Keyword, string>> = {
-  windfury: '»',
-  lifesteal: '♥',
-  poisonous: '☠',
-  spell_damage: '✦',
-};
-
 export class MinionView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
@@ -131,7 +131,7 @@ export class MinionView extends Container {
   readonly #name: Text;
   readonly #attack: BitmapText;
   readonly #health: BitmapText;
-  readonly #icons: Text;
+  readonly #icons = new IconRow(MINION_W / 1.3);
   readonly #card: CardDefinition;
 
   constructor(entity: Entity, card: CardDefinition) {
@@ -150,8 +150,8 @@ export class MinionView extends Container {
       align: 'center',
     });
     this.#name.position.set(0, -18);
-    this.#icons = makeText('', { fontSize: 18, fill: COLORS.muted });
-    this.#icons.position.set(0, 18);
+    this.#icons.position.set(0, -MINION_H / 2);
+    this.#icons.scale.set(1.3);
     const atk = badge(COLORS.attack, 20);
     atk.position.set(-MINION_W / 2 + 12, MINION_H / 2 - 14);
     const hp = badge(COLORS.health, 20);
@@ -167,11 +167,11 @@ export class MinionView extends Container {
       this.#frost,
       this.#shield,
       this.#name,
-      this.#icons,
       atk,
       hp,
       this.#attack,
       this.#health,
+      this.#icons,
     );
     this.hitArea = new Rectangle(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H);
     this.update(entity);
@@ -205,14 +205,7 @@ export class MinionView extends Container {
         .fill({ color: COLORS.frozen, alpha: 0.35 });
     }
     this.#body.alpha = has('stealth') ? 0.45 : 1;
-    this.#icons.text =
-      e.keywords
-        .map((k) =>
-          k === 'spell_damage' ? `${KEYWORD_ICON[k]}+${e.spellDamage}` : KEYWORD_ICON[k],
-        )
-        .join(' ') +
-      (e.frozen ? ' ❄' : '') +
-      (e.silenced ? ' ∅' : '');
+    this.#icons.set(minionIcons(e, this.#card), e.spellDamage);
   }
 
   setGlow(glow: Glow): void {
