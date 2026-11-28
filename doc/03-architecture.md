@@ -67,7 +67,7 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 
 | Function | Input | Output | Notes |
 | --- | --- | --- | --- |
-| `createGame` | seed, two deck lists (card ids), card definitions, optional first player | `{ ok: true, state }` or `{ ok: false, errors }` | Runs setup up to the mulligan (rules §3). The card definitions used are stored in the state, so a state is self-contained |
+| `createGame` | seed, two deck lists (card ids), card definitions, optional first player, optional classes + class and hero power definitions (none = classless) | `{ ok: true, state }` or `{ ok: false, errors }` | Runs setup up to the mulligan (rules §3). The card definitions used are stored in the state, so a state is self-contained |
 | `getLegalActions` | state, player | list of actions | Every action in this list must succeed in `applyAction` |
 | `applyAction` | state, action | `{ ok: true, state, events }` or `{ ok: false, error }` | Never throws for bad input; never mutates the input state |
 | `getPlayerView` | state, player | player view | Hides opponent hand and both deck orders (rules §13) |
@@ -76,21 +76,22 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 | `serialize` / `deserialize` | state / string | string / `{ ok, state }` or `{ ok: false, error }` | For saves, logs and the network |
 | `hashState` | state | string | Stable hash for replays and desync checks (card definitions excluded) |
 | `checkInvariants` | state | list of problems | Used by tests and the simulator |
+| `checkTransition` | state before, action, events | list of problems | Rules about one action (no attack while reloading, hero Vanish limit) |
 
 ### 4.2 Actions
 
 | Action | Fields |
 | --- | --- |
 | `Mulligan` | player, uids of cards to replace |
-| `PlayCard` | player, card uid, board position (minions), target uid (if needed) |
+| `PlayCard` | player, card uid, board position (minions), target uid and second target uid (if needed) |
 | `Attack` | player, attacker uid, defender uid |
-| `HeroPower` | player, target uid |
+| `HeroPower` | player, target uid (if the power needs one) |
 | `EndTurn` | player |
 | `Concede` | player |
 
 ### 4.3 Errors (returned, never thrown)
 
-`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_GUARD`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`.
+`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_GUARD`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`, `TRAP_LIMIT`.
 
 ### 4.4 Events
 
@@ -98,20 +99,20 @@ Every event has: sequence number, type, and the fields below. The client animate
 
 | Event | Fields | Hidden from opponent |
 | --- | --- | --- |
-| `GameStarted` | first player, seed id | — |
+| `GameStarted` | first player, seed id, both classes | — |
 | `MulliganDone` | player, count replaced | which cards |
 | `TurnStarted` | player, turn number | — |
 | `ManaChanged` | player, current, max | — |
 | `CardDrawn` | player, uid, card id | card id |
 | `CardBurned` | player, uid, card id | — |
-| `CardGenerated` | player, uid, card id | — (used for The Coin) |
+| `CardGenerated` | player, uid, card id | card id, for a Trap added by Trap Master (`hidden`) |
 | `FatigueDamage` | player, amount | — |
-| `CardPlayed` | player, uid, card id, position, target | — |
+| `CardPlayed` | player, uid, card id, position, target, second target, face-down | card id, for Traps |
 | `MinionSummoned` | player, uid, card id, position, source (played / effect) | — |
 | `SpellCast` | player, uid, card id, target | — |
 | `BattlecryTriggered` | uid, target | — |
 | `DeathrattleTriggered` | uid | — |
-| `HeroPowerUsed` | player, target | — |
+| `HeroPowerUsed` | player, hero power id, target (or none) | — |
 | `AttackDeclared` | attacker uid, defender uid | — |
 | `DamageDealt` | source uid, target uid, amount, target health after | — |
 | `DivineShieldLost` | uid | — |
@@ -121,6 +122,15 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `Frozen` / `Thawed` | uid | — |
 | `Silenced` | uid | — |
 | `MinionDied` | uid, last position | — |
+| `TrapAttached` | player, trap uid, host uid, card id | card id |
+| `TrapTriggered` | player, trap uid, card id, host uid, attacker uid | — |
+| `TrapDestroyed` | player, trap uid, host uid, card id | card id |
+| `AttackRedirected` | attacker uid, old defender uid, new defender uid | — |
+| `AttackCancelled` | attacker uid, reason (`attacker_died`, `returned`, `destroyed`) | — |
+| `MinionReturnedToHand` | uid, owner | — |
+| `FightStarted` | uid A, uid B, source (duel / challenge) | — |
+| `VictoryTriggered` | uid | — |
+| `ReloadChanged` | uid, reloading | — |
 | `TurnEnded` | player | — |
 | `GameOver` | result, winner | — |
 

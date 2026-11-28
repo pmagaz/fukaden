@@ -8,16 +8,22 @@ Cards are data. A **card definition** is what is printed; a **card instance** is
 | --- | --- | --- | --- |
 | `id` | string, snake_case | yes | Stable forever; used in decks, logs, saves |
 | `name` | string | yes | Original name, never a Hearthstone name |
-| `type` | `minion` or `spell` | yes | Weapons/heroes are out of scope |
+| `class` | `neutral`, `ninja`, `ronin`, `archer` | no (default `neutral`) | A class card is only legal in decks of its class |
+| `type` | `minion`, `spell` or `trap` | yes | Weapons/heroes are out of scope |
 | `cost` | integer 0–10 | yes | |
 | `attack` | integer ≥ 0 | minions | |
 | `health` | integer ≥ 1 | minions | |
-| `keywords` | list of keyword ids | yes (may be empty) | `guard`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount) |
+| `keywords` | list of keyword ids | yes (may be empty) | `guard`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount), `duel`, `ranged`, `volley` |
 | `text` | string | yes | Exactly what the card shows |
 | `effects` | list of effects | yes (may be empty) | See section 3 |
 | `collectible` | boolean | yes | `false` for The Coin and summoned tokens |
-| `targeting` | `none`, `required`, `optional_if_any` | yes | `required` for targeted spells/hero power; `optional_if_any` for targeted Battlecries |
-| `validTargets` | target filter | when targeting ≠ none | e.g. `any_character`, `any_minion`, `enemy_minion`, `friendly_minion` |
+| `targeting` | `none`, `required`, `optional_if_any`, `optional` | yes | `required` for targeted spells and Traps; `optional_if_any` for targeted Battlecries; `optional` for Duel |
+| `validTargets` | target filter | when targeting ≠ none | e.g. `any_character`, `any_minion`, `enemy_minion`, `friendly_minion`, `enemy_character`, `friendly_character` |
+| `secondTargets` | target filter | no | Spells with two targets (Challenge) |
+| `trapTrigger` | `any_attack` or `minion_attack` | Traps | Which attacks trigger it |
+| `fx` | hit-effect style | class cards | `13-classes.md` §11.6; neutral default is `blunt` (minions) or `magic` (spells) |
+
+Hero powers (`hero-powers.json`), classes (`classes.json`) and class decks (`decks/<class>.json`, with a `class` field) are data too.
 
 Validate the whole file at load time with a schema (e.g. Zod); invalid data must fail the build.
 
@@ -28,7 +34,7 @@ Validate the whole file at load time with a schema (e.g. Zod); invalid data must
 | `uid` | Unique per game |
 | `cardId` | Points to the definition |
 | `owner` | 0 or 1 |
-| `zone` | `deck`, `hand`, `board`, `graveyard` |
+| `zone` | `deck`, `hand`, `board`, `trap`, `graveyard` |
 | `attack`, `health`, `maxHealth` | Current values after buffs and damage |
 | `keywords` | Current set (after buffs and Silence) |
 | `enchantments` | List of applied changes (e.g. +2/+2 from Empower), so Silence can remove them |
@@ -36,23 +42,26 @@ Validate the whole file at load time with a schema (e.g. Zod); invalid data must
 | `summoningSick` | |
 | `frozen`, `frozenAtTurnStart` | |
 | `silenced` | |
+| `tempKeywords` | Keywords that expire at the start of a player's turn |
+| `trapUid`, `faceDown` | Attached Trap; whether a Trap is still hidden |
+| `reloading`, `reloadingAtTurnStart`, `noDamageWhileAttacking` | Ranged and Reversal state |
 | `playOrder` | Set when entering the board |
 
 ## 3. Effect language
 
 An effect = **trigger** + **action** + **target selector** (+ optional amount / card id).
 
-| Part | Allowed values (iteration 1) |
+| Part | Allowed values |
 | --- | --- |
-| Trigger | `battlecry`, `deathrattle`, `on_cast` (spells), `start_of_turn`, `end_of_turn` |
-| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_mana_this_turn(n)`, `freeze`, `silence` |
-| Target selector | `chosen`, `self`, `friendly_hero`, `enemy_hero`, `all_enemy_minions`, `all_friendly_minions`, `all_minions`, `all_enemies`, `random_enemy_minion`, `random_enemy_character`, `adjacent_minions` |
+| Trigger | `battlecry`, `deathrattle`, `on_cast` (spells), `start_of_turn`, `end_of_turn`, `on_enemy_attack` (Traps), `victory`, `hero_power` |
+| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_mana_this_turn(n)`, `freeze`, `silence`, `fight`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(hits, damage)`, `redirect_attack`, `ready`, `add_card(cardId)`, `add_random_card(type, class)` |
+| Target selector | `chosen`, `self`, `friendly_hero`, `enemy_hero`, `all_enemy_minions`, `all_friendly_minions`, `all_minions`, `all_enemies`, `random_enemy_minion`, `random_enemy_character`, `adjacent_minions`, `adjacent_to_chosen`, `other_friendly_minions`, `random_friendly_minion`, `friendly_ranged_minions`, `two_random_enemy_characters`, `attacker` (Traps) |
 
 Rules:
 - Effects on one card resolve in the order listed.
 - `chosen` uses the target picked when the card was played.
 - Spell `damage` adds Spell Damage (rules §10).
-- Anything the language cannot express gets a **named script** in the engine, registered by card id, with its own tests. Keep scripts rare.
+- Anything the language cannot express gets a **named script** in the engine, registered by card id, with its own tests. Keep scripts rare (today: Piercing Shot, Reversal).
 
 ## 4. Initial card set (25 + The Coin)
 
@@ -108,7 +117,7 @@ Both the player and the computer use this deck in iteration 1. Mirror matches ma
 The card face shows, and nothing else:
 - Cost (top-left, in a circle)
 - Name (centre band)
-- Type line (`Minion` / `Spell`)
+- Type line (`Minion` / `Spell`, with the class: `Ninja Trap`)
 - Rules text (centre, wraps, keywords in bold)
 - Attack (bottom-left) and health (bottom-right) for minions
 - Icon badges on the top edge for keywords, Battlecry, Deathrattle and turn triggers (owner request)

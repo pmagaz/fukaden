@@ -1,6 +1,6 @@
 # 13 — Classes
 
-**Status:** Spec v1 (2026-11-28) — requested by the owner. Names marked *(proposed)* may still change; see §13. Build guide: `phases/phase-06b-classes.md`.
+**Status:** Implemented in phase 6b, pending owner approval · Spec v1 (2026-11-28) — requested by the owner. Names marked *(proposed)* may still change; see §13. Build guide: `phases/phase-06b-classes.md`.
 
 Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero power, class mechanics and class cards. Neutral (generic) cards from `04-cards.md` stay available to every class.
 
@@ -335,6 +335,8 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 - Tuning knobs: card stats and costs, Vanish hero limit, max Traps per player, Reload length, Long Shot damage.
 
 ## 13. Open questions for the owner
+
+Built with the proposed answers (names, 30 health, every other turn, 3 Traps, random or chosen computer class, visible "Practice without a class") until the owner decides. Rule details: `01-game-rules.md` §14, Q-10 to Q-15.
 
 - [ ] C-1: Names — approve **Guard** (Taunt), **Feint** (Redirection), **Swallow Cut** (Swallow), or rename.
 - [ ] C-2: Timing — build classes before Release 1 (recommended; phase 6b) or as Release 1.1?

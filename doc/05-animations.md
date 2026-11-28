@@ -32,9 +32,9 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `MinionSummoned` | Card shrinks into a minion token, drops onto its slot with overshoot, small board shake, dust particles; neighbours slide apart before it lands | 450 ms |
 | `SpellCast` | Card grows in the centre, then dissolves; a projectile flies along a curved path to the target | 600 ms |
 | `BattlecryTriggered` / `DeathrattleTriggered` | Source pulses; icon flash | 250 ms |
-| `HeroPowerUsed` | Hero power button flips; projectile to target | 400 ms |
-| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), impact flash, both shake, attacker returns | 550 ms |
-| `DamageDealt` | Damage splash with the number pops and fades; health text flashes red | 500 ms |
+| `HeroPowerUsed` | Hero power button flips; the hit uses the power's `fx` style | 400 ms |
+| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), waits at the target until the hit (`DamageDealt`) lands, then returns in the background. Ranged minions stay in place and loose an arrow | 550 ms |
+| `DamageDealt` | Hit effect of the source's `fx` style, then on impact: damage splash with the number pops and fades; health text flashes red | 500 ms |
 | `Healed` | Green splash with the number; health text flashes green | 450 ms |
 | `DivineShieldLost` | Glow ring expands and fades | 300 ms |
 | `StatsChanged` | Stat numbers pop; buffed values turn green | 300 ms |
@@ -42,6 +42,15 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `Frozen` / `Thawed` | Blue tint + frost overlay in / out | 300 ms |
 | `Silenced` | Card text greys out; indicators fade | 400 ms |
 | `MinionDied` | Desaturate, crack/dissolve, shrink; neighbours close the gap | 500 ms |
+| `TrapAttached` | Face-down card shrinks into a lock token on the host | 300 ms |
+| `TrapTriggered` | Token flips face up and is shown large beside the board | 1200 ms |
+| `TrapDestroyed` | Token bursts, still face-down | 300 ms |
+| `AttackRedirected` | Smoke after-image; the attacker veers to the new target | 350 ms |
+| `AttackCancelled` | "Cancelled"; the attacker goes home | 400 ms |
+| `MinionReturnedToHand` | Thrown in an arc to its owner's hand | 650 ms |
+| `FightStarted` | Both minions meet in the middle, blades clash, return | 600 ms |
+| `VictoryTriggered` | "Victory!" and a glow on the winner | 600 ms |
+| `ReloadChanged` | Reload icon appears, or "Ready" | 300 ms |
 | `TurnEnded` | End Turn button press feedback | 150 ms |
 | `GameOver` | Losing hero cracks and explodes; victory/defeat screen | 1500 ms |
 

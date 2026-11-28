@@ -40,10 +40,17 @@ Rules:
 | Own Divine Shield | +2 each |
 | Enemy Guard minion | −2 each (added in phase 5) |
 | Enemy Divine Shield | −2 each (added in phase 5) |
+| Stealth minion | +1, +0.1 per point of attack + health |
+| Own hero has Stealth while enemy board attack ≥ own health ÷ 3 | +0.5 per point of threat |
+| Own Trap / enemy Trap | +2 / −1 each |
+| Attacking a character with a hidden Trap | −3 |
+| Reloading minion | −0.25 per point of attack |
 | Cards in own hand | +1 each |
 | Enemy hero dead | +1000 |
 | Own hero dead | −1000 |
 | Enemy board can kill own hero next turn (visible attack ≥ own health) | −200 |
+
+The visible threat includes the enemy class's hero power damage and is 0 while the own hero has Stealth. Hidden Traps are rebuilt as harmless placeholders: the bot knows that a Trap exists, never which one.
 
 Keep weights in one config file so balance runs can tune them.
 
@@ -58,7 +65,7 @@ Keep weights in one config file so balance runs can tune them.
 
 | Message | Direction | Content |
 | --- | --- | --- |
-| `init` | client → worker | level, card data, config |
+| `init` | client → worker | level, card data, hero powers, config |
 | `chooseMulligan` | client → worker | player view |
 | `mulliganChosen` | worker → client | uids to replace |
 | `chooseAction` | client → worker | player view + legal actions |
