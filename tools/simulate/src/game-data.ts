@@ -1,4 +1,4 @@
-import { rawCards, rawStarterDeck } from '@card-game/cards';
+import { rawCards, rawStarterDeck, rawWave2TestDeck } from '@card-game/cards';
 import {
   buildCardDb,
   parseCardDefinitions,
@@ -11,10 +11,15 @@ export interface GameData {
   starter: string[];
 }
 
-export function loadGameData(): GameData {
+export const DECKS: Record<string, unknown> = {
+  starter: rawStarterDeck,
+  wave2: rawWave2TestDeck,
+};
+
+export function loadGameData(deckName = 'starter'): GameData {
   const cards = parseCardDefinitions(rawCards);
   if (!cards.ok) throw new Error(`invalid card data:\n${cards.errors.join('\n')}`);
-  const deck = parseDeck(rawStarterDeck, buildCardDb(cards.value));
-  if (!deck.ok) throw new Error(`invalid starter deck:\n${deck.errors.join('\n')}`);
+  const deck = parseDeck(DECKS[deckName], buildCardDb(cards.value));
+  if (!deck.ok) throw new Error(`invalid deck "${deckName}":\n${deck.errors.join('\n')}`);
   return { cards: cards.value, starter: deck.value.cards };
 }

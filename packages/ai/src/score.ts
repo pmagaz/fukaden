@@ -27,6 +27,18 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
   score += w.ownHeroHealth * ent(s, own.heroUid).health;
   score += w.enemyHeroHealth * ent(s, foe.heroUid).health;
 
+  /** Value of wave-2 keywords and Freeze on one minion, from its owner's point of view. */
+  const extras = (m: Entity): number => {
+    let v = 0;
+    if (m.keywords.includes('windfury')) v += w.windfuryPerAttack * m.attack;
+    if (m.keywords.includes('stealth')) v += w.stealth;
+    if (m.keywords.includes('lifesteal')) v += w.lifesteal;
+    if (m.keywords.includes('poisonous')) v += w.poisonous;
+    v += w.spellDamage * m.spellDamage;
+    if (m.frozen) v -= w.frozenPerAttack * m.attack;
+    return v;
+  };
+
   let ownTaunts = 0;
   for (const uid of own.board) {
     const m = ent(s, uid);
@@ -36,12 +48,14 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
       ownTaunts += 1;
     }
     if (m.keywords.includes('divine_shield')) score += w.ownDivineShield;
+    score += extras(m);
   }
   for (const uid of foe.board) {
     const m = ent(s, uid);
     score += w.enemyMinionStats * (m.attack + m.health);
     if (m.keywords.includes('taunt')) score += w.enemyTaunt;
     if (m.keywords.includes('divine_shield')) score += w.enemyDivineShield;
+    score -= extras(m);
   }
   score += w.handCard * own.hand.length;
 

@@ -6,6 +6,7 @@ const { values } = parseArgs({
     games: { type: 'string', default: '1000' },
     seed: { type: 'string', default: '1' },
     bots: { type: 'string', default: 'random,random' },
+    deck: { type: 'string', default: 'starter' },
     /** Fail unless the first bot wins at least this share of games in every seat order. */
     'expect-win': { type: 'string' },
   },
@@ -37,6 +38,7 @@ for (const [x, y] of orders) {
   const report = simulate({
     games,
     startSeed,
+    deck: values.deck,
     bots: [BOTS[x] as BotFactory, BOTS[y] as BotFactory],
   });
   console.log(`\n== seat 0: ${x}   seat 1: ${y} ==`);

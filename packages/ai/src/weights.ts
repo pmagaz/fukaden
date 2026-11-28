@@ -13,6 +13,16 @@ export interface Weights {
   ownDivineShield: number;
   enemyTaunt: number;
   enemyDivineShield: number;
+  /** Wave-2 keywords (phase 6.4), applied with + for own minions and − for enemy minions. */
+  /** Windfury: per point of attack (the second attack is worth the attack again). */
+  windfuryPerAttack: number;
+  stealth: number;
+  lifesteal: number;
+  poisonous: number;
+  /** Per point of Spell Damage. */
+  spellDamage: number;
+  /** Frozen minions: per point of attack that cannot be used next turn. */
+  frozenPerAttack: number;
   /** Per card in the bot's own hand. */
   handCard: number;
   enemyHeroDead: number;
@@ -30,6 +40,12 @@ export const WEIGHTS: Weights = {
   ownDivineShield: 2,
   enemyTaunt: -2,
   enemyDivineShield: -2,
+  windfuryPerAttack: 1,
+  stealth: 1,
+  lifesteal: 2,
+  poisonous: 3,
+  spellDamage: 1,
+  frozenPerAttack: 0.5,
   handCard: 1,
   enemyHeroDead: 1000,
   ownHeroDead: -1000,

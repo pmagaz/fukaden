@@ -16,6 +16,8 @@ export const BOTS: Record<string, BotFactory> = {
 export interface SimulationOptions {
   games: number;
   startSeed: number;
+  /** Deck both seats play (default: the starter deck). */
+  deck?: string;
   bots: [BotFactory, BotFactory];
 }
 
@@ -58,7 +60,7 @@ function timed(bot: Bot, acc: { count: number; total: number; max: number }): Bo
 }
 
 export function simulate(options: SimulationOptions): SimulationReport {
-  const { cards, starter } = loadGameData();
+  const { cards, starter } = loadGameData(options.deck);
   const crashes: GameOutcome[] = [];
   const invariantFailures: GameOutcome[] = [];
   const wins: [number, number] = [0, 0];
