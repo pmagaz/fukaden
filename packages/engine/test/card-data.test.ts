@@ -31,7 +31,7 @@ const errorsOf = (raw: unknown) => {
 describe('card data', () => {
   it('loads cards.json', () => {
     const cards = valid();
-    expect(cards.length).toBe(24);
+    expect(cards.length).toBe(31); // 23 MVP + 7 wave 2 + The Coin
     expect(cards.find((c) => c.id === 'the_coin')?.collectible).toBe(false);
   });
 

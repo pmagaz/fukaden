@@ -389,6 +389,120 @@
     "validTargets": "any_minion"
   },
   {
+    "id": "twin_striker",
+    "name": "Twin Striker",
+    "type": "minion",
+    "cost": 4,
+    "attack": 2,
+    "health": 4,
+    "keywords": ["windfury"],
+    "text": "Windfury",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "shade",
+    "name": "Shade",
+    "type": "minion",
+    "cost": 4,
+    "attack": 4,
+    "health": 3,
+    "keywords": ["stealth"],
+    "text": "Stealth",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "leech",
+    "name": "Leech",
+    "type": "minion",
+    "cost": 3,
+    "attack": 2,
+    "health": 4,
+    "keywords": ["lifesteal"],
+    "text": "Lifesteal",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "viper",
+    "name": "Viper",
+    "type": "minion",
+    "cost": 2,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["poisonous"],
+    "text": "Poisonous",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none"
+  },
+  {
+    "id": "adept",
+    "name": "Adept",
+    "type": "minion",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "keywords": ["spell_damage"],
+    "text": "Spell Damage +1",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "spellDamage": 1
+  },
+  {
+    "id": "frost_shard",
+    "name": "Frost Shard",
+    "type": "spell",
+    "cost": 2,
+    "keywords": [],
+    "text": "Deal 1 damage to a character and Freeze it.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "freeze"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_character"
+  },
+  {
+    "id": "hush",
+    "name": "Hush",
+    "type": "spell",
+    "cost": 0,
+    "keywords": [],
+    "text": "Silence a minion.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "silence"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion"
+  },
+  {
     "id": "the_coin",
     "name": "The Coin",
     "type": "spell",
