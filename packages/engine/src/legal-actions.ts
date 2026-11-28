@@ -1,5 +1,11 @@
-import { attackerProblem, defenderProblem } from './apply-action.ts';
-import { HERO_POWER_COST, MAX_BOARD_SIZE } from './constants.ts';
+import {
+  attackerProblem,
+  defenderProblem,
+  heroPowerOf,
+  heroPowerProblem,
+  heroPowerTargetProblem,
+} from './apply-action.ts';
+import { MAX_BOARD_SIZE, MAX_TRAPS } from './constants.ts';
 import { charactersInPlay, def, ent, validTargets } from './mechanics.ts';
 import { otherPlayer } from './state.ts';
 import type { Action, GameState, PlayerId } from './types.ts';
@@ -36,9 +42,12 @@ export function getLegalActions(state: GameState, player: PlayerId): Action[] {
     const card = def(state, ent(state, uid).cardId ?? '');
     if (card.cost > p.mana) continue;
     let targets: (number | undefined)[] = [undefined];
+    if (card.type === 'trap' && p.traps.length >= MAX_TRAPS) continue;
     if (card.targeting !== 'none' && card.validTargets) {
-      const options = validTargets(state, player, card.validTargets);
-      if (options.length > 0) targets = options;
+      let options = validTargets(state, player, card.validTargets);
+      if (card.type === 'trap') options = options.filter((t) => ent(state, t).trapUid === null);
+      if (card.targeting === 'optional') targets = [undefined, ...options];
+      else if (options.length > 0) targets = options;
       else if (card.targeting === 'required') continue;
     }
     if (card.type === 'minion') {
@@ -51,10 +60,16 @@ export function getLegalActions(state: GameState, player: PlayerId): Action[] {
         }
       }
     } else {
+      const seconds: (number | undefined)[] = card.secondTargets
+        ? validTargets(state, player, card.secondTargets)
+        : [undefined];
       for (const target of targets) {
-        const a: Action = { type: 'PlayCard', player, uid };
-        if (target !== undefined) a.target = target;
-        actions.push(a);
+        for (const target2 of seconds) {
+          const a: Action = { type: 'PlayCard', player, uid };
+          if (target !== undefined) a.target = target;
+          if (target2 !== undefined) a.target2 = target2;
+          actions.push(a);
+        }
       }
     }
   }
@@ -69,9 +84,15 @@ export function getLegalActions(state: GameState, player: PlayerId): Action[] {
     }
   }
 
-  if (!p.heroPowerUsed && p.mana >= HERO_POWER_COST) {
-    for (const target of validTargets(state, player, 'any_character')) {
-      actions.push({ type: 'HeroPower', player, target });
+  if (!heroPowerProblem(state, player)) {
+    const power = heroPowerOf(state, player);
+    if (power.targeting === 'none') actions.push({ type: 'HeroPower', player });
+    else if (power.validTargets) {
+      for (const target of validTargets(state, player, power.validTargets)) {
+        if (!heroPowerTargetProblem(state, player, target)) {
+          actions.push({ type: 'HeroPower', player, target });
+        }
+      }
     }
   }
 

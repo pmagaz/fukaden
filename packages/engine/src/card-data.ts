@@ -1,5 +1,9 @@
-import { DECK_SIZE, MAX_COPIES_PER_CARD } from './constants.ts';
+import { DECK_SIZE, JAB, MAX_COPIES_PER_CARD } from './constants.ts';
 import {
+  CARD_CLASSES,
+  CARD_TYPES,
+  CLASS_IDS,
+  FX_STYLES,
   KEYWORDS,
   TARGET_FILTERS,
   TARGET_SELECTORS,
@@ -7,9 +11,12 @@ import {
   TRIGGERS,
   type CardDb,
   type CardDefinition,
+  type ClassDefinition,
+  type ClassId,
   type DeckDefinition,
   type Effect,
   type EffectAction,
+  type HeroPowerDefinition,
   type Keyword,
 } from './types.ts';
 
@@ -17,7 +24,15 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; errors: string[] }
 
 const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 /** Actions that act on the card's owner and therefore take no target selector. */
-const OWNER_ACTIONS = new Set(['draw', 'summon', 'gain_mana_this_turn']);
+const OWNER_ACTIONS = new Set([
+  'draw',
+  'summon',
+  'gain_mana_this_turn',
+  'multi_hit',
+  'redirect_attack',
+  'add_card',
+  'add_random_card',
+]);
 
 type Obj = Record<string, unknown>;
 
@@ -62,12 +77,34 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
       errors.push(`${at}: buff needs integer attack and health`);
       return null;
     case 'give_keyword':
-      if (oneOf(KEYWORDS, raw['keyword'])) return { type: 'give_keyword', keyword: raw['keyword'] };
-      errors.push(`${at}: give_keyword needs a known keyword`);
+    case 'remove_keyword':
+    case 'give_keyword_until_next_turn':
+      if (oneOf(KEYWORDS, raw['keyword'])) return { type: raw['type'], keyword: raw['keyword'] };
+      errors.push(`${at}: ${raw['type']} needs a known keyword`);
+      return null;
+    case 'multi_hit':
+      if (isInt(raw['hits'], 1) && isInt(raw['damage'], 1)) {
+        return { type: 'multi_hit', hits: raw['hits'], damage: raw['damage'] };
+      }
+      errors.push(`${at}: multi_hit needs integer hits and damage ≥ 1`);
+      return null;
+    case 'add_card':
+      if (typeof raw['cardId'] === 'string') return { type: 'add_card', cardId: raw['cardId'] };
+      errors.push(`${at}: add_card needs a cardId`);
+      return null;
+    case 'add_random_card':
+      if (oneOf(CARD_TYPES, raw['cardType']) && oneOf(CARD_CLASSES, raw['class'])) {
+        return { type: 'add_random_card', cardType: raw['cardType'], class: raw['class'] };
+      }
+      errors.push(`${at}: add_random_card needs a cardType and a class`);
       return null;
     case 'destroy':
     case 'freeze':
     case 'silence':
+    case 'fight':
+    case 'return_to_hand':
+    case 'redirect_attack':
+    case 'ready':
       return { type: raw['type'] };
     default:
       errors.push(`${at}: unknown action type "${String(raw['type'])}"`);
@@ -120,7 +157,13 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
   const cost = raw['cost'];
   if (typeof name !== 'string' || name.length === 0) errors.push(`${here}: name is required`);
   if (typeof text !== 'string') errors.push(`${here}: text is required`);
-  if (type !== 'minion' && type !== 'spell') errors.push(`${here}: type must be minion or spell`);
+  if (!oneOf(CARD_TYPES, type)) errors.push(`${here}: type must be minion, spell or trap`);
+  const cls = raw['class'] ?? 'neutral';
+  if (!oneOf(CARD_CLASSES, cls)) errors.push(`${here}: unknown class "${String(cls)}"`);
+  const fx = raw['fx'];
+  if (fx !== undefined && !oneOf(FX_STYLES, fx)) {
+    errors.push(`${here}: unknown fx style "${String(fx)}"`);
+  }
   if (!isInt(cost, 0, 10)) errors.push(`${here}: cost must be an integer 0–10`);
   if (typeof raw['collectible'] !== 'boolean') errors.push(`${here}: collectible is required`);
 
@@ -147,7 +190,7 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
 
   const targeting = raw['targeting'];
   if (!oneOf(TARGETING_MODES, targeting)) {
-    errors.push(`${here}: targeting must be none, required or optional_if_any`);
+    errors.push(`${here}: targeting must be one of ${TARGETING_MODES.join(', ')}`);
   }
   const validTargets = raw['validTargets'];
   if (targeting !== 'none' && !oneOf(TARGET_FILTERS, validTargets)) {
@@ -168,6 +211,9 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
       errors.push(`${here}: on_cast is for spells only`);
     }
     if (targeting === 'required') errors.push(`${here}: minions use optional_if_any targeting`);
+    if (effects.some((e) => e.trigger === 'victory') && !keywords.includes('duel')) {
+      errors.push(`${here}: victory needs the duel keyword`);
+    }
   } else if (type === 'spell') {
     if (raw['attack'] !== undefined || raw['health'] !== undefined) {
       errors.push(`${here}: spells have no attack or health`);
@@ -175,7 +221,57 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     if (effects.some((e) => e.trigger !== 'on_cast')) {
       errors.push(`${here}: spells only use the on_cast trigger`);
     }
-    if (targeting === 'optional_if_any') errors.push(`${here}: spells use required targeting`);
+    if (targeting === 'optional_if_any' || targeting === 'optional') {
+      errors.push(`${here}: spells use required targeting`);
+    }
+  } else if (type === 'trap') {
+    if (raw['attack'] !== undefined || raw['health'] !== undefined) {
+      errors.push(`${here}: traps have no attack or health`);
+    }
+    if (effects.length === 0 || effects.some((e) => e.trigger !== 'on_enemy_attack')) {
+      errors.push(`${here}: traps use the on_enemy_attack trigger`);
+    }
+    if (targeting !== 'required' || validTargets !== 'friendly_character') {
+      errors.push(`${here}: traps target a friendly_character`);
+    }
+    if (raw['trapTrigger'] !== 'any_attack' && raw['trapTrigger'] !== 'minion_attack') {
+      errors.push(`${here}: traps need trapTrigger any_attack or minion_attack`);
+    }
+  }
+  if (type !== 'trap') {
+    if (raw['trapTrigger'] !== undefined) errors.push(`${here}: trapTrigger is for traps only`);
+    if (effects.some((e) => e.trigger === 'on_enemy_attack' || e.target === 'attacker')) {
+      errors.push(`${here}: on_enemy_attack and attacker are for traps only`);
+    }
+  }
+  if (effects.some((e) => e.trigger === 'hero_power')) {
+    errors.push(`${here}: hero_power is for hero powers only`);
+  }
+  const isDuel = keywords.includes('duel');
+  if (
+    isDuel &&
+    (type !== 'minion' || targeting !== 'optional' || validTargets !== 'enemy_minion')
+  ) {
+    errors.push(`${here}: duel needs optional targeting of an enemy_minion`);
+  }
+  if (!isDuel && targeting === 'optional') {
+    errors.push(`${here}: optional targeting is for duel minions`);
+  }
+  const secondTargets = raw['secondTargets'];
+  const fights = effects.some((e) => e.action.type === 'fight');
+  if (secondTargets !== undefined) {
+    if (!oneOf(TARGET_FILTERS, secondTargets) || type !== 'spell' || targeting !== 'required') {
+      errors.push(`${here}: secondTargets is a target filter for targeted spells`);
+    }
+  }
+  if (fights !== (secondTargets !== undefined)) {
+    errors.push(`${here}: fight and secondTargets go together`);
+  }
+  if (fights && (validTargets !== 'friendly_minion' || secondTargets !== 'enemy_minion')) {
+    errors.push(`${here}: fight chooses a friendly_minion and an enemy_minion`);
+  }
+  if (keywords.includes('ranged') && (keywords.includes('rush') || keywords.includes('charge'))) {
+    errors.push(`${here}: ranged minions never have rush or charge`);
   }
 
   const spellDamage = raw['spellDamage'];
@@ -202,6 +298,14 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     card.attack = raw['attack'] as number;
     card.health = raw['health'] as number;
   }
+  if (cls !== 'neutral') card.class = cls as ClassId;
+  if (fx !== undefined) card.fx = fx as NonNullable<CardDefinition['fx']>;
+  if (type === 'trap') {
+    card.trapTrigger = raw['trapTrigger'] as NonNullable<CardDefinition['trapTrigger']>;
+  }
+  if (secondTargets !== undefined) {
+    card.secondTargets = secondTargets as NonNullable<CardDefinition['secondTargets']>;
+  }
   if (spellDamage !== undefined) card.spellDamage = spellDamage as number;
   if (targeting !== 'none')
     card.validTargets = validTargets as NonNullable<CardDefinition['validTargets']>;
@@ -223,8 +327,18 @@ export function parseCardDefinitions(raw: unknown): Parsed<CardDefinition[]> {
   });
   for (const card of cards) {
     for (const effect of card.effects) {
-      if (effect.action.type === 'summon' && !seen.has(effect.action.cardId)) {
-        errors.push(`card "${card.id}": summons unknown card "${effect.action.cardId}"`);
+      const action = effect.action;
+      if (action.type === 'summon' && !seen.has(action.cardId)) {
+        errors.push(`card "${card.id}": summons unknown card "${action.cardId}"`);
+      }
+      if (action.type === 'add_card' && !seen.has(action.cardId)) {
+        errors.push(`card "${card.id}": adds unknown card "${action.cardId}"`);
+      }
+      if (
+        action.type === 'add_random_card' &&
+        !cards.some((c) => c.type === action.cardType && (c.class ?? 'neutral') === action.class)
+      ) {
+        errors.push(`card "${card.id}": no card matches add_random_card`);
       }
     }
   }
@@ -237,8 +351,121 @@ export function buildCardDb(cards: readonly CardDefinition[]): CardDb {
   return db;
 }
 
-/** Validates a deck list against a card database (rules §1, 04-cards.md §5). */
-export function validateDeck(cardIds: readonly unknown[], cards: CardDb): string[] {
+/** Validates raw hero powers (hero-powers.json). */
+export function parseHeroPowers(raw: unknown): Parsed<HeroPowerDefinition[]> {
+  if (!Array.isArray(raw)) return { ok: false, errors: ['hero powers must be a list'] };
+  const errors: string[] = [];
+  const powers: HeroPowerDefinition[] = [];
+  raw.forEach((r: unknown, i) => {
+    if (!isObj(r)) {
+      errors.push(`hero power #${i}: must be an object`);
+      return;
+    }
+    const here = `hero power "${String(r['id'])}"`;
+    const before = errors.length;
+    const { id, name, text, cost, targeting, validTargets, fx, strike } = r;
+    if (typeof id !== 'string' || !ID_PATTERN.test(id))
+      errors.push(`${here}: id must be snake_case`);
+    if (typeof name !== 'string' || typeof text !== 'string') {
+      errors.push(`${here}: name and text are required`);
+    }
+    if (!isInt(cost, 0, 10)) errors.push(`${here}: cost must be an integer 0–10`);
+    if (targeting !== 'none' && targeting !== 'required') {
+      errors.push(`${here}: targeting must be none or required`);
+    }
+    if ((targeting === 'required') !== oneOf(TARGET_FILTERS, validTargets)) {
+      errors.push(`${here}: validTargets goes with required targeting`);
+    }
+    if (!oneOf(FX_STYLES, fx)) errors.push(`${here}: fx style is required`);
+    const effects: Effect[] = [];
+    if (!Array.isArray(r['effects'])) errors.push(`${here}: effects must be a list`);
+    else {
+      r['effects'].forEach((e, j) => {
+        const effect = parseEffect(e, `${here} effect ${j}`, errors);
+        if (effect) effects.push(effect);
+        if (effect && effect.trigger !== 'hero_power') {
+          errors.push(`${here}: hero powers only use the hero_power trigger`);
+        }
+      });
+    }
+    let parsedStrike: { minion: number; hero: number } | null = null;
+    if (strike !== undefined) {
+      if (isObj(strike) && isInt(strike['minion'], 1) && isInt(strike['hero'], 1)) {
+        parsedStrike = { minion: strike['minion'], hero: strike['hero'] };
+        if (targeting !== 'required') errors.push(`${here}: a strike needs a target`);
+      } else errors.push(`${here}: strike needs minion and hero damage ≥ 1`);
+    }
+    if (strike === undefined && effects.length === 0) errors.push(`${here}: does nothing`);
+    for (const flag of ['needsVisibleEnemyHero', 'heroNotTwiceInARow']) {
+      if (r[flag] !== undefined && typeof r[flag] !== 'boolean') {
+        errors.push(`${here}: ${flag} must be a boolean`);
+      }
+    }
+    if (powers.some((p) => p.id === id) || id === JAB.id) errors.push(`${here}: duplicate id`);
+    if (errors.length > before) return;
+    const power: HeroPowerDefinition = {
+      id: id as string,
+      name: name as string,
+      text: text as string,
+      cost: cost as number,
+      targeting: targeting as HeroPowerDefinition['targeting'],
+      effects,
+      fx: fx as NonNullable<HeroPowerDefinition['fx']>,
+    };
+    if (targeting === 'required') {
+      power.validTargets = validTargets as NonNullable<HeroPowerDefinition['validTargets']>;
+    }
+    if (parsedStrike) power.strike = parsedStrike;
+    if (r['needsVisibleEnemyHero'] === true) power.needsVisibleEnemyHero = true;
+    if (r['heroNotTwiceInARow'] === true) power.heroNotTwiceInARow = true;
+    powers.push(power);
+  });
+  return errors.length ? { ok: false, errors } : { ok: true, value: powers };
+}
+
+/** Validates raw classes (classes.json) against the hero powers. */
+export function parseClassDefinitions(
+  raw: unknown,
+  heroPowers: readonly HeroPowerDefinition[],
+): Parsed<ClassDefinition[]> {
+  if (!Array.isArray(raw)) return { ok: false, errors: ['classes must be a list'] };
+  const errors: string[] = [];
+  const classes: ClassDefinition[] = [];
+  raw.forEach((r: unknown, i) => {
+    if (!isObj(r) || !oneOf(CLASS_IDS, r['id'])) {
+      errors.push(`class #${i}: unknown class id`);
+      return;
+    }
+    const id = r['id'];
+    const { name, heroPower, description, style, difficulty } = r;
+    if (classes.some((c) => c.id === id)) errors.push(`class "${id}": duplicate id`);
+    if (
+      typeof name !== 'string' ||
+      typeof description !== 'string' ||
+      typeof style !== 'string' ||
+      typeof difficulty !== 'string'
+    ) {
+      errors.push(`class "${id}": name, description, style and difficulty are required`);
+      return;
+    }
+    if (typeof heroPower !== 'string' || !heroPowers.some((p) => p.id === heroPower)) {
+      errors.push(`class "${id}": unknown hero power "${String(heroPower)}"`);
+      return;
+    }
+    classes.push({ id, name, heroPower, description, style, difficulty });
+  });
+  return errors.length ? { ok: false, errors } : { ok: true, value: classes };
+}
+
+/**
+ * Validates a deck list against a card database (rules §1, 04-cards.md §5). Class cards are only
+ * allowed in a deck of their own class; `null` is a classless deck (neutral cards only).
+ */
+export function validateDeck(
+  cardIds: readonly unknown[],
+  cards: CardDb,
+  deckClass: ClassId | null = null,
+): string[] {
   const errors: string[] = [];
   if (cardIds.length !== DECK_SIZE) {
     errors.push(`deck must have ${DECK_SIZE} cards, has ${cardIds.length}`);
@@ -253,6 +480,9 @@ export function validateDeck(cardIds: readonly unknown[], cards: CardDb): string
     if (!card) {
       errors.push(`unknown card "${id}"`);
       continue;
+    }
+    if (card.class !== undefined && card.class !== 'neutral' && card.class !== deckClass) {
+      errors.push(`card "${id}" belongs to class "${card.class}"`);
     }
     if (!card.collectible) errors.push(`card "${id}" is not collectible`);
     counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -272,12 +502,15 @@ export function parseDeck(raw: unknown, cards: CardDb): Parsed<DeckDefinition> {
   if (typeof raw['id'] !== 'string') errors.push('deck id is required');
   if (typeof raw['name'] !== 'string') errors.push('deck name is required');
   if (!Array.isArray(raw['cards'])) errors.push('deck cards must be a list');
-  else errors.push(...validateDeck(raw['cards'], cards));
+  const cls = raw['class'] ?? null;
+  if (cls !== null && !oneOf(CLASS_IDS, cls)) errors.push(`unknown deck class "${String(cls)}"`);
+  else if (Array.isArray(raw['cards'])) errors.push(...validateDeck(raw['cards'], cards, cls));
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
     value: {
       id: raw['id'] as string,
+      class: cls as ClassId | null,
       name: raw['name'] as string,
       cards: [...(raw['cards'] as string[])],
     },

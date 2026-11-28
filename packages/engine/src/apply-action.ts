@@ -1,22 +1,24 @@
-import { COIN_CARD_ID, HERO_POWER_COST, HERO_POWER_DAMAGE, MAX_BOARD_SIZE } from './constants.ts';
+import { COIN_CARD_ID, MAX_BOARD_SIZE, MAX_TRAPS } from './constants.ts';
 import {
+  addToHand,
   allowedAttacks,
+  attachTrap,
   boardOf,
-  dealDamage,
   def,
   emit,
   endGame,
   endTurn,
   ent,
   enterBoard,
+  fight,
   findEntity,
   has,
   hasTrigger,
   heroOf,
   inPlay,
-  loseKeyword,
   moveTo,
-  newCardEntity,
+  performAttack,
+  runEffects,
   runTrigger,
   settle,
   startTurn,
@@ -24,8 +26,19 @@ import {
   type Ctx,
 } from './mechanics.ts';
 import { shuffle } from './rng.ts';
+import { SPELL_SCRIPTS } from './scripts.ts';
 import { cloneState, otherPlayer } from './state.ts';
-import type { Action, ApplyResult, EngineError, ErrorCode, GameState, PlayerId } from './types.ts';
+import type {
+  Action,
+  ApplyResult,
+  EngineError,
+  ErrorCode,
+  GameState,
+  HeroPowerDefinition,
+  PlayerId,
+  TargetFilter,
+  TargetingMode,
+} from './types.ts';
 
 type Check = EngineError | null;
 
@@ -48,14 +61,15 @@ export function parseAction(input: unknown): Action | null {
       return { type: 'Mulligan', player, uids: [...uids] };
     }
     case 'PlayCard': {
-      const { uid, position, target } = a;
-      if (!isUid(uid) || !isOptUid(target)) return null;
+      const { uid, position, target, target2 } = a;
+      if (!isUid(uid) || !isOptUid(target) || !isOptUid(target2)) return null;
       if (position !== undefined && !(typeof position === 'number' && Number.isInteger(position))) {
         return null;
       }
       const action: Action = { type: 'PlayCard', player, uid };
       if (position !== undefined) action.position = position;
       if (target !== undefined) action.target = target;
+      if (target2 !== undefined) action.target2 = target2;
       return action;
     }
     case 'Attack': {
@@ -106,8 +120,8 @@ function checkMulligan(state: GameState, a: Extract<Action, { type: 'Mulligan' }
 function checkTarget(
   state: GameState,
   player: PlayerId,
-  mode: 'none' | 'required' | 'optional_if_any',
-  filter: Parameters<typeof validTargets>[2] | undefined,
+  mode: TargetingMode,
+  filter: TargetFilter | undefined,
   target: number | undefined,
 ): Check {
   if (mode === 'none' || !filter) {
@@ -115,6 +129,7 @@ function checkTarget(
   }
   const options = validTargets(state, player, filter);
   if (target === undefined) {
+    if (mode === 'optional') return null;
     if (mode === 'optional_if_any' && options.length === 0) return null;
     return fail('TARGET_REQUIRED', 'Choose a target.');
   }
@@ -138,9 +153,18 @@ function checkPlayCard(state: GameState, a: Extract<Action, { type: 'PlayCard' }
       return fail('INVALID_POSITION', `Position must be between 0 and ${p.board.length}.`);
     }
   } else if (a.position !== undefined) {
-    return fail('INVALID_POSITION', 'Spells are not placed on the board.');
+    return fail('INVALID_POSITION', 'Only minions are placed on the board.');
   }
-  return checkTarget(state, a.player, cardDef.targeting, cardDef.validTargets, a.target);
+  if (cardDef.type === 'trap' && p.traps.length >= MAX_TRAPS) {
+    return fail('TRAP_LIMIT', `You already have ${MAX_TRAPS} Traps.`);
+  }
+  const first = checkTarget(state, a.player, cardDef.targeting, cardDef.validTargets, a.target);
+  if (first) return first;
+  if (cardDef.type === 'trap' && a.target !== undefined && ent(state, a.target).trapUid !== null) {
+    return fail('INVALID_TARGET', 'That character already has a Trap.');
+  }
+  const mode = cardDef.secondTargets ? 'required' : 'none';
+  return checkTarget(state, a.player, mode, cardDef.secondTargets, a.target2);
 }
 
 /** Why `uid` cannot attack right now, or null if it can (rules §6.1). */
@@ -150,6 +174,7 @@ export function attackerProblem(state: GameState, player: PlayerId, uid: number)
   if (e.owner !== player || !inPlay(e)) return fail('CANNOT_ATTACK', 'That cannot attack.');
   if (e.attack <= 0) return fail('CANNOT_ATTACK', 'It has no attack.');
   if (e.frozen) return fail('CANNOT_ATTACK', 'It is frozen.');
+  if (e.reloading) return fail('CANNOT_ATTACK', 'It is reloading.');
   if (e.attacksThisTurn >= allowedAttacks(e)) {
     return fail('CANNOT_ATTACK', 'It already attacked this turn.');
   }
@@ -167,7 +192,7 @@ export function defenderProblem(
   const d = findEntity(state, defenderUid);
   if (!d) return fail('UNKNOWN_ENTITY', `No entity ${defenderUid}.`);
   if (d.owner === player || !inPlay(d)) return fail('INVALID_TARGET', 'Attack an enemy.');
-  if (has(d, 'stealth')) return fail('INVALID_TARGET', 'Stealthed minions cannot be attacked.');
+  if (has(d, 'stealth')) return fail('INVALID_TARGET', 'Stealthed characters cannot be attacked.');
   const attacker = ent(state, attackerUid);
   if (
     d.kind === 'hero' &&
@@ -192,13 +217,55 @@ function checkAttack(state: GameState, a: Extract<Action, { type: 'Attack' }>): 
   );
 }
 
-function checkHeroPower(state: GameState, a: Extract<Action, { type: 'HeroPower' }>): Check {
-  const turn = checkTurn(state, a.player);
-  if (turn) return turn;
-  const p = state.players[a.player];
+/** Why the hero power cannot be used at all right now, or null (ignores the target choice). */
+export function heroPowerProblem(state: GameState, player: PlayerId): Check {
+  const p = state.players[player];
+  const power = heroPowerOf(state, player);
   if (p.heroPowerUsed) return fail('HERO_POWER_USED', 'Hero power already used this turn.');
-  if (p.mana < HERO_POWER_COST) return fail('NOT_ENOUGH_MANA', 'Not enough mana.');
-  return checkTarget(state, a.player, 'required', 'any_character', a.target);
+  if (p.mana < power.cost) return fail('NOT_ENOUGH_MANA', 'Not enough mana.');
+  if (power.strike && heroOf(state, player).frozen) {
+    return fail('CANNOT_ATTACK', 'Your hero is frozen.');
+  }
+  if (power.needsVisibleEnemyHero && has(heroOf(state, otherPlayer(player)), 'stealth')) {
+    return fail('INVALID_TARGET', 'The enemy hero is stealthed.');
+  }
+  return null;
+}
+
+/** Why `target` is not valid for the player's hero power, or null. */
+export function heroPowerTargetProblem(
+  state: GameState,
+  player: PlayerId,
+  target: number | undefined,
+): Check {
+  const power = heroPowerOf(state, player);
+  const problem = checkTarget(state, player, power.targeting, power.validTargets, target);
+  if (problem || target === undefined) return problem;
+  const p = state.players[player];
+  if (power.strike) return defenderProblem(state, player, p.heroUid, target);
+  if (
+    power.heroNotTwiceInARow &&
+    target === p.heroUid &&
+    p.lastHeroVanishTurn !== null &&
+    state.turn - p.lastHeroVanishTurn <= 2
+  ) {
+    return fail('INVALID_TARGET', 'Your hero was chosen last turn.');
+  }
+  return null;
+}
+
+export function heroPowerOf(state: GameState, player: PlayerId): HeroPowerDefinition {
+  const power = state.heroPowers[state.players[player].heroPowerId];
+  if (!power) throw new Error('engine bug: unknown hero power');
+  return power;
+}
+
+function checkHeroPower(state: GameState, a: Extract<Action, { type: 'HeroPower' }>): Check {
+  return (
+    checkTurn(state, a.player) ??
+    heroPowerProblem(state, a.player) ??
+    heroPowerTargetProblem(state, a.player, a.target)
+  );
 }
 
 function check(state: GameState, a: Action): Check {
@@ -249,11 +316,14 @@ function resolveMulligan(ctx: Ctx, a: Extract<Action, { type: 'Mulligan' }>): vo
   if (!state.players[0].mulliganDone || !state.players[1].mulliganDone) return;
 
   state.phase = 'playing';
-  emit(ctx, { type: 'GameStarted', firstPlayer: state.firstPlayer, seed: state.seed });
+  emit(ctx, {
+    type: 'GameStarted',
+    firstPlayer: state.firstPlayer,
+    seed: state.seed,
+    classes: [state.players[0].class, state.players[1].class],
+  });
   const second = otherPlayer(state.firstPlayer);
-  const coin = newCardEntity(state, COIN_CARD_ID, second, 'hand');
-  state.players[second].hand.push(coin.uid);
-  emit(ctx, { type: 'CardGenerated', player: second, uid: coin.uid, cardId: COIN_CARD_ID });
+  addToHand(ctx, second, COIN_CARD_ID, false);
   startTurn(ctx, state.firstPlayer);
 }
 
@@ -263,6 +333,7 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
   const card = ent(state, a.uid);
   const cardDef = def(state, card.cardId ?? '');
   const target = a.target ?? null;
+  const target2 = a.target2 ?? null;
 
   p.mana -= cardDef.cost;
   emit(ctx, { type: 'ManaChanged', player: a.player, current: p.mana, max: p.maxMana });
@@ -273,6 +344,8 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
     cardId: cardDef.id,
     position: a.position ?? null,
     target,
+    target2,
+    faceDown: cardDef.type === 'trap',
   });
 
   if (cardDef.type === 'minion') {
@@ -295,6 +368,22 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
         isSpell: false,
       });
     }
+    if (has(card, 'duel') && target !== null && fight(ctx, card.uid, target, 'duel')) {
+      if (hasTrigger(state, card, 'victory')) {
+        emit(ctx, { type: 'VictoryTriggered', uid: card.uid });
+        runTrigger(ctx, 'victory', {
+          source: card.uid,
+          owner: a.player,
+          chosen: target,
+          isSpell: false,
+        });
+      }
+    }
+    return;
+  }
+
+  if (cardDef.type === 'trap') {
+    if (target !== null) attachTrap(ctx, card, ent(state, target));
     return;
   }
 
@@ -302,33 +391,35 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
   // Keep the spell out of the graveyard list until it has resolved (rules §5.3).
   p.graveyard.pop();
   emit(ctx, { type: 'SpellCast', player: a.player, uid: card.uid, cardId: cardDef.id, target });
-  runTrigger(ctx, 'on_cast', { source: card.uid, owner: a.player, chosen: target, isSpell: true });
+  const ec = {
+    source: card.uid,
+    owner: a.player,
+    chosen: target,
+    chosen2: target2,
+    isSpell: true,
+  };
+  runTrigger(ctx, 'on_cast', ec);
+  SPELL_SCRIPTS[cardDef.id]?.(ctx, ec);
   p.graveyard.push(card.uid);
-}
-
-function resolveAttack(ctx: Ctx, a: Extract<Action, { type: 'Attack' }>): void {
-  const { state } = ctx;
-  const attacker = ent(state, a.attacker);
-  const defender = ent(state, a.defender);
-  emit(ctx, { type: 'AttackDeclared', attacker: attacker.uid, defender: defender.uid });
-  attacker.attacksThisTurn += 1;
-  loseKeyword(ctx, attacker, 'stealth');
-  // Rules §6.3: both deal damage at the same time, so read both values first.
-  const toDefender = attacker.attack;
-  const toAttacker = defender.attack;
-  dealDamage(ctx, attacker.uid, defender.uid, toDefender);
-  dealDamage(ctx, defender.uid, attacker.uid, toAttacker);
 }
 
 function resolveHeroPower(ctx: Ctx, a: Extract<Action, { type: 'HeroPower' }>): void {
   const { state } = ctx;
   const p = state.players[a.player];
-  const target = a.target as number;
-  p.mana -= HERO_POWER_COST;
+  const power = heroPowerOf(state, a.player);
+  const target = a.target ?? null;
+  p.mana -= power.cost;
   p.heroPowerUsed = true;
   emit(ctx, { type: 'ManaChanged', player: a.player, current: p.mana, max: p.maxMana });
-  emit(ctx, { type: 'HeroPowerUsed', player: a.player, target });
-  dealDamage(ctx, heroOf(state, a.player).uid, target, HERO_POWER_DAMAGE);
+  emit(ctx, { type: 'HeroPowerUsed', player: a.player, powerId: power.id, target });
+  if (power.heroNotTwiceInARow && target === p.heroUid) p.lastHeroVanishTurn = state.turn;
+  if (power.strike && target !== null) performAttack(ctx, p.heroUid, target, power.strike);
+  runEffects(ctx, power.effects, 'hero_power', {
+    source: p.heroUid,
+    owner: a.player,
+    chosen: target,
+    isSpell: false,
+  });
 }
 
 /**
@@ -350,7 +441,7 @@ export function applyAction(state: GameState, input: unknown): ApplyResult {
       resolvePlayCard(ctx, action);
       break;
     case 'Attack':
-      resolveAttack(ctx, action);
+      performAttack(ctx, action.attacker, action.defender);
       break;
     case 'HeroPower':
       resolveHeroPower(ctx, action);

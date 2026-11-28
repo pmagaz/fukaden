@@ -5,6 +5,6 @@
     "types": [],
     "rootDir": "."
   },
-  "include": ["src", "cards.json", "decks"],
+  "include": ["src", "cards.json", "classes.json", "hero-powers.json", "decks"],
   "exclude": ["src/**/*.test.ts"]
 }

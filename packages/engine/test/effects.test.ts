@@ -77,7 +77,7 @@ describe('effect interpreter: target selectors (04-cards.md §3)', () => {
     expect(types(r.events)).not.toContain('DamageDealt');
   });
 
-  it('chosen fizzles if the target already left play', () => {
+  it('chosen fizzles if the target already died', () => {
     const s = blank();
     const m = put(s, 1, 'recruit', 'board');
     const c = spell(
@@ -89,8 +89,8 @@ describe('effect interpreter: target selectors (04-cards.md §3)', () => {
       { targeting: 'required', validTargets: 'any_minion' },
     );
     const r = cast(s, c.uid, m.uid);
-    // Destroy only marks the minion; it is still in play, so the second effect still hits.
-    expect(types(r.events)).toContain('DamageDealt');
+    // Rules §11: it died earlier in the same resolution (Swallow Cut relies on this).
+    expect(types(r.events)).not.toContain('DamageDealt');
     expect(get(r.state, m.uid).zone).toBe('graveyard');
   });
 

@@ -243,7 +243,10 @@ describe('MVP cards (04-cards.md §4)', () => {
       'viper',
       'adept',
     ]);
-    const ids = CARDS.map((c) => c.id).filter((id) => !testOnly.has(id) && !wave2.has(id));
+    // Class cards have their own tests in classes.test.ts.
+    const ids = CARDS.filter((c) => !c.class)
+      .map((c) => c.id)
+      .filter((id) => !testOnly.has(id) && !wave2.has(id));
     expect(ids.filter((id) => !tested.has(id))).toEqual([]);
   });
 });

@@ -57,7 +57,7 @@ describe('errors are values (03-architecture.md §4.3)', () => {
 
   it('every error code is reachable', () => {
     // Covered by the rule tests; this keeps the list in sync with 03-architecture.md §4.3.
-    expect(ERROR_CODES).toHaveLength(14);
+    expect(ERROR_CODES).toHaveLength(15);
   });
 });
 

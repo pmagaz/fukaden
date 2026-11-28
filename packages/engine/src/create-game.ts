@@ -2,13 +2,23 @@ import { buildCardDb, validateDeck } from './card-data.ts';
 import {
   COIN_CARD_ID,
   HERO_HEALTH,
+  JAB,
   STARTING_HAND_FIRST,
   STARTING_HAND_SECOND,
 } from './constants.ts';
 import { moveTo, newCardEntity } from './mechanics.ts';
 import { nextInt, seedRng, shuffle } from './rng.ts';
 import { otherPlayer } from './state.ts';
-import type { CardDefinition, Entity, GameState, PlayerId, PlayerState } from './types.ts';
+import type {
+  CardDefinition,
+  ClassDefinition,
+  ClassId,
+  Entity,
+  GameState,
+  HeroPowerDefinition,
+  PlayerId,
+  PlayerState,
+} from './types.ts';
 
 export interface CreateGameOptions {
   seed: number;
@@ -18,6 +28,11 @@ export interface CreateGameOptions {
   cards: readonly CardDefinition[];
   /** Overrides the seeded choice of first player (tests, tutorials). */
   firstPlayer?: PlayerId;
+  /** Class per seat; `null` (the default) is the classless hero with Jab. */
+  classes?: readonly [ClassId | null, ClassId | null];
+  /** Needed when a seat has a class. */
+  classDefinitions?: readonly ClassDefinition[];
+  heroPowers?: readonly HeroPowerDefinition[];
 }
 
 export type CreateGameResult = { ok: true; state: GameState } | { ok: false; errors: string[] };
@@ -43,13 +58,22 @@ function newHero(uid: number, owner: PlayerId): Entity {
     silenced: false,
     playOrder: null,
     markedToDie: false,
+    tempKeywords: [],
+    trapUid: null,
+    faceDown: false,
+    reloading: false,
+    reloadingAtTurnStart: false,
+    noDamageWhileAttacking: false,
   };
 }
 
-function newPlayer(id: PlayerId): PlayerState {
+function newPlayer(id: PlayerId, cls: ClassId | null, heroPowerId: string): PlayerState {
   return {
     id,
     heroUid: id,
+    class: cls,
+    heroPowerId,
+    lastHeroVanishTurn: null,
     mana: 0,
     maxMana: 0,
     fatigue: 0,
@@ -59,6 +83,7 @@ function newPlayer(id: PlayerId): PlayerState {
     hand: [],
     board: [],
     graveyard: [],
+    traps: [],
   };
 }
 
@@ -72,8 +97,19 @@ function newPlayer(id: PlayerId): PlayerState {
 export function createGame(options: CreateGameOptions): CreateGameResult {
   const cards = buildCardDb(options.cards);
   const errors: string[] = [];
+  const classes = options.classes ?? [null, null];
+  const heroPowers: Record<string, HeroPowerDefinition> = { [JAB.id]: JAB };
+  for (const power of options.heroPowers ?? []) heroPowers[power.id] = power;
+  const powerOf = (cls: ClassId | null): string => {
+    if (cls === null) return JAB.id;
+    const power = options.classDefinitions?.find((c) => c.id === cls)?.heroPower;
+    if (power === undefined) errors.push(`unknown class "${cls}"`);
+    else if (!heroPowers[power]) errors.push(`class "${cls}": unknown hero power "${power}"`);
+    return power ?? JAB.id;
+  };
+  const powers = [powerOf(classes[0]), powerOf(classes[1])] as const;
   options.decks.forEach((deck, i) => {
-    for (const e of validateDeck(deck, cards)) errors.push(`deck ${i}: ${e}`);
+    for (const e of validateDeck(deck, cards, classes[i] ?? null)) errors.push(`deck ${i}: ${e}`);
   });
   if (!cards[COIN_CARD_ID]) errors.push(`card data is missing "${COIN_CARD_ID}"`);
   if (!Number.isInteger(options.seed)) errors.push('seed must be an integer');
@@ -87,12 +123,13 @@ export function createGame(options: CreateGameOptions): CreateGameResult {
     turn: 0,
     activePlayer: 0,
     firstPlayer: 0,
-    players: [newPlayer(0), newPlayer(1)],
+    players: [newPlayer(0, classes[0], powers[0]), newPlayer(1, classes[1], powers[1])],
     entities: [newHero(0, 0), newHero(1, 1)],
     nextPlayOrder: 1,
     eventSeq: 0,
     result: { status: 'ongoing' },
     cards,
+    heroPowers,
   };
 
   for (const seat of [0, 1] as const) {

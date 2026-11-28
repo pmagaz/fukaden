@@ -1,4 +1,5 @@
 import { ent, heroOf } from './mechanics.ts';
+import { cloneEntity } from './state.ts';
 import type {
   Entity,
   GameEvent,
@@ -9,18 +10,23 @@ import type {
   PlayerView,
 } from './types.ts';
 
-const copy = (e: Entity): Entity => ({
-  ...e,
-  keywords: [...e.keywords],
-  enchantments: e.enchantments.map((x) => ({ ...x })),
-});
+/** Face-down Traps keep their identity from the opponent, even in the graveyard (rules §13). */
+function copyFor(e: Entity, viewer: PlayerId): Entity {
+  const c = cloneEntity(e);
+  if (c.faceDown && c.owner !== viewer) c.cardId = null;
+  return c;
+}
 
-function publicView(state: GameState, id: PlayerId): PlayerPublicView {
+function publicView(state: GameState, id: PlayerId, viewer: PlayerId): PlayerPublicView {
+  const copy = (e: Entity) => copyFor(e, viewer);
   const p = state.players[id];
   const list = (uids: number[]) => uids.map((uid) => copy(ent(state, uid)));
   return {
     id,
     hero: copy(heroOf(state, id)),
+    class: p.class,
+    heroPowerId: p.heroPowerId,
+    lastHeroVanishTurn: p.lastHeroVanishTurn,
     mana: p.mana,
     maxMana: p.maxMana,
     fatigue: p.fatigue,
@@ -30,6 +36,7 @@ function publicView(state: GameState, id: PlayerId): PlayerPublicView {
     handCount: p.hand.length,
     board: list(p.board),
     graveyard: list(p.graveyard),
+    traps: list(p.traps),
   };
 }
 
@@ -45,16 +52,20 @@ export function getPlayerView(state: GameState, viewer: PlayerId): PlayerView {
     activePlayer: state.activePlayer,
     firstPlayer: state.firstPlayer,
     result: { ...state.result } as GameResult,
-    players: [publicView(state, 0), publicView(state, 1)],
-    hand: state.players[viewer].hand.map((uid) => copy(ent(state, uid))),
+    players: [publicView(state, 0, viewer), publicView(state, 1, viewer)],
+    hand: state.players[viewer].hand.map((uid) => cloneEntity(ent(state, uid))),
   };
 }
 
 /** Removes details `viewer` must not see from an event list (rules §13). */
 export function filterEventsFor(events: readonly GameEvent[], viewer: PlayerId): GameEvent[] {
   return events.map((e) => {
-    if (e.type === 'CardDrawn' && e.player !== viewer) return { ...e, cardId: null };
-    if (e.type === 'MulliganDone' && e.player !== viewer) return { ...e, replacedUids: [] };
+    if (!('player' in e) || e.player === viewer) return e;
+    if (e.type === 'CardDrawn') return { ...e, cardId: null };
+    if (e.type === 'CardGenerated' && e.hidden) return { ...e, cardId: null };
+    if (e.type === 'CardPlayed' && e.faceDown) return { ...e, cardId: null };
+    if (e.type === 'TrapAttached' || e.type === 'TrapDestroyed') return { ...e, cardId: null };
+    if (e.type === 'MulliganDone') return { ...e, replacedUids: [] };
     return e;
   });
 }

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "vanish",
+    "name": "Vanish",
+    "text": "Give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen two turns in a row.",
+    "cost": 2,
+    "targeting": "required",
+    "validTargets": "friendly_character",
+    "effects": [
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "give_keyword_until_next_turn",
+          "keyword": "stealth"
+        },
+        "target": "chosen"
+      }
+    ],
+    "heroNotTwiceInARow": true,
+    "fx": "smoke"
+  },
+  {
+    "id": "katana_strike",
+    "name": "Katana Strike",
+    "text": "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A struck minion strikes back.",
+    "cost": 2,
+    "targeting": "required",
+    "validTargets": "enemy_character",
+    "effects": [],
+    "strike": {
+      "minion": 1,
+      "hero": 2
+    },
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "long_shot",
+    "name": "Long Shot",
+    "text": "Deal 2 damage to the enemy hero.",
+    "cost": 2,
+    "targeting": "none",
+    "effects": [
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "enemy_hero"
+      }
+    ],
+    "needsVisibleEnemyHero": true,
+    "fx": "arrow"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ninja",
+    "name": "Ninja",
+    "heroPower": "vanish",
+    "description": "Hides, strikes first, and turns enemy attacks against them.",
+    "style": "Stealth, fast attacks and Traps",
+    "difficulty": "Hard"
+  },
+  {
+    "id": "ronin",
+    "name": "Ronin",
+    "heroPower": "katana_strike",
+    "description": "Hits hard, fights face to face, and wins duels.",
+    "style": "Strong katana attacks and Duels",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "archer",
+    "name": "Archer",
+    "heroPower": "long_shot",
+    "description": "Shoots from a distance, slowly, and hits several targets at once.",
+    "style": "Long-distance attacks on several minions",
+    "difficulty": "Medium"
+  }
+]

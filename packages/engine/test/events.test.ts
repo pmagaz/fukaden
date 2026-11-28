@@ -23,6 +23,8 @@ describe('events (03-architecture.md §4.4)', () => {
         cardId: 'raider',
         position: 0,
         target: null,
+        target2: null,
+        faceDown: false,
       },
       {
         type: 'MinionSummoned',
@@ -40,6 +42,8 @@ describe('events (03-architecture.md §4.4)', () => {
         cardId: 'spark',
         position: null,
         target: enemy.uid,
+        target2: null,
+        faceDown: false,
       },
       { type: 'SpellCast', player: 0, uid: spark.uid, cardId: 'spark', target: enemy.uid },
       { type: 'DamageDealt', source: spark.uid, target: enemy.uid, amount: 2, healthAfter: -1 },
@@ -71,6 +75,8 @@ describe('events (03-architecture.md §4.4)', () => {
         cardId: 'scholar',
         position: 0,
         target: null,
+        target2: null,
+        faceDown: false,
       },
       {
         type: 'MinionSummoned',

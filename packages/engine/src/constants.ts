@@ -1,3 +1,5 @@
+import type { HeroPowerDefinition } from './types.ts';
+
 /** Every number from 01-game-rules.md §1. Values marked tunable there may change after play-tests. */
 export const PLAYER_COUNT = 2;
 export const HERO_HEALTH = 30;
@@ -8,11 +10,20 @@ export const STARTING_HAND_SECOND = 4;
 export const MAX_MANA = 10;
 export const MAX_HAND_SIZE = 10;
 export const MAX_BOARD_SIZE = 7;
-/** Tunable. */
-export const HERO_POWER_COST = 2;
 export const HERO_POWER_USES_PER_TURN = 1;
-/** Jab: "Deal 1 damage to any character." (rules §7) */
-export const HERO_POWER_DAMAGE = 1;
+/** Active Traps per player (13-classes.md §5.2). Tunable. */
+export const MAX_TRAPS = 3;
+/** The classless hero power (rules §7). Class powers are data: `packages/cards/hero-powers.json`. */
+export const JAB: HeroPowerDefinition = {
+  id: 'jab',
+  name: 'Jab',
+  text: 'Deal 1 damage.',
+  cost: 2,
+  targeting: 'required',
+  validTargets: 'any_character',
+  effects: [{ trigger: 'hero_power', action: { type: 'damage', amount: 1 }, target: 'chosen' }],
+  fx: 'magic',
+};
 /** The game is a draw at the start of this turn. */
 export const DRAW_TURN = 90;
 /** Attacks per turn without and with Windfury. */

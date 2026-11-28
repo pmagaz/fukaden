@@ -1,3 +1,4 @@
+import { JAB } from './constants.ts';
 import type { RngState } from './rng.ts';
 import type { Entity, GameResult, GameState, PlayerId, PlayerState } from './types.ts';
 
@@ -5,11 +6,12 @@ export function otherPlayer(p: PlayerId): PlayerId {
   return p === 0 ? 1 : 0;
 }
 
-function cloneEntity(e: Entity): Entity {
+export function cloneEntity(e: Entity): Entity {
   return {
     ...e,
     keywords: [...e.keywords],
     enchantments: e.enchantments.map((x) => ({ ...x })),
+    tempKeywords: e.tempKeywords.map((x) => ({ ...x })),
   };
 }
 
@@ -20,6 +22,7 @@ function clonePlayer(p: PlayerState): PlayerState {
     hand: [...p.hand],
     board: [...p.board],
     graveyard: [...p.graveyard],
+    traps: [...p.traps],
   };
 }
 
@@ -89,11 +92,39 @@ function cyrb53(text: string): string {
   return n.toString(16).padStart(14, '0');
 }
 
+/** Class fields (phase 6b) left out of the hash while unused, so classless replays keep theirs. */
+const PLAYER_DEFAULTS: Partial<PlayerState> = {
+  class: null,
+  heroPowerId: JAB.id,
+  lastHeroVanishTurn: null,
+  traps: [],
+};
+const ENTITY_DEFAULTS: Partial<Entity> = {
+  tempKeywords: [],
+  trapUid: null,
+  faceDown: false,
+  reloading: false,
+  reloadingAtTurnStart: false,
+  noDamageWhileAttacking: false,
+};
+
+function withoutDefaults<T extends object>(value: T, defaults: Partial<T>): Partial<T> {
+  const unused = ([key, v]: [string, unknown]) =>
+    key in defaults && (v === defaults[key as keyof T] || (Array.isArray(v) && v.length === 0));
+  return Object.fromEntries(Object.entries(value).filter((e) => !unused(e))) as Partial<T>;
+}
+
 /**
  * Stable hash of the game state (replays, desync checks). Card definitions are left out: they are
  * fixed input supplied by the caller, and adding an unrelated card must not change every hash.
  */
 export function hashState(state: GameState): string {
-  const { cards: _cards, ...rest } = state;
-  return cyrb53(canonical(rest));
+  const { cards: _cards, heroPowers: _heroPowers, ...rest } = state;
+  return cyrb53(
+    canonical({
+      ...rest,
+      players: state.players.map((p) => withoutDefaults(p, PLAYER_DEFAULTS)),
+      entities: state.entities.map((e) => withoutDefaults(e, ENTITY_DEFAULTS)),
+    }),
+  );
 }

@@ -520,5 +520,695 @@
     ],
     "collectible": false,
     "targeting": "none"
+  },
+  {
+    "id": "shadow_initiate",
+    "name": "Shadow Initiate",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 1,
+    "attack": 1,
+    "health": 1,
+    "keywords": ["stealth"],
+    "text": "Stealth",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "kunai_runner",
+    "name": "Kunai Runner",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 2,
+    "attack": 2,
+    "health": 1,
+    "keywords": ["rush"],
+    "text": "Rush. Deathrattle: Add a Ninja Star to your hand.",
+    "effects": [
+      {
+        "trigger": "deathrattle",
+        "action": {
+          "type": "add_card",
+          "cardId": "ninja_star"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "thrown_star"
+  },
+  {
+    "id": "smoke_sentinel",
+    "name": "Smoke Sentinel",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 2,
+    "attack": 1,
+    "health": 3,
+    "keywords": ["guard"],
+    "text": "Guard. Deathrattle: Give a random friendly minion Stealth until your next turn.",
+    "effects": [
+      {
+        "trigger": "deathrattle",
+        "action": {
+          "type": "give_keyword_until_next_turn",
+          "keyword": "stealth"
+        },
+        "target": "random_friendly_minion"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "smoke"
+  },
+  {
+    "id": "venomblade",
+    "name": "Venomblade",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 3,
+    "attack": 2,
+    "health": 2,
+    "keywords": ["stealth", "poisonous"],
+    "text": "Stealth. Poisonous",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "poison"
+  },
+  {
+    "id": "trap_master",
+    "name": "Trap Master",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "keywords": [],
+    "text": "Battlecry: Add a random Ninja Trap to your hand.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "add_random_card",
+          "cardType": "trap",
+          "class": "ninja"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "shinobi_elite",
+    "name": "Shinobi Elite",
+    "type": "minion",
+    "class": "ninja",
+    "cost": 5,
+    "attack": 4,
+    "health": 4,
+    "keywords": ["rush"],
+    "text": "Rush. Battlecry: Give your other minions Stealth until your next turn.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "give_keyword_until_next_turn",
+          "keyword": "stealth"
+        },
+        "target": "other_friendly_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_diagonal"
+  },
+  {
+    "id": "ninja_star",
+    "name": "Ninja Star",
+    "type": "spell",
+    "class": "ninja",
+    "cost": 1,
+    "keywords": [],
+    "text": "Deal 1 damage to two different random enemy characters.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "two_random_enemy_characters"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "thrown_star"
+  },
+  {
+    "id": "smoke_bomb",
+    "name": "Smoke Bomb",
+    "type": "spell",
+    "class": "ninja",
+    "cost": 2,
+    "keywords": [],
+    "text": "Give your hero and your minions Stealth until your next turn.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "give_keyword_until_next_turn",
+          "keyword": "stealth"
+        },
+        "target": "friendly_hero"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "give_keyword_until_next_turn",
+          "keyword": "stealth"
+        },
+        "target": "all_friendly_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "smoke"
+  },
+  {
+    "id": "venom_coat",
+    "name": "Venom Coat",
+    "type": "spell",
+    "class": "ninja",
+    "cost": 1,
+    "keywords": [],
+    "text": "Give a friendly minion +1 Attack and Poisonous.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "buff",
+          "attack": 1,
+          "health": 0
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "give_keyword",
+          "keyword": "poisonous"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_minion",
+    "fx": "poison"
+  },
+  {
+    "id": "caltrops",
+    "name": "Caltrops",
+    "type": "trap",
+    "class": "ninja",
+    "cost": 1,
+    "keywords": [],
+    "text": "When an enemy attacks this character, deal 3 damage to the attacker first. If it dies, the attack is cancelled.",
+    "effects": [
+      {
+        "trigger": "on_enemy_attack",
+        "action": {
+          "type": "damage",
+          "amount": 3
+        },
+        "target": "attacker"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_character",
+    "trapTrigger": "any_attack",
+    "fx": "trap_caltrops"
+  },
+  {
+    "id": "feint",
+    "name": "Feint",
+    "type": "trap",
+    "class": "ninja",
+    "cost": 2,
+    "keywords": [],
+    "text": "When an enemy attacks this character, the attack hits another random enemy character instead.",
+    "effects": [
+      {
+        "trigger": "on_enemy_attack",
+        "action": {
+          "type": "redirect_attack"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_character",
+    "trapTrigger": "any_attack",
+    "fx": "trap_feint"
+  },
+  {
+    "id": "shoulder_throw",
+    "name": "Shoulder Throw",
+    "type": "trap",
+    "class": "ninja",
+    "cost": 3,
+    "keywords": [],
+    "text": "When an enemy minion attacks this character, cancel the attack and return the attacker to its owner's hand.",
+    "effects": [
+      {
+        "trigger": "on_enemy_attack",
+        "action": {
+          "type": "return_to_hand"
+        },
+        "target": "attacker"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_character",
+    "trapTrigger": "minion_attack",
+    "fx": "trap_throw"
+  },
+  {
+    "id": "sword_pupil",
+    "name": "Sword Pupil",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["duel"],
+    "text": "Duel",
+    "effects": [],
+    "collectible": true,
+    "targeting": "optional",
+    "validTargets": "enemy_minion",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "ronin_duelist",
+    "name": "Ronin Duelist",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 2,
+    "attack": 3,
+    "health": 2,
+    "keywords": ["duel"],
+    "text": "Duel",
+    "effects": [],
+    "collectible": true,
+    "targeting": "optional",
+    "validTargets": "enemy_minion",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "iron_retainer",
+    "name": "Iron Retainer",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "keywords": ["guard"],
+    "text": "Guard",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "blade_challenger",
+    "name": "Blade Challenger",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 3,
+    "attack": 4,
+    "health": 2,
+    "keywords": ["duel"],
+    "text": "Duel. Victory: Gain +1/+1.",
+    "effects": [
+      {
+        "trigger": "victory",
+        "action": {
+          "type": "buff",
+          "attack": 1,
+          "health": 1
+        },
+        "target": "self"
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional",
+    "validTargets": "enemy_minion",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "masterless_samurai",
+    "name": "Masterless Samurai",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 4,
+    "attack": 5,
+    "health": 3,
+    "keywords": ["rush"],
+    "text": "Rush",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_vertical"
+  },
+  {
+    "id": "honor_guard",
+    "name": "Honor Guard",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 5,
+    "attack": 4,
+    "health": 6,
+    "keywords": ["guard"],
+    "text": "Guard",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "kensei",
+    "name": "Kensei",
+    "type": "minion",
+    "class": "ronin",
+    "cost": 6,
+    "attack": 6,
+    "health": 5,
+    "keywords": ["duel"],
+    "text": "Duel. Victory: Draw a card.",
+    "effects": [
+      {
+        "trigger": "victory",
+        "action": {
+          "type": "draw",
+          "amount": 1
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional",
+    "validTargets": "enemy_minion",
+    "fx": "slash_vertical"
+  },
+  {
+    "id": "slash",
+    "name": "Slash",
+    "type": "spell",
+    "class": "ronin",
+    "cost": 2,
+    "keywords": [],
+    "text": "Deal 3 damage to a minion and 1 damage to the minions next to it.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 3
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "adjacent_to_chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion",
+    "fx": "slash_diagonal"
+  },
+  {
+    "id": "swallow_cut",
+    "name": "Swallow Cut",
+    "type": "spell",
+    "class": "ronin",
+    "cost": 3,
+    "keywords": [],
+    "text": "Deal 2 damage to an enemy minion, then 2 damage to it again.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "double_cut"
+  },
+  {
+    "id": "reversal",
+    "name": "Reversal",
+    "type": "spell",
+    "class": "ronin",
+    "cost": 2,
+    "keywords": [],
+    "text": "Give a friendly minion +2 Attack this turn. It takes no damage while attacking this turn.",
+    "effects": [],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_minion",
+    "fx": "slash_vertical"
+  },
+  {
+    "id": "challenge",
+    "name": "Challenge",
+    "type": "spell",
+    "class": "ronin",
+    "cost": 2,
+    "keywords": [],
+    "text": "Choose a friendly minion and an enemy minion. They fight.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "fight"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_minion",
+    "fx": "clash",
+    "secondTargets": "enemy_minion"
+  },
+  {
+    "id": "apprentice_archer",
+    "name": "Apprentice Archer",
+    "type": "minion",
+    "class": "archer",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["ranged"],
+    "text": "Ranged",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow"
+  },
+  {
+    "id": "bowman",
+    "name": "Bowman",
+    "type": "minion",
+    "class": "archer",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": ["ranged"],
+    "text": "Ranged",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow"
+  },
+  {
+    "id": "spotter",
+    "name": "Spotter",
+    "type": "minion",
+    "class": "archer",
+    "cost": 2,
+    "attack": 1,
+    "health": 4,
+    "keywords": [],
+    "text": "Battlecry: Enemy characters lose Stealth.",
+    "effects": [
+      {
+        "trigger": "battlecry",
+        "action": {
+          "type": "remove_keyword",
+          "keyword": "stealth"
+        },
+        "target": "all_enemies"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow"
+  },
+  {
+    "id": "longbowman",
+    "name": "Longbowman",
+    "type": "minion",
+    "class": "archer",
+    "cost": 3,
+    "attack": 3,
+    "health": 3,
+    "keywords": ["ranged"],
+    "text": "Ranged",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow"
+  },
+  {
+    "id": "volley_archer",
+    "name": "Volley Archer",
+    "type": "minion",
+    "class": "archer",
+    "cost": 4,
+    "attack": 2,
+    "health": 5,
+    "keywords": ["ranged", "volley"],
+    "text": "Ranged. Volley",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow_volley"
+  },
+  {
+    "id": "master_bowman",
+    "name": "Master Bowman",
+    "type": "minion",
+    "class": "archer",
+    "cost": 6,
+    "attack": 4,
+    "health": 7,
+    "keywords": ["ranged", "volley"],
+    "text": "Ranged. Volley",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow_volley"
+  },
+  {
+    "id": "arrow_rain",
+    "name": "Arrow Rain",
+    "type": "spell",
+    "class": "archer",
+    "cost": 3,
+    "keywords": [],
+    "text": "Fire 6 arrows at random enemy minions. Each deals 1 damage.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "multi_hit",
+          "hits": 6,
+          "damage": 1
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow_rain"
+  },
+  {
+    "id": "piercing_shot",
+    "name": "Piercing Shot",
+    "type": "spell",
+    "class": "archer",
+    "cost": 2,
+    "keywords": [],
+    "text": "Deal 4 damage to an enemy minion. Excess damage hits the enemy hero.",
+    "effects": [],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "arrow_pierce"
+  },
+  {
+    "id": "pinning_arrow",
+    "name": "Pinning Arrow",
+    "type": "spell",
+    "class": "archer",
+    "cost": 1,
+    "keywords": [],
+    "text": "Deal 1 damage to an enemy minion and Freeze it.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "freeze"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "arrow_pin"
+  },
+  {
+    "id": "quick_draw",
+    "name": "Quick Draw",
+    "type": "spell",
+    "class": "archer",
+    "cost": 1,
+    "keywords": [],
+    "text": "Your Ranged minions finish reloading.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "ready"
+        },
+        "target": "friendly_ranged_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "arrow"
   }
 ]

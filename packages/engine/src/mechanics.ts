@@ -6,7 +6,7 @@ import {
   MAX_MANA,
   WINDFURY_ATTACKS_PER_TURN,
 } from './constants.ts';
-import { pick } from './rng.ts';
+import { pick, shuffle } from './rng.ts';
 import { otherPlayer } from './state.ts';
 import type {
   CardDefinition,
@@ -150,6 +150,8 @@ function zoneList(state: GameState, e: Entity, zone: Zone): number[] | null {
       return p.board;
     case 'graveyard':
       return p.graveyard;
+    case 'trap':
+      return p.traps;
     case 'hero':
       return null;
   }
@@ -197,6 +199,12 @@ export function newCardEntity(
     silenced: false,
     playOrder: null,
     markedToDie: false,
+    tempKeywords: [],
+    trapUid: null,
+    faceDown: false,
+    reloading: false,
+    reloadingAtTurnStart: false,
+    noDamageWhileAttacking: false,
   };
   state.entities.push(e);
   return e;
@@ -293,14 +301,36 @@ function removeKeyword(e: Entity, k: Keyword): void {
 export function loseKeyword(ctx: Ctx, e: Entity, k: Keyword): void {
   if (!has(e, k)) return;
   removeKeyword(e, k);
+  e.tempKeywords = e.tempKeywords.filter((t) => t.keyword !== k);
   emit(ctx, { type: 'KeywordChanged', uid: e.uid, keyword: k, gained: false });
 }
 
 function gainKeyword(ctx: Ctx, e: Entity, k: Keyword): void {
+  // Gaining a keyword for good replaces a temporary one.
+  e.tempKeywords = e.tempKeywords.filter((t) => t.keyword !== k);
   if (has(e, k)) return;
   e.keywords.push(k);
   if (k === 'charge' || (k === 'rush' && e.enteredThisTurn)) e.summoningSick = false;
   emit(ctx, { type: 'KeywordChanged', uid: e.uid, keyword: k, gained: true });
+}
+
+/** "Until your next turn" (13-classes.md §4.2); `player` is the owner of the effect. */
+function gainKeywordUntilNextTurn(ctx: Ctx, e: Entity, k: Keyword, player: PlayerId): void {
+  if (has(e, k)) {
+    const temp = e.tempKeywords.find((t) => t.keyword === k);
+    // A permanent keyword stays permanent; a temporary one is refreshed.
+    if (temp) temp.untilTurnStartOf = player;
+    return;
+  }
+  gainKeyword(ctx, e, k);
+  e.tempKeywords.push({ keyword: k, untilTurnStartOf: player });
+}
+
+export function setReloading(ctx: Ctx, e: Entity, reloading: boolean): void {
+  if (e.reloading === reloading) return;
+  e.reloading = reloading;
+  e.reloadingAtTurnStart = false;
+  emit(ctx, { type: 'ReloadChanged', uid: e.uid, reloading });
 }
 
 function emitStats(ctx: Ctx, e: Entity): void {
@@ -319,6 +349,8 @@ function silence(ctx: Ctx, e: Entity): void {
   if (!card || !isMinion(e)) return;
   e.silenced = true;
   e.keywords = [];
+  e.tempKeywords = [];
+  e.noDamageWhileAttacking = false;
   e.spellDamage = 0;
   e.enchantments = [];
   const before = [e.attack, e.health, e.maxHealth];
@@ -329,6 +361,200 @@ function silence(ctx: Ctx, e: Entity): void {
   if (before[0] !== e.attack || before[1] !== e.health || before[2] !== e.maxHealth) {
     emitStats(ctx, e);
   }
+  setReloading(ctx, e, false);
+  destroyTrap(ctx, e);
+}
+
+// ---------------------------------------------------------------------------
+// Traps (13-classes.md §5.2)
+// ---------------------------------------------------------------------------
+
+/** Attaches a Trap face-down. The caller checked the host and the limit. */
+export function attachTrap(ctx: Ctx, trap: Entity, host: Entity): void {
+  moveTo(ctx.state, trap, 'trap');
+  trap.faceDown = true;
+  host.trapUid = trap.uid;
+  emit(ctx, {
+    type: 'TrapAttached',
+    player: trap.owner,
+    trapUid: trap.uid,
+    hostUid: host.uid,
+    cardId: trap.cardId,
+  });
+}
+
+/** The host left the board or was Silenced: its Trap is lost without being revealed. */
+function destroyTrap(ctx: Ctx, host: Entity): void {
+  if (host.trapUid === null) return;
+  const trap = ent(ctx.state, host.trapUid);
+  host.trapUid = null;
+  moveTo(ctx.state, trap, 'graveyard');
+  emit(ctx, {
+    type: 'TrapDestroyed',
+    player: trap.owner,
+    trapUid: trap.uid,
+    hostUid: host.uid,
+    cardId: trap.cardId,
+  });
+}
+
+/** Characters Feint may send the attack to. */
+function redirectTargets(state: GameState, attackerUid: number): Entity[] {
+  const side = ent(state, attackerUid).owner;
+  return [heroOf(state, side), ...boardOf(state, side)].filter(
+    (e) => e.uid !== attackerUid && !has(e, 'stealth') && !isDead(e),
+  );
+}
+
+/** Reveals and resolves the defender's Trap, if its condition holds. */
+export function triggerTrap(ctx: Ctx, attack: AttackState): void {
+  const { state } = ctx;
+  const host = ent(state, attack.defender);
+  const attacker = ent(state, attack.attacker);
+  if (host.trapUid === null) return;
+  const trap = ent(state, host.trapUid);
+  const card = defOf(state, trap);
+  // In a bot's simulation the opponent's Traps are unknown cards that do nothing.
+  if (!card || card.type !== 'trap') return;
+  if (card.trapTrigger === 'minion_attack' && attacker.kind !== 'card') return;
+  if (
+    card.effects.some((e) => e.action.type === 'redirect_attack') &&
+    redirectTargets(state, attacker.uid).length === 0
+  ) {
+    return;
+  }
+  host.trapUid = null;
+  trap.faceDown = false;
+  emit(ctx, {
+    type: 'TrapTriggered',
+    player: trap.owner,
+    trapUid: trap.uid,
+    cardId: card.id,
+    hostUid: host.uid,
+    attacker: attacker.uid,
+  });
+  runTrigger(ctx, 'on_enemy_attack', {
+    source: trap.uid,
+    owner: trap.owner,
+    chosen: null,
+    isSpell: false,
+    attack,
+  });
+  moveTo(state, trap, 'graveyard');
+}
+
+/** Returns a minion to its owner's hand as a fresh copy of its card; destroyed if the hand is full. */
+function returnToHand(ctx: Ctx, e: Entity): boolean {
+  const { state } = ctx;
+  const card = defOf(state, e);
+  if (!card || !isMinion(e)) return false;
+  if (state.players[e.owner].hand.length >= MAX_HAND_SIZE) {
+    e.markedToDie = true;
+    return false;
+  }
+  destroyTrap(ctx, e);
+  moveTo(state, e, 'hand');
+  e.attack = card.attack ?? 0;
+  e.health = e.maxHealth = card.health ?? 0;
+  e.keywords = [...card.keywords];
+  e.spellDamage = card.spellDamage ?? 0;
+  e.enchantments = [];
+  e.tempKeywords = [];
+  e.attacksThisTurn = 0;
+  e.summoningSick = false;
+  e.enteredThisTurn = false;
+  e.frozen = false;
+  e.frozenAtTurnStart = false;
+  e.silenced = false;
+  e.playOrder = null;
+  e.markedToDie = false;
+  e.reloading = false;
+  e.reloadingAtTurnStart = false;
+  e.noDamageWhileAttacking = false;
+  emit(ctx, { type: 'MinionReturnedToHand', uid: e.uid, owner: e.owner });
+  return true;
+}
+
+/** Adds a generated card to a hand. Fails silently when the hand is full. */
+export function addToHand(ctx: Ctx, player: PlayerId, cardId: string, hidden: boolean): void {
+  const p = ctx.state.players[player];
+  if (p.hand.length >= MAX_HAND_SIZE) return;
+  const e = newCardEntity(ctx.state, cardId, player, 'hand');
+  p.hand.push(e.uid);
+  emit(ctx, {
+    type: 'CardGenerated',
+    player,
+    uid: e.uid,
+    cardId,
+    ...(hidden ? { hidden: true } : {}),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Combat (rules §6.3) and fights (13-classes.md §4.4)
+// ---------------------------------------------------------------------------
+
+/** An attack while it resolves; Traps may redirect or cancel it. */
+export interface AttackState {
+  attacker: number;
+  defender: number;
+  cancelled: boolean;
+}
+
+/** Minions directly left and right of `uid`. */
+export function neighbours(state: GameState, uid: number): number[] {
+  const e = ent(state, uid);
+  if (!isMinion(e)) return [];
+  const board = state.players[e.owner].board;
+  const i = board.indexOf(uid);
+  return [board[i - 1], board[i + 1]].filter((u): u is number => u !== undefined);
+}
+
+/** A minion attack, or a hero strike (Katana Strike) when `strike` gives its damage. */
+export function performAttack(
+  ctx: Ctx,
+  attackerUid: number,
+  defenderUid: number,
+  strike?: { minion: number; hero: number },
+): void {
+  const { state } = ctx;
+  const attacker = ent(state, attackerUid);
+  emit(ctx, { type: 'AttackDeclared', attacker: attackerUid, defender: defenderUid });
+  attacker.attacksThisTurn += 1;
+  loseKeyword(ctx, attacker, 'stealth');
+
+  const attack: AttackState = { attacker: attackerUid, defender: defenderUid, cancelled: false };
+  triggerTrap(ctx, attack);
+  if (!attack.cancelled && isDead(attacker)) {
+    attack.cancelled = true;
+    emit(ctx, { type: 'AttackCancelled', attacker: attackerUid, reason: 'attacker_died' });
+  }
+  if (attack.cancelled) return;
+
+  const defender = ent(state, attack.defender);
+  // Rules §6.3: both deal damage at the same time, so read both values first.
+  const toDefender = strike
+    ? defender.kind === 'card'
+      ? strike.minion
+      : strike.hero
+    : attacker.attack;
+  const toAttacker =
+    has(attacker, 'ranged') || attacker.noDamageWhileAttacking ? 0 : defender.attack;
+  const alsoHit = has(attacker, 'volley') ? neighbours(state, defender.uid) : [];
+  dealDamage(ctx, attackerUid, defender.uid, toDefender);
+  for (const uid of alsoHit) dealDamage(ctx, attackerUid, uid, toDefender);
+  dealDamage(ctx, defender.uid, attackerUid, toAttacker);
+  if (has(attacker, 'ranged')) setReloading(ctx, attacker, true);
+}
+
+/** Not an attack: ignores Guard, Traps and attack counts. Returns true if `a` won. */
+export function fight(ctx: Ctx, a: number, b: number, source: 'duel' | 'challenge'): boolean {
+  const [x, y] = [ent(ctx.state, a), ent(ctx.state, b)];
+  emit(ctx, { type: 'FightStarted', a, b, source });
+  const [fromX, fromY] = [x.attack, y.attack];
+  dealDamage(ctx, a, b, fromX);
+  dealDamage(ctx, b, a, fromY);
+  return isDead(y) && !isDead(x);
 }
 
 // ---------------------------------------------------------------------------
@@ -372,6 +598,10 @@ export interface EffectContext {
   isSpell: boolean;
   /** Board position for summons from a Deathrattle (where the minion stood). */
   position?: number;
+  /** Second chosen target (Challenge). */
+  chosen2?: number | null;
+  /** The attack a Trap reacts to. */
+  attack?: AttackState;
 }
 
 export function spellDamageBonus(state: GameState, player: PlayerId): number {
@@ -389,7 +619,7 @@ function resolveTargets(ctx: Ctx, effect: Effect, ec: EffectContext): number[] {
       if (ec.chosen === null) return [];
       const t = ent(state, ec.chosen);
       // Rules §11: a chosen target that has left play fizzles.
-      return inPlay(t) ? [t.uid] : [];
+      return inPlay(t) && !(t.kind === 'card' && isDead(t)) ? [t.uid] : [];
     }
     case 'self':
       return inPlay(ent(state, ec.source)) ? [ec.source] : [];
@@ -423,12 +653,32 @@ function resolveTargets(ctx: Ctx, effect: Effect, ec: EffectContext): number[] {
       return uid === undefined ? [] : [uid];
     }
     case 'adjacent_minions': {
-      const source = ent(state, ec.source);
-      if (!isMinion(source)) return [];
-      const board = state.players[source.owner].board;
-      const i = board.indexOf(source.uid);
-      return [board[i - 1], board[i + 1]].filter((u): u is number => u !== undefined);
+      return neighbours(state, ec.source);
     }
+    case 'adjacent_to_chosen':
+      return ec.chosen === null ? [] : neighbours(state, ec.chosen);
+    case 'other_friendly_minions':
+      return state.players[ec.owner].board.filter((uid) => uid !== ec.source);
+    case 'random_friendly_minion': {
+      const uid = pick(
+        state.rng,
+        boardOf(state, ec.owner)
+          .filter(alive)
+          .map((e) => e.uid),
+      );
+      return uid === undefined ? [] : [uid];
+    }
+    case 'friendly_ranged_minions':
+      return boardOf(state, ec.owner)
+        .filter((e) => has(e, 'ranged'))
+        .map((e) => e.uid);
+    case 'two_random_enemy_characters': {
+      const pool = [heroOf(state, enemy), ...boardOf(state, enemy)].filter(alive).map((e) => e.uid);
+      shuffle(state.rng, pool);
+      return pool.slice(0, 2);
+    }
+    case 'attacker':
+      return ec.attack && inPlay(ent(state, ec.attack.attacker)) ? [ec.attack.attacker] : [];
   }
   return [];
 }
@@ -457,6 +707,46 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
       summonByEffect(ctx, ec.owner, action.cardId, position);
       return;
     }
+    case 'multi_hit': {
+      // Each hit picks among the minions still alive; Spell Damage adds hits.
+      const hits = action.hits + (ec.isSpell ? spellDamageBonus(state, ec.owner) : 0);
+      for (let i = 0; i < hits; i++) {
+        const pool = boardOf(state, otherPlayer(ec.owner)).filter((e) => !isDead(e));
+        const target = pick(state.rng, pool);
+        if (!target) return;
+        dealDamage(ctx, ec.source, target.uid, action.damage);
+      }
+      return;
+    }
+    case 'redirect_attack': {
+      if (!ec.attack) return;
+      const target = pick(state.rng, redirectTargets(state, ec.attack.attacker));
+      if (!target) return;
+      const oldDefender = ec.attack.defender;
+      ec.attack.defender = target.uid;
+      emit(ctx, {
+        type: 'AttackRedirected',
+        attacker: ec.attack.attacker,
+        oldDefender,
+        newDefender: target.uid,
+      });
+      return;
+    }
+    case 'add_card':
+      addToHand(ctx, ec.owner, action.cardId, false);
+      return;
+    case 'add_random_card': {
+      const pool = Object.values(state.cards)
+        .filter(
+          (c) =>
+            c.collectible && c.type === action.cardType && (c.class ?? 'neutral') === action.class,
+        )
+        .map((c) => c.id)
+        .sort();
+      const cardId = pick(state.rng, pool);
+      if (cardId !== undefined) addToHand(ctx, ec.owner, cardId, true);
+      return;
+    }
     default:
       break;
   }
@@ -467,6 +757,8 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
     const t = ent(state, uid);
     switch (action.type) {
       case 'damage': {
+        // Reversal: no damage while attacking, not even from the Trap the attack triggered.
+        if (ec.attack?.attacker === uid && t.noDamageWhileAttacking) break;
         const bonus = ec.isSpell ? spellDamageBonus(state, ec.owner) : 0;
         dealDamage(ctx, ec.source, uid, action.amount + bonus);
         break;
@@ -500,6 +792,33 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
       case 'silence':
         silence(ctx, t);
         break;
+      case 'give_keyword_until_next_turn':
+        gainKeywordUntilNextTurn(ctx, t, action.keyword, ec.owner);
+        break;
+      case 'remove_keyword':
+        loseKeyword(ctx, t, action.keyword);
+        break;
+      case 'ready':
+        setReloading(ctx, t, false);
+        break;
+      case 'fight':
+        if (ec.chosen2 != null) {
+          const other = ent(state, ec.chosen2);
+          if (isMinion(other) && !isDead(other)) fight(ctx, uid, other.uid, 'challenge');
+        }
+        break;
+      case 'return_to_hand': {
+        const returned = returnToHand(ctx, t);
+        if (ec.attack?.attacker === uid) {
+          ec.attack.cancelled = true;
+          emit(ctx, {
+            type: 'AttackCancelled',
+            attacker: uid,
+            reason: returned ? 'returned' : 'destroyed',
+          });
+        }
+        break;
+      }
     }
   }
 }
@@ -509,7 +828,16 @@ export function runTrigger(ctx: Ctx, trigger: Trigger, ec: EffectContext): void 
   const source = ent(ctx.state, ec.source);
   const card = defOf(ctx.state, source);
   if (!card) return;
-  for (const effect of card.effects) {
+  runEffects(ctx, card.effects, trigger, ec);
+}
+
+export function runEffects(
+  ctx: Ctx,
+  effects: readonly Effect[],
+  trigger: Trigger,
+  ec: EffectContext,
+): void {
+  for (const effect of effects) {
     if (effect.trigger !== trigger) continue;
     runEffect(ctx, effect, ec);
     if (ctx.state.phase === 'over') return;
@@ -540,6 +868,7 @@ export function deathCheck(ctx: Ctx): void {
       moveTo(state, m, 'graveyard');
       m.markedToDie = false;
       emit(ctx, { type: 'MinionDied', uid: m.uid, position: positions.get(m.uid) ?? 0 });
+      destroyTrap(ctx, m);
     }
     for (const m of dead) {
       if (!hasTrigger(state, m, 'deathrattle')) continue;
@@ -613,6 +942,13 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
   }
   emit(ctx, { type: 'TurnStarted', player, turn: state.turn });
 
+  // "Until your next turn" effects expire first (13-classes.md §4.2).
+  for (const c of charactersInPlay(state, player)) {
+    for (const t of c.tempKeywords.filter((x) => x.untilTurnStartOf === player)) {
+      loseKeyword(ctx, c, t.keyword);
+    }
+  }
+
   const p = state.players[player];
   p.maxMana = Math.min(MAX_MANA, p.maxMana + 1);
   p.mana = p.maxMana;
@@ -630,7 +966,29 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
   drawCard(ctx, player);
   if (settle(ctx)) return;
 
-  for (const c of friendlyCharacters(state, player)) c.frozenAtTurnStart = c.frozen;
+  for (const c of friendlyCharacters(state, player)) {
+    c.frozenAtTurnStart = c.frozen;
+    c.reloadingAtTurnStart = c.reloading;
+  }
+}
+
+/** "This turn" effects (Reversal) end with the turn. */
+function expireThisTurn(ctx: Ctx): void {
+  for (const c of charactersInPlay(ctx.state, ctx.state.activePlayer)) {
+    c.noDamageWhileAttacking = false;
+    const expired = c.enchantments.filter((x) => x.untilEndOfTurn);
+    if (expired.length === 0) continue;
+    c.enchantments = c.enchantments.filter((x) => !x.untilEndOfTurn);
+    for (const x of expired) c.attack = Math.max(0, c.attack - x.attack);
+    emitStats(ctx, c);
+  }
+}
+
+/** +Attack until the end of the turn. */
+export function buffAttackThisTurn(ctx: Ctx, e: Entity, attack: number, source: string): void {
+  e.enchantments.push({ attack, health: 0, sourceCardId: source, untilEndOfTurn: true });
+  e.attack += attack;
+  emitStats(ctx, e);
 }
 
 export function endTurn(ctx: Ctx): void {
@@ -644,7 +1002,9 @@ export function endTurn(ctx: Ctx): void {
       emit(ctx, { type: 'Thawed', uid: c.uid });
     }
     c.frozenAtTurnStart = false;
+    if (c.reloadingAtTurnStart) setReloading(ctx, c, false);
   }
+  expireThisTurn(ctx);
 
   emit(ctx, { type: 'TurnEnded', player });
   startTurn(ctx, otherPlayer(player));

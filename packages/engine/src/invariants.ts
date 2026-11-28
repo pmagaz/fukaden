@@ -1,5 +1,7 @@
-import { HERO_HEALTH, MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_MANA } from './constants.ts';
-import type { GameState, Zone } from './types.ts';
+import { HERO_HEALTH, MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_MANA, MAX_TRAPS } from './constants.ts';
+import type { Action, GameEvent, GameState, Zone } from './types.ts';
+
+const inPlayZone = (z: Zone) => z === 'hero' || z === 'board';
 
 /**
  * Checks the invariants from 09-agent-playbook.md §5. Returns human-readable problems; an empty
@@ -21,6 +23,7 @@ export function checkInvariants(state: GameState): string[] {
       ['hand', p.hand],
       ['board', p.board],
       ['graveyard', p.graveyard],
+      ['trap', p.traps],
     ];
     for (const [zone, list] of zones) {
       for (const uid of list) {
@@ -38,12 +41,24 @@ export function checkInvariants(state: GameState): string[] {
         }
       }
     }
+    if (p.traps.length > MAX_TRAPS) problems.push(`${tag}: ${p.traps.length} Traps`);
+    const hosts = [p.heroUid, ...p.board];
+    for (const uid of p.traps) {
+      const n = hosts.filter((h) => state.entities[h]?.trapUid === uid).length;
+      if (n !== 1) problems.push(`${tag}: Trap ${uid} has ${n} hosts`);
+    }
     const heroEntity = state.entities[p.heroUid];
     if (!heroEntity || heroEntity.kind !== 'hero') problems.push(`${tag}: hero missing`);
     else if (heroEntity.health > HERO_HEALTH) problems.push(`${tag}: hero health above max`);
   }
 
   for (const e of state.entities) {
+    if (e.trapUid !== null) {
+      if (!inPlayZone(e.zone)) problems.push(`uid ${e.uid} has a Trap but is not in play`);
+      if (state.entities[e.trapUid]?.zone !== 'trap') {
+        problems.push(`uid ${e.uid} has a Trap that is not attached`);
+      }
+    }
     if (e.kind === 'hero') {
       if (e.zone !== 'hero') problems.push(`hero ${e.uid} left the hero zone`);
     } else if (!seen.has(e.uid)) {
@@ -56,6 +71,32 @@ export function checkInvariants(state: GameState): string[] {
   }
   if (state.phase !== 'over' && state.result.status !== 'ongoing') {
     problems.push('result set while the game is running');
+  }
+  return problems;
+}
+
+/** Rules about one step that a single state cannot show (phase 6b.13). */
+export function checkTransition(
+  before: GameState,
+  action: Action,
+  events: readonly GameEvent[],
+): string[] {
+  const problems: string[] = [];
+  for (const e of events) {
+    if (e.type === 'AttackDeclared' && before.entities[e.attacker]?.reloading) {
+      problems.push(`reloading minion ${e.attacker} attacked`);
+    }
+  }
+  if (action.type === 'HeroPower') {
+    const p = before.players[action.player];
+    if (
+      p.heroPowerId === 'vanish' &&
+      action.target === p.heroUid &&
+      p.lastHeroVanishTurn !== null &&
+      before.turn - p.lastHeroVanishTurn <= 2
+    ) {
+      problems.push(`player ${p.id} chose the hero with Vanish on two own turns in a row`);
+    }
   }
   return problems;
 }

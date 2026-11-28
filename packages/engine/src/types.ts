@@ -16,8 +16,42 @@ export const KEYWORDS = [
   'lifesteal',
   'poisonous',
   'spell_damage',
+  'duel',
+  'ranged',
+  'volley',
 ] as const;
 export type Keyword = (typeof KEYWORDS)[number];
+
+export const CLASS_IDS = ['ninja', 'ronin', 'archer'] as const;
+export type ClassId = (typeof CLASS_IDS)[number];
+export const CARD_CLASSES = ['neutral', ...CLASS_IDS] as const;
+export type CardClass = (typeof CARD_CLASSES)[number];
+
+export const CARD_TYPES = ['minion', 'spell', 'trap'] as const;
+export type CardType = (typeof CARD_TYPES)[number];
+
+/** Hit-effect style: how the client draws a card's or hero power's hits (13-classes.md §11.6). */
+export const FX_STYLES = [
+  'slash_horizontal',
+  'slash_vertical',
+  'slash_diagonal',
+  'double_cut',
+  'clash',
+  'thrown_star',
+  'arrow',
+  'arrow_volley',
+  'arrow_rain',
+  'arrow_pierce',
+  'arrow_pin',
+  'poison',
+  'trap_caltrops',
+  'trap_feint',
+  'trap_throw',
+  'smoke',
+  'blunt',
+  'magic',
+] as const;
+export type FxStyle = (typeof FX_STYLES)[number];
 
 export const TRIGGERS = [
   'battlecry',
@@ -25,6 +59,11 @@ export const TRIGGERS = [
   'on_cast',
   'start_of_turn',
   'end_of_turn',
+  /** Traps: an enemy attacks the host (13-classes.md §5.2). */
+  'on_enemy_attack',
+  /** After a won Duel (13-classes.md §6.2). */
+  'victory',
+  'hero_power',
 ] as const;
 export type Trigger = (typeof TRIGGERS)[number];
 
@@ -40,6 +79,13 @@ export const TARGET_SELECTORS = [
   'random_enemy_minion',
   'random_enemy_character',
   'adjacent_minions',
+  'adjacent_to_chosen',
+  'other_friendly_minions',
+  'random_friendly_minion',
+  'friendly_ranged_minions',
+  'two_random_enemy_characters',
+  /** Traps only: the attacker that triggered the Trap. */
+  'attacker',
 ] as const;
 export type TargetSelector = (typeof TARGET_SELECTORS)[number];
 
@@ -53,7 +99,11 @@ export const TARGET_FILTERS = [
 ] as const;
 export type TargetFilter = (typeof TARGET_FILTERS)[number];
 
-export const TARGETING_MODES = ['none', 'required', 'optional_if_any'] as const;
+/**
+ * `optional_if_any`: a target must be chosen when one exists (Battlecry).
+ * `optional`: a target may be chosen (Duel).
+ */
+export const TARGETING_MODES = ['none', 'required', 'optional_if_any', 'optional'] as const;
 export type TargetingMode = (typeof TARGETING_MODES)[number];
 
 export type EffectAction =
@@ -66,7 +116,19 @@ export type EffectAction =
   | { type: 'destroy' }
   | { type: 'gain_mana_this_turn'; amount: number }
   | { type: 'freeze' }
-  | { type: 'silence' };
+  | { type: 'silence' }
+  /** The chosen minion and the second chosen minion fight (13-classes.md §4.4). */
+  | { type: 'fight' }
+  | { type: 'return_to_hand' }
+  | { type: 'remove_keyword'; keyword: Keyword }
+  | { type: 'give_keyword_until_next_turn'; keyword: Keyword }
+  /** Each hit picks a random living enemy minion; Spell Damage adds hits, not damage. */
+  | { type: 'multi_hit'; hits: number; damage: number }
+  | { type: 'redirect_attack' }
+  /** Finish reloading. */
+  | { type: 'ready' }
+  | { type: 'add_card'; cardId: string }
+  | { type: 'add_random_card'; cardType: CardType; class: CardClass };
 
 export type EffectActionType = EffectAction['type'];
 
@@ -80,7 +142,9 @@ export interface Effect {
 export interface CardDefinition {
   id: string;
   name: string;
-  type: 'minion' | 'spell';
+  type: CardType;
+  /** Omitted = neutral. */
+  class?: CardClass;
   cost: number;
   attack?: number;
   health?: number;
@@ -92,12 +156,46 @@ export interface CardDefinition {
   collectible: boolean;
   targeting: TargetingMode;
   validTargets?: TargetFilter;
+  /** Spells that choose two targets (Challenge): filter for the second one. */
+  secondTargets?: TargetFilter;
+  /** Traps: which attacks trigger it. */
+  trapTrigger?: 'any_attack' | 'minion_attack';
+  fx?: FxStyle;
 }
 
 export type CardDb = Readonly<Record<string, CardDefinition>>;
 
+export interface HeroPowerDefinition {
+  id: string;
+  name: string;
+  text: string;
+  cost: number;
+  targeting: 'none' | 'required';
+  validTargets?: TargetFilter;
+  /** Effects with the `hero_power` trigger; empty for strikes. */
+  effects: Effect[];
+  /** The hero attacks with this damage (Katana Strike); attack rules apply. */
+  strike?: { minion: number; hero: number };
+  /** Cannot be used while the enemy hero has Stealth (Long Shot). */
+  needsVisibleEnemyHero?: boolean;
+  /** The own hero can't be chosen on two own turns in a row (Vanish). */
+  heroNotTwiceInARow?: boolean;
+  fx?: FxStyle;
+}
+
+export interface ClassDefinition {
+  id: ClassId;
+  name: string;
+  heroPower: string;
+  description: string;
+  style: string;
+  difficulty: string;
+}
+
 export interface DeckDefinition {
   id: string;
+  /** `null` = classless (neutral cards only). */
+  class: ClassId | null;
   name: string;
   cards: string[];
 }
@@ -106,19 +204,27 @@ export interface DeckDefinition {
 // State (01-game-rules.md §2, 04-cards.md §2)
 // ---------------------------------------------------------------------------
 
-export type Zone = 'hero' | 'deck' | 'hand' | 'board' | 'graveyard';
+export type Zone = 'hero' | 'deck' | 'hand' | 'board' | 'graveyard' | 'trap';
 
 export interface Enchantment {
   attack: number;
   health: number;
   /** Card that applied it (for display and debugging). */
   sourceCardId: string | null;
+  /** "This turn" buffs expire at the end of the current turn. */
+  untilEndOfTurn?: boolean;
+}
+
+/** A keyword that is lost at the start of a player's turn (13-classes.md §4.2). */
+export interface TempKeyword {
+  keyword: Keyword;
+  untilTurnStartOf: PlayerId;
 }
 
 export interface Entity {
   uid: number;
   kind: 'hero' | 'card';
-  /** `null` for heroes, which have no card definition in iteration 1. */
+  /** `null` for heroes, and in player views for cards whose identity is hidden. */
   cardId: string | null;
   owner: PlayerId;
   zone: Zone;
@@ -138,11 +244,26 @@ export interface Entity {
   /** Set when entering the board; `null` otherwise. */
   playOrder: number | null;
   markedToDie: boolean;
+  tempKeywords: TempKeyword[];
+  /** The Trap attached to this character. */
+  trapUid: number | null;
+  /** Traps: not revealed, so the opponent must not learn its card id. */
+  faceDown: boolean;
+  /** Ranged minions that attacked (13-classes.md §7.2). */
+  reloading: boolean;
+  reloadingAtTurnStart: boolean;
+  /** This turn (Reversal). */
+  noDamageWhileAttacking: boolean;
 }
 
 export interface PlayerState {
   id: PlayerId;
   heroUid: number;
+  /** `null` = classless mode. */
+  class: ClassId | null;
+  heroPowerId: string;
+  /** Turn on which Vanish last chose the hero. */
+  lastHeroVanishTurn: number | null;
   mana: number;
   maxMana: number;
   fatigue: number;
@@ -154,6 +275,8 @@ export interface PlayerState {
   /** Index 0 is the leftmost minion. */
   board: number[];
   graveyard: number[];
+  /** Attached Traps, oldest first. */
+  traps: number[];
 }
 
 export type GamePhase = 'mulligan' | 'playing' | 'over';
@@ -176,6 +299,8 @@ export interface GameState {
   result: GameResult;
   /** Definitions of every card that can appear in this game; treated as immutable. */
   cards: CardDb;
+  /** Hero power definitions by id; immutable like `cards`. */
+  heroPowers: Readonly<Record<string, HeroPowerDefinition>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -184,7 +309,15 @@ export interface GameState {
 
 export type Action =
   | { type: 'Mulligan'; player: PlayerId; uids: number[] }
-  | { type: 'PlayCard'; player: PlayerId; uid: number; position?: number; target?: number }
+  | {
+      type: 'PlayCard';
+      player: PlayerId;
+      uid: number;
+      position?: number;
+      target?: number;
+      /** Only for cards with `secondTargets`. */
+      target2?: number;
+    }
   | { type: 'Attack'; player: PlayerId; attacker: number; defender: number }
   | { type: 'HeroPower'; player: PlayerId; target?: number }
   | { type: 'EndTurn'; player: PlayerId }
@@ -211,6 +344,7 @@ export const ERROR_CODES = [
   'MUST_ATTACK_GUARD',
   'HERO_POWER_USED',
   'UNKNOWN_ENTITY',
+  'TRAP_LIMIT',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -224,21 +358,36 @@ export interface EngineError {
 // ---------------------------------------------------------------------------
 
 export type EventBody =
-  | { type: 'GameStarted'; firstPlayer: PlayerId; seed: number }
+  | {
+      type: 'GameStarted';
+      firstPlayer: PlayerId;
+      seed: number;
+      classes: [ClassId | null, ClassId | null];
+    }
   | { type: 'MulliganDone'; player: PlayerId; count: number; replacedUids: number[] }
   | { type: 'TurnStarted'; player: PlayerId; turn: number }
   | { type: 'ManaChanged'; player: PlayerId; current: number; max: number }
   | { type: 'CardDrawn'; player: PlayerId; uid: number; cardId: string | null }
   | { type: 'CardBurned'; player: PlayerId; uid: number; cardId: string }
-  | { type: 'CardGenerated'; player: PlayerId; uid: number; cardId: string }
+  | {
+      type: 'CardGenerated';
+      player: PlayerId;
+      uid: number;
+      cardId: string | null;
+      /** The opponent must not learn the card (a random Trap). */
+      hidden?: boolean;
+    }
   | { type: 'FatigueDamage'; player: PlayerId; amount: number }
   | {
       type: 'CardPlayed';
       player: PlayerId;
       uid: number;
-      cardId: string;
+      /** `null` for the opponent of a player who plays a Trap. */
+      cardId: string | null;
       position: number | null;
       target: number | null;
+      target2: number | null;
+      faceDown: boolean;
     }
   | {
       type: 'MinionSummoned';
@@ -251,7 +400,7 @@ export type EventBody =
   | { type: 'SpellCast'; player: PlayerId; uid: number; cardId: string; target: number | null }
   | { type: 'BattlecryTriggered'; uid: number; target: number | null }
   | { type: 'DeathrattleTriggered'; uid: number }
-  | { type: 'HeroPowerUsed'; player: PlayerId; target: number }
+  | { type: 'HeroPowerUsed'; player: PlayerId; powerId: string; target: number | null }
   | { type: 'AttackDeclared'; attacker: number; defender: number }
   | {
       type: 'DamageDealt';
@@ -268,6 +417,38 @@ export type EventBody =
   | { type: 'Thawed'; uid: number }
   | { type: 'Silenced'; uid: number }
   | { type: 'MinionDied'; uid: number; position: number }
+  | {
+      type: 'TrapAttached';
+      player: PlayerId;
+      trapUid: number;
+      hostUid: number;
+      cardId: string | null;
+    }
+  | {
+      type: 'TrapTriggered';
+      player: PlayerId;
+      trapUid: number;
+      cardId: string;
+      hostUid: number;
+      attacker: number;
+    }
+  | {
+      type: 'TrapDestroyed';
+      player: PlayerId;
+      trapUid: number;
+      hostUid: number;
+      cardId: string | null;
+    }
+  | { type: 'AttackRedirected'; attacker: number; oldDefender: number; newDefender: number }
+  | {
+      type: 'AttackCancelled';
+      attacker: number;
+      reason: 'attacker_died' | 'returned' | 'destroyed';
+    }
+  | { type: 'MinionReturnedToHand'; uid: number; owner: PlayerId }
+  | { type: 'FightStarted'; a: number; b: number; source: 'duel' | 'challenge' }
+  | { type: 'VictoryTriggered'; uid: number }
+  | { type: 'ReloadChanged'; uid: number; reloading: boolean }
   | { type: 'TurnEnded'; player: PlayerId }
   | { type: 'GameOver'; result: 'win' | 'draw'; winner: PlayerId | null };
 
@@ -299,6 +480,15 @@ export const EVENT_TYPES = [
   'Thawed',
   'Silenced',
   'MinionDied',
+  'TrapAttached',
+  'TrapTriggered',
+  'TrapDestroyed',
+  'AttackRedirected',
+  'AttackCancelled',
+  'MinionReturnedToHand',
+  'FightStarted',
+  'VictoryTriggered',
+  'ReloadChanged',
   'TurnEnded',
   'GameOver',
 ] as const satisfies readonly EventType[];
@@ -313,6 +503,9 @@ export type ApplyResult =
 export interface PlayerPublicView {
   id: PlayerId;
   hero: Entity;
+  class: ClassId | null;
+  heroPowerId: string;
+  lastHeroVanishTurn: number | null;
   mana: number;
   maxMana: number;
   fatigue: number;
@@ -322,6 +515,8 @@ export interface PlayerPublicView {
   handCount: number;
   board: Entity[];
   graveyard: Entity[];
+  /** Attached Traps; face-down ones have no card id for the opponent. */
+  traps: Entity[];
 }
 
 export interface PlayerView {

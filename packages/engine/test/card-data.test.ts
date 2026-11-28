@@ -31,7 +31,7 @@ const errorsOf = (raw: unknown) => {
 describe('card data', () => {
   it('loads cards.json', () => {
     const cards = valid();
-    expect(cards.length).toBe(31); // 23 MVP + 7 wave 2 + The Coin
+    expect(cards.length).toBe(64); // 23 MVP + 7 wave 2 + The Coin + 33 class cards
     expect(cards.find((c) => c.id === 'the_coin')?.collectible).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe('card data', () => {
     ['bad id', [minion({ id: 'Bad Id' })], 'snake_case'],
     ['duplicate id', [minion(), minion()], 'duplicate id'],
     ['missing name', [minion({ name: '' })], 'name is required'],
-    ['bad type', [minion({ type: 'weapon' })], 'type must be minion or spell'],
+    ['bad type', [minion({ type: 'weapon' })], 'type must be minion, spell or trap'],
     ['cost out of range', [minion({ cost: 11 })], 'cost must be an integer 0–10'],
     ['minion without health', [minion({ health: 0 })], 'health ≥ 1'],
     ['unknown keyword', [minion({ keywords: ['flying'] })], 'unknown keyword'],

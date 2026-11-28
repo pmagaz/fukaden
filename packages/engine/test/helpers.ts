@@ -1,12 +1,19 @@
-import { rawCards, rawStarterDeck } from '@card-game/cards';
+import { rawCards, rawClasses, rawHeroPowers, rawStarterDeck } from '@card-game/cards';
 import { expect } from 'vitest';
 import { applyAction } from '../src/apply-action.ts';
-import { buildCardDb, parseCardDefinitions, parseDeck } from '../src/card-data.ts';
+import {
+  buildCardDb,
+  parseCardDefinitions,
+  parseClassDefinitions,
+  parseDeck,
+  parseHeroPowers,
+} from '../src/card-data.ts';
 import { createGame } from '../src/create-game.ts';
 import { enterBoard, newCardEntity } from '../src/mechanics.ts';
 import type {
   Action,
   CardDefinition,
+  ClassId,
   Entity,
   EventType,
   GameEvent,
@@ -71,6 +78,18 @@ export const TEST_CARDS: CardDefinition[] = [
 export const CARDS: CardDefinition[] = [...load(), ...TEST_CARDS];
 export const DB = buildCardDb(CARDS);
 
+export const HERO_POWERS = (() => {
+  const parsed = parseHeroPowers(rawHeroPowers);
+  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+  return parsed.value;
+})();
+
+export const CLASSES = (() => {
+  const parsed = parseClassDefinitions(rawClasses, HERO_POWERS);
+  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+  return parsed.value;
+})();
+
 export const STARTER: string[] = (() => {
   const parsed = parseDeck(rawStarterDeck, DB);
   if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -119,6 +138,23 @@ export function blank(opts: { mana?: number; seed?: number } = {}): GameState {
     p.maxMana = opts.mana ?? 10;
   }
   s.activePlayer = 0;
+  return s;
+}
+
+/** `blank` with a class (and its hero power) per seat. */
+export function classBlank(
+  p0: ClassId | null,
+  p1: ClassId | null,
+  opts: { mana?: number; seed?: number } = {},
+): GameState {
+  const s = blank(opts);
+  s.heroPowers = { ...s.heroPowers, ...Object.fromEntries(HERO_POWERS.map((x) => [x.id, x])) };
+  ([p0, p1] as const).forEach((cls, seat) => {
+    const p = s.players[seat as PlayerId];
+    const def = CLASSES.find((c) => c.id === cls);
+    p.class = cls;
+    if (def) p.heroPowerId = def.heroPower;
+  });
   return s;
 }
 
