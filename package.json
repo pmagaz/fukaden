@@ -1,0 +1,24 @@
+{
+  "name": "card-game",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @card-game/client dev",
+    "build": "pnpm -r build",
+    "test": "vitest run",
+    "e2e": "pnpm --filter @card-game/client e2e",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "simulate": "pnpm --filter @card-game/simulate start"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "6.0.2"
+  }
+}
