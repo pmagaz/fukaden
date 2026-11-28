@@ -9,10 +9,11 @@ import {
   type CardDefinition,
   type Entity,
   type GameState,
+  type HeroPowerDefinition,
   type PlayerId,
   type PlayerView,
 } from '@card-game/engine';
-import { buildBotCardDb, determinize } from './determinize.ts';
+import { buildBotCardDb, buildHeroPowerDb, determinize } from './determinize.ts';
 import { scoreState } from './score.ts';
 import type { Bot } from './types.ts';
 import { WEIGHTS, type Weights } from './weights.ts';
@@ -75,6 +76,14 @@ function apply(s: GameState, a: Action): GameState | null {
   return r.ok ? r.state : null;
 }
 
+/** True when the action attacks a character that carries a hidden enemy Trap. */
+function attacksTrap(s: GameState, a: Action): boolean {
+  if (a.type === 'Attack') return ent(s, a.defender).trapUid !== null;
+  if (a.type !== 'HeroPower' || a.target === undefined) return false;
+  const power = s.heroPowers[s.players[a.player].heroPowerId];
+  return !!power?.strike && ent(s, a.target).trapUid !== null;
+}
+
 /** Actions that can bring the enemy hero closer to 0 this turn (for the lethal search). */
 function aggressive(s: GameState, me: PlayerId, a: Action): boolean {
   const foe = s.players[1 - me];
@@ -85,6 +94,10 @@ function aggressive(s: GameState, me: PlayerId, a: Action): boolean {
       : a.type === 'PlayCard' || a.type === 'HeroPower'
         ? a.target
         : undefined;
+  if (a.type === 'PlayCard') {
+    const card = s.cards[ent(s, a.uid).cardId ?? ''];
+    if (card?.type === 'trap') return false;
+  }
   if (target === undefined) return true;
   if (target === foe.heroUid) return true;
   const t = ent(s, target);
@@ -118,7 +131,9 @@ export function createGreedyBot(
   seed: number,
   options: GreedyOptions = NORMAL,
   name = 'normal',
+  heroPowers: readonly HeroPowerDefinition[] = [],
 ): Bot {
+  const powers = buildHeroPowerDb(heroPowers);
   const db: CardDb = buildBotCardDb(cards);
   const weights = options.weights ?? WEIGHTS;
   const rng = seedRng(seed);
@@ -171,7 +186,7 @@ export function createGreedyBot(
         plan = [];
       }
 
-      const state = determinize(view, db);
+      const state = determinize(view, db, powers);
       const options_ = candidates(state, legal);
       if (options_.length === 0) return end();
 
@@ -191,14 +206,17 @@ export function createGreedyBot(
       for (const action of options_) {
         const next = apply(state, action);
         if (!next) continue;
+        const penalty = attacksTrap(state, action) ? weights.attackIntoTrap : 0;
         let value = scoreState(next, me, weights);
         if (options.lookahead && next.phase === 'playing' && next.activePlayer === me) {
           for (const follow of candidates(next, getLegalActions(next, me))) {
             const after = apply(next, follow);
-            if (after) value = Math.max(value, scoreState(after, me, weights));
+            if (!after) continue;
+            const risk = attacksTrap(next, follow) ? weights.attackIntoTrap : 0;
+            value = Math.max(value, scoreState(after, me, weights) + risk);
           }
         }
-        scored.push({ action, value });
+        scored.push({ action, value: value + penalty });
       }
       const improving = scored.filter((x) => x.value > base).sort((a, b) => b.value - a.value);
       if (improving.length === 0) return end();
@@ -212,8 +230,14 @@ export function createGreedyBot(
   };
 }
 
-export const createNormalBot = (cards: readonly CardDefinition[], seed: number): Bot =>
-  createGreedyBot(cards, seed, NORMAL, 'normal');
+export const createNormalBot = (
+  cards: readonly CardDefinition[],
+  seed: number,
+  heroPowers: readonly HeroPowerDefinition[] = [],
+): Bot => createGreedyBot(cards, seed, NORMAL, 'normal', heroPowers);
 
-export const createEasyBot = (cards: readonly CardDefinition[], seed: number): Bot =>
-  createGreedyBot(cards, seed, EASY, 'easy');
+export const createEasyBot = (
+  cards: readonly CardDefinition[],
+  seed: number,
+  heroPowers: readonly HeroPowerDefinition[] = [],
+): Bot => createGreedyBot(cards, seed, EASY, 'easy', heroPowers);

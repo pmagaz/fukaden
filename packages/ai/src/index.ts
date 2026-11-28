@@ -1,4 +1,4 @@
-export { buildBotCardDb, determinize, HIDDEN_CARD_ID } from './determinize.ts';
+export { buildBotCardDb, buildHeroPowerDb, determinize, HIDDEN_CARD_ID } from './determinize.ts';
 export {
   createEasyBot,
   createGreedyBot,

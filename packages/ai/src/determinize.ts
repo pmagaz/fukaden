@@ -1,10 +1,13 @@
 import {
   buildCardDb,
+  cloneEntity,
+  JAB,
   seedRng,
   type CardDefinition,
   type CardDb,
   type Entity,
   type GameState,
+  type HeroPowerDefinition,
   type PlayerId,
   type PlayerPublicView,
   type PlayerState,
@@ -31,11 +34,18 @@ export function buildBotCardDb(cards: readonly CardDefinition[]): CardDb {
   return buildCardDb([...cards, HIDDEN_CARD]);
 }
 
-const copy = (e: Entity): Entity => ({
-  ...e,
-  keywords: [...e.keywords],
-  enchantments: e.enchantments.map((x) => ({ ...x })),
-});
+export type HeroPowerDb = Readonly<Record<string, HeroPowerDefinition>>;
+
+export function buildHeroPowerDb(powers: readonly HeroPowerDefinition[]): HeroPowerDb {
+  return Object.fromEntries([JAB, ...powers].map((p) => [p.id, p]));
+}
+
+/** Cards whose identity the view hides (face-down Traps) become harmless placeholders. */
+const copy = (e: Entity): Entity => {
+  const c = cloneEntity(e);
+  if (c.kind === 'card' && c.cardId === null) c.cardId = HIDDEN_CARD_ID;
+  return c;
+};
 
 function hiddenEntity(uid: number, owner: PlayerId, zone: 'hand' | 'deck' | 'graveyard'): Entity {
   return {
@@ -58,6 +68,12 @@ function hiddenEntity(uid: number, owner: PlayerId, zone: 'hand' | 'deck' | 'gra
     silenced: false,
     playOrder: null,
     markedToDie: false,
+    tempKeywords: [],
+    trapUid: null,
+    faceDown: false,
+    reloading: false,
+    reloadingAtTurnStart: false,
+    noDamageWhileAttacking: false,
   };
 }
 
@@ -66,9 +82,13 @@ function hiddenEntity(uid: number, owner: PlayerId, zone: 'hand' | 'deck' | 'gra
  * only the bot's own actions). Hidden cards become unplayable placeholders, so the bot can never
  * use information it does not have. The generator is reseeded from public data.
  */
-export function determinize(view: PlayerView, cards: CardDb): GameState {
+export function determinize(
+  view: PlayerView,
+  cards: CardDb,
+  heroPowers: HeroPowerDb = buildHeroPowerDb([]),
+): GameState {
   const known: Entity[] = [];
-  for (const p of view.players) known.push(p.hero, ...p.board, ...p.graveyard);
+  for (const p of view.players) known.push(p.hero, ...p.board, ...p.graveyard, ...p.traps);
   known.push(...view.hand);
 
   const entities: (Entity | undefined)[] = [];
@@ -91,6 +111,9 @@ export function determinize(view: PlayerView, cards: CardDb): GameState {
   const player = (p: PlayerPublicView): PlayerState => ({
     id: p.id,
     heroUid: p.hero.uid,
+    class: p.class,
+    heroPowerId: p.heroPowerId,
+    lastHeroVanishTurn: p.lastHeroVanishTurn,
     mana: p.mana,
     maxMana: p.maxMana,
     fatigue: p.fatigue,
@@ -100,6 +123,7 @@ export function determinize(view: PlayerView, cards: CardDb): GameState {
     hand: p.id === view.viewer ? view.hand.map((e) => e.uid) : [],
     board: p.board.map((e) => e.uid),
     graveyard: p.graveyard.map((e) => e.uid),
+    traps: p.traps.map((e) => e.uid),
   });
   const players: [PlayerState, PlayerState] = [player(view.players[0]), player(view.players[1])];
   const opponent = (1 - view.viewer) as PlayerId;
@@ -125,5 +149,6 @@ export function determinize(view: PlayerView, cards: CardDb): GameState {
     eventSeq: 0,
     result: { ...view.result },
     cards,
+    heroPowers,
   };
 }

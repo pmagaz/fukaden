@@ -23,6 +23,17 @@ export interface Weights {
   spellDamage: number;
   /** Frozen minions: per point of attack that cannot be used next turn. */
   frozenPerAttack: number;
+  /** Stealth: extra per point of attack + health, so Vanish picks the most valuable minion. */
+  stealthPerStat: number;
+  /** Own hero stealthed while the enemy board could deal a third of its health: per threat point. */
+  heroStealthPerThreat: number;
+  /** Per own attached Trap (more than a card in hand, so Traps get played). */
+  ownTrap: number;
+  enemyTrap: number;
+  /** Expected cost of attacking a character with a hidden Trap. */
+  attackIntoTrap: number;
+  /** Reloading minions: per point of attack that cannot be used next turn. */
+  reloadPerAttack: number;
   /** Per card in the bot's own hand. */
   handCard: number;
   enemyHeroDead: number;
@@ -46,6 +57,12 @@ export const WEIGHTS: Weights = {
   poisonous: 3,
   spellDamage: 1,
   frozenPerAttack: 0.5,
+  stealthPerStat: 0.1,
+  heroStealthPerThreat: 0.5,
+  ownTrap: 2,
+  enemyTrap: -1,
+  attackIntoTrap: -3,
+  reloadPerAttack: 0.25,
   handCard: 1,
   enemyHeroDead: 1000,
   ownHeroDead: -1000,

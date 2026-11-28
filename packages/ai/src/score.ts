@@ -3,17 +3,36 @@ import { WEIGHTS, type Weights } from './weights.ts';
 
 const ent = (s: GameState, uid: number) => s.entities[uid] as Entity;
 
-/** Damage the enemy could deal to `me`'s hero next turn with what is already on the board. */
-export function visibleThreat(s: GameState, me: PlayerId): number {
-  const foe = s.players[1 - me];
-  if (!foe) return 0;
-  let total = ent(s, foe.heroUid).attack;
-  for (const uid of foe.board) {
+/** Damage a class hero power deals to the enemy hero each turn (Katana Strike, Long Shot). */
+function heroPowerThreat(s: GameState, player: number): number {
+  const p = s.players[player];
+  if (!p || p.class === null) return 0;
+  const power = s.heroPowers[p.heroPowerId];
+  if (!power) return 0;
+  if (power.strike) return power.strike.hero;
+  return power.effects.reduce(
+    (sum, e) =>
+      e.action.type === 'damage' && e.target === 'enemy_hero' ? sum + e.action.amount : sum,
+    0,
+  );
+}
+
+/** Attack the enemy minions could use next turn. */
+function boardThreat(s: GameState, me: PlayerId): number {
+  let total = 0;
+  for (const uid of (s.players[1 - me] as GameState['players'][0]).board) {
     const m = ent(s, uid);
-    if (m.frozen || m.attack <= 0) continue;
+    if (m.frozen || m.reloading || m.attack <= 0) continue;
     total += m.keywords.includes('windfury') ? m.attack * 2 : m.attack;
   }
   return total;
+}
+
+/** Damage the enemy could deal to `me`'s hero next turn with what is already on the board. */
+export function visibleThreat(s: GameState, me: PlayerId): number {
+  // Nothing in play can reach a stealthed hero.
+  if (ent(s, s.players[me].heroUid).keywords.includes('stealth')) return 0;
+  return boardThreat(s, me) + heroPowerThreat(s, 1 - me);
 }
 
 /** Board score from `me`'s point of view (06-ai-opponent.md §4). Higher is better. */
@@ -31,11 +50,16 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
   const extras = (m: Entity): number => {
     let v = 0;
     if (m.keywords.includes('windfury')) v += w.windfuryPerAttack * m.attack;
-    if (m.keywords.includes('stealth')) v += w.stealth;
+    if (m.keywords.includes('stealth')) {
+      v += w.stealth + w.stealthPerStat * (m.attack + m.health);
+    }
     if (m.keywords.includes('lifesteal')) v += w.lifesteal;
     if (m.keywords.includes('poisonous')) v += w.poisonous;
     v += w.spellDamage * m.spellDamage;
     if (m.frozen) v -= w.frozenPerAttack * m.attack;
+    if (m.reloading) v -= w.reloadPerAttack * m.attack;
+    // Attack that is gone at the end of the turn is worth nothing on its own (Reversal).
+    for (const x of m.enchantments) if (x.untilEndOfTurn) v -= w.ownMinionStats * x.attack;
     return v;
   };
 
@@ -58,6 +82,13 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
     score -= extras(m);
   }
   score += w.handCard * own.hand.length;
+  score += w.ownTrap * own.traps.length + w.enemyTrap * foe.traps.length;
+
+  const hero = ent(s, own.heroUid);
+  if (hero.keywords.includes('stealth')) {
+    const threat = boardThreat(s, me);
+    if (threat >= hero.health / 3) score += w.heroStealthPerThreat * threat;
+  }
 
   if (ownGuards === 0 && visibleThreat(s, me) >= ent(s, own.heroUid).health) {
     score += w.lethalThreat;
