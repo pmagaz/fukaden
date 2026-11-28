@@ -52,6 +52,20 @@ export const TEST_CARDS: CardDefinition[] = [
     collectible: false,
     targeting: 'none',
   },
+  {
+    id: 'test_cataclysm',
+    name: 'Cataclysm',
+    type: 'spell',
+    cost: 0,
+    keywords: [],
+    text: 'Deal 5 damage to both heroes.',
+    effects: [
+      { trigger: 'on_cast', action: { type: 'damage', amount: 5 }, target: 'friendly_hero' },
+      { trigger: 'on_cast', action: { type: 'damage', amount: 5 }, target: 'enemy_hero' },
+    ],
+    collectible: false,
+    targeting: 'none',
+  },
 ];
 
 export const CARDS: CardDefinition[] = [...load(), ...TEST_CARDS];
