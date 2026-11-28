@@ -206,7 +206,11 @@ export class MinionView extends Container {
     }
     this.#body.alpha = has('stealth') ? 0.45 : 1;
     this.#icons.text =
-      e.keywords.map((k) => KEYWORD_ICON[k] ?? '').join(' ') +
+      e.keywords
+        .map((k) =>
+          k === 'spell_damage' ? `${KEYWORD_ICON[k]}+${e.spellDamage}` : KEYWORD_ICON[k],
+        )
+        .join(' ') +
       (e.frozen ? ' ❄' : '') +
       (e.silenced ? ' ∅' : '');
   }
