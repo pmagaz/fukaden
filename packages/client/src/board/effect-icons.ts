@@ -6,7 +6,7 @@ export const ICON_NAMES = [
   'omamori',
   'charge',
   'rush',
-  'windfury',
+  'twin_strike',
   'stealth',
   'lifesteal',
   'poisonous',
@@ -15,8 +15,8 @@ export const ICON_NAMES = [
   'victory',
   'ranged',
   'volley',
-  'battlecry',
-  'deathrattle',
+  'kiai',
+  'last_breath',
   'start_of_turn',
   'end_of_turn',
   'on_enemy_attack',
@@ -43,7 +43,7 @@ export function cardIcons(card: CardDefinition): IconName[] {
 }
 
 /** Over once the minion is on the board. */
-const PLAYED: ReadonlySet<IconName> = new Set(['battlecry', 'duel', 'victory']);
+const PLAYED: ReadonlySet<IconName> = new Set(['kiai', 'duel', 'victory']);
 
 /** Icons for a minion on the board: its current state. */
 export function minionIcons(e: Entity, card: CardDefinition): IconName[] {

@@ -91,7 +91,7 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 
 ### 4.3 Errors (returned, never thrown)
 
-`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_GUARD`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`, `TRAP_LIMIT`.
+`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_ENERGY`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_GUARD`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`, `TRAP_LIMIT`.
 
 ### 4.4 Events
 
@@ -102,7 +102,7 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `GameStarted` | first player, seed id, both classes | — |
 | `MulliganDone` | player, count replaced | which cards |
 | `TurnStarted` | player, turn number | — |
-| `ManaChanged` | player, current, max | — |
+| `EnergyChanged` | player, current, max | — |
 | `CardDrawn` | player, uid, card id | card id |
 | `CardBurned` | player, uid, card id | — |
 | `CardGenerated` | player, uid, card id | card id, for a Trap added by Trap Master (`hidden`) |
@@ -110,8 +110,8 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `CardPlayed` | player, uid, card id, position, target, second target, face-down | card id, for Traps |
 | `MinionSummoned` | player, uid, card id, position, source (played / effect) | — |
 | `SpellCast` | player, uid, card id, target | — |
-| `BattlecryTriggered` | uid, target | — |
-| `DeathrattleTriggered` | uid | — |
+| `KiaiTriggered` | uid, target | — |
+| `LastBreathTriggered` | uid | — |
 | `HeroPowerUsed` | player, hero power id, target (or none) | — |
 | `AttackDeclared` | attacker uid, defender uid | — |
 | `DamageDealt` | source uid, target uid, amount, target health after | — |
@@ -149,7 +149,7 @@ New event types require: a row here, an animation in `05-animations.md`, and a t
 | --- | --- |
 | `connection/` | `GameConnection` interface; `LocalConnection` (iteration 1); `ServerConnection` (iteration 2) |
 | `store/` | Current player view, UI state, settings |
-| `board/` | Pixi scene: hands, boards, heroes, mana, deck piles, buttons, targeting arrow |
+| `board/` | Pixi scene: hands, boards, heroes, energy, deck piles, buttons, targeting arrow |
 | `cards/` | Card view built from card data (frame, cost, name, text, attack, health) |
 | `animation/` | Animation queue + one timeline builder per event type |
 | `input/` | Drag, click, hover → intents, using `getLegalActions` to show valid moves |

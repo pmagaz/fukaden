@@ -5,7 +5,7 @@ The biggest risk is rules logic tangled with animation code. Keeping the engine 
 | Risk | What goes wrong | Mitigation | Owner phase |
 | --- | --- | --- | --- |
 | Logic inside animations | Bugs depend on timing; PvP becomes a rewrite | Engine returns events; renderer never changes state (`03-architecture.md` §3) | 2–4 |
-| Card interactions explode | Deathrattle chains, simultaneous deaths, buffs + Silence break | One fixed resolution order (`01-game-rules.md` §9); tests per keyword pair; bot fuzzing | 2, 6 |
+| Card interactions explode | Last Breath chains, simultaneous deaths, buffs + Silence break | One fixed resolution order (`01-game-rules.md` §9); tests per keyword pair; bot fuzzing | 2, 6 |
 | Non-deterministic engine | Replays and bug reports can't be reproduced; client/server disagree | Seeded generator inside the state; replay test in CI | 2 |
 | Hidden information leaks | Opponent hand visible in memory or network traffic | Player views and filtered events only; never send full state | 3, 7 |
 | Pending decision blocks work | Phase 7 can't start while D2 is open | Deadline in `07-backend-decision.md`; phases 1–6 proceed meanwhile | — |

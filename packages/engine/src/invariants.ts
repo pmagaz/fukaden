@@ -1,4 +1,4 @@
-import { HERO_HEALTH, MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_MANA, MAX_TRAPS } from './constants.ts';
+import { HERO_HEALTH, MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_ENERGY, MAX_TRAPS } from './constants.ts';
 import type { Action, GameEvent, GameState, Zone } from './types.ts';
 
 const inPlayZone = (z: Zone) => z === 'hero' || z === 'board';
@@ -15,8 +15,9 @@ export function checkInvariants(state: GameState): string[] {
     const tag = `player ${p.id}`;
     if (p.hand.length > MAX_HAND_SIZE) problems.push(`${tag}: ${p.hand.length} cards in hand`);
     if (p.board.length > MAX_BOARD_SIZE) problems.push(`${tag}: ${p.board.length} minions`);
-    if (p.mana < 0 || p.mana > MAX_MANA) problems.push(`${tag}: mana ${p.mana}`);
-    if (p.maxMana < 0 || p.maxMana > MAX_MANA) problems.push(`${tag}: max mana ${p.maxMana}`);
+    if (p.energy < 0 || p.energy > MAX_ENERGY) problems.push(`${tag}: energy ${p.energy}`);
+    if (p.maxEnergy < 0 || p.maxEnergy > MAX_ENERGY)
+      problems.push(`${tag}: max energy ${p.maxEnergy}`);
 
     const zones: [Zone, number[]][] = [
       ['deck', p.deck],

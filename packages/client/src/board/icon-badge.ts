@@ -11,13 +11,13 @@ const BACK: Record<IconName, number> = {
   omamori: 0xb8860b,
   charge: 0xc2571a,
   rush: 0xb03a48,
-  windfury: 0x2a8c82,
+  twin_strike: 0x2a8c82,
   stealth: 0x3d3f5c,
   lifesteal: 0xb83268,
   poisonous: 0x3f7d2c,
   spell_damage: 0x6d43c0,
-  battlecry: 0x9a6b16,
-  deathrattle: 0x2b2d3a,
+  kiai: 0x9a6b16,
+  last_breath: 0x2b2d3a,
   start_of_turn: 0x2f6fb0,
   end_of_turn: 0x2f6fb0,
   frozen: 0x2d83bd,
@@ -86,17 +86,9 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .lineTo(7, 0)
       .lineTo(1, 6)
       .stroke(line),
-  // Two gusts.
-  windfury: (g) =>
-    g
-      .moveTo(-8, -2)
-      .lineTo(3, -2)
-      .quadraticCurveTo(8, -3, 6, -7)
-      .quadraticCurveTo(3, -9, 1, -6)
-      .moveTo(-8, 3)
-      .lineTo(5, 3)
-      .quadraticCurveTo(9, 5, 6, 8)
-      .stroke(line),
+  // Two parallel cuts.
+  twin_strike: (g) =>
+    g.poly([4, -10, 0, 1, -8, 7, -3, -2]).poly([9, -6, 6, 5, -3, 10, 2, 2]).fill(INK),
   // Eye with a slash.
   stealth: (g) =>
     g
@@ -124,16 +116,16 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
   // Four-pointed star.
   spell_damage: (g) => g.star(0, 0, 4, 10, 3.5).fill(INK),
   // Exclamation mark.
-  battlecry: (g) => g.poly([-3, -9, 3, -9, 1.5, 3, -1.5, 3]).fill(INK).circle(0, 7, 2.4).fill(INK),
+  kiai: (g) => g.poly([-3, -9, 3, -9, 1.5, 3, -1.5, 3]).fill(INK).circle(0, 7, 2.4).fill(INK),
   // Skull.
-  deathrattle: (g) =>
+  last_breath: (g) =>
     g
       .circle(0, -2, 8)
       .roundRect(-4.5, 3, 9, 6, 1.5)
       .fill(INK)
       .circle(-3, -2, 2)
       .circle(3, -2, 2)
-      .fill(BACK.deathrattle),
+      .fill(BACK.last_breath),
   // Sunrise and sunset: a half sun with an arrow up or down.
   start_of_turn: (g) => {
     g.moveTo(-8, 8)

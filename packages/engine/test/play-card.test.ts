@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { act, blank, expectError, get, hero, put, types } from './helpers.ts';
 
 describe('playing minions (rules §5.1, §5.2)', () => {
-  it('pays mana, places the minion at the chosen position and shifts the others', () => {
-    const s = blank({ mana: 5 });
+  it('pays energy, places the minion at the chosen position and shifts the others', () => {
+    const s = blank({ energy: 5 });
     const a = put(s, 0, 'recruit', 'board');
     const b = put(s, 0, 'scout', 'board');
     const c = put(s, 0, 'raider');
     const r = act(s, { type: 'PlayCard', player: 0, uid: c.uid, position: 1 });
     expect(r.state.players[0].board).toEqual([a.uid, c.uid, b.uid]);
-    expect(r.state.players[0].mana).toBe(3);
+    expect(r.state.players[0].energy).toBe(3);
     expect(get(r.state, c.uid).summoningSick).toBe(true);
-    expect(types(r.events)).toEqual(['ManaChanged', 'CardPlayed', 'MinionSummoned']);
+    expect(types(r.events)).toEqual(['EnergyChanged', 'CardPlayed', 'MinionSummoned']);
   });
 
   it('Charge and Rush minions are not summoning sick', () => {
@@ -49,9 +49,9 @@ describe('playing minions (rules §5.1, §5.2)', () => {
   });
 
   it('rejects cards that cost too much', () => {
-    const s = blank({ mana: 1 });
+    const s = blank({ energy: 1 });
     const c = put(s, 0, 'raider');
-    expectError(s, { type: 'PlayCard', player: 0, uid: c.uid, position: 0 }, 'NOT_ENOUGH_MANA');
+    expectError(s, { type: 'PlayCard', player: 0, uid: c.uid, position: 0 }, 'NOT_ENOUGH_ENERGY');
   });
 
   it('rejects cards not in hand', () => {
@@ -72,7 +72,7 @@ describe('playing minions (rules §5.1, §5.2)', () => {
   });
 });
 
-describe('targeted Battlecry (optional_if_any)', () => {
+describe('targeted Kiai (optional_if_any)', () => {
   it('needs a target when one exists and applies it', () => {
     const s = blank();
     const caller = put(s, 0, 'spark_caller');
@@ -91,10 +91,10 @@ describe('targeted Battlecry (optional_if_any)', () => {
     });
     expect(get(r.state, enemy.uid).zone).toBe('graveyard');
     expect(types(r.events)).toEqual([
-      'ManaChanged',
+      'EnergyChanged',
       'CardPlayed',
       'MinionSummoned',
-      'BattlecryTriggered',
+      'KiaiTriggered',
       'DamageDealt',
       'MinionDied',
     ]);
@@ -117,12 +117,12 @@ describe('targeted Battlecry (optional_if_any)', () => {
     expect(hero(r.state, 1).health).toBe(29);
   });
 
-  it('a minion summoned by an effect gets no Battlecry', () => {
+  it('a minion summoned by an effect gets no Kiai', () => {
     const s = blank();
     const martyr = put(s, 0, 'martyr', 'board');
     const bolt = put(s, 0, 'bolt');
     const r = act(s, { type: 'PlayCard', player: 0, uid: bolt.uid, target: martyr.uid });
-    expect(types(r.events)).not.toContain('BattlecryTriggered');
+    expect(types(r.events)).not.toContain('KiaiTriggered');
     expect(r.events.find((e) => e.type === 'MinionSummoned')).toMatchObject({ source: 'effect' });
   });
 });
@@ -136,7 +136,7 @@ describe('spells (rules §5.3)', () => {
     expect(hero(r.state, 1).health).toBe(27);
     expect(get(r.state, bolt.uid).zone).toBe('graveyard');
     expect(r.state.players[0].graveyard).toContain(bolt.uid);
-    expect(types(r.events)).toEqual(['ManaChanged', 'CardPlayed', 'SpellCast', 'DamageDealt']);
+    expect(types(r.events)).toEqual(['EnergyChanged', 'CardPlayed', 'SpellCast', 'DamageDealt']);
   });
 
   it('cannot be played when no valid target exists', () => {
@@ -163,15 +163,15 @@ describe('spells (rules §5.3)', () => {
     );
   });
 
-  it('The Coin gives 1 mana this turn only, capped at 10 (rules §5.4, Q-1)', () => {
-    const s = blank({ mana: 3 });
+  it('The Coin gives 1 energy this turn only, capped at 10 (rules §5.4, Q-1)', () => {
+    const s = blank({ energy: 3 });
     const coin = put(s, 0, 'the_coin');
     let r = act(s, { type: 'PlayCard', player: 0, uid: coin.uid });
-    expect(r.state.players[0].mana).toBe(4);
-    expect(r.state.players[0].maxMana).toBe(3);
-    const full = blank({ mana: 10 });
+    expect(r.state.players[0].energy).toBe(4);
+    expect(r.state.players[0].maxEnergy).toBe(3);
+    const full = blank({ energy: 10 });
     const coin2 = put(full, 0, 'the_coin');
     r = act(full, { type: 'PlayCard', player: 0, uid: coin2.uid });
-    expect(r.state.players[0].mana).toBe(10);
+    expect(r.state.players[0].energy).toBe(10);
   });
 });

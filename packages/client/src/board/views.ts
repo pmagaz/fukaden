@@ -294,7 +294,7 @@ export class MinionView extends Container {
 }
 
 // ---------------------------------------------------------------------------
-// Hero, hero power, mana, deck, buttons
+// Hero, hero power, energy, deck, buttons
 // ---------------------------------------------------------------------------
 
 export class HeroView extends Container {
@@ -404,30 +404,30 @@ export class HeroPowerView extends Container {
   }
 }
 
-export class ManaView extends Container {
-  readonly #crystals = new Graphics();
+export class EnergyView extends Container {
+  readonly #gems = new Graphics();
   readonly #label: BitmapText;
 
   constructor() {
     super();
     this.#label = makeNumber('0/0', 30);
     this.#label.position.set(-40, 0);
-    this.addChild(this.#crystals, this.#label);
+    this.addChild(this.#gems, this.#label);
   }
 
   update(current: number, max: number): void {
     this.#label.text = `${current}/${max}`;
-    this.#crystals.clear();
+    this.#gems.clear();
     for (let i = 0; i < 10; i++) {
       const x = 20 + i * 30;
       if (i < max) {
-        this.#crystals
+        this.#gems
           .poly([x, -14, x + 12, 0, x, 14, x - 12, 0])
-          .fill(i < current ? COLORS.manaFull : COLORS.manaEmpty);
+          .fill(i < current ? COLORS.energyFull : COLORS.energyEmpty);
       } else {
-        this.#crystals
+        this.#gems
           .poly([x, -14, x + 12, 0, x, 14, x - 12, 0])
-          .stroke({ width: 2, color: COLORS.manaEmpty });
+          .stroke({ width: 2, color: COLORS.energyEmpty });
       }
     }
   }

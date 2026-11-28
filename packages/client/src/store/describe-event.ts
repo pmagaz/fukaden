@@ -17,8 +17,8 @@ export function describeEvent(
       return `${who(e.player)} replaced ${e.count} card${e.count === 1 ? '' : 's'}`;
     case 'TurnStarted':
       return `Turn ${e.turn}: ${who(e.player)}`;
-    case 'ManaChanged':
-      return `${who(e.player)} mana ${e.current}/${e.max}`;
+    case 'EnergyChanged':
+      return `${who(e.player)} energy ${e.current}/${e.max}`;
     case 'CardDrawn':
       return `${who(e.player)} drew ${card(e.cardId)}`;
     case 'CardBurned':
@@ -33,10 +33,10 @@ export function describeEvent(
       return `${card(e.cardId)} summoned at ${e.position}`;
     case 'SpellCast':
       return `${card(e.cardId)} cast`;
-    case 'BattlecryTriggered':
-      return `Battlecry: ${nameOf(e.uid)}`;
-    case 'DeathrattleTriggered':
-      return `Deathrattle: ${nameOf(e.uid)}`;
+    case 'KiaiTriggered':
+      return `Kiai: ${nameOf(e.uid)}`;
+    case 'LastBreathTriggered':
+      return `Last Breath: ${nameOf(e.uid)}`;
     case 'HeroPowerUsed':
       return `${who(e.player)} used ${gameData.powerDb[e.powerId]?.name ?? e.powerId}${
         e.target === null ? '' : ` on ${nameOf(e.target)}`

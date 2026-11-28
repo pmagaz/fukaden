@@ -3,7 +3,7 @@ import { act, blank, put } from './helpers.ts';
 
 describe('events (03-architecture.md §4.4)', () => {
   it('a scripted turn produces the exact expected event list', () => {
-    const s = blank({ mana: 4 });
+    const s = blank({ energy: 4 });
     const raider = put(s, 0, 'raider');
     const spark = put(s, 0, 'spark');
     const enemy = put(s, 1, 'scout', 'board');
@@ -15,7 +15,7 @@ describe('events (03-architecture.md §4.4)', () => {
     const turnDraw = end.events.find((e) => e.type === 'CardDrawn');
 
     expect([...r1.events, ...r.events].map(({ seq: _seq, ...e }) => e)).toEqual([
-      { type: 'ManaChanged', player: 0, current: 2, max: 4 },
+      { type: 'EnergyChanged', player: 0, current: 2, max: 4 },
       {
         type: 'CardPlayed',
         player: 0,
@@ -34,7 +34,7 @@ describe('events (03-architecture.md §4.4)', () => {
         position: 0,
         source: 'played',
       },
-      { type: 'ManaChanged', player: 0, current: 1, max: 4 },
+      { type: 'EnergyChanged', player: 0, current: 1, max: 4 },
       {
         type: 'CardPlayed',
         player: 0,
@@ -52,7 +52,7 @@ describe('events (03-architecture.md §4.4)', () => {
     expect(end.events.map((e) => e.type)).toEqual([
       'TurnEnded',
       'TurnStarted',
-      'ManaChanged',
+      'EnergyChanged',
       'CardDrawn',
     ]);
     expect(turnDraw).toMatchObject({ player: 1 });
@@ -62,12 +62,12 @@ describe('events (03-architecture.md §4.4)', () => {
     expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
   });
 
-  it('a played minion with a Battlecry emits play, summon, trigger and effect in order', () => {
+  it('a played minion with a Kiai emits play, summon, trigger and effect in order', () => {
     const s = blank();
     const scholar = put(s, 0, 'scholar');
     const r = act(s, { type: 'PlayCard', player: 0, uid: scholar.uid, position: 0 });
     expect(r.events.map(({ seq: _seq, ...e }) => e)).toEqual([
-      { type: 'ManaChanged', player: 0, current: 7, max: 10 },
+      { type: 'EnergyChanged', player: 0, current: 7, max: 10 },
       {
         type: 'CardPlayed',
         player: 0,
@@ -86,7 +86,7 @@ describe('events (03-architecture.md §4.4)', () => {
         position: 0,
         source: 'played',
       },
-      { type: 'BattlecryTriggered', uid: scholar.uid, target: null },
+      { type: 'KiaiTriggered', uid: scholar.uid, target: null },
       {
         type: 'CardDrawn',
         player: 0,

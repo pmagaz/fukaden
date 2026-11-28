@@ -17,7 +17,7 @@ export interface SceneApi {
   reducedMotion: boolean;
   gameStarted(firstPlayer: PlayerId): Timeline;
   banner(text: string): Timeline;
-  mana(player: PlayerId, current: number, max: number): Timeline;
+  energy(player: PlayerId, current: number, max: number): Timeline;
   drawCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
   generateCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
   burnCard(player: PlayerId, uid: number, cardId: string): Timeline;

@@ -3,8 +3,8 @@ import {
   DRAW_TURN,
   MAX_BOARD_SIZE,
   MAX_HAND_SIZE,
-  MAX_MANA,
-  WINDFURY_ATTACKS_PER_TURN,
+  MAX_ENERGY,
+  TWIN_STRIKE_ATTACKS_PER_TURN,
 } from './constants.ts';
 import { pick, shuffle } from './rng.ts';
 import { otherPlayer } from './state.ts';
@@ -94,7 +94,7 @@ export function charactersInPlay(state: GameState, viewer: PlayerId): Entity[] {
 }
 
 export function allowedAttacks(e: Entity): number {
-  return has(e, 'windfury') ? WINDFURY_ATTACKS_PER_TURN : ATTACKS_PER_TURN;
+  return has(e, 'twin_strike') ? TWIN_STRIKE_ATTACKS_PER_TURN : ATTACKS_PER_TURN;
 }
 
 function matchesFilter(e: Entity, player: PlayerId, filter: TargetFilter): boolean {
@@ -116,7 +116,7 @@ function matchesFilter(e: Entity, player: PlayerId, filter: TargetFilter): boole
   }
 }
 
-/** Target validity for spells, Battlecries and the hero power (rules §11). */
+/** Target validity for spells, Kiai and the hero power (rules §11). */
 export function isValidTarget(
   state: GameState,
   player: PlayerId,
@@ -578,7 +578,7 @@ export function fight(ctx: Ctx, a: number, b: number): boolean {
 // Summoning
 // ---------------------------------------------------------------------------
 
-/** Summons a minion by effect (no Battlecry). Fails silently when the board is full (rules §9). */
+/** Summons a minion by effect (no Kiai). Fails silently when the board is full (rules §9). */
 export function summonByEffect(
   ctx: Ctx,
   owner: PlayerId,
@@ -613,7 +613,7 @@ export interface EffectContext {
   chosen: number | null;
   /** Spell damage bonus applies (rules §10). */
   isSpell: boolean;
-  /** Board position for summons from a Deathrattle (where the minion stood). */
+  /** Board position for summons from a Last Breath (where the minion stood). */
   position?: number;
   /** Second chosen target (Challenge). */
   chosen2?: number | null;
@@ -707,10 +707,10 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
     case 'draw':
       for (let i = 0; i < action.amount; i++) drawCard(ctx, ec.owner);
       return;
-    case 'gain_mana_this_turn': {
+    case 'gain_energy_this_turn': {
       const p = state.players[ec.owner];
-      p.mana = Math.min(MAX_MANA, p.mana + action.amount);
-      emit(ctx, { type: 'ManaChanged', player: ec.owner, current: p.mana, max: p.maxMana });
+      p.energy = Math.min(MAX_ENERGY, p.energy + action.amount);
+      emit(ctx, { type: 'EnergyChanged', player: ec.owner, current: p.energy, max: p.maxEnergy });
       return;
     }
     case 'summon': {
@@ -889,9 +889,9 @@ export function deathCheck(ctx: Ctx): void {
       endChallengesOf(ctx, m);
     }
     for (const m of dead) {
-      if (!hasTrigger(state, m, 'deathrattle')) continue;
-      emit(ctx, { type: 'DeathrattleTriggered', uid: m.uid });
-      runTrigger(ctx, 'deathrattle', {
+      if (!hasTrigger(state, m, 'last_breath')) continue;
+      emit(ctx, { type: 'LastBreathTriggered', uid: m.uid });
+      runTrigger(ctx, 'last_breath', {
         source: m.uid,
         owner: m.owner,
         chosen: null,
@@ -969,9 +969,9 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
   }
 
   const p = state.players[player];
-  p.maxMana = Math.min(MAX_MANA, p.maxMana + 1);
-  p.mana = p.maxMana;
-  emit(ctx, { type: 'ManaChanged', player, current: p.mana, max: p.maxMana });
+  p.maxEnergy = Math.min(MAX_ENERGY, p.maxEnergy + 1);
+  p.energy = p.maxEnergy;
+  emit(ctx, { type: 'EnergyChanged', player, current: p.energy, max: p.maxEnergy });
 
   for (const c of friendlyCharacters(state, player)) {
     c.attacksThisTurn = 0;

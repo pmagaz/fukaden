@@ -7,17 +7,17 @@ import { act, blank, emptyDeck, get, hero, put, started, types } from './helpers
 const endTurn = (s: GameState) => act(s, { type: 'EndTurn', player: s.activePlayer });
 
 describe('turn loop (rules §4)', () => {
-  it('grows mana by 1 per turn up to 10 and refills it', () => {
+  it('grows energy by 1 per turn up to 10 and refills it', () => {
     let s = started(1);
     const seen: number[] = [];
     for (let i = 0; i < 24; i++) {
-      if (s.activePlayer === 0) seen.push(s.players[0].maxMana);
-      s.players[0].mana = 0;
+      if (s.activePlayer === 0) seen.push(s.players[0].maxEnergy);
+      s.players[0].energy = 0;
       s = endTurn(s).state;
       if (s.phase === 'over') break;
     }
     expect(seen.slice(0, 12)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10]);
-    if (s.activePlayer === 0) expect(s.players[0].mana).toBe(s.players[0].maxMana);
+    if (s.activePlayer === 0) expect(s.players[0].energy).toBe(s.players[0].maxEnergy);
   });
 
   it('draws a card at the start of each turn', () => {
@@ -25,7 +25,7 @@ describe('turn loop (rules §4)', () => {
     const before = s.players[1].hand.length;
     const r = endTurn(s);
     expect(r.state.players[1].hand.length).toBe(before + 1);
-    expect(types(r.events)).toEqual(['TurnEnded', 'TurnStarted', 'ManaChanged', 'CardDrawn']);
+    expect(types(r.events)).toEqual(['TurnEnded', 'TurnStarted', 'EnergyChanged', 'CardDrawn']);
   });
 
   it('applies fatigue 1, 2, 3 with an empty deck', () => {

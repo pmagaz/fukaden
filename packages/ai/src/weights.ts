@@ -14,8 +14,8 @@ export interface Weights {
   enemyGuard: number;
   enemyOmamori: number;
   /** Wave-2 keywords (phase 6.4), applied with + for own minions and − for enemy minions. */
-  /** Windfury: per point of attack (the second attack is worth the attack again). */
-  windfuryPerAttack: number;
+  /** Twin Strike: per point of attack (the second attack is worth the attack again). */
+  twinStrikePerAttack: number;
   stealth: number;
   lifesteal: number;
   poisonous: number;
@@ -53,7 +53,7 @@ export const WEIGHTS: Weights = {
   ownOmamori: 2,
   enemyGuard: -2,
   enemyOmamori: -2,
-  windfuryPerAttack: 1,
+  twinStrikePerAttack: 1,
   stealth: 1,
   lifesteal: 2,
   poisonous: 3,

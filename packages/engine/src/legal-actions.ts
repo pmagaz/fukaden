@@ -40,7 +40,7 @@ export function getLegalActions(state: GameState, player: PlayerId): Action[] {
 
   for (const uid of p.hand) {
     const card = def(state, ent(state, uid).cardId ?? '');
-    if (card.cost > p.mana) continue;
+    if (card.cost > p.energy) continue;
     let targets: (number | undefined)[] = [undefined];
     if (card.type === 'trap' && p.traps.length >= MAX_TRAPS) continue;
     if (card.targeting !== 'none' && card.validTargets) {

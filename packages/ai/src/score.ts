@@ -23,7 +23,7 @@ function boardThreat(s: GameState, me: PlayerId): number {
   for (const uid of (s.players[1 - me] as GameState['players'][0]).board) {
     const m = ent(s, uid);
     if (m.frozen || m.reloading || m.challengedBy !== null || m.attack <= 0) continue;
-    total += m.keywords.includes('windfury') ? m.attack * 2 : m.attack;
+    total += m.keywords.includes('twin_strike') ? m.attack * 2 : m.attack;
   }
   return total;
 }
@@ -49,7 +49,7 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
   /** Value of wave-2 keywords and Freeze on one minion, from its owner's point of view. */
   const extras = (m: Entity): number => {
     let v = 0;
-    if (m.keywords.includes('windfury')) v += w.windfuryPerAttack * m.attack;
+    if (m.keywords.includes('twin_strike')) v += w.twinStrikePerAttack * m.attack;
     if (m.keywords.includes('stealth')) {
       v += w.stealth + w.stealthPerStat * (m.attack + m.health);
     }

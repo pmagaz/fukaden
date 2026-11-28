@@ -10,7 +10,7 @@ Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero po
 | --- | --- | --- | --- |
 | Play style | Stealth, fast attacks, traps | Strong katana attacks, duels | Long-distance attacks, hits several minions |
 | Minion stats | Low attack, low health, cheap | High attack, medium health | Low–medium attack, medium health, slow |
-| Hero power | **Vanish** (1 mana): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
+| Hero power | **Vanish** (1 energy): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
 | Class-only mechanics | **Traps** | **Duel** (+ Victory) | **Ranged** (+ Reload), **Volley** |
 | Keywords with more presence | Stealth, Rush, Guard, Poisonous | Rush, Guard | — (no Rush, no Guard in class cards) |
 | Strong against | Ronin (traps punish big attacks) | Archer (kills fragile archers fast) | Ninja (Spotter removes Stealth; steady face damage) |
@@ -48,13 +48,13 @@ Same rule as Taunt today: enemies must attack a non-stealthed Guard minion if on
 
 ### 4.2 "Until your next turn"
 
-Some effects last until the start of their owner's next turn. They expire at step 1 of that player's start of turn (`01-game-rules.md` §4.1), before mana and draw.
+Some effects last until the start of their owner's next turn. They expire at step 1 of that player's start of turn (`01-game-rules.md` §4.1), before energy and draw.
 
 ### 4.3 Hero Stealth
 
 A hero can now have Stealth (from Vanish or Smoke Bomb). While it does:
 - enemy minions can't attack it, and Katana Strike can't target it;
-- enemy spells, Battlecries and hero powers can't target it (Long Shot can't be used);
+- enemy spells, Kiai and hero powers can't target it (Long Shot can't be used);
 - area effects and random effects can still hit it.
 
 ### 4.4 Fight
@@ -65,7 +65,7 @@ Used by Duel. Two minions **fight**: each deals damage equal to its Attack to th
 
 Hides, strikes first, and turns enemy attacks against them.
 
-### 5.1 Hero power — Vanish (1 mana)
+### 5.1 Hero power — Vanish (1 energy)
 
 "Give a friendly minion or your hero Stealth until your next turn."
 - Your hero can't be chosen two turns in a row *(tunable; anti-stall rule)*. A minion can be chosen every turn.
@@ -91,11 +91,11 @@ A **Trap** is a new card type, played on one of your characters (your hero or a 
 | id | Name | Cost | Type | Atk/HP | Keywords | Text |
 | --- | --- | --- | --- | --- | --- | --- |
 | shadow_initiate | Shadow Initiate | 1 | Minion | 2/1 | Stealth | Stealth |
-| kunai_runner | Kunai Runner | 2 | Minion | 3/2 | Rush | Rush. Deathrattle: Add a Ninja Star to your hand. |
-| smoke_sentinel | Smoke Sentinel | 2 | Minion | 2/3 | Guard | Guard. Deathrattle: Give a random friendly minion Stealth until your next turn. |
+| kunai_runner | Kunai Runner | 2 | Minion | 3/2 | Rush | Rush. Last Breath: Add a Ninja Star to your hand. |
+| smoke_sentinel | Smoke Sentinel | 2 | Minion | 2/3 | Guard | Guard. Last Breath: Give a random friendly minion Stealth until your next turn. |
 | venomblade | Venomblade | 3 | Minion | 2/3 | Stealth, Poisonous | Stealth. Poisonous |
-| trap_master | Trap Master | 3 | Minion | 3/4 | — | Battlecry: Add a random Ninja Trap to your hand. |
-| shinobi_elite | Shinobi Elite | 5 | Minion | 5/5 | Rush | Rush. Battlecry: Give your other minions Stealth until your next turn. |
+| trap_master | Trap Master | 3 | Minion | 3/4 | — | Kiai: Add a random Ninja Trap to your hand. |
+| shinobi_elite | Shinobi Elite | 5 | Minion | 5/5 | Rush | Rush. Kiai: Give your other minions Stealth until your next turn. |
 | ninja_star | Ninja Star | 1 | Spell | — | — | Deal 1 damage to two different random enemy characters. |
 | smoke_bomb | Smoke Bomb | 2 | Spell | — | — | Give your hero and your minions Stealth until your next turn. |
 | venom_coat | Venom Coat | 1 | Spell | — | — | Give a friendly minion +1 Attack and Poisonous. |
@@ -112,7 +112,7 @@ Card rules:
 
 Hits hard, fights face to face, and wins duels.
 
-### 6.1 Hero power — Katana Strike (2 mana)
+### 6.1 Hero power — Katana Strike (2 energy)
 
 "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A struck minion strikes back."
 
@@ -126,7 +126,7 @@ Alternatives considered and not chosen: "can't reduce a minion below 1 health" (
 
 ### 6.2 Duel (Ronin only) and Victory
 
-- **Duel:** "When you play this minion from your hand, you may choose an enemy minion. They fight (§4.4)." It works like a targeted Battlecry: if no valid enemy minion exists, the minion is played and nothing happens.
+- **Duel:** "When you play this minion from your hand, you may choose an enemy minion. They fight (§4.4)." It works like a targeted Kiai: if no valid enemy minion exists, the minion is played and nothing happens.
 - **Victory: <effect>:** resolves right after the fight if the chosen enemy minion died and this minion survived.
 - Duel ignores Guard and does not trigger Traps. This is the Ronin's answer to Ninja defences.
 
@@ -137,7 +137,7 @@ Alternatives considered and not chosen: "can't reduce a minion below 1 health" (
 | sword_pupil | Sword Pupil | 1 | Minion | 1/2 | Duel | Duel |
 | ronin_duelist | Ronin Duelist | 2 | Minion | 2/2 | Duel | Duel |
 | iron_retainer | Iron Retainer | 3 | Minion | 2/4 | Guard | Guard |
-| blade_challenger | Blade Challenger | 3 | Minion | 3/2 | Duel | Duel. Victory: Gain +1/+1. |
+| blade_challenger | Blade Rival | 3 | Minion | 3/2 | Duel | Duel. Victory: Gain +1/+1. |
 | masterless_samurai | Masterless Samurai | 4 | Minion | 4/3 | Rush | Rush |
 | honor_guard | Honor Guard | 5 | Minion | 4/6 | Guard | Guard |
 | kensei | Kensei | 6 | Minion | 5/5 | Duel | Duel. Victory: Draw a card. |
@@ -155,7 +155,7 @@ Card rules:
 
 Shoots from a distance, slowly, and hits several targets at once.
 
-### 7.1 Hero power — Long Shot (2 mana)
+### 7.1 Hero power — Long Shot (2 energy)
 
 "Deal 2 damage to the enemy hero."
 - No target choice, and it can only hit the enemy hero.
@@ -180,7 +180,7 @@ Shoots from a distance, slowly, and hits several targets at once.
 | --- | --- | --- | --- | --- | --- | --- |
 | apprentice_archer | Apprentice Archer | 1 | Minion | 1/2 | Ranged | Ranged |
 | bowman | Bowman | 2 | Minion | 2/3 | Ranged | Ranged |
-| spotter | Spotter | 2 | Minion | 1/4 | — | Battlecry: Enemy characters lose Stealth. |
+| spotter | Spotter | 2 | Minion | 1/4 | — | Kiai: Enemy characters lose Stealth. |
 | longbowman | Longbowman | 3 | Minion | 3/3 | Ranged | Ranged |
 | volley_archer | Volley Archer | 4 | Minion | 2/5 | Ranged, Volley | Ranged. Volley |
 | master_bowman | Master Bowman | 6 | Minion | 4/7 | Ranged, Volley | Ranged. Volley |
@@ -326,7 +326,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 - Picks its class at random unless set.
 - Knows that a Trap exists, never which one. Attacking a trapped character gets an expected penalty *(start: −3 score)*.
-- Hero power use: Vanish on the hero when enemy board attack ≥ own health ÷ 3, otherwise on the most valuable minion; Katana Strike only when the trade is worth the strike-back; Long Shot whenever 2 mana are spare.
+- Hero power use: Vanish on the hero when enemy board attack ≥ own health ÷ 3, otherwise on the most valuable minion; Katana Strike only when the trade is worth the strike-back; Long Shot whenever 2 energy are spare.
 - Duel targets: pick the fight with the best score, preferring Victory.
 - Ranged minions: prefer attacking minions they can kill without dying (no strike-back).
 - Score terms for Stealth hero, Traps, Reload state.

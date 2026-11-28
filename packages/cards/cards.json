@@ -85,10 +85,10 @@
     "attack": 2,
     "health": 2,
     "keywords": [],
-    "text": "Battlecry: Deal 1 damage.",
+    "text": "Kiai: Deal 1 damage.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "damage",
           "amount": 1
@@ -121,10 +121,10 @@
     "attack": 2,
     "health": 2,
     "keywords": [],
-    "text": "Deathrattle: Summon a 1/1 Recruit.",
+    "text": "Last Breath: Summon a 1/1 Recruit.",
     "effects": [
       {
-        "trigger": "deathrattle",
+        "trigger": "last_breath",
         "action": {
           "type": "summon",
           "cardId": "recruit"
@@ -142,10 +142,10 @@
     "attack": 3,
     "health": 2,
     "keywords": [],
-    "text": "Battlecry: Restore 3 Health.",
+    "text": "Kiai: Restore 3 Health.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "heal",
           "amount": 3
@@ -178,10 +178,10 @@
     "attack": 2,
     "health": 3,
     "keywords": [],
-    "text": "Battlecry: Draw a card.",
+    "text": "Kiai: Draw a card.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "draw",
           "amount": 1
@@ -225,10 +225,10 @@
     "attack": 4,
     "health": 4,
     "keywords": [],
-    "text": "Deathrattle: Deal 2 damage to all enemy minions.",
+    "text": "Last Breath: Deal 2 damage to all enemy minions.",
     "effects": [
       {
-        "trigger": "deathrattle",
+        "trigger": "last_breath",
         "action": {
           "type": "damage",
           "amount": 2
@@ -395,8 +395,8 @@
     "cost": 4,
     "attack": 2,
     "health": 4,
-    "keywords": ["windfury"],
-    "text": "Windfury",
+    "keywords": ["twin_strike"],
+    "text": "Twin Strike",
     "effects": [],
     "collectible": true,
     "targeting": "none"
@@ -508,12 +508,12 @@
     "type": "spell",
     "cost": 0,
     "keywords": [],
-    "text": "Gain 1 Mana Crystal this turn only.",
+    "text": "Gain 1 Energy this turn only.",
     "effects": [
       {
         "trigger": "on_cast",
         "action": {
-          "type": "gain_mana_this_turn",
+          "type": "gain_energy_this_turn",
           "amount": 1
         }
       }
@@ -545,10 +545,10 @@
     "attack": 3,
     "health": 2,
     "keywords": ["rush"],
-    "text": "Rush. Deathrattle: Add a Ninja Star to your hand.",
+    "text": "Rush. Last Breath: Add a Ninja Star to your hand.",
     "effects": [
       {
-        "trigger": "deathrattle",
+        "trigger": "last_breath",
         "action": {
           "type": "add_card",
           "cardId": "ninja_star"
@@ -568,10 +568,10 @@
     "attack": 2,
     "health": 3,
     "keywords": ["guard"],
-    "text": "Guard. Deathrattle: Give a random friendly minion Stealth until your next turn.",
+    "text": "Guard. Last Breath: Give a random friendly minion Stealth until your next turn.",
     "effects": [
       {
-        "trigger": "deathrattle",
+        "trigger": "last_breath",
         "action": {
           "type": "give_keyword_until_next_turn",
           "keyword": "stealth"
@@ -607,10 +607,10 @@
     "attack": 3,
     "health": 4,
     "keywords": [],
-    "text": "Battlecry: Add a random Ninja Trap to your hand.",
+    "text": "Kiai: Add a random Ninja Trap to your hand.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "add_random_card",
           "cardType": "trap",
@@ -631,10 +631,10 @@
     "attack": 5,
     "health": 5,
     "keywords": ["rush"],
-    "text": "Rush. Battlecry: Give your other minions Stealth until your next turn.",
+    "text": "Rush. Kiai: Give your other minions Stealth until your next turn.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "give_keyword_until_next_turn",
           "keyword": "stealth"
@@ -848,7 +848,7 @@
   },
   {
     "id": "blade_challenger",
-    "name": "Blade Challenger",
+    "name": "Blade Rival",
     "type": "minion",
     "class": "ronin",
     "cost": 3,
@@ -1073,10 +1073,10 @@
     "attack": 1,
     "health": 4,
     "keywords": [],
-    "text": "Battlecry: Enemy characters lose Stealth.",
+    "text": "Kiai: Enemy characters lose Stealth.",
     "effects": [
       {
-        "trigger": "battlecry",
+        "trigger": "kiai",
         "action": {
           "type": "remove_keyword",
           "keyword": "stealth"

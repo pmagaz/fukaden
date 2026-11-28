@@ -7,7 +7,7 @@ const legal: Action[] = [
   // Minion with no target, two positions.
   { type: 'PlayCard', player: P, uid: 10, position: 0 },
   { type: 'PlayCard', player: P, uid: 10, position: 1 },
-  // Minion with a targeted Battlecry.
+  // Minion with a targeted Kiai.
   { type: 'PlayCard', player: P, uid: 11, position: 0, target: 1 },
   { type: 'PlayCard', player: P, uid: 11, position: 0, target: 50 },
   { type: 'PlayCard', player: P, uid: 11, position: 1, target: 1 },
@@ -60,7 +60,7 @@ describe('resolveClick', () => {
     expect(r.selection).toBeNull();
   });
 
-  it('plays a Battlecry minion: slot, then target', () => {
+  it('plays a Kiai minion: slot, then target', () => {
     let r = resolveClick(legal, null, { kind: 'hand', uid: 11 });
     r = resolveClick(legal, r.selection, { kind: 'slot', position: 0 });
     expect(r.action).toBeUndefined();

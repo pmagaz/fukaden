@@ -57,8 +57,8 @@ describe('animation builders', () => {
       ev(3, { type: 'DamageDealt' }),
       ev(4, { type: 'MinionDied' }),
       ev(5, { type: 'MinionDied' }),
-      ev(6, { type: 'ManaChanged' }),
-      ev(7, { type: 'ManaChanged' }),
+      ev(6, { type: 'EnergyChanged' }),
+      ev(7, { type: 'EnergyChanged' }),
     ]);
     expect(groups.map((g) => g.length)).toEqual([1, 2, 2, 1, 1]);
   });

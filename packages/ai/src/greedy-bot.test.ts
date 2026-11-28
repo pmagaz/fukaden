@@ -37,7 +37,7 @@ function act(s: GameState, a: Action): GameState {
 }
 
 /** Turn 1 of player 0 with empty hands and boards, both heroes at full health. */
-function blank(mana = 10): GameState {
+function blank(energy = 10): GameState {
   const r = createGame({ seed: 5, decks: [STARTER, STARTER], cards: CARDS, firstPlayer: 0 });
   if (!r.ok) throw new Error(r.errors.join('\n'));
   let s = act(r.state, { type: 'Mulligan', player: 0, uids: [] });
@@ -46,8 +46,8 @@ function blank(mana = 10): GameState {
     for (const uid of p.hand) ent(s, uid).zone = 'deck';
     p.deck.push(...p.hand);
     p.hand = [];
-    p.mana = mana;
-    p.maxMana = mana;
+    p.energy = energy;
+    p.maxEnergy = energy;
   }
   return s;
 }
@@ -146,7 +146,7 @@ describe('greedy (Normal) bot', () => {
     expect(decide(s)).toEqual({ type: 'EndTurn', player: 0 });
   });
 
-  it('develops the board when it has mana', () => {
+  it('develops the board when it has energy', () => {
     const s = blank(2);
     const raider = place(s, 0, 'raider', 'hand');
     expect(decide(s)).toMatchObject({ type: 'PlayCard', uid: raider.uid });
@@ -207,8 +207,8 @@ describe('classes', () => {
   const POWERS = powers.value;
 
   const POWER_OF = { ninja: 'vanish', ronin: 'katana_strike', archer: 'long_shot' } as const;
-  function classBlank(me: ClassId, foe: ClassId, mana: number): GameState {
-    const s = blank(mana);
+  function classBlank(me: ClassId, foe: ClassId, energy: number): GameState {
+    const s = blank(energy);
     s.heroPowers = buildHeroPowerDb(POWERS);
     ([me, foe] as const).forEach((cls, i) => {
       const p = s.players[i as PlayerId];

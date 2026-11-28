@@ -4,6 +4,7 @@ Every decision about scope, rules, stack or architecture gets a row. Newest firs
 
 | ID | Date | Decision | Status | Reason | Details |
 | --- | --- | --- | --- | --- | --- |
+| DEC-13 | 2026-11-29 | Rename Battlecry → Kiai, Deathrattle → Last Breath, Windfury → Twin Strike, mana → energy, Blade Challenger → Blade Rival (card ids kept; keyword, trigger and event ids renamed) | Decided | Owner request; fits the Japanese theme | `01-game-rules.md` §10, `11-glossary.md` |
 | DEC-12 | 2026-11-29 | Rename Divine Shield to Omamori (Shieldling → Shrine Novice, ids kept); Challenge no longer fights: it buffs a minion and forces an enemy minion to attack it; Trap token shows a shuriken | Decided (owner review; details proposed) | Fits the Japanese theme; Challenge felt the same as Duel | `01-game-rules.md` §10, §15.3, `13-classes.md` §6.3 |
 | DEC-11 | 2026-11-28 | Spells are class-only: class decks hold no neutral spells. First balance pass; difficulty labels removed | Decided | Owner request: a Ronin casting Bolt does not fit, and classes should be equally strong | `13-classes.md` §2, §9, §12 |
 | DEC-10 | 2026-11-28 | Add three classes — Ninja (Stealth, Traps), Ronin (Duel, Katana Strike), Archer (Ranged, Volley, Long Shot) — plus neutral cards; rename Taunt to Guard | Decided (names approved) | Owner request; gives each player a distinct play style | `13-classes.md`, `phases/phase-06b-classes.md` |

@@ -162,7 +162,7 @@ describe('damage and healing (rules §8)', () => {
     const barrage = put(s, 0, 'barrage');
     const r = act(s, { type: 'PlayCard', player: 0, uid: barrage.uid });
     expect(types(r.events)).toEqual([
-      'ManaChanged',
+      'EnergyChanged',
       'CardPlayed',
       'SpellCast',
       'DamageDealt',
@@ -176,7 +176,7 @@ describe('damage and healing (rules §8)', () => {
 });
 
 describe('death check (rules §9)', () => {
-  it('removes simultaneous deaths in play order and resolves Deathrattles in that order', () => {
+  it('removes simultaneous deaths in play order and resolves Last Breaths in that order', () => {
     const s = blank();
     const m1 = put(s, 1, 'martyr', 'board');
     const filler = put(s, 1, 'colossus', 'board');
@@ -201,12 +201,12 @@ describe('death check (rules §9)', () => {
     const scoutA = put(s, 0, 'scout', 'board');
     bomberA.health = 2;
     const spark = put(s, 0, 'spark');
-    // Kill bomber B → its Deathrattle deals 2 to all of A's minions → bomber A and scout die
-    // → bomber A's Deathrattle hits B's side (now empty).
+    // Kill bomber B → its Last Breath deals 2 to all of A's minions → bomber A and scout die
+    // → bomber A's Last Breath hits B's side (now empty).
     const r = act(s, { type: 'PlayCard', player: 0, uid: spark.uid, target: bomberB.uid });
     expect(get(r.state, bomberA.uid).zone).toBe('graveyard');
     expect(get(r.state, scoutA.uid).zone).toBe('graveyard');
-    expect(types(r.events).filter((t) => t === 'DeathrattleTriggered')).toHaveLength(2);
+    expect(types(r.events).filter((t) => t === 'LastBreathTriggered')).toHaveLength(2);
   });
 
   it('a summon fails silently on a full board', () => {
@@ -218,7 +218,7 @@ describe('death check (rules §9)', () => {
     expect(s.players[1].board).toHaveLength(7);
   });
 
-  it('a Deathrattle summon lands where the minion stood', () => {
+  it('a Last Breath summon lands where the minion stood', () => {
     const s = blank();
     put(s, 1, 'colossus', 'board');
     const martyr = put(s, 1, 'martyr', 'board');
@@ -253,17 +253,21 @@ describe('death check (rules §9)', () => {
 });
 
 describe('hero power (rules §7) and concede', () => {
-  it('Jab deals 1 damage for 2 mana, once per turn', () => {
-    const s = blank({ mana: 4 });
+  it('Jab deals 1 damage for 2 energy, once per turn', () => {
+    const s = blank({ energy: 4 });
     const r = act(s, { type: 'HeroPower', player: 0, target: 1 });
     expect(hero(r.state, 1).health).toBe(29);
-    expect(r.state.players[0].mana).toBe(2);
-    expect(types(r.events)).toEqual(['ManaChanged', 'HeroPowerUsed', 'DamageDealt']);
+    expect(r.state.players[0].energy).toBe(2);
+    expect(types(r.events)).toEqual(['EnergyChanged', 'HeroPowerUsed', 'DamageDealt']);
     expectError(r.state, { type: 'HeroPower', player: 0, target: 1 }, 'HERO_POWER_USED');
   });
 
-  it('needs mana and a valid target', () => {
-    expectError(blank({ mana: 1 }), { type: 'HeroPower', player: 0, target: 1 }, 'NOT_ENOUGH_MANA');
+  it('needs energy and a valid target', () => {
+    expectError(
+      blank({ energy: 1 }),
+      { type: 'HeroPower', player: 0, target: 1 },
+      'NOT_ENOUGH_ENERGY',
+    );
     expectError(blank(), { type: 'HeroPower', player: 0 }, 'TARGET_REQUIRED');
     expectError(blank(), { type: 'HeroPower', player: 0, target: 9999 }, 'UNKNOWN_ENTITY');
   });

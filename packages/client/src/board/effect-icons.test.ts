@@ -25,7 +25,7 @@ describe('effect icons', () => {
   });
 
   it('follows the state of a minion on the board', () => {
-    expect(minionIcons(entity('martyr'), card('martyr'))).toEqual(['deathrattle']);
+    expect(minionIcons(entity('martyr'), card('martyr'))).toEqual(['last_breath']);
     expect(minionIcons(entity('spark_caller'), card('spark_caller'))).toEqual([]);
     expect(minionIcons(entity('champion', { keywords: ['guard'] }), card('champion'))).toEqual([
       'guard',

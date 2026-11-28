@@ -11,7 +11,7 @@ export const KEYWORDS = [
   'charge',
   'rush',
   'omamori',
-  'windfury',
+  'twin_strike',
   'stealth',
   'lifesteal',
   'poisonous',
@@ -54,8 +54,8 @@ export const FX_STYLES = [
 export type FxStyle = (typeof FX_STYLES)[number];
 
 export const TRIGGERS = [
-  'battlecry',
-  'deathrattle',
+  'kiai',
+  'last_breath',
   'on_cast',
   'start_of_turn',
   'end_of_turn',
@@ -100,7 +100,7 @@ export const TARGET_FILTERS = [
 export type TargetFilter = (typeof TARGET_FILTERS)[number];
 
 /**
- * `optional_if_any`: a target must be chosen when one exists (Battlecry).
+ * `optional_if_any`: a target must be chosen when one exists (Kiai).
  * `optional`: a target may be chosen (Duel).
  */
 export const TARGETING_MODES = ['none', 'required', 'optional_if_any', 'optional'] as const;
@@ -114,7 +114,7 @@ export type EffectAction =
   | { type: 'buff'; attack: number; health: number }
   | { type: 'give_keyword'; keyword: Keyword }
   | { type: 'destroy' }
-  | { type: 'gain_mana_this_turn'; amount: number }
+  | { type: 'gain_energy_this_turn'; amount: number }
   | { type: 'freeze' }
   | { type: 'silence' }
   /** The second chosen minion can only attack the chosen one (13-classes.md §6.3). */
@@ -135,7 +135,7 @@ export type EffectActionType = EffectAction['type'];
 export interface Effect {
   trigger: Trigger;
   action: EffectAction;
-  /** Omitted for actions that act on the card's owner (draw, summon, gain mana). */
+  /** Omitted for actions that act on the card's owner (draw, summon, gain energy). */
   target?: TargetSelector;
 }
 
@@ -265,8 +265,8 @@ export interface PlayerState {
   heroPowerId: string;
   /** Turn on which Vanish last chose the hero. */
   lastHeroVanishTurn: number | null;
-  mana: number;
-  maxMana: number;
+  energy: number;
+  maxEnergy: number;
   fatigue: number;
   heroPowerUsed: boolean;
   mulliganDone: boolean;
@@ -336,7 +336,7 @@ export const ERROR_CODES = [
   'GAME_OVER',
   'WRONG_PHASE',
   'CARD_NOT_IN_HAND',
-  'NOT_ENOUGH_MANA',
+  'NOT_ENOUGH_ENERGY',
   'BOARD_FULL',
   'INVALID_POSITION',
   'TARGET_REQUIRED',
@@ -367,7 +367,7 @@ export type EventBody =
     }
   | { type: 'MulliganDone'; player: PlayerId; count: number; replacedUids: number[] }
   | { type: 'TurnStarted'; player: PlayerId; turn: number }
-  | { type: 'ManaChanged'; player: PlayerId; current: number; max: number }
+  | { type: 'EnergyChanged'; player: PlayerId; current: number; max: number }
   | { type: 'CardDrawn'; player: PlayerId; uid: number; cardId: string | null }
   | { type: 'CardBurned'; player: PlayerId; uid: number; cardId: string }
   | {
@@ -399,8 +399,8 @@ export type EventBody =
       source: 'played' | 'effect';
     }
   | { type: 'SpellCast'; player: PlayerId; uid: number; cardId: string; target: number | null }
-  | { type: 'BattlecryTriggered'; uid: number; target: number | null }
-  | { type: 'DeathrattleTriggered'; uid: number }
+  | { type: 'KiaiTriggered'; uid: number; target: number | null }
+  | { type: 'LastBreathTriggered'; uid: number }
   | { type: 'HeroPowerUsed'; player: PlayerId; powerId: string; target: number | null }
   | { type: 'AttackDeclared'; attacker: number; defender: number }
   | {
@@ -462,7 +462,7 @@ export const EVENT_TYPES = [
   'GameStarted',
   'MulliganDone',
   'TurnStarted',
-  'ManaChanged',
+  'EnergyChanged',
   'CardDrawn',
   'CardBurned',
   'CardGenerated',
@@ -470,8 +470,8 @@ export const EVENT_TYPES = [
   'CardPlayed',
   'MinionSummoned',
   'SpellCast',
-  'BattlecryTriggered',
-  'DeathrattleTriggered',
+  'KiaiTriggered',
+  'LastBreathTriggered',
   'HeroPowerUsed',
   'AttackDeclared',
   'DamageDealt',
@@ -510,8 +510,8 @@ export interface PlayerPublicView {
   class: ClassId | null;
   heroPowerId: string;
   lastHeroVanishTurn: number | null;
-  mana: number;
-  maxMana: number;
+  energy: number;
+  maxEnergy: number;
   fatigue: number;
   heroPowerUsed: boolean;
   mulliganDone: boolean;

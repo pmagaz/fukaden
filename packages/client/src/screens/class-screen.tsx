@@ -35,7 +35,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               {power && (
                 <span className="class-panel__power">
                   <strong>
-                    {power.name} ({power.cost} mana)
+                    {power.name} ({power.cost} energy)
                   </strong>
                   <span>{power.text}</span>
                 </span>

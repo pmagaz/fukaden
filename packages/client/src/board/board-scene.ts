@@ -39,7 +39,7 @@ import {
   DeckView,
   HeroPowerView,
   HeroView,
-  ManaView,
+  EnergyView,
   MinionView,
   type Glow,
   type TrapMark,
@@ -75,7 +75,7 @@ interface Side {
   seat: PlayerId;
   hero: HeroView;
   heroPower: HeroPowerView;
-  mana: ManaView;
+  energy: EnergyView;
   deck: DeckView;
 }
 
@@ -260,7 +260,7 @@ export class BoardScene extends Container implements SceneApi {
       opponentLane,
       this.#playerLane,
       this.#slots,
-      ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.mana, s.deck]),
+      ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),
       this.#minionLayer,
       this.#endTurn,
       this.#opponentHand,
@@ -285,7 +285,7 @@ export class BoardScene extends Container implements SceneApi {
   #makeSide(
     seat: PlayerId,
     heroY: number,
-    manaY: number,
+    energyY: number,
     deckY: number,
     label: string,
     color: number,
@@ -304,11 +304,11 @@ export class BoardScene extends Container implements SceneApi {
       heroPower.cursor = 'pointer';
       heroPower.on('pointertap', () => this.#click({ kind: 'heroPower' }));
     }
-    const mana = new ManaView();
-    mana.position.set(X.mana, manaY);
+    const energy = new EnergyView();
+    energy.position.set(X.energy, energyY);
     const deck = new DeckView();
     deck.position.set(X.deck, deckY);
-    return { seat, hero, heroPower, mana, deck };
+    return { seat, hero, heroPower, energy, deck };
   }
 
   #click(click: Click): void {
@@ -451,7 +451,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#sides[p.id].hero.update(p.hero);
       this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
       this.#homeHero(p.id);
-      this.#sides[p.id].mana.update(p.mana, p.maxMana);
+      this.#sides[p.id].energy.update(p.energy, p.maxEnergy);
       this.#sides[p.id].deck.update(p.deckCount);
       this.#sides[p.id].heroPower.update(p.heroPowerUsed, 'none');
       this.#boards[p.id] = p.board.map((e) => e.uid);
@@ -880,7 +880,7 @@ export class BoardScene extends Container implements SceneApi {
     const release = () => {
       if (this.#dropped !== held) return;
       // Still animating earlier events: CardPlayed may be queued behind them.
-      // …or the card waits on the board for its target (Duel, Battlecry).
+      // …or the card waits on the board for its target (Duel, Kiai).
       const sel = this.#selection;
       const aiming = sel?.kind === 'card' && sel.uid === uid && sel.position !== undefined;
       if (this.#locked || aiming) {
@@ -1091,8 +1091,8 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  mana(player: PlayerId, current: number, max: number): Timeline {
-    const view = this.#sides[player].mana;
+  energy(player: PlayerId, current: number, max: number): Timeline {
+    const view = this.#sides[player].energy;
     const tl = gsap.timeline();
     // The pulse runs alongside whatever comes next; it must not delay a card just played.
     tl.call(() => {
@@ -1362,7 +1362,7 @@ export class BoardScene extends Container implements SceneApi {
     const tl = gsap.timeline();
     const source = this.#entities.get(uid);
     if (
-      label === 'Battlecry' &&
+      label === 'Kiai' &&
       this.#card(source?.cardId ?? null)?.effects.some(
         (e) => e.action.type === 'remove_keyword' && e.target === 'all_enemies',
       )

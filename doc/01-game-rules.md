@@ -14,7 +14,7 @@ Values marked *(tunable)* may change after play-testing; keep them in one consta
 | Max copies of one card per deck | 2 |
 | Starting hand, first player | 3 cards |
 | Starting hand, second player | 4 cards (+ The Coin after mulligan) |
-| Max mana crystals | 10 |
+| Max energy | 10 |
 | Max hand size | 10 |
 | Max minions per side | 7 |
 | Hero power cost | 2 (Vanish: 1) *(tunable)* |
@@ -49,7 +49,7 @@ Values marked *(tunable)* may change after play-testing; keep them in one consta
 In this order:
 0. Effects that last "until your next turn" expire for this player (temporary keywords).
 1. Turn number += 1. If the new turn number is 90, the game ends in a **draw**.
-2. Max mana += 1 (cap 10). Current mana = max mana.
+2. Max energy += 1 (cap 10). Current energy = max energy.
 3. Every friendly minion on the board: `attacksThisTurn = 0`, `summoningSick = false`.
 4. Hero power becomes available again.
 5. Resolve "start of your turn" triggers (friendly minions, in play order). Run the death check.
@@ -71,7 +71,7 @@ After every action: run the death check (section 9), then check for game over.
 
 1. Resolve "end of your turn" triggers (friendly minions, in play order). Run the death check.
 2. Thaw: friendly characters that are frozen **and** were frozen at the start of this turn become unfrozen. Friendly minions that were already reloading when this turn started finish reloading.
-3. "This turn" effects (Reversal) expire. Unused temporary mana is lost.
+3. "This turn" effects (Reversal) expire. Unused temporary energy is lost.
 4. The other player becomes active; go to 4.1.
 
 ### 4.4 Drawing a card
@@ -87,35 +87,35 @@ After every action: run the death check (section 9), then check for game over.
 
 A card can be played when all are true:
 - It is the player's turn and the card is in their hand.
-- Its cost ≤ current mana.
+- Its cost ≤ current energy.
 - Minion: the player has fewer than 7 minions on the board.
 - Spell that **requires** a target: at least one valid target exists, and a valid target is chosen.
-- Minion with a targeted Battlecry: if at least one valid target exists, a target must be chosen; if none exists, the minion can be played without a target and the Battlecry does nothing.
+- Minion with a targeted Kiai: if at least one valid target exists, a target must be chosen; if none exists, the minion can be played without a target and the Kiai does nothing.
 - Minion with **Duel**: an enemy minion *may* be chosen; playing it without a Duel is always legal.
 - Spell with two targets (Challenge): both must be chosen and valid.
 - **Trap**: a friendly character without a Trap is chosen, and the player has fewer than 3 active Traps.
 
 ### 5.2 Resolution — minion
 
-1. Pay mana. Remove the card from hand.
+1. Pay energy. Remove the card from hand.
 2. Put it on the board at the chosen position (0 = leftmost; positions of minions to its right shift by one). Set `summoningSick = true` unless it has Charge or Rush.
-3. Resolve its Battlecry or Duel (section 15.3), if any, with the chosen target.
+3. Resolve its Kiai or Duel (section 15.3), if any, with the chosen target.
 4. Death check.
 
 ### 5.3 Resolution — spell
 
-1. Pay mana. Remove the card from hand.
+1. Pay energy. Remove the card from hand.
 2. Resolve the spell's effects in the order written, with the chosen target.
 3. Move the spell to the graveyard.
 4. Death check.
 
 ### 5.4 Resolution — Trap
 
-Pay mana, remove the card from hand, attach it face-down to the chosen character (section 15.2). It is not a spell.
+Pay energy, remove the card from hand, attach it face-down to the chosen character (section 15.2). It is not a spell.
 
 ### 5.5 The Coin
 
-0-cost spell: "Gain 1 Mana Crystal this turn only." Current mana += 1, capped at 10. It does not change max mana.
+0-cost spell: "Gain 1 Energy this turn only." Current energy += 1, capped at 10. It does not change max energy.
 
 ## 6. Attacking
 
@@ -124,7 +124,7 @@ Pay mana, remove the card from hand, attach it face-down to the chosen character
 A friendly character with attack > 0 that:
 - is not frozen;
 - is not reloading (section 15.4);
-- has `attacksThisTurn < allowedAttacks` (1, or 2 with Windfury);
+- has `attacksThisTurn < allowedAttacks` (1, or 2 with Twin Strike);
 - is not summoning sick, **unless** it has Charge (may attack anything) or Rush (may attack minions only on the turn it was played).
 
 Heroes have 0 attack, so heroes do not attack, except through Katana Strike (section 7).
@@ -146,7 +146,7 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 
 ## 7. Hero power
 
-- Cost 2 mana (Vanish: 1) *(tunable)*, once per turn.
+- Cost 2 energy (Vanish: 1) *(tunable)*, once per turn.
 - Classless power, **Jab**: "Deal 1 damage to any character." Requires a target. It is not a spell (Spell Damage does not apply).
 - Hero powers are data (id, cost, targeting, effects). Each class has its own:
   - **Vanish** (Ninja): give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen on two of your turns in a row.
@@ -171,7 +171,7 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 Repeat until nothing new dies:
 1. Collect all dead minions, sorted by play order.
 2. Remove them all from the board at once (to the graveyard). Remember each one's last board position.
-3. Resolve their Deathrattles in the same play order. A Deathrattle that summons puts the minion where the dead minion stood (or as far right as possible if positions shifted). If the board is full, the summon fails silently.
+3. Resolve their Last Breaths in the same play order. A Last Breath that summons puts the minion where the dead minion stood (or as far right as possible if positions shifted). If the board is full, the summon fails silently.
 4. Go back to 1.
 
 Then the **game over check**:
@@ -189,10 +189,10 @@ Then the **game over check**:
 | Duel, Victory *(Ronin)* | See section 15.3. |
 | Ranged, Volley *(Archer)* | See section 15.4. |
 | Omamori | Absorbs the next damage instance completely, then breaks (section 8). A charm from a shrine; called Divine Shield before. |
-| Battlecry | Effect resolves when the card is **played from hand** only. Summoned by other effects → no Battlecry. |
-| Deathrattle | Effect resolves when the minion dies (section 9). Removed by Silence. |
-| Windfury *(wave 2)* | Can attack twice per turn. |
-| Stealth *(wave 2)* | Cannot be attacked or targeted by enemy spells, Battlecries or hero powers. Lost when it attacks. Area effects still hit it. |
+| Kiai | Effect resolves when the card is **played from hand** only. Summoned by other effects → no Kiai. |
+| Last Breath | Effect resolves when the minion dies (section 9). Removed by Silence. |
+| Twin Strike *(wave 2)* | Can attack twice per turn. |
+| Stealth *(wave 2)* | Cannot be attacked or targeted by enemy spells, Kiai or hero powers. Lost when it attacks. Area effects still hit it. |
 | Lifesteal *(wave 2)* | Damage this deals heals its hero by the same amount. |
 | Poisonous *(wave 2)* | Destroys any minion it damages (not through Omamori). |
 | Freeze *(wave 2)* | A frozen character cannot attack. It thaws at the end of its controller's turn if it was already frozen when that turn started (section 4.3). |
@@ -202,7 +202,7 @@ Then the **game over check**:
 ## 11. Targeting
 
 - "Any character" = any minion or hero on either side.
-- Enemy characters with Stealth (minions or the hero) are never valid targets for the opponent's spells, Battlecries or hero power.
+- Enemy characters with Stealth (minions or the hero) are never valid targets for the opponent's spells, Kiai or hero power.
 - A target chosen for a card must still be valid at resolution; if it died earlier in the same resolution, that effect fizzles.
 
 ## 12. Randomness
@@ -221,7 +221,7 @@ Then the **game over check**:
 | Mulligan choices | Yes | Only how many were replaced |
 | Attached Trap | Which Trap, on whom | Only that the character has a Trap, until it triggers. A Trap destroyed without triggering stays hidden, also in the graveyard |
 | Trap added to the hand by Trap Master | Which card | "A card was added" |
-| Board, health, mana, graveyard | Yes | Yes |
+| Board, health, energy, graveyard | Yes | Yes |
 
 The computer opponent sees only its own player view (see `06-ai-opponent.md`).
 
@@ -229,7 +229,7 @@ The computer opponent sees only its own player view (see `06-ai-opponent.md`).
 
 Add new questions here instead of guessing. Format: `- [ ] Q-n: question — raised by, date`.
 
-- [ ] Q-1: Should The Coin be able to raise current mana above 10? (Current rule: capped at 10.)
+- [ ] Q-1: Should The Coin be able to raise current energy above 10? (Current rule: capped at 10.)
 - [ ] Q-2: Turn timer length for iteration 2 (not needed in iteration 1).
 - [ ] Q-3: Uid order for heroes is not specified. Implemented: heroes are uids 0 and 1, then seat 0's deck, then seat 1's deck. Each deck list is shuffled *before* uids are assigned, otherwise a uid would reveal which card it is (§13). Confirm. — phase 2, 2026-11-28
 - [ ] Q-4: Martyr says "Summon a 1/1 Recruit", but Recruit is 1/2 in `04-cards.md`. Implemented: summons the existing `recruit` card (1/2). Should the text change, the summon be a separate 1/1 token, or Recruit become 1/1? — phase 2, 2026-11-28
@@ -237,12 +237,12 @@ Add new questions here instead of guessing. Format: `- [ ] Q-n: question — rai
 - [ ] Q-6: Does Silence remove Freeze? Implemented: no (Freeze is a status, not a keyword). — phase 2, 2026-11-28
 - [ ] Q-7: If the game ends during an action (e.g. an end-of-turn trigger kills a hero), does resolution stop? Implemented: yes, nothing more resolves after the game over check fails. At turn 90 the game ends before `TurnStarted` is sent. — phase 2, 2026-11-28
 - [ ] Q-8: Where do mulligan replacements go in the hand? Implemented: each takes the slot of the card it replaced. — phase 2, 2026-11-28
-- [ ] Q-9: Can a targeted Battlecry target the minion itself? Implemented: no, the target is chosen while the minion is still in hand. — phase 2, 2026-11-28
+- [ ] Q-9: Can a targeted Kiai target the minion itself? Implemented: no, the target is chosen while the minion is still in hand. — phase 2, 2026-11-28
 - [x] Q-10: Trap costs revealed which Trap was played. Resolved: all Traps cost 2 (2026-11-28).
 - [ ] Q-11: A card added to a full hand (Ninja Star, Trap Master): implemented as lost, without a reveal. — phase 6b, 2026-11-28
 - [ ] Q-12: Silence on a reloading minion: implemented as ending Reload. — phase 6b, 2026-11-28
 - [ ] Q-13: Reversal also stops Caltrops damage (the minion is attacking). — phase 6b, 2026-11-28
-- [ ] Q-14: A minion returned to a full hand is destroyed: implemented with its Deathrattle. — phase 6b, 2026-11-28
+- [ ] Q-14: A minion returned to a full hand is destroyed: implemented with its Last Breath. — phase 6b, 2026-11-28
 - [ ] Q-15: An effect on a chosen minion that is already dying: implemented as fizzling (§11). — phase 6b, 2026-11-28
 
 ## 15. Classes

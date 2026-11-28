@@ -109,12 +109,12 @@ describe('effect interpreter: target selectors (04-cards.md §3)', () => {
         text: '',
         effects: [
           {
-            trigger: 'battlecry',
+            trigger: 'kiai',
             action: { type: 'buff', attack: 1, health: 1 },
             target: 'adjacent_minions',
           },
-          { trigger: 'battlecry', action: { type: 'damage', amount: 1 }, target: 'self' },
-          { trigger: 'battlecry', action: { type: 'summon', cardId: 'recruit' } },
+          { trigger: 'kiai', action: { type: 'damage', amount: 1 }, target: 'self' },
+          { trigger: 'kiai', action: { type: 'summon', cardId: 'recruit' } },
         ],
         collectible: false,
         targeting: 'none',
@@ -129,7 +129,7 @@ describe('effect interpreter: target selectors (04-cards.md §3)', () => {
     expect(get(r.state, right.uid).attack).toBe(2);
     expect(get(r.state, far.uid).attack).toBe(1);
     expect(get(r.state, flank.uid).health).toBe(4);
-    // A summon from a Battlecry lands to the right of the minion.
+    // A summon from a Kiai lands to the right of the minion.
     const board = r.state.players[0].board;
     expect(board.indexOf(flank.uid) + 1).toBe(
       board.findIndex((u) => get(r.state, u).cardId === 'recruit' && u > far.uid),
@@ -158,7 +158,7 @@ describe('effect interpreter: actions', () => {
     const r = cast(s, c.uid, m.uid);
     const after = get(r.state, m.uid);
     expect(types(r.events)).toEqual([
-      'ManaChanged',
+      'EnergyChanged',
       'CardPlayed',
       'SpellCast',
       'StatsChanged',

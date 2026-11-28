@@ -99,7 +99,7 @@ describe('mulligan and The Coin (rules §3 steps 5–8)', () => {
       'GameStarted',
       'CardGenerated',
       'TurnStarted',
-      'ManaChanged',
+      'EnergyChanged',
       'CardDrawn',
     ]);
     const coin = r.state.players[1].hand.at(-1) as number;
@@ -108,7 +108,7 @@ describe('mulligan and The Coin (rules §3 steps 5–8)', () => {
     expect(r.state.players[0].hand).toHaveLength(4);
     expect(r.state.turn).toBe(1);
     expect(r.state.activePlayer).toBe(0);
-    expect(r.state.players[0].maxMana).toBe(1);
+    expect(r.state.players[0].maxEnergy).toBe(1);
   });
 
   it('reports the replaced count', () => {

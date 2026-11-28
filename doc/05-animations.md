@@ -22,7 +22,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `GameStarted` | Board fades in; heroes slide into place | 600 ms |
 | Mulligan screen | Starting cards fan out large in the centre; selected cards marked; replaced cards fly to the deck and new ones fly back | 800 ms |
 | `TurnStarted` | "Your turn" / "Opponent's turn" banner scales in and out; End Turn button changes state | 900 ms |
-| `ManaChanged` | Crystals fill (or empty) one by one with a small stagger | 300 ms |
+| `EnergyChanged` | Energy gems fill (or empty) one by one with a small stagger | 300 ms |
 | `CardDrawn` (own) | Card back leaves the deck pile, travels to the hand, flips face up mid-way; hand re-fans | 450 ms |
 | `CardDrawn` (opponent) | Card back travels from their deck to their hand | 350 ms |
 | `CardGenerated` | Card appears with a shimmer above the hand, then slides in | 500 ms |
@@ -31,7 +31,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `CardPlayed` (opponent) | Card flies from their hand to the centre and is shown face up briefly | 600 ms |
 | `MinionSummoned` | Card shrinks into a minion token, drops onto its slot with overshoot, small board shake, dust particles; neighbours slide apart before it lands | 450 ms |
 | `SpellCast` | Card grows in the centre, then dissolves; a projectile flies along a curved path to the target | 600 ms |
-| `BattlecryTriggered` / `DeathrattleTriggered` | Source pulses; icon flash | 250 ms |
+| `KiaiTriggered` / `LastBreathTriggered` | Source pulses; icon flash | 250 ms |
 | `HeroPowerUsed` | Hero power button flips; the hit uses the power's `fx` style | 400 ms |
 | `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), waits at the target until the hit (`DamageDealt`) lands, then returns in the background. Ranged minions stay in place and loose an arrow | 550 ms |
 | `DamageDealt` | Hit effect of the source's `fx` style, then on impact: damage splash with the number pops and fades; health text flashes red | 500 ms |

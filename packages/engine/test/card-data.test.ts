@@ -60,28 +60,26 @@ describe('card data', () => {
       'unknown action',
       [
         minion({
-          effects: [{ trigger: 'battlecry', action: { type: 'explode' }, target: 'self' }],
+          effects: [{ trigger: 'kiai', action: { type: 'explode' }, target: 'self' }],
         }),
       ],
       'unknown action type',
     ],
     [
       'missing amount',
-      [minion({ effects: [{ trigger: 'battlecry', action: { type: 'damage' }, target: 'self' }] })],
+      [minion({ effects: [{ trigger: 'kiai', action: { type: 'damage' }, target: 'self' }] })],
       'integer amount',
     ],
     [
       'missing selector',
-      [minion({ effects: [{ trigger: 'battlecry', action: { type: 'damage', amount: 1 } }] })],
+      [minion({ effects: [{ trigger: 'kiai', action: { type: 'damage', amount: 1 } }] })],
       'needs a target selector',
     ],
     [
       'chosen without targeting',
       [
         minion({
-          effects: [
-            { trigger: 'battlecry', action: { type: 'damage', amount: 1 }, target: 'chosen' },
-          ],
+          effects: [{ trigger: 'kiai', action: { type: 'damage', amount: 1 }, target: 'chosen' }],
         }),
       ],
       'has no targeting',
@@ -95,7 +93,7 @@ describe('card data', () => {
       'summons unknown card',
       [
         minion({
-          effects: [{ trigger: 'deathrattle', action: { type: 'summon', cardId: 'ghost' } }],
+          effects: [{ trigger: 'last_breath', action: { type: 'summon', cardId: 'ghost' } }],
         }),
       ],
       'summons unknown card',

@@ -5,7 +5,7 @@ import { act, blank, expectError, get, hero, put, types } from './helpers.ts';
 const endTurn = (s: Parameters<typeof act>[0], player: 0 | 1) =>
   act(s, { type: 'EndTurn', player }).state;
 
-describe('Windfury (rules §10)', () => {
+describe('Twin Strike (rules §10)', () => {
   it('attacks twice per turn, not three times', () => {
     let s = blank();
     const w = put(s, 0, 'twin_striker', 'board');
@@ -31,7 +31,7 @@ describe('Windfury (rules §10)', () => {
 });
 
 describe('Stealth', () => {
-  it('cannot be attacked or targeted by enemy spells, Battlecries or the hero power', () => {
+  it('cannot be attacked or targeted by enemy spells, Kiai or the hero power', () => {
     const s = blank();
     const shade = put(s, 1, 'shade', 'board');
     const raider = put(s, 0, 'raider', 'board');
@@ -188,7 +188,7 @@ describe('Freeze (rules §4.3)', () => {
 describe('Silence', () => {
   it('removes keywords, enchantments and triggers; health = min(current, base max)', () => {
     let s = blank();
-    const m = put(s, 1, 'martyr', 'board'); // 2/2, Deathrattle
+    const m = put(s, 1, 'martyr', 'board'); // 2/2, Last Breath
     const empower = put(s, 1, 'empower');
     s.activePlayer = 1;
     s = act(s, { type: 'PlayCard', player: 1, uid: empower.uid, target: m.uid }).state; // 4/4
@@ -202,10 +202,10 @@ describe('Silence', () => {
     expect(after.keywords).toEqual([]);
     expect(after.enchantments).toEqual([]);
     expect(after.silenced).toBe(true);
-    // The Deathrattle is gone: killing it summons nothing.
+    // The Last Breath is gone: killing it summons nothing.
     const bolt = put(s, 0, 'bolt');
     const r = act(s, { type: 'PlayCard', player: 0, uid: bolt.uid, target: m.uid });
-    expect(types(r.events)).not.toContain('DeathrattleTriggered');
+    expect(types(r.events)).not.toContain('LastBreathTriggered');
     expect(r.state.players[1].board).toEqual([]);
   });
 
@@ -247,7 +247,7 @@ describe('Spell Damage', () => {
     expect(hero(s, 1).health).toBe(25);
   });
 
-  it('does not boost the hero power, Battlecries or attacks', () => {
+  it('does not boost the hero power, Kiai or attacks', () => {
     let s = blank();
     put(s, 0, 'adept', 'board');
     s = act(s, { type: 'HeroPower', player: 0, target: 1 }).state;
