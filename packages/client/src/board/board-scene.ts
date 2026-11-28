@@ -12,6 +12,7 @@ import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi
 import type { SceneApi, Timeline } from '../animation/scene-api.ts';
 import type { Click, Highlights, Selection } from '../input/selection.ts';
 import {
+  arrowControl,
   CARD_H,
   CARD_W,
   CENTER_X,
@@ -802,7 +803,7 @@ export class BoardScene extends Container implements SceneApi {
     return v ? { x: v.x, y: v.y - CARD_H / 2 } : null;
   }
 
-  /** Curved targeting arrow from the source to the pointer (05-animations.md §3). */
+  /** Targeting arrow: straight ahead, curving as it moves sideways (05-animations.md §3). */
   #drawArrow(): void {
     const g = this.#arrow;
     g.clear();
@@ -812,8 +813,7 @@ export class BoardScene extends Container implements SceneApi {
     const over = this.#characterAt(to.x, to.y);
     const valid = over !== null && !!this.#highlights?.targets.has(over);
     const color = valid ? COLORS.target : COLORS.selected;
-    const cx = (from.x + to.x) / 2;
-    const cy = Math.min(from.y, to.y) - 120;
+    const { x: cx, y: cy } = arrowControl(from, to);
     g.moveTo(from.x, from.y)
       .quadraticCurveTo(cx, cy, to.x, to.y)
       .stroke({ width: 12, color, alpha: 0.9, cap: 'round' });

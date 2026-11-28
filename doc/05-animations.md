@@ -54,7 +54,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Drag a card | Card follows the pointer and tilts with drag speed; board shows an insertion gap for minions |
 | Invalid drop | Card springs back to the hand (elastic ease) |
-| Targeting | Curved arrow from source to pointer, redrawn each frame; valid targets highlight; invalid targets dim |
+| Targeting | Arrow from source to pointer, straight ahead and curving gradually towards the sides, redrawn each frame; valid targets highlight; invalid targets dim |
 | Attack drag | Same arrow from attacker; Taunt minions pulse if they must be attacked |
 | Opponent hover | Opponent's hand cards wiggle slightly while the computer "thinks" |
 

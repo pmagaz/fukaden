@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrowControl,
   CENTER_X,
   handArc,
   handSpacing,
@@ -28,5 +29,27 @@ describe('board layout', () => {
     expect(handArc(0, 5).rotation).toBeCloseTo(-handArc(4, 5).rotation);
     expect(handArc(2, 5)).toEqual({ dy: 0, rotation: 0 });
     expect(handArc(0, 1)).toEqual({ dy: 0, rotation: 0 });
+  });
+});
+
+describe('arrowControl', () => {
+  const from = { x: 960, y: 600 };
+  /** How far the control point is from the straight line between source and pointer. */
+  const bend = (dx: number) => {
+    const to = { x: from.x + dx, y: 150 };
+    const c = arrowControl(from, to);
+    const len = Math.hypot(dx, to.y - from.y);
+    return Math.abs(dx * (c.y - from.y) - (to.y - from.y) * (c.x - from.x)) / len;
+  };
+
+  it('is straight when aiming straight ahead and barely bends nearby', () => {
+    expect(bend(0)).toBe(0);
+    expect(bend(60)).toBeLessThan(2);
+  });
+
+  it('bends more and more towards the sides, the same on both', () => {
+    const bends = [0, 100, 200, 300, 400, 500, 600, 700].map(bend);
+    for (let i = 1; i < bends.length; i++) expect(bends[i]).toBeGreaterThan(bends[i - 1] ?? 0);
+    expect(bend(-400)).toBeCloseTo(bend(400));
   });
 });

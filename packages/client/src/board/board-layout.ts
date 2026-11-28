@@ -53,3 +53,24 @@ export function handArc(i: number, count: number): { dy: number; rotation: numbe
   const t = (i - (count - 1) / 2) / ((count - 1) / 2); // -1 … 1
   return { dy: t * t * 24, rotation: t * 0.12 };
 }
+
+/** Sideways distance at which the targeting arrow reaches its full bend. */
+const ARROW_FULL_BEND = 700;
+
+/**
+ * Control point of the targeting arrow's quadratic curve. Aiming straight up or down gives a
+ * straight line; the bend eases in (smoothstep) as the pointer moves to either side, so it leaves
+ * the source upright and leans over towards the target. Left and right mirror each other.
+ */
+export function arrowControl(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+): { x: number; y: number } {
+  const dx = to.x - from.x;
+  const t = Math.min(1, Math.abs(dx) / ARROW_FULL_BEND);
+  const bend = t * t * (3 - 2 * t);
+  return {
+    x: (from.x + to.x) / 2 - dx * 0.35 * bend,
+    y: (from.y + to.y) / 2 - Math.abs(dx) * 0.22 * bend,
+  };
+}
