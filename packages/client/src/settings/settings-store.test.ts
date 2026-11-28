@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, loadSettings, parseSettings, saveSettings } from './settings-store.ts';
+
+function memoryStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() {
+      return m.size;
+    },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (i) => [...m.keys()][i] ?? null,
+    removeItem: (k) => void m.delete(k),
+    setItem: (k, v) => void m.set(k, v),
+  };
+}
+
+describe('settings', () => {
+  it('round-trips through storage', () => {
+    const storage = memoryStorage();
+    saveSettings({ ...DEFAULT_SETTINGS, speed: 2, reducedMotion: true }, storage);
+    expect(loadSettings(storage)).toMatchObject({ speed: 2, reducedMotion: true });
+  });
+
+  it('falls back to defaults on bad data or broken storage', () => {
+    expect(parseSettings({ speed: 7, volume: 3, difficulty: 'hard' })).toEqual(DEFAULT_SETTINGS);
+    expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
+    const broken = memoryStorage();
+    broken.getItem = () => {
+      throw new Error('blocked');
+    };
+    broken.setItem = () => {
+      throw new Error('full');
+    };
+    expect(loadSettings(broken)).toEqual(DEFAULT_SETTINGS);
+    expect(() => saveSettings(DEFAULT_SETTINGS, broken)).not.toThrow();
+  });
+});

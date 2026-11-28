@@ -1,0 +1,78 @@
+import { createStore } from 'zustand/vanilla';
+
+export const SPEEDS = [0.5, 1, 1.5, 2] as const;
+export type Speed = (typeof SPEEDS)[number];
+export type BotLevelSetting = 'easy' | 'normal';
+
+export interface Settings {
+  speed: Speed;
+  /** null = follow the operating system setting. */
+  reducedMotion: boolean | null;
+  sound: boolean;
+  volume: number;
+  difficulty: BotLevelSetting;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  speed: 1,
+  reducedMotion: null,
+  sound: true,
+  volume: 0.7,
+  difficulty: 'normal',
+};
+
+const KEY = 'card-game.settings.v1';
+
+/** Browser storage can be missing or throw (private mode, blocked cookies); never let that break the game. */
+function safeStorage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function parseSettings(raw: unknown): Settings {
+  const s: Settings = { ...DEFAULT_SETTINGS };
+  if (typeof raw !== 'object' || raw === null) return s;
+  const r = raw as Record<string, unknown>;
+  if (SPEEDS.includes(r['speed'] as Speed)) s.speed = r['speed'] as Speed;
+  if (typeof r['reducedMotion'] === 'boolean' || r['reducedMotion'] === null) {
+    s.reducedMotion = r['reducedMotion'] as boolean | null;
+  }
+  if (typeof r['sound'] === 'boolean') s.sound = r['sound'];
+  if (typeof r['volume'] === 'number' && r['volume'] >= 0 && r['volume'] <= 1)
+    s.volume = r['volume'];
+  if (r['difficulty'] === 'easy' || r['difficulty'] === 'normal') s.difficulty = r['difficulty'];
+  return s;
+}
+
+export function loadSettings(storage: Storage | null = safeStorage()): Settings {
+  try {
+    const text = storage?.getItem(KEY);
+    return parseSettings(text ? JSON.parse(text) : null);
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(settings: Settings, storage: Storage | null = safeStorage()): void {
+  try {
+    storage?.setItem(KEY, JSON.stringify(settings));
+  } catch {
+    // Storage full or blocked: settings simply do not persist.
+  }
+}
+
+export const settingsStore = createStore<Settings>()(() => loadSettings());
+settingsStore.subscribe((s) => saveSettings(s));
+
+export function prefersReducedMotion(): boolean {
+  const s = settingsStore.getState();
+  if (s.reducedMotion !== null) return s.reducedMotion;
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}

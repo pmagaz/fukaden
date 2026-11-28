@@ -1,0 +1,70 @@
+import type { EventType, GameEvent } from '@card-game/engine';
+import type { SceneApi, Timeline } from './scene-api.ts';
+
+type EventOf<T extends EventType> = Extract<GameEvent, { type: T }>;
+export type Builder<T extends EventType = EventType> = (
+  event: EventOf<T>,
+  scene: SceneApi,
+) => Timeline;
+
+/**
+ * One timeline builder per engine event (05-animations.md §2). `satisfies` makes a missing builder
+ * a compile error; a unit test checks the same at runtime.
+ */
+export const BUILDERS = {
+  GameStarted: (e, s) => s.gameStarted(e.firstPlayer),
+  MulliganDone: (_e, s) => s.banner(''),
+  TurnStarted: (e, s) => s.banner(e.player === s.me ? 'Your turn' : "Opponent's turn"),
+  ManaChanged: (e, s) => s.mana(e.player, e.current, e.max),
+  CardDrawn: (e, s) => s.drawCard(e.player, e.uid, e.cardId),
+  CardBurned: (e, s) => s.burnCard(e.player, e.uid, e.cardId),
+  CardGenerated: (e, s) => s.generateCard(e.player, e.uid, e.cardId),
+  FatigueDamage: (e, s) => s.fatigue(e.player, e.amount),
+  CardPlayed: (e, s) => s.playCard(e.player, e.uid, e.cardId),
+  MinionSummoned: (e, s) => s.summon(e.player, e.uid, e.cardId, e.position),
+  SpellCast: (e, s) => s.castSpell(e.player, e.uid, e.cardId, e.target),
+  BattlecryTriggered: (e, s) => s.pulse(e.uid, 'Battlecry'),
+  DeathrattleTriggered: (e, s) => s.pulse(e.uid, 'Deathrattle'),
+  HeroPowerUsed: (e, s) => s.heroPower(e.player, e.target),
+  AttackDeclared: (e, s) => s.attack(e.attacker, e.defender),
+  DamageDealt: (e, s) => s.damage(e.target, e.amount, e.healthAfter),
+  DivineShieldLost: (e, s) => s.shieldLost(e.uid),
+  Healed: (e, s) => s.heal(e.target, e.amount, e.healthAfter),
+  StatsChanged: (e, s) => s.stats(e.uid, e.attack, e.health, e.maxHealth),
+  KeywordChanged: (e, s) => s.keyword(e.uid, e.keyword, e.gained),
+  Frozen: (e, s) => s.frozen(e.uid, true),
+  Thawed: (e, s) => s.frozen(e.uid, false),
+  Silenced: (e, s) => s.silenced(e.uid),
+  MinionDied: (e, s) => s.die(e.uid),
+  TurnEnded: (e, s) => s.turnEnded(e.player),
+  GameOver: (e, s) => s.gameOver(e.winner),
+} satisfies { [T in EventType]: Builder<T> };
+
+export function buildTimeline(event: GameEvent, scene: SceneApi): Timeline {
+  const builder = BUILDERS[event.type] as Builder;
+  return builder(event, scene);
+}
+
+/** Event types whose consecutive runs play at the same time (05-animations.md §1). */
+const PARALLEL: ReadonlySet<EventType> = new Set([
+  'DamageDealt',
+  'Healed',
+  'DivineShieldLost',
+  'StatsChanged',
+  'KeywordChanged',
+  'MinionDied',
+  'Frozen',
+  'Thawed',
+]);
+
+/** Splits an event list into groups; each group plays in parallel, groups play in order. */
+export function groupEvents(events: readonly GameEvent[]): GameEvent[][] {
+  const groups: GameEvent[][] = [];
+  for (const e of events) {
+    const last = groups.at(-1);
+    const prev = last?.at(-1);
+    if (last && prev && PARALLEL.has(e.type) && prev.type === e.type) last.push(e);
+    else groups.push([e]);
+  }
+  return groups;
+}
