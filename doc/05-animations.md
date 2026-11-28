@@ -25,6 +25,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `ManaChanged` | Crystals fill (or empty) one by one with a small stagger | 300 ms |
 | `CardDrawn` (own) | Card back leaves the deck pile, travels to the hand, flips face up mid-way; hand re-fans | 450 ms |
 | `CardDrawn` (opponent) | Card back travels from their deck to their hand | 350 ms |
+| `CardGenerated` | Card appears with a shimmer above the hand, then slides in | 500 ms |
 | `CardBurned` | Card shown large near the deck, then burns away (dissolve + particles) | 900 ms |
 | `FatigueDamage` | Empty deck shakes; fatigue number appears; hero takes damage | 700 ms |
 | `CardPlayed` (opponent) | Card flies from their hand to the centre and is shown face up briefly | 600 ms |

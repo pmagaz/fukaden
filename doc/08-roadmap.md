@@ -32,7 +32,7 @@ Tick a gate only when every item in that phase's "Gate" checklist is met.
 
 - [ ] Phase 1 gate
 - [x] D1 decided — TypeScript (2026-11-28)
-- [ ] Phase 2 gate
+- [x] Phase 2 gate (2026-11-28)
 - [ ] Phase 3 gate
 - [ ] Phase 4 gate
 - [ ] Phase 5 gate

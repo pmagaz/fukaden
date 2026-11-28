@@ -67,13 +67,15 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 
 | Function | Input | Output | Notes |
 | --- | --- | --- | --- |
-| `createGame` | seed, two deck lists (card ids), optional first player | game state | Runs setup up to the mulligan (rules §3) |
+| `createGame` | seed, two deck lists (card ids), card definitions, optional first player | `{ ok: true, state }` or `{ ok: false, errors }` | Runs setup up to the mulligan (rules §3). The card definitions used are stored in the state, so a state is self-contained |
 | `getLegalActions` | state, player | list of actions | Every action in this list must succeed in `applyAction` |
 | `applyAction` | state, action | `{ ok: true, state, events }` or `{ ok: false, error }` | Never throws for bad input; never mutates the input state |
 | `getPlayerView` | state, player | player view | Hides opponent hand and both deck orders (rules §13) |
 | `filterEventsFor` | events, player | events | Replaces hidden details (e.g. opponent's drawn card id) |
 | `getResult` | state | `ongoing`, `win` (+ winner), `draw` | |
-| `serialize` / `deserialize` | state | string / state | For saves, logs and the network |
+| `serialize` / `deserialize` | state / string | string / `{ ok, state }` or `{ ok: false, error }` | For saves, logs and the network |
+| `hashState` | state | string | Stable hash for replays and desync checks |
+| `checkInvariants` | state | list of problems | Used by tests and the simulator |
 
 ### 4.2 Actions
 
@@ -88,7 +90,7 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 
 ### 4.3 Errors (returned, never thrown)
 
-`NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_TAUNT`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`.
+`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_TAUNT`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`.
 
 ### 4.4 Events
 
@@ -102,6 +104,7 @@ Every event has: sequence number, type, and the fields below. The client animate
 | `ManaChanged` | player, current, max | — |
 | `CardDrawn` | player, uid, card id | card id |
 | `CardBurned` | player, uid, card id | — |
+| `CardGenerated` | player, uid, card id | — (used for The Coin) |
 | `FatigueDamage` | player, amount | — |
 | `CardPlayed` | player, uid, card id, position, target | — |
 | `MinionSummoned` | player, uid, card id, position, source (played / effect) | — |

@@ -210,3 +210,10 @@ Add new questions here instead of guessing. Format: `- [ ] Q-n: question — rai
 
 - [ ] Q-1: Should The Coin be able to raise current mana above 10? (Current rule: capped at 10.)
 - [ ] Q-2: Turn timer length for iteration 2 (not needed in iteration 1).
+- [ ] Q-3: Uid order for heroes is not specified. Implemented: heroes are uids 0 and 1, then seat 0's deck, then seat 1's deck. Each deck list is shuffled *before* uids are assigned, otherwise a uid would reveal which card it is (§13). Confirm. — phase 2, 2026-11-28
+- [ ] Q-4: Martyr says "Summon a 1/1 Recruit", but Recruit is 1/2 in `04-cards.md`. Implemented: summons the existing `recruit` card (1/2). Should the text change, the summon be a separate 1/1 token, or Recruit become 1/1? — phase 2, 2026-11-28
+- [ ] Q-5: Who may concede and when? Implemented: either player, at any time before the game is over (including the mulligan). — phase 2, 2026-11-28
+- [ ] Q-6: Does Silence remove Freeze? Implemented: no (Freeze is a status, not a keyword). — phase 2, 2026-11-28
+- [ ] Q-7: If the game ends during an action (e.g. an end-of-turn trigger kills a hero), does resolution stop? Implemented: yes, nothing more resolves after the game over check fails. At turn 90 the game ends before `TurnStarted` is sent. — phase 2, 2026-11-28
+- [ ] Q-8: Where do mulligan replacements go in the hand? Implemented: each takes the slot of the card it replaced. — phase 2, 2026-11-28
+- [ ] Q-9: Can a targeted Battlecry target the minion itself? Implemented: no, the target is chosen while the minion is still in hand. — phase 2, 2026-11-28

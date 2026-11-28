@@ -4,6 +4,7 @@ Every decision about scope, rules, stack or architecture gets a row. Newest firs
 
 | ID | Date | Decision | Status | Reason | Details |
 | --- | --- | --- | --- | --- | --- |
+| DEC-09 | 2026-11-28 | Engine contract additions: `INVALID_ACTION` error, `CardGenerated` event, `createGame` takes card definitions and returns a result value, `deserialize` returns a result value | Decided | Errors must be values (playbook §6); The Coin needs an event that is not a draw; card data must not be hard-coded in the engine | `03-architecture.md` §4 |
 | DEC-08 | 2026-11-28 | Add jsdom + `@testing-library/react` as client test dependencies; pin Node 24 LTS; keep TypeScript 6 and `@pixi/react` 8 | Decided | Vitest needs a DOM to test React screens; ESLint 10 requires Node ≥ 22.13; TS 7 and `@pixi/react` 9 are newer than the documented stack and not yet needed | `02-tech-stack.md` |
 | D2 | — | Iteration-2 server stack: Node + Colyseus / custom Rust / SpacetimeDB | **Pending** | Needs owner input; deadline before phase 7 | `07-backend-decision.md` |
 | D1 | 2026-11-28 | Rules engine language: **TypeScript** | Decided | Rules are light and run instantly in TypeScript; Easy/Normal bots don't need more speed; one toolchain, simpler debugging and agent work. Trade-off accepted: a Hard MCTS bot will be weaker or slower, and a custom Rust server is ruled out unless the rules are rewritten | `07-backend-decision.md` |
