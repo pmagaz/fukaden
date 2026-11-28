@@ -1,4 +1,4 @@
-import { rawCards, rawStarterDeck } from '@card-game/cards';
+import { rawCards, rawHeroPowers, rawStarterDeck } from '@card-game/cards';
 import {
   applyAction,
   buildCardDb,
@@ -8,14 +8,16 @@ import {
   getPlayerView,
   parseCardDefinitions,
   parseDeck,
+  parseHeroPowers,
   type Action,
   type CardDefinition,
+  type ClassId,
   type Entity,
   type GameState,
   type PlayerId,
 } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { buildBotCardDb, determinize, HIDDEN_CARD_ID } from './determinize.ts';
+import { buildBotCardDb, buildHeroPowerDb, determinize, HIDDEN_CARD_ID } from './determinize.ts';
 import { createEasyBot, createNormalBot, findLethal } from './greedy-bot.ts';
 import { scoreState } from './score.ts';
 
@@ -196,5 +198,80 @@ describe('determinize', () => {
     d.entities.forEach((e, i) => expect(e.uid).toBe(i));
     // The bot's legal actions in the rebuilt state match the real ones.
     expect(getLegalActions(d, 0)).toEqual(getLegalActions(s, 0));
+  });
+});
+
+describe('classes', () => {
+  const powers = parseHeroPowers(rawHeroPowers);
+  if (!powers.ok) throw new Error(powers.errors.join('\n'));
+  const POWERS = powers.value;
+
+  const POWER_OF = { ninja: 'vanish', ronin: 'katana_strike', archer: 'long_shot' } as const;
+  function classBlank(me: ClassId, foe: ClassId, mana: number): GameState {
+    const s = blank(mana);
+    s.heroPowers = buildHeroPowerDb(POWERS);
+    ([me, foe] as const).forEach((cls, i) => {
+      const p = s.players[i as PlayerId];
+      p.class = cls;
+      p.heroPowerId = POWER_OF[cls];
+    });
+    return s;
+  }
+  /** Turns a deck card into `cardId` and places it (class cards are not in the neutral deck). */
+  function add(s: GameState, player: PlayerId, cardId: string, zone: 'board' | 'hand'): Entity {
+    const base = CARDS.find((c) => c.id === cardId);
+    const any = ent(s, s.players[player].deck[0] as number).cardId as string;
+    const e = place(s, player, any, zone);
+    e.cardId = cardId;
+    if (zone === 'board') {
+      e.attack = base?.attack ?? 0;
+      e.health = base?.health ?? 0;
+      e.maxHealth = e.health;
+      e.keywords = [...(base?.keywords ?? [])];
+    }
+    return e;
+  }
+  const choose = (s: GameState) =>
+    createNormalBot(CARDS, 1, POWERS).chooseAction(getPlayerView(s, 0), getLegalActions(s, 0));
+
+  it('Long Shot finishes the enemy hero', () => {
+    const s = classBlank('archer', 'ronin', 2);
+    ent(s, 1).health = 1;
+    expect(choose(s)).toMatchObject({ type: 'HeroPower' });
+  });
+
+  it('plays a Trap rather than keeping it', () => {
+    const s = classBlank('ninja', 'ronin', 1);
+    const t = add(s, 0, 'caltrops', 'hand');
+    expect(choose(s)).toMatchObject({ type: 'PlayCard', uid: t.uid });
+  });
+
+  it('vanishes its hero when the enemy board threatens it', () => {
+    const s = classBlank('ninja', 'ronin', 2);
+    ent(s, 0).health = 4;
+    add(s, 1, 'ronin_duelist', 'board');
+    add(s, 1, 'ronin_duelist', 'board');
+    expect(choose(s)).toMatchObject({ type: 'HeroPower', target: 0 });
+  });
+
+  it('prefers the target without a hidden Trap and never sees which Trap it is', () => {
+    const s = classBlank('ronin', 'ninja', 0);
+    add(s, 0, 'iron_retainer', 'board');
+    const a = add(s, 1, 'kunai_runner', 'board');
+    const b = add(s, 1, 'kunai_runner', 'board');
+    for (const m of [a, b]) m.enteredThisTurn = false;
+    const trap = add(s, 1, 'feint', 'hand');
+    const foe = s.players[1];
+    foe.hand = foe.hand.filter((u) => u !== trap.uid);
+    foe.traps.push(trap.uid);
+    trap.zone = 'trap';
+    trap.faceDown = true;
+    a.trapUid = trap.uid;
+    expect(choose(s)).not.toMatchObject({ defender: a.uid });
+
+    const view = getPlayerView(s, 0);
+    expect(JSON.stringify(view)).not.toContain('feint');
+    const d = determinize(view, buildBotCardDb(CARDS), buildHeroPowerDb(POWERS));
+    expect(ent(d, trap.uid).cardId).toBe(HIDDEN_CARD_ID);
   });
 });

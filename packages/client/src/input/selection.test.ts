@@ -100,3 +100,42 @@ describe('resolveClick', () => {
     ).toBeNull();
   });
 });
+
+describe('class actions', () => {
+  const cls: Action[] = [
+    // Duel: two possible enemies, or no duel.
+    { type: 'PlayCard', player: P, uid: 30, position: 0 },
+    { type: 'PlayCard', player: P, uid: 30, position: 0, target: 50 },
+    { type: 'PlayCard', player: P, uid: 30, position: 0, target: 51 },
+    // Challenge: friendly minion, then enemy minion.
+    { type: 'PlayCard', player: P, uid: 31, target: 20, target2: 50 },
+    { type: 'PlayCard', player: P, uid: 31, target: 21, target2: 51 },
+    // Long Shot needs no target.
+    { type: 'HeroPower', player: P },
+  ];
+
+  it('places a Duel minion first, then duels or skips', () => {
+    const r = resolveClick(cls, { kind: 'card', uid: 30 }, { kind: 'slot', position: 0 });
+    expect(r.action).toBeUndefined();
+    const h = computeHighlights(cls, r.selection);
+    expect([...h.targets]).toEqual([50, 51]);
+    expect(h.playZone).toBe(true);
+    expect(h.hint).toContain('skip');
+    expect(resolveClick(cls, r.selection, { kind: 'character', uid: 51 }).action).toEqual(cls[2]);
+    expect(resolveClick(cls, r.selection, { kind: 'playZone' }).action).toEqual(cls[0]);
+  });
+
+  it('asks for both targets of a two-target spell', () => {
+    const r = resolveClick(cls, { kind: 'card', uid: 31 }, { kind: 'character', uid: 21 });
+    expect(r.action).toBeUndefined();
+    expect([...computeHighlights(cls, r.selection).targets]).toEqual([51]);
+    // Not a legal pair: the selection stays.
+    const bad = resolveClick(cls, r.selection, { kind: 'character', uid: 50 });
+    expect(bad).toEqual({ selection: r.selection });
+    expect(resolveClick(cls, r.selection, { kind: 'character', uid: 51 }).action).toEqual(cls[4]);
+  });
+
+  it('uses an untargeted hero power at once', () => {
+    expect(resolveClick(cls, null, { kind: 'heroPower' }).action).toEqual(cls[5]);
+  });
+});

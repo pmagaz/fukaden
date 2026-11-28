@@ -47,6 +47,20 @@ describe('GameSession', () => {
     expect(json).not.toContain('"rng"');
   });
 
+  it('starts a class game with the class decks and hero powers', async () => {
+    const s = new GameSession({
+      seed: 3,
+      classes: ['ninja', 'archer'],
+      bot: createInlineBotClient(createRandomBot(1)),
+      sleep: () => Promise.resolve(),
+    });
+    await flush();
+    const view = s.store.getState().view;
+    expect(view?.players.map((p) => p.class)).toEqual(['ninja', 'archer']);
+    expect(view?.players.map((p) => p.heroPowerId)).toEqual(['vanish', 'long_shot']);
+    expect(s.exportLog().classes).toEqual(['ninja', 'archer']);
+  });
+
   it('turns clicks into actions and reports engine errors', async () => {
     const s = session();
     await s.mulligan([]);

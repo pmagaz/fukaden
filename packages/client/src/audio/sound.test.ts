@@ -1,4 +1,4 @@
-import { EVENT_TYPES, type GameEvent } from '@card-game/engine';
+import { EVENT_TYPES, type FxStyle, type GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { soundFor, sounds } from './sound.ts';
 import { RECIPES } from './synth.ts';
@@ -16,6 +16,18 @@ describe('sounds', () => {
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 0 }), 0)).toBe('win');
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 1 }), 0)).toBe('lose');
     expect(soundFor(ev({ type: 'GameOver', result: 'draw', winner: null }), 0)).toBeNull();
+  });
+
+  it('matches the hit sound to the weapon', () => {
+    const hit = (style: FxStyle) =>
+      soundFor(ev({ type: 'DamageDealt', source: 5 }), 0, () => style);
+    expect(hit('slash_vertical')).toBe('slash');
+    expect(hit('double_cut')).toBe('slash');
+    expect(hit('arrow_rain')).toBe('arrow');
+    expect(hit('thrown_star')).toBe('star');
+    expect(hit('blunt')).toBe('damage');
+    expect(soundFor(ev({ type: 'TrapTriggered' }), 0)).toBe('trap');
+    expect(soundFor(ev({ type: 'FightStarted' }), 0)).toBe('clash');
   });
 
   it('only names sounds that have a recipe', () => {
