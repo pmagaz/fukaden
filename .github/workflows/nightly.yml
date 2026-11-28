@@ -29,3 +29,8 @@ jobs:
         run: |
           pnpm simulate --games 1000 --seed ${{ github.run_id }} --bots normal,random --expect-win 0.9
           pnpm simulate --games 1000 --seed ${{ github.run_id }} --bots normal,easy --expect-win 0.75
+
+      - name: Class pairings (1,000 random and 200 Normal games each)
+        run: |
+          pnpm simulate --games 1000 --seed ${{ github.run_id }} --classes all
+          pnpm simulate --games 200 --seed ${{ github.run_id }} --classes all --bots normal,normal
