@@ -137,6 +137,8 @@ export class BoardScene extends Container implements SceneApi {
   #highlights: Highlights | null = null;
   #selection: Selection = null;
   #locked = true;
+  /** Looping pulse on Taunt minions that block an attack (phase 4.8). */
+  readonly #tauntPulses = new Map<number, gsap.core.Tween>();
   #myTurn = false;
   #hovered: number | null = null;
   #drag: Drag | null = null;
@@ -274,6 +276,43 @@ export class BoardScene extends Container implements SceneApi {
   // -------------------------------------------------------------------------
   // Full render from a player view
   // -------------------------------------------------------------------------
+
+  /** Pulses enemy Taunt minions when they are the only legal attack targets. */
+  #updateTauntPulses(targets: ReadonlySet<number> | null): void {
+    const foe = this.#boards[(1 - this.me) as PlayerId];
+    const taunts = new Set(
+      targets && !this.reducedMotion
+        ? foe.filter(
+            (uid) => targets.has(uid) && this.#entities.get(uid)?.keywords.includes('taunt'),
+          )
+        : [],
+    );
+    // Only pulse when Taunt actually restricts the choice (the enemy hero is not targetable).
+    const heroUid = this.#sides[(1 - this.me) as PlayerId].hero.entityUid;
+    if (targets?.has(heroUid)) taunts.clear();
+    for (const [uid, tween] of this.#tauntPulses) {
+      if (taunts.has(uid)) continue;
+      tween.kill();
+      this.#tauntPulses.delete(uid);
+      const v = this.#minions.get(uid);
+      if (v && !v.destroyed) v.scale.set(1);
+    }
+    for (const uid of taunts) {
+      const v = this.#minions.get(uid);
+      if (!v || this.#tauntPulses.has(uid)) continue;
+      this.#tauntPulses.set(
+        uid,
+        gsap.to(v.scale, {
+          x: 1.07,
+          y: 1.07,
+          duration: 0.35,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        }),
+      );
+    }
+  }
 
   #updateEndTurn(): void {
     this.#endTurn.update(this.#myTurn ? 'End Turn' : 'Enemy Turn', this.#myTurn && !this.#locked);
@@ -491,6 +530,15 @@ export class BoardScene extends Container implements SceneApi {
           : 'none';
     mine.heroPower.setGlow(hpGlow);
     for (const [uid, v] of this.#minions) v.setGlow(glowFor(uid, !!h?.attackers.has(uid)));
+
+    // While aiming, characters that are not legal targets are dimmed.
+    const aiming = !!h && !!sel && h.targets.size > 0;
+    const dim = (v: Container, uid: number) => {
+      v.tint = aiming && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
+    };
+    for (const side of Object.values(this.#sides)) dim(side.hero, side.hero.entityUid);
+    for (const [uid, v] of this.#minions) dim(v, uid);
+    this.#updateTauntPulses(sel?.kind === 'attacker' ? (h?.targets ?? null) : null);
     for (const [uid, v] of this.#handViews) {
       const selected = sel?.kind === 'card' && sel.uid === uid;
       v.setGlow(selected ? 'selected' : h?.playable.has(uid) && !sel ? 'playable' : 'none');

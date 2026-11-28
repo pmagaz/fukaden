@@ -6,6 +6,8 @@ const MINIONS = (rawCards as { id: string; type: string }[])
   .filter((c) => c.type === 'minion')
   .map((c) => c.id);
 
+const SEED = Number(process.env['DRAG_SEED'] ?? 7);
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('card-game.settings.v1', JSON.stringify({ speed: 4 }));
@@ -53,7 +55,7 @@ test('drag a minion onto the board, then drag it into an attack', async ({ page 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.goto('/');
+  await page.goto(`/?seed=${SEED}`);
   await page.getByRole('button', { name: 'Play vs Computer' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   const at = await toPage(page);

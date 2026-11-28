@@ -10,6 +10,13 @@ const BoardStage = lazy(() =>
   import('../board/board-stage.tsx').then((m) => ({ default: m.BoardStage })),
 );
 
+/** e2e builds accept `?seed=N` so Playwright tests can replay a known game. */
+function testSeed(): { seed: number } | Record<string, never> {
+  if (import.meta.env.VITE_TEST_HOOKS !== 'true') return {};
+  const seed = Number(new URLSearchParams(window.location.search).get('seed'));
+  return Number.isInteger(seed) && seed > 0 ? { seed } : {};
+}
+
 declare global {
   interface Window {
     /** Playwright test hook; only present in builds made with VITE_TEST_HOOKS=true. */
@@ -78,7 +85,7 @@ export function GameScreen({ onExit }: GameScreenProps) {
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
-    const s = new GameSession();
+    const s = new GameSession(testSeed());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- publishing an external resource
     setSession(s);
     if (import.meta.env.VITE_TEST_HOOKS === 'true') window.__cardGame = s;
