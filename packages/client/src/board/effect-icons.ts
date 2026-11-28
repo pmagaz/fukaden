@@ -2,7 +2,7 @@ import type { CardDefinition, Entity } from '@card-game/engine';
 
 /** Pure part of the icon badges (must not import PixiJS); drawing lives in icon-badge.ts. */
 export const ICON_NAMES = [
-  'taunt',
+  'guard',
   'divine_shield',
   'charge',
   'rush',

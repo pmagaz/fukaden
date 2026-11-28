@@ -68,22 +68,22 @@ describe('attacking (rules §6)', () => {
     expectError(s, { type: 'Attack', player: 0, attacker: a.uid, defender: 999 }, 'UNKNOWN_ENTITY');
   });
 
-  it('must attack a Taunt minion first', () => {
+  it('must attack a Guard minion first', () => {
     const s = blank();
     const a = put(s, 0, 'raider', 'board');
     const plain = put(s, 1, 'recruit', 'board');
-    const taunt = put(s, 1, 'sentry', 'board');
+    const guard = put(s, 1, 'sentry', 'board');
     expectError(
       s,
       { type: 'Attack', player: 0, attacker: a.uid, defender: 1 },
-      'MUST_ATTACK_TAUNT',
+      'MUST_ATTACK_GUARD',
     );
     expectError(
       s,
       { type: 'Attack', player: 0, attacker: a.uid, defender: plain.uid },
-      'MUST_ATTACK_TAUNT',
+      'MUST_ATTACK_GUARD',
     );
-    act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: taunt.uid });
+    act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: guard.uid });
   });
 
   it('Charge attacks anything the turn it is played', () => {

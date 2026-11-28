@@ -141,8 +141,8 @@ export class BoardScene extends Container implements SceneApi {
   #highlights: Highlights | null = null;
   #selection: Selection = null;
   #locked = true;
-  /** Looping pulse on Taunt minions that block an attack (phase 4.8). */
-  readonly #tauntPulses = new Map<number, gsap.core.Tween>();
+  /** Looping pulse on Guard minions that block an attack (phase 4.8). */
+  readonly #guardPulses = new Map<number, gsap.core.Tween>();
   #myTurn = false;
   #hovered: number | null = null;
   #drag: Drag | null = null;
@@ -286,30 +286,30 @@ export class BoardScene extends Container implements SceneApi {
   // Full render from a player view
   // -------------------------------------------------------------------------
 
-  /** Pulses enemy Taunt minions when they are the only legal attack targets. */
-  #updateTauntPulses(targets: ReadonlySet<number> | null): void {
+  /** Pulses enemy Guard minions when they are the only legal attack targets. */
+  #updateGuardPulses(targets: ReadonlySet<number> | null): void {
     const foe = this.#boards[(1 - this.me) as PlayerId];
-    const taunts = new Set(
+    const guards = new Set(
       targets && !this.reducedMotion
         ? foe.filter(
-            (uid) => targets.has(uid) && this.#entities.get(uid)?.keywords.includes('taunt'),
+            (uid) => targets.has(uid) && this.#entities.get(uid)?.keywords.includes('guard'),
           )
         : [],
     );
-    // Only pulse when Taunt actually restricts the choice (the enemy hero is not targetable).
+    // Only pulse when Guard actually restricts the choice (the enemy hero is not targetable).
     const heroUid = this.#sides[(1 - this.me) as PlayerId].hero.entityUid;
-    if (targets?.has(heroUid)) taunts.clear();
-    for (const [uid, tween] of this.#tauntPulses) {
-      if (taunts.has(uid)) continue;
+    if (targets?.has(heroUid)) guards.clear();
+    for (const [uid, tween] of this.#guardPulses) {
+      if (guards.has(uid)) continue;
       tween.kill();
-      this.#tauntPulses.delete(uid);
+      this.#guardPulses.delete(uid);
       const v = this.#minions.get(uid);
       if (v && !v.destroyed) v.scale.set(1);
     }
-    for (const uid of taunts) {
+    for (const uid of guards) {
       const v = this.#minions.get(uid);
-      if (!v || this.#tauntPulses.has(uid)) continue;
-      this.#tauntPulses.set(
+      if (!v || this.#guardPulses.has(uid)) continue;
+      this.#guardPulses.set(
         uid,
         gsap.to(v.scale, {
           x: 1.07,
@@ -571,7 +571,7 @@ export class BoardScene extends Container implements SceneApi {
     };
     for (const side of Object.values(this.#sides)) dim(side.hero, side.hero.entityUid);
     for (const [uid, v] of this.#minions) dim(v, uid);
-    this.#updateTauntPulses(sel?.kind === 'attacker' ? (h?.targets ?? null) : null);
+    this.#updateGuardPulses(sel?.kind === 'attacker' ? (h?.targets ?? null) : null);
     for (const [uid, v] of this.#handViews) {
       const selected = sel?.kind === 'card' && sel.uid === uid;
       v.setGlow(selected ? 'selected' : h?.playable.has(uid) && !sel ? 'playable' : 'none');

@@ -88,8 +88,8 @@ function aggressive(s: GameState, me: PlayerId, a: Action): boolean {
   if (target === undefined) return true;
   if (target === foe.heroUid) return true;
   const t = ent(s, target);
-  // Clearing a Taunt, or buffing an own minion, can open up lethal.
-  return t.owner === me || t.keywords.includes('taunt');
+  // Clearing a Guard, or buffing an own minion, can open up lethal.
+  return t.owner === me || t.keywords.includes('guard');
 }
 
 /** Depth-first search for a sequence of actions that wins this turn, within a node budget. */

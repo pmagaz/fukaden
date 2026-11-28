@@ -39,13 +39,13 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
     return v;
   };
 
-  let ownTaunts = 0;
+  let ownGuards = 0;
   for (const uid of own.board) {
     const m = ent(s, uid);
     score += w.ownMinionStats * (m.attack + m.health);
-    if (m.keywords.includes('taunt')) {
-      score += w.ownTaunt;
-      ownTaunts += 1;
+    if (m.keywords.includes('guard')) {
+      score += w.ownGuard;
+      ownGuards += 1;
     }
     if (m.keywords.includes('divine_shield')) score += w.ownDivineShield;
     score += extras(m);
@@ -53,13 +53,13 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
   for (const uid of foe.board) {
     const m = ent(s, uid);
     score += w.enemyMinionStats * (m.attack + m.health);
-    if (m.keywords.includes('taunt')) score += w.enemyTaunt;
+    if (m.keywords.includes('guard')) score += w.enemyGuard;
     if (m.keywords.includes('divine_shield')) score += w.enemyDivineShield;
     score -= extras(m);
   }
   score += w.handCard * own.hand.length;
 
-  if (ownTaunts === 0 && visibleThreat(s, me) >= ent(s, own.heroUid).health) {
+  if (ownGuards === 0 && visibleThreat(s, me) >= ent(s, own.heroUid).health) {
     score += w.lethalThreat;
   }
   return score;

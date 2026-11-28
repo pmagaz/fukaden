@@ -18,7 +18,7 @@ export const COLORS = {
   playable: 0x4ade80,
   target: 0xfacc15,
   selected: 0x60a5fa,
-  taunt: 0xb8c2d9,
+  guard: 0xb8c2d9,
   shield: 0xffe27a,
   frozen: 0x7cc7ff,
   heroPlayer: 0x2f6b5a,

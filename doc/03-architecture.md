@@ -90,7 +90,7 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 
 ### 4.3 Errors (returned, never thrown)
 
-`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_TAUNT`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`.
+`INVALID_ACTION` (malformed input, e.g. from the network), `NOT_YOUR_TURN`, `GAME_OVER`, `WRONG_PHASE`, `CARD_NOT_IN_HAND`, `NOT_ENOUGH_MANA`, `BOARD_FULL`, `INVALID_POSITION`, `TARGET_REQUIRED`, `INVALID_TARGET`, `CANNOT_ATTACK`, `MUST_ATTACK_GUARD`, `HERO_POWER_USED`, `UNKNOWN_ENTITY`.
 
 ### 4.4 Events
 

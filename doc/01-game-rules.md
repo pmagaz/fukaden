@@ -121,7 +121,7 @@ Heroes have 0 attack in iteration 1, so heroes do not attack.
 ### 6.2 Legal defender
 
 - Any enemy minion or the enemy hero, except:
-  - If the enemy has at least one minion with **Taunt** that is not stealthed, the defender must be one of those Taunt minions.
+  - If the enemy has at least one minion with **Guard** that is not stealthed, the defender must be one of those Guard minions.
   - Stealthed enemy minions cannot be attacked.
   - Rush (on its first turn, without Charge) cannot attack heroes.
 
@@ -167,7 +167,7 @@ Then the **game over check**:
 
 | Keyword | Rule |
 | --- | --- |
-| Taunt | Enemies must attack a non-stealthed Taunt minion if one exists (section 6.2). |
+| Guard | Enemies must attack a non-stealthed Guard minion if one exists (section 6.2). |
 | Charge | Can attack the turn it is played, any target. |
 | Rush | Can attack the turn it is played, minions only. From the next turn it attacks normally. |
 | Divine Shield | Absorbs the next damage instance completely, then is removed (section 8). |

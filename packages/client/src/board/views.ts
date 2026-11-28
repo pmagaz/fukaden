@@ -133,7 +133,7 @@ export class CardView extends Container {
 export class MinionView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
-  readonly #taunt = new Graphics();
+  readonly #guard = new Graphics();
   readonly #shield = new Graphics();
   readonly #body = new Graphics();
   readonly #frost = new Graphics();
@@ -171,7 +171,7 @@ export class MinionView extends Container {
     this.#health.position.copyFrom(hp.position);
     this.addChild(
       this.#glow,
-      this.#taunt,
+      this.#guard,
       this.#body,
       this.#frost,
       this.#shield,
@@ -193,12 +193,12 @@ export class MinionView extends Container {
     this.#health.text = String(e.health);
     this.#health.tint = statColor(e.health, this.#card.health ?? 0, e.health < e.maxHealth);
 
-    this.#taunt.clear();
-    if (has('taunt')) {
-      // Taunt: a thick outer border (04-cards.md §6).
-      this.#taunt
+    this.#guard.clear();
+    if (has('guard')) {
+      // Guard: a thick outer border (04-cards.md §6).
+      this.#guard
         .roundRect(-MINION_W / 2 - 9, -MINION_H / 2 - 9, MINION_W + 18, MINION_H + 18, 28)
-        .fill(COLORS.taunt)
+        .fill(COLORS.guard)
         .stroke({ width: 2, color: 0x10131c });
     }
     this.#shield.clear();

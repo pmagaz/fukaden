@@ -12,7 +12,7 @@ Cards are data. A **card definition** is what is printed; a **card instance** is
 | `cost` | integer 0–10 | yes | |
 | `attack` | integer ≥ 0 | minions | |
 | `health` | integer ≥ 1 | minions | |
-| `keywords` | list of keyword ids | yes (may be empty) | `taunt`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount) |
+| `keywords` | list of keyword ids | yes (may be empty) | `guard`, `charge`, `rush`, `divine_shield`, `windfury`, `stealth`, `lifesteal`, `poisonous`, `spell_damage` (with amount) |
 | `text` | string | yes | Exactly what the card shows |
 | `effects` | list of effects | yes (may be empty) | See section 3 |
 | `collectible` | boolean | yes | `false` for The Coin and summoned tokens |
@@ -61,22 +61,22 @@ Rules:
 | 1 | recruit | Recruit | 1 | Minion | 1/2 | — | — | MVP | Vanilla stats |
 | 2 | scout | Scout | 1 | Minion | 2/1 | — | — | MVP | Trades |
 | 3 | shieldling | Shieldling | 1 | Minion | 1/1 | Divine Shield | Divine Shield | MVP | Shield pop |
-| 4 | wall_guard | Wall Guard | 1 | Minion | 0/4 | Taunt | Taunt | MVP | Taunt, 0-attack minion |
+| 4 | wall_guard | Wall Guard | 1 | Minion | 0/4 | Guard | Guard | MVP | Guard, 0-attack minion |
 | 5 | raider | Raider | 2 | Minion | 3/2 | — | — | MVP | Vanilla stats |
-| 6 | sentry | Sentry | 2 | Minion | 2/3 | Taunt | Taunt | MVP | Taunt |
+| 6 | sentry | Sentry | 2 | Minion | 2/3 | Guard | Guard | MVP | Guard |
 | 7 | spark_caller | Spark Caller | 2 | Minion | 2/2 | — | Battlecry: Deal 1 damage. | MVP | Targeted Battlecry (`optional_if_any`, any character) |
 | 8 | quickblade | Quickblade | 2 | Minion | 2/1 | Rush | Rush | MVP | Rush rules |
 | 9 | martyr | Martyr | 3 | Minion | 2/2 | — | Deathrattle: Summon a 1/1 Recruit. | MVP | Deathrattle summon, board position |
 | 10 | field_medic | Field Medic | 3 | Minion | 3/2 | — | Battlecry: Restore 3 Health. | MVP | Healing cap |
 | 11 | charger | Charger | 3 | Minion | 3/1 | Charge | Charge | MVP | Charge to hero |
 | 12 | scholar | Scholar | 3 | Minion | 2/3 | — | Battlecry: Draw a card. | MVP | Draw, burn, fatigue |
-| 13 | bulwark | Bulwark | 4 | Minion | 3/5 | Taunt | Taunt | MVP | Big Taunt |
+| 13 | bulwark | Bulwark | 4 | Minion | 3/5 | Guard | Guard | MVP | Big Guard |
 | 14 | twin_striker | Twin Striker | 4 | Minion | 2/4 | Windfury | Windfury | Wave 2 | Two attacks |
 | 15 | shade | Shade | 4 | Minion | 4/3 | Stealth | Stealth | Wave 2 | Stealth targeting |
-| 16 | champion | Champion | 5 | Minion | 4/4 | Taunt, Divine Shield | Taunt. Divine Shield | MVP | Keyword stacking |
+| 16 | champion | Champion | 5 | Minion | 4/4 | Guard, Divine Shield | Guard. Divine Shield | MVP | Keyword stacking |
 | 17 | bomber | Bomber | 5 | Minion | 4/4 | — | Deathrattle: Deal 2 damage to all enemy minions. | MVP | Death chains |
 | 18 | brute | Brute | 6 | Minion | 6/7 | — | — | MVP | Late game |
-| 19 | colossus | Colossus | 8 | Minion | 8/8 | Taunt | Taunt | MVP | Top of curve |
+| 19 | colossus | Colossus | 8 | Minion | 8/8 | Guard | Guard | MVP | Top of curve |
 | 20 | spark | Spark | 1 | Spell | — | — | Deal 2 damage to a minion. | MVP | Required target, minions only |
 | 21 | bolt | Bolt | 2 | Spell | — | — | Deal 3 damage. | MVP | Required target, any character |
 | 22 | empower | Empower | 1 | Spell | — | — | Give a minion +2/+2. | MVP | Buffs, Silence later |
@@ -113,7 +113,7 @@ The card face shows, and nothing else:
 - Attack (bottom-left) and health (bottom-right) for minions
 - Icon badges on the top edge for keywords, Battlecry, Deathrattle and turn triggers (owner request)
 
-On the board, a minion shows attack, health, and keyword indicators (Taunt = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Deathrattle, turn trigger, Frozen and Silenced. Damaged health shows in red, buffed stats in green.
+On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Divine Shield = glow ring, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Deathrattle, turn trigger, Frozen and Silenced. Damaged health shows in red, buffed stats in green.
 
 ## 7. Balance process
 

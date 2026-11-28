@@ -7,7 +7,7 @@ export type PlayerId = 0 | 1;
 // ---------------------------------------------------------------------------
 
 export const KEYWORDS = [
-  'taunt',
+  'guard',
   'charge',
   'rush',
   'divine_shield',
@@ -208,7 +208,7 @@ export const ERROR_CODES = [
   'TARGET_REQUIRED',
   'INVALID_TARGET',
   'CANNOT_ATTACK',
-  'MUST_ATTACK_TAUNT',
+  'MUST_ATTACK_GUARD',
   'HERO_POWER_USED',
   'UNKNOWN_ENTITY',
 ] as const;

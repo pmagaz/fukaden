@@ -80,9 +80,9 @@ describe('board score', () => {
     place(withMinion, 0, 'raider', 'board');
     expect(scoreState(withMinion, 0)).toBe(base + 5);
 
-    const enemyTaunt = cloneState(s);
-    place(enemyTaunt, 1, 'sentry', 'board');
-    expect(scoreState(enemyTaunt, 0)).toBe(base - 5 - 2);
+    const enemyGuard = cloneState(s);
+    place(enemyGuard, 1, 'sentry', 'board');
+    expect(scoreState(enemyGuard, 0)).toBe(base - 5 - 2);
 
     const hurt = cloneState(s);
     ent(hurt, 1).health -= 4;
@@ -113,7 +113,7 @@ describe('greedy (Normal) bot', () => {
     expect(decide(s)).toEqual({ type: 'Attack', player: 0, attacker: raider, defender: 1 });
   });
 
-  it('finds a two-step lethal through a Taunt', () => {
+  it('finds a two-step lethal through a Guard', () => {
     const s = blank(0);
     ent(s, 1).health = 3;
     place(s, 0, 'raider', 'board');
@@ -130,7 +130,7 @@ describe('greedy (Normal) bot', () => {
     expect(state.result).toEqual({ status: 'win', winner: 0 });
   });
 
-  it('trades into a Taunt when it must', () => {
+  it('trades into a Guard when it must', () => {
     const s = blank(0);
     place(s, 0, 'raider', 'board');
     const sentry = place(s, 1, 'sentry', 'board');

@@ -56,7 +56,7 @@ describe('MVP cards (04-cards.md §4)', () => {
     expectError(
       s,
       { type: 'Attack', player: 1, attacker: raider.uid, defender: 0 },
-      'MUST_ATTACK_TAUNT',
+      'MUST_ATTACK_GUARD',
     );
     expectError(s, { type: 'Attack', player: 0, attacker: wall.uid, defender: 1 }, 'NOT_YOUR_TURN');
     s.activePlayer = 0;
@@ -67,7 +67,7 @@ describe('MVP cards (04-cards.md §4)', () => {
   });
   card('sentry', () => {
     const r = vanillaStats(blank(), 'sentry', 2, 3);
-    expect(get(r.state, r.state.players[0].board[0] as number).keywords).toEqual(['taunt']);
+    expect(get(r.state, r.state.players[0].board[0] as number).keywords).toEqual(['guard']);
   });
   card('spark_caller', () => {
     // Heroes are always valid "any character" targets, so Spark Caller always needs a target.
@@ -147,11 +147,11 @@ describe('MVP cards (04-cards.md §4)', () => {
     expectError(
       s,
       { type: 'Attack', player: 0, attacker: raider.uid, defender: 1 },
-      'MUST_ATTACK_TAUNT',
+      'MUST_ATTACK_GUARD',
     );
     const r = act(s, { type: 'Attack', player: 0, attacker: raider.uid, defender: champ.uid });
     expect(get(r.state, champ.uid).health).toBe(4);
-    expect(get(r.state, champ.uid).keywords).toEqual(['taunt']);
+    expect(get(r.state, champ.uid).keywords).toEqual(['guard']);
   });
   card('bomber', () => {
     const s = blank();

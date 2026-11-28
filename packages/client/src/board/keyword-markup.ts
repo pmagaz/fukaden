@@ -5,7 +5,7 @@ const KEYWORD_NAMES = [
   'Spell Damage',
   'Battlecry',
   'Deathrattle',
-  'Taunt',
+  'Guard',
   'Charge',
   'Rush',
   'Windfury',

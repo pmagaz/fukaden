@@ -79,7 +79,7 @@ describe('Stealth', () => {
     expect(get(s, hidden.uid).health).toBe(1);
   });
 
-  it('with Taunt: a stealthed Taunt does not force attacks', () => {
+  it('with Guard: a stealthed Guard does not force attacks', () => {
     const s = blank();
     const t = put(s, 1, 'sentry', 'board');
     t.keywords.push('stealth');
@@ -193,7 +193,7 @@ describe('Silence', () => {
     s.activePlayer = 1;
     s = act(s, { type: 'PlayCard', player: 1, uid: empower.uid, target: m.uid }).state; // 4/4
     get(s, m.uid).health = 3; // damaged
-    get(s, m.uid).keywords.push('taunt');
+    get(s, m.uid).keywords.push('guard');
     s.activePlayer = 0;
     const hush = put(s, 0, 'hush');
     s = act(s, { type: 'PlayCard', player: 0, uid: hush.uid, target: m.uid }).state;
@@ -216,7 +216,7 @@ describe('Silence', () => {
     const hush = put(s, 0, 'hush');
     s = act(s, { type: 'PlayCard', player: 0, uid: hush.uid, target: m.uid }).state;
     expect(get(s, m.uid).health).toBe(2);
-    expect(get(s, m.uid).keywords).not.toContain('taunt');
+    expect(get(s, m.uid).keywords).not.toContain('guard');
   });
 
   it('removes Spell Damage', () => {

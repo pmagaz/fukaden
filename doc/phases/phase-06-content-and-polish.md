@@ -19,7 +19,7 @@ All wave-2 keywords and cards, finished screens, sound, local stats, a balance p
 ### 6.1 Wave-2 keywords in the engine
 - [ ] Windfury, Stealth, Lifesteal, Poisonous, Freeze (with the thaw rule in §4.3), Silence, Spell Damage — exactly as in `01-game-rules.md` §10.
 - [ ] Effect language additions: `give_keyword`, `freeze`, `silence`.
-- Tests for each keyword and these pairs: Poisonous vs Divine Shield; Stealth + Taunt; Silence on a buffed and damaged minion; Freeze applied on own turn vs opponent's turn; two Spell Damage sources; Lifesteal hitting a Divine Shield; Windfury with Rush.
+- Tests for each keyword and these pairs: Poisonous vs Divine Shield; Stealth + Guard; Silence on a buffed and damaged minion; Freeze applied on own turn vs opponent's turn; two Spell Damage sources; Lifesteal hitting a Divine Shield; Windfury with Rush.
 
 ### 6.2 Wave-2 cards
 - [ ] Add `twin_striker`, `shade` and the five wave-2 cards in `04-cards.md` §4 to `cards.json`, with one test each.

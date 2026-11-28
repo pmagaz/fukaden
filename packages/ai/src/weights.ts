@@ -9,9 +9,9 @@ export interface Weights {
   ownMinionStats: number;
   /** Per point of attack + health of each enemy minion (negative). */
   enemyMinionStats: number;
-  ownTaunt: number;
+  ownGuard: number;
   ownDivineShield: number;
-  enemyTaunt: number;
+  enemyGuard: number;
   enemyDivineShield: number;
   /** Wave-2 keywords (phase 6.4), applied with + for own minions and − for enemy minions. */
   /** Windfury: per point of attack (the second attack is worth the attack again). */
@@ -36,9 +36,9 @@ export const WEIGHTS: Weights = {
   enemyHeroHealth: -1,
   ownMinionStats: 1,
   enemyMinionStats: -1,
-  ownTaunt: 2,
+  ownGuard: 2,
   ownDivineShield: 2,
-  enemyTaunt: -2,
+  enemyGuard: -2,
   enemyDivineShield: -2,
   windfuryPerAttack: 1,
   stealth: 1,

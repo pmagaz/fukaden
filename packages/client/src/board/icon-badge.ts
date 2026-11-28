@@ -7,7 +7,7 @@ const INK = 0xffffff;
 const line = { width: 2.5, color: INK, cap: 'round', join: 'round' } as const;
 
 const BACK: Record<IconName, number> = {
-  taunt: 0x5b6785,
+  guard: 0x5b6785,
   divine_shield: 0xb8860b,
   charge: 0xc2571a,
   rush: 0xb03a48,
@@ -27,7 +27,7 @@ const BACK: Record<IconName, number> = {
 /** Simple original shapes, drawn inside a circle of radius 15. */
 const DRAW: Record<IconName, (g: Graphics) => void> = {
   // Shield.
-  taunt: (g) =>
+  guard: (g) =>
     g
       .moveTo(0, -9)
       .lineTo(8, -6)

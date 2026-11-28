@@ -22,7 +22,7 @@
 | GameConnection | Client interface to the engine: local (iteration 1) or server (iteration 2) |
 | Hero power | Once-per-turn ability; iteration 1: Jab (2 mana, deal 1 damage) |
 | Intent | An action sent by the client, not yet validated |
-| Keyword | Bold rule word on a card (Taunt, Rush, …) |
+| Keyword | Bold rule word on a card (Guard, Rush, …) |
 | MCTS | Monte Carlo Tree Search, a search algorithm used for the Hard bot |
 | Mulligan | Replacing starting cards before turn 1 |
 | Player view | The game state as one player is allowed to see it |
@@ -35,7 +35,7 @@
 | Class | Ninja, Ronin or Archer: sets the hero power, class mechanics and which class cards a deck may use (`13-classes.md`) |
 | Duel | Ronin keyword: when played, may fight an enemy minion; ignores Guard and Traps |
 | Fight | Two minions deal their Attack to each other at once; not an attack |
-| Guard | Proposed new name for Taunt: enemies must attack a Guard minion first |
+| Guard | Enemies must attack a Guard minion first (called Taunt before phase 6b) |
 | Katana Strike | Ronin hero power: 1 damage to a minion or 2 to the hero; the minion strikes back |
 | Long Shot | Archer hero power: 2 damage to the enemy hero only |
 | Ranged | Archer keyword: the defender doesn't strike back; the minion then Reloads |

@@ -177,9 +177,9 @@ export function defenderProblem(
   ) {
     return fail('INVALID_TARGET', 'Rush minions can only attack minions this turn.');
   }
-  const taunts = boardOf(state, d.owner).filter((m) => has(m, 'taunt') && !has(m, 'stealth'));
-  if (taunts.length > 0 && !taunts.some((m) => m.uid === d.uid)) {
-    return fail('MUST_ATTACK_TAUNT', 'A Taunt minion must be attacked first.');
+  const guards = boardOf(state, d.owner).filter((m) => has(m, 'guard') && !has(m, 'stealth'));
+  if (guards.length > 0 && !guards.some((m) => m.uid === d.uid)) {
+    return fail('MUST_ATTACK_GUARD', 'A Guard minion must be attacked first.');
   }
   return null;
 }

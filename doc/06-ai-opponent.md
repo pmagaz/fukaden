@@ -36,9 +36,9 @@ Rules:
 | Enemy hero health | −1 per point |
 | Own minions: attack + health | +1 per point |
 | Enemy minions: attack + health | −1 per point |
-| Own Taunt minion | +2 each |
+| Own Guard minion | +2 each |
 | Own Divine Shield | +2 each |
-| Enemy Taunt minion | −2 each (added in phase 5) |
+| Enemy Guard minion | −2 each (added in phase 5) |
 | Enemy Divine Shield | −2 each (added in phase 5) |
 | Cards in own hand | +1 each |
 | Enemy hero dead | +1000 |
