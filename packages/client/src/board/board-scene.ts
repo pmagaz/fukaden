@@ -11,6 +11,7 @@ import { gsap } from 'gsap';
 import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi.js';
 import { IMPACT, type SceneApi, type Timeline } from '../animation/scene-api.ts';
 import { className, gameData } from '../game-data.ts';
+import type { Forecast } from '../input/forecast.ts';
 import type { Click, Highlights, Selection } from '../input/selection.ts';
 import {
   arrowControl,
@@ -163,6 +164,10 @@ export class BoardScene extends Container implements SceneApi {
   #locked = true;
   /** Looping pulse on Guard minions that block an attack (phase 4.8). */
   readonly #guardPulses = new Map<number, gsap.core.Tween>();
+  #forecast: Forecast = new Map();
+  /** Minions that would die from the current aim, trembling. */
+  readonly #doomed = new Map<number, gsap.core.Tween | null>();
+  #doomedKey = '';
   #myTurn = false;
   #hovered: number | null = null;
   #drag: Drag | null = null;
@@ -406,8 +411,14 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   /** Locks input (queue playing or not our turn) and updates highlights. */
-  setInteraction(locked: boolean, h: Highlights | null, selection: Selection): void {
+  setInteraction(
+    locked: boolean,
+    h: Highlights | null,
+    selection: Selection,
+    forecast: Forecast = new Map(),
+  ): void {
     this.#locked = locked;
+    this.#forecast = locked ? new Map() : forecast;
     this.#updateEndTurn();
     this.#highlights = locked ? null : h;
     this.#selection = locked ? null : selection;
@@ -647,11 +658,56 @@ export class BoardScene extends Container implements SceneApi {
     });
   }
 
+  /**
+   * Who would die: every target the current choice is strong enough to kill, plus everything else
+   * (the attacker, neighbours) that would die with the target under the pointer.
+   */
+  #updateDoomed(): boolean {
+    const doomed = new Set<number>();
+    if (this.#highlights) {
+      for (const [target, dead] of this.#forecast) {
+        if (target !== null && dead.has(target)) doomed.add(target);
+      }
+      const over = this.#characterAt(this.#pointer.x, this.#pointer.y);
+      const aimed = this.#highlights.targets.size > 0 ? over : null;
+      const untargeted = this.#highlights.targets.size === 0;
+      if (aimed !== null || untargeted) {
+        for (const uid of this.#forecast.get(aimed) ?? []) doomed.add(uid);
+      }
+    }
+    const key = [...doomed].sort((a, b) => a - b).join();
+    if (key === this.#doomedKey) return false;
+    this.#doomedKey = key;
+    for (const [uid, tween] of this.#doomed) {
+      if (doomed.has(uid)) continue;
+      tween?.kill();
+      this.#doomed.delete(uid);
+      const v = this.#minions.get(uid);
+      if (v && !v.destroyed) v.rotation = 0;
+    }
+    for (const uid of doomed) {
+      if (this.#doomed.has(uid)) continue;
+      const v = this.#minions.get(uid);
+      const tween =
+        v && !this.reducedMotion
+          ? gsap.fromTo(
+              v,
+              { rotation: -0.035 },
+              { rotation: 0.035, duration: 0.07, yoyo: true, repeat: -1, ease: 'sine.inOut' },
+            )
+          : null;
+      this.#doomed.set(uid, tween);
+    }
+    return true;
+  }
+
   #applyGlows(): void {
+    this.#updateDoomed();
     const h = this.#highlights;
     const sel = this.#selection;
     const glowFor = (uid: number, selectable: boolean): Glow => {
       if (!h) return 'none';
+      if (this.#doomed.has(uid)) return 'lethal';
       if (h.targets.has(uid)) return 'target';
       if ((sel?.kind === 'attacker' || sel?.kind === 'card') && sel.uid === uid) return 'selected';
       return selectable && !sel ? 'playable' : 'none';
@@ -674,7 +730,8 @@ export class BoardScene extends Container implements SceneApi {
     const aiming = !!h && !!sel && h.targets.size > 0;
     const dim = (v: Container, uid: number) => {
       const source = (sel?.kind === 'attacker' || sel?.kind === 'card') && sel.uid === uid;
-      v.tint = aiming && !source && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
+      const keep = source || this.#doomed.has(uid);
+      v.tint = aiming && !keep && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
     };
     for (const side of Object.values(this.#sides)) dim(side.hero, side.hero.entityUid);
     for (const [uid, v] of this.#minions) dim(v, uid);
@@ -810,6 +867,7 @@ export class BoardScene extends Container implements SceneApi {
       }
       this.#drawPlayerLane(!d.isMinion && !d.targeted && p.y < PLAY_LINE_Y);
     }
+    if (this.#selection && this.#updateDoomed()) this.#applyGlows();
     this.#drawArrow();
   }
 
@@ -949,7 +1007,8 @@ export class BoardScene extends Container implements SceneApi {
     const to = this.#pointer;
     const over = this.#characterAt(to.x, to.y);
     const valid = over !== null && !!this.#highlights?.targets.has(over);
-    const color = valid ? COLORS.target : COLORS.selected;
+    const lethal = valid && over !== null && !!this.#forecast.get(over)?.has(over);
+    const color = lethal ? COLORS.lethal : valid ? COLORS.target : COLORS.selected;
     const { x: cx, y: cy } = arrowControl(from, to);
     g.moveTo(from.x, from.y)
       .quadraticCurveTo(cx, cy, to.x, to.y)

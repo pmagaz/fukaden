@@ -227,10 +227,6 @@ body,
   gap: 0.25rem;
 }
 
-.card-face--spell {
-  background: #4a3c66;
-}
-
 .card-face__name {
   font-weight: 700;
   font-size: 1.1em;
@@ -418,10 +414,6 @@ body,
 .menu__level input:focus-visible + span {
   outline: 3px solid #facc15;
   outline-offset: 2px;
-}
-
-.card-face--trap {
-  background: #5a4632;
 }
 
 .classes {

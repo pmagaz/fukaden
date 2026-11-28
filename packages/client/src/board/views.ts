@@ -5,14 +5,16 @@ import { typeLine } from './card-text.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
 import { IconRow } from './icon-badge.ts';
 import { makeNumber, makeRulesText, makeText } from './text.ts';
-import { COLORS } from './theme.ts';
+import { COLORS, frameColor } from './theme.ts';
 
-export type Glow = 'none' | 'playable' | 'target' | 'selected';
+/** `lethal`: a target that the aimed attack or spell would kill. */
+export type Glow = 'none' | 'playable' | 'target' | 'selected' | 'lethal';
 
 const GLOW_COLOR: Record<Exclude<Glow, 'none'>, number> = {
   playable: COLORS.playable,
   target: COLORS.target,
   selected: COLORS.selected,
+  lethal: COLORS.lethal,
 };
 
 function drawGlow(g: Graphics, glow: Glow, draw: (g: Graphics) => Graphics): void {
@@ -80,15 +82,10 @@ export class CardView extends Container {
   }
 
   #buildFace(card: CardDefinition): void {
-    const frame = {
-      minion: COLORS.minionFrame,
-      spell: COLORS.spellFrame,
-      trap: COLORS.trapFrame,
-    }[card.type];
     this.addChild(
       new Graphics()
         .roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 12)
-        .fill(frame)
+        .fill(frameColor(card))
         .stroke({ width: 3, color: 0x10131c }),
       new Graphics()
         .roundRect(-CARD_W / 2 + 8, -6, CARD_W - 16, 2, 1)
@@ -176,6 +173,24 @@ class TrapToken extends Container {
   }
 }
 
+/** Shown over a minion that would die. */
+function skullBadge(): Graphics {
+  const g = new Graphics()
+    .circle(0, 0, 30)
+    .fill({ color: COLORS.lethal, alpha: 0.9 })
+    .stroke({ width: 3, color: 0x10131c })
+    .circle(0, -4, 15)
+    .roundRect(-8.5, 5, 17, 12, 3)
+    .fill(0xffffff)
+    .circle(-5.5, -4, 4)
+    .circle(5.5, -4, 4)
+    .fill(0x2b0d0d);
+  g.position.set(0, 14);
+  g.visible = false;
+  g.eventMode = 'none';
+  return g;
+}
+
 // ---------------------------------------------------------------------------
 // Minion on the board
 // ---------------------------------------------------------------------------
@@ -192,6 +207,7 @@ export class MinionView extends Container {
   readonly #health: BitmapText;
   readonly #icons = new IconRow(MINION_W / 1.3);
   readonly #trap = new TrapToken();
+  readonly #skull = skullBadge();
   readonly #card: CardDefinition;
 
   constructor(entity: Entity, card: CardDefinition) {
@@ -200,7 +216,7 @@ export class MinionView extends Container {
     this.#card = card;
     this.#body
       .roundRect(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H, 22)
-      .fill(COLORS.minionFrame)
+      .fill(frameColor(card))
       .stroke({ width: 3, color: 0x10131c });
     this.#name = makeText(card.name, {
       fontSize: 16,
@@ -234,6 +250,7 @@ export class MinionView extends Container {
       this.#health,
       this.#icons,
       this.#trap,
+      this.#skull,
     );
     this.hitArea = new Rectangle(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H);
     this.update(entity);
@@ -275,6 +292,7 @@ export class MinionView extends Container {
   }
 
   setGlow(glow: Glow): void {
+    this.#skull.visible = glow === 'lethal';
     drawGlow(this.#glow, glow, (g) =>
       g.roundRect(-MINION_W / 2 - 14, -MINION_H / 2 - 14, MINION_W + 28, MINION_H + 28, 32),
     );

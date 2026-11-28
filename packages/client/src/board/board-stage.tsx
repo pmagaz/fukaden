@@ -4,7 +4,8 @@ import { Container, Graphics } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
-import { computeHighlights } from '../input/selection.ts';
+import { forecastDeaths } from '../input/forecast.ts';
+import { computeHighlights, type Selection } from '../input/selection.ts';
 import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
@@ -67,12 +68,20 @@ function SceneHost({ session }: { session: GameSession }) {
     const { shownView } = session.store.getState();
     if (shownView) scene.render(shownView, false);
 
+    // The forecast runs the rules engine, so it is only rebuilt when the choice changes.
+    let forecast: ReturnType<typeof forecastDeaths> = new Map();
+    let forecastFor: [Selection, unknown] = [null, null];
+
     const sync = () => {
       const { shownView: view, legal, selection, animating } = session.store.getState();
       const myTurn =
         !!view && view.phase === 'playing' && view.activePlayer === session.localPlayer;
       const locked = animating || !myTurn;
-      scene.setInteraction(locked, computeHighlights(legal, selection), selection);
+      if (forecastFor[0] !== selection || forecastFor[1] !== view) {
+        forecastFor = [selection, view];
+        forecast = !locked && view ? forecastDeaths(view, legal, selection) : new Map();
+      }
+      scene.setInteraction(locked, computeHighlights(legal, selection), selection, forecast);
       scene.setOpponentThinking(!animating && !!view && view.phase === 'playing' && !myTurn);
     };
     sync();
