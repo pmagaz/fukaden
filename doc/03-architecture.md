@@ -74,7 +74,7 @@ The contract is language-neutral: all inputs and outputs are plain JSON-compatib
 | `filterEventsFor` | events, player | events | Replaces hidden details (e.g. opponent's drawn card id) |
 | `getResult` | state | `ongoing`, `win` (+ winner), `draw` | |
 | `serialize` / `deserialize` | state / string | string / `{ ok, state }` or `{ ok: false, error }` | For saves, logs and the network |
-| `hashState` | state | string | Stable hash for replays and desync checks |
+| `hashState` | state | string | Stable hash for replays and desync checks (card definitions excluded) |
 | `checkInvariants` | state | list of problems | Used by tests and the simulator |
 
 ### 4.2 Actions

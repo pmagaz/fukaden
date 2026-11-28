@@ -89,7 +89,11 @@ function cyrb53(text: string): string {
   return n.toString(16).padStart(14, '0');
 }
 
-/** Stable hash of the whole game state (replays, desync checks). */
+/**
+ * Stable hash of the game state (replays, desync checks). Card definitions are left out: they are
+ * fixed input supplied by the caller, and adding an unrelated card must not change every hash.
+ */
 export function hashState(state: GameState): string {
-  return cyrb53(canonical(state));
+  const { cards: _cards, ...rest } = state;
+  return cyrb53(canonical(rest));
 }

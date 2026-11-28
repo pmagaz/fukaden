@@ -1,3 +1,4 @@
+import type { CardDefinition } from '../src/types.ts';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/create-game.ts';
 import { deserialize, hashState, serialize } from '../src/state.ts';
@@ -129,6 +130,15 @@ describe('serialization', () => {
     const s = started(7);
     const r = act(s, { type: 'EndTurn', player: 0 });
     expect(hashState(r.state)).not.toBe(hashState(s));
+  });
+
+  it('hash ignores card definitions, so adding a card keeps replays valid', () => {
+    const s = started(7);
+    const extra = {
+      ...s.cards,
+      extra_card: { ...(s.cards['raider'] as CardDefinition), id: 'extra_card' },
+    };
+    expect(hashState({ ...s, cards: extra })).toBe(hashState(s));
   });
 
   it('rejects garbage without throwing', () => {
