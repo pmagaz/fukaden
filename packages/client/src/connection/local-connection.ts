@@ -166,7 +166,9 @@ export class LocalConnection implements GameConnection {
           action = await bot.chooseMulligan(view, legal);
         } else {
           if (state.activePlayer !== me) return;
-          await sleep(this.#options.botDelayMs ?? 0);
+          // Think pause (phase 4.10): the base delay plus up to 70 % jitter, so 550 ms → 0.55–0.94 s.
+          const base = this.#options.botDelayMs ?? 0;
+          await sleep(base > 0 ? base * (1 + Math.random() * 0.7) : 0);
           if (this.#disposed) return;
           action = await bot.chooseAction(view, legal);
         }

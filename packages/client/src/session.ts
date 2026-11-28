@@ -40,7 +40,7 @@ export class GameSession {
       cards: gameData.cards,
       decks: [gameData.starter, gameData.starter] as [string[], string[]],
       bot: options.bot ?? createWorkerBotClient(options.level ?? 'random', botSeed),
-      botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 600),
+      botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 550),
       ...(options.sleep ? { sleep: options.sleep } : {}),
     };
     this.#connection = new LocalConnection(connOptions);

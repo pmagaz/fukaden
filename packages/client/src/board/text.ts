@@ -1,27 +1,8 @@
 import { BitmapFont, BitmapText, Text, type TextStyleOptions } from 'pixi.js';
+import { markKeywords } from './keyword-markup.ts';
 import { COLORS, FONT, textResolution } from './theme.ts';
 
-const KEYWORD_NAMES = [
-  'Divine Shield',
-  'Spell Damage',
-  'Battlecry',
-  'Deathrattle',
-  'Taunt',
-  'Charge',
-  'Rush',
-  'Windfury',
-  'Stealth',
-  'Lifesteal',
-  'Poisonous',
-  'Freeze',
-  'Silence',
-];
-const KEYWORD_RE = new RegExp(`\\b(${KEYWORD_NAMES.join('|')})\\b`, 'g');
-
-/** Wraps keyword names in <b> tags for Pixi tag styles (04-cards.md §6: keywords in bold). */
-export function markKeywords(text: string): string {
-  return text.replace(/</g, '‹').replace(KEYWORD_RE, '<b>$1</b>');
-}
+export { markKeywords };
 
 export function makeText(text: string, style: TextStyleOptions = {}): Text {
   const t = new Text({

@@ -1,5 +1,5 @@
 import type { CardDefinition } from '@card-game/engine';
-import { markKeywords } from '../board/text.ts';
+import { markKeywords } from '../board/keyword-markup.ts';
 
 /** DOM version of the abstract card face (mulligan screen). */
 export function CardFace({ card }: { card: CardDefinition }) {
