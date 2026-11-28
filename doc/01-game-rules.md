@@ -17,7 +17,7 @@ Values marked *(tunable)* may change after play-testing; keep them in one consta
 | Max mana crystals | 10 |
 | Max hand size | 10 |
 | Max minions per side | 7 |
-| Hero power cost | 2 *(tunable)* |
+| Hero power cost | 2 (Vanish: 1) *(tunable)* |
 | Hero power uses per turn | 1 |
 | Max active Traps per player | 3 *(tunable)* |
 | Max Traps per character | 1 |
@@ -146,7 +146,7 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 
 ## 7. Hero power
 
-- Cost 2 mana *(tunable)*, once per turn.
+- Cost 2 mana (Vanish: 1) *(tunable)*, once per turn.
 - Classless power, **Jab**: "Deal 1 damage to any character." Requires a target. It is not a spell (Spell Damage does not apply).
 - Hero powers are data (id, cost, targeting, effects). Each class has its own:
   - **Vanish** (Ninja): give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen on two of your turns in a row.
@@ -238,7 +238,7 @@ Add new questions here instead of guessing. Format: `- [ ] Q-n: question — rai
 - [ ] Q-7: If the game ends during an action (e.g. an end-of-turn trigger kills a hero), does resolution stop? Implemented: yes, nothing more resolves after the game over check fails. At turn 90 the game ends before `TurnStarted` is sent. — phase 2, 2026-11-28
 - [ ] Q-8: Where do mulligan replacements go in the hand? Implemented: each takes the slot of the card it replaced. — phase 2, 2026-11-28
 - [ ] Q-9: Can a targeted Battlecry target the minion itself? Implemented: no, the target is chosen while the minion is still in hand. — phase 2, 2026-11-28
-- [ ] Q-10: Trap costs (1, 2, 3) are all different and mana is public, so the cost paid reveals which Trap was played. Keep, or make costs equal? — phase 6b, 2026-11-28
+- [x] Q-10: Trap costs revealed which Trap was played. Resolved: all Traps cost 2 (2026-11-28).
 - [ ] Q-11: A card added to a full hand (Ninja Star, Trap Master): implemented as lost, without a reveal. — phase 6b, 2026-11-28
 - [ ] Q-12: Silence on a reloading minion: implemented as ending Reload. — phase 6b, 2026-11-28
 - [ ] Q-13: Reversal also stops Caltrops damage (the minion is attacking). — phase 6b, 2026-11-28
@@ -252,7 +252,7 @@ Overview, cards and decks: `13-classes.md`.
 ### 15.1 Class basics
 
 - Each player has a class (Ninja, Ronin, Archer) or none. **Classless mode** uses Jab and the neutral starter deck.
-- A deck may hold neutral cards and cards of its own class only.
+- A class deck may hold cards of its own class and neutral minions. Neutral spells are only legal in classless decks; every other spell belongs to exactly one class.
 - **Fight:** two minions deal their attack to each other at the same time. It is not an attack: it ignores Guard, uses no attacks, does not remove Stealth and does not trigger Traps. Stealthed enemy minions can't be chosen.
 
 ### 15.2 Traps
@@ -260,7 +260,7 @@ Overview, cards and decks: `13-classes.md`.
 - Triggers only on the opponent's turn, when an enemy attacks the host (Shoulder Throw: only minion attacks). Katana Strike counts; fights, spells and Long Shot do not.
 - The Trap is revealed and resolves before combat damage, then goes to the graveyard. Spell Damage does not apply.
 - If the host dies, leaves the board or is Silenced, the Trap is destroyed unrevealed.
-- **Caltrops:** 3 damage to the attacker; if it dies the attack is cancelled.
+- **Caltrops:** 4 damage to the attacker; if it dies the attack is cancelled.
 - **Feint:** the attack goes to another random character on the attacker's side (never the attacker, never a Stealth character). With no valid target it does not trigger and stays attached. A redirected Katana Strike deals 1 to a minion.
 - **Shoulder Throw:** the attack is cancelled and the attacker returns to its owner's hand at base values; with a full hand it is destroyed.
 

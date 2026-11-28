@@ -10,7 +10,7 @@ Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero po
 | --- | --- | --- | --- |
 | Play style | Stealth, fast attacks, traps | Strong katana attacks, duels | Long-distance attacks, hits several minions |
 | Minion stats | Low attack, low health, cheap | High attack, medium health | Low–medium attack, medium health, slow |
-| Hero power (2 mana) | **Vanish**: Stealth to a friendly minion or your hero | **Katana Strike**: 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot**: 2 damage to the enemy hero only |
+| Hero power | **Vanish** (1 mana): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
 | Class-only mechanics | **Traps** | **Duel** (+ Victory) | **Ranged** (+ Reload), **Volley** |
 | Keywords with more presence | Stealth, Rush, Guard, Poisonous | Rush, Guard | — (no Rush, no Guard in class cards) |
 | Strong against | Ronin (traps punish big attacks) | Archer (kills fragile archers fast) | Ninja (Spotter removes Stealth; steady face damage) |
@@ -21,7 +21,8 @@ Summary: Ninja hides and punishes, Ronin hits hard and duels, Archer shoots from
 
 - Before a game, each player picks a class. The computer's class is random (or chosen in the menu; see §13).
 - The hero is named after the class (Ninja, Ronin, Archer), has 30 health like today, and uses its class hero power.
-- A deck holds 30 cards: cards of its own class plus neutral cards. Max 2 copies of a card. A class card can never be in another class's deck.
+- A deck holds 30 cards: cards of its own class plus neutral minions. Max 2 copies of a card. A class card can never be in another class's deck.
+- **Spells are class-only** (owner decision, 2026-11-28): every spell in a class deck belongs to that class, and no spell is shared by two classes. Neutral spells (Bolt, Barrage …) exist only in classless mode. The Coin is not part of a deck.
 - Every class has a starter deck (§9). Both players use their class starter deck in iteration 1.
 - All other rules in `01-game-rules.md` are unchanged.
 - A **classless mode** (neutral hero with Jab, the current starter deck) stays available for tests, replay fixtures and practice.
@@ -64,7 +65,7 @@ Used by Duel and Challenge. Two minions **fight**: each deals damage equal to it
 
 Hides, strikes first, and turns enemy attacks against them.
 
-### 5.1 Hero power — Vanish (2 mana)
+### 5.1 Hero power — Vanish (1 mana)
 
 "Give a friendly minion or your hero Stealth until your next turn."
 - Your hero can't be chosen two turns in a row *(tunable; anti-stall rule)*. A minion can be chosen every turn.
@@ -89,23 +90,23 @@ A **Trap** is a new card type, played on one of your characters (your hero or a 
 
 | id | Name | Cost | Type | Atk/HP | Keywords | Text |
 | --- | --- | --- | --- | --- | --- | --- |
-| shadow_initiate | Shadow Initiate | 1 | Minion | 1/1 | Stealth | Stealth |
-| kunai_runner | Kunai Runner | 2 | Minion | 2/1 | Rush | Rush. Deathrattle: Add a Ninja Star to your hand. |
-| smoke_sentinel | Smoke Sentinel | 2 | Minion | 1/3 | Guard | Guard. Deathrattle: Give a random friendly minion Stealth until your next turn. |
-| venomblade | Venomblade | 3 | Minion | 2/2 | Stealth, Poisonous | Stealth. Poisonous |
-| trap_master | Trap Master | 3 | Minion | 2/3 | — | Battlecry: Add a random Ninja Trap to your hand. |
-| shinobi_elite | Shinobi Elite | 5 | Minion | 4/4 | Rush | Rush. Battlecry: Give your other minions Stealth until your next turn. |
+| shadow_initiate | Shadow Initiate | 1 | Minion | 2/1 | Stealth | Stealth |
+| kunai_runner | Kunai Runner | 2 | Minion | 3/2 | Rush | Rush. Deathrattle: Add a Ninja Star to your hand. |
+| smoke_sentinel | Smoke Sentinel | 2 | Minion | 2/3 | Guard | Guard. Deathrattle: Give a random friendly minion Stealth until your next turn. |
+| venomblade | Venomblade | 3 | Minion | 2/3 | Stealth, Poisonous | Stealth. Poisonous |
+| trap_master | Trap Master | 3 | Minion | 3/4 | — | Battlecry: Add a random Ninja Trap to your hand. |
+| shinobi_elite | Shinobi Elite | 5 | Minion | 5/5 | Rush | Rush. Battlecry: Give your other minions Stealth until your next turn. |
 | ninja_star | Ninja Star | 1 | Spell | — | — | Deal 1 damage to two different random enemy characters. |
 | smoke_bomb | Smoke Bomb | 2 | Spell | — | — | Give your hero and your minions Stealth until your next turn. |
 | venom_coat | Venom Coat | 1 | Spell | — | — | Give a friendly minion +1 Attack and Poisonous. |
-| caltrops | Caltrops | 1 | Trap | — | — | When an enemy attacks this character, deal 3 damage to the attacker first. If it dies, the attack is cancelled. |
+| caltrops | Caltrops | 2 | Trap | — | — | When an enemy attacks this character, deal 4 damage to the attacker first. If it dies, the attack is cancelled. |
 | feint | Feint | 2 | Trap | — | — | When an enemy attacks this character, the attack hits another random enemy character instead. |
-| shoulder_throw | Shoulder Throw | 3 | Trap | — | — | When an enemy minion attacks this character, cancel the attack and return the attacker to its owner's hand. |
+| shoulder_throw | Shoulder Throw | 2 | Trap | — | — | When an enemy minion attacks this character, cancel the attack and return the attacker to its owner's hand. |
 
 Card rules:
 - **Feint:** the new target is chosen at random among the attacker's side (minions and hero), never the attacker itself and never a Stealth character. The attacker and the new target fight as in a normal attack (the attacker still uses its attack). If there is no valid new target, Feint does not trigger and stays attached. A redirected Katana Strike deals 1 damage if the new target is a minion.
 - **Shoulder Throw:** the returned minion loses all damage, buffs and status. If its owner's hand is full, it is destroyed instead. The attack counts as used.
-- **Caltrops:** if the attacker survives, the attack continues normally. Divine Shield on the attacker absorbs the 3 damage.
+- **Caltrops:** if the attacker survives, the attack continues normally. Divine Shield on the attacker absorbs the 4 damage.
 
 ## 6. Ronin
 
@@ -134,12 +135,12 @@ Alternatives considered and not chosen: "can't reduce a minion below 1 health" (
 | id | Name | Cost | Type | Atk/HP | Keywords | Text |
 | --- | --- | --- | --- | --- | --- | --- |
 | sword_pupil | Sword Pupil | 1 | Minion | 1/2 | Duel | Duel |
-| ronin_duelist | Ronin Duelist | 2 | Minion | 3/2 | Duel | Duel |
-| iron_retainer | Iron Retainer | 3 | Minion | 3/4 | Guard | Guard |
-| blade_challenger | Blade Challenger | 3 | Minion | 4/2 | Duel | Duel. Victory: Gain +1/+1. |
-| masterless_samurai | Masterless Samurai | 4 | Minion | 5/3 | Rush | Rush |
+| ronin_duelist | Ronin Duelist | 2 | Minion | 2/2 | Duel | Duel |
+| iron_retainer | Iron Retainer | 3 | Minion | 2/4 | Guard | Guard |
+| blade_challenger | Blade Challenger | 3 | Minion | 3/2 | Duel | Duel. Victory: Gain +1/+1. |
+| masterless_samurai | Masterless Samurai | 4 | Minion | 4/3 | Rush | Rush |
 | honor_guard | Honor Guard | 5 | Minion | 4/6 | Guard | Guard |
-| kensei | Kensei | 6 | Minion | 6/5 | Duel | Duel. Victory: Draw a card. |
+| kensei | Kensei | 6 | Minion | 5/5 | Duel | Duel. Victory: Draw a card. |
 | slash | Slash | 2 | Spell | — | — | Deal 3 damage to a minion and 1 damage to the minions next to it. |
 | swallow_cut | Swallow Cut | 3 | Spell | — | — | Deal 2 damage to an enemy minion, then 2 damage to it again. |
 | reversal | Reversal | 2 | Spell | — | — | Give a friendly minion +2 Attack this turn. It takes no damage while attacking this turn. |
@@ -183,7 +184,7 @@ Shoots from a distance, slowly, and hits several targets at once.
 | longbowman | Longbowman | 3 | Minion | 3/3 | Ranged | Ranged |
 | volley_archer | Volley Archer | 4 | Minion | 2/5 | Ranged, Volley | Ranged. Volley |
 | master_bowman | Master Bowman | 6 | Minion | 4/7 | Ranged, Volley | Ranged. Volley |
-| arrow_rain | Arrow Rain | 3 | Spell | — | — | Fire 6 arrows at random enemy minions. Each deals 1 damage. |
+| arrow_rain | Arrow Rain | 4 | Spell | — | — | Fire 6 arrows at random enemy minions. Each deals 1 damage. |
 | piercing_shot | Piercing Shot | 2 | Spell | — | — | Deal 4 damage to an enemy minion. Excess damage hits the enemy hero. |
 | pinning_arrow | Pinning Arrow | 1 | Spell | — | — | Deal 1 damage to an enemy minion and Freeze it. |
 | quick_draw | Quick Draw | 1 | Spell | — | — | Your Ranged minions finish reloading. |
@@ -195,19 +196,19 @@ Card rules:
 
 ## 8. Neutral cards
 
-All cards in `04-cards.md` (initial set + wave 2) are **neutral**: any class can use them. Card text "Taunt" becomes "Guard" with the rename (§4.1); card ids stay the same (`wall_guard` keeps its id).
+All cards in `04-cards.md` (initial set + wave 2) are **neutral**: any class can use the minions; the spells are only for classless mode (§2). Card text "Taunt" becomes "Guard" with the rename (§4.1); card ids stay the same (`wall_guard` keeps its id).
 
 ## 9. Starter decks (first draft, balanced by simulation)
 
-Each deck = 8 class cards × 2 + 7 neutral cards × 2 = 30.
+Each deck has 15 different cards × 2 = 30. Neutral cards are minions only.
 
 | Class | Class cards (×2) | Neutral cards (×2) |
 | --- | --- | --- |
-| Ninja | shadow_initiate, kunai_runner, smoke_sentinel, venomblade, trap_master, ninja_star, caltrops, feint | shieldling, raider, spark_caller, bolt, shade, champion, brute |
-| Ronin | sword_pupil, ronin_duelist, iron_retainer, blade_challenger, masterless_samurai, kensei, slash, swallow_cut | scout, sentry, quickblade, bolt, charger, bulwark, champion |
+| Ninja | shadow_initiate, kunai_runner, smoke_sentinel, venomblade, trap_master, ninja_star, caltrops, feint, shoulder_throw, shinobi_elite | shieldling, raider, shade, champion, brute |
+| Ronin | sword_pupil, ronin_duelist, iron_retainer, blade_challenger, masterless_samurai, kensei, slash, swallow_cut, challenge | scout, sentry, quickblade, charger, bulwark, champion |
 | Archer | apprentice_archer, bowman, spotter, longbowman, volley_archer, arrow_rain, piercing_shot, pinning_arrow | recruit, wall_guard, sentry, field_medic, scholar, bulwark, brute |
 
-Class cards not in a starter deck (smoke_bomb, venom_coat, shoulder_throw, shinobi_elite, honor_guard, reversal, challenge, master_bowman, quick_draw) are still implemented and tested, and are used by the deck builder in iteration 2.
+Class cards not in a starter deck (smoke_bomb, venom_coat, honor_guard, reversal, master_bowman, quick_draw) are still implemented and tested, and are used by the deck builder in iteration 2.
 
 ## 10. Matchup intent
 
@@ -315,7 +316,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 ### 11.7 Client
 
-- Class selection screen before each game: three class panels with hero power, style line and difficulty.
+- Class selection screen before each game: three class panels with hero power and style line.
 - Hero shows the class name; hero power button shows the class power with its own targeting (Vanish: friendly character; Katana Strike: enemy character with Guard rules; Long Shot: no target).
 - Trap token on trapped characters (face-down for the opponent), reload indicator, Duel targeting after dropping a Duel minion.
 
@@ -332,11 +333,12 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 - Simulate all 9 class pairings (including mirrors), 10,000 games each, Normal vs Normal.
 - Targets *(owner to confirm)*: each class wins 45–55% overall; no pairing worse than 40/60; first-player win rate close to 50%.
+- **Result (2026-11-28, 300 Normal-vs-Normal games per pairing, seed 5001):** Ninja 50.2%, Ronin 46.8%, Archer 53.0% of non-mirror games. Pairings (both seats): Ninja beats Ronin 60.5%, Archer beats Ninja 60.2%, Ronin beats Archer 54.2%. 0 crashes. Before tuning (100 per pairing): 14.5 / 77.0 / 58.5%. The first two pairings sit on the 60/40 limit and the mean first-player win rate was 54.0%; a 10,000-game run is still open.
 - Tuning knobs: card stats and costs, Vanish hero limit, max Traps per player, Reload length, Long Shot damage.
 
 ## 13. Open questions for the owner
 
-Built with the proposed answers (names, 30 health, every other turn, 3 Traps, random or chosen computer class, visible "Practice without a class") until the owner decides. Rule details: `01-game-rules.md` §14, Q-10 to Q-15.
+Built with the proposed answers (names, 30 health, every other turn, 3 Traps, random or chosen computer class, visible "Practice without a class") until the owner decides. Rule details: `01-game-rules.md` §14, Q-11 to Q-15.
 
 - [x] C-1: Names — **Guard**, **Feint** and **Swallow Cut** approved by the owner (2026-11-28).
 - [ ] C-2: Timing — build classes before Release 1 (recommended; phase 6b) or as Release 1.1?

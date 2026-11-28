@@ -8,7 +8,7 @@ Cards are data. A **card definition** is what is printed; a **card instance** is
 | --- | --- | --- | --- |
 | `id` | string, snake_case | yes | Stable forever; used in decks, logs, saves |
 | `name` | string | yes | Original name, never a Hearthstone name |
-| `class` | `neutral`, `ninja`, `ronin`, `archer` | no (default `neutral`) | A class card is only legal in decks of its class |
+| `class` | `neutral`, `ninja`, `ronin`, `archer` | no (default `neutral`) | A class card is only legal in decks of its class; neutral spells are only legal in classless decks |
 | `type` | `minion`, `spell` or `trap` | yes | Weapons/heroes are out of scope |
 | `cost` | integer 0–10 | yes | |
 | `attack` | integer ≥ 0 | minions | |
