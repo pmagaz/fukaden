@@ -16,15 +16,41 @@ describe('events (03-architecture.md §4.4)', () => {
 
     expect([...r1.events, ...r.events].map(({ seq: _seq, ...e }) => e)).toEqual([
       { type: 'ManaChanged', player: 0, current: 2, max: 4 },
-      { type: 'CardPlayed', player: 0, uid: raider.uid, cardId: 'raider', position: 0, target: null },
-      { type: 'MinionSummoned', player: 0, uid: raider.uid, cardId: 'raider', position: 0, source: 'played' },
+      {
+        type: 'CardPlayed',
+        player: 0,
+        uid: raider.uid,
+        cardId: 'raider',
+        position: 0,
+        target: null,
+      },
+      {
+        type: 'MinionSummoned',
+        player: 0,
+        uid: raider.uid,
+        cardId: 'raider',
+        position: 0,
+        source: 'played',
+      },
       { type: 'ManaChanged', player: 0, current: 1, max: 4 },
-      { type: 'CardPlayed', player: 0, uid: spark.uid, cardId: 'spark', position: null, target: enemy.uid },
+      {
+        type: 'CardPlayed',
+        player: 0,
+        uid: spark.uid,
+        cardId: 'spark',
+        position: null,
+        target: enemy.uid,
+      },
       { type: 'SpellCast', player: 0, uid: spark.uid, cardId: 'spark', target: enemy.uid },
       { type: 'DamageDealt', source: spark.uid, target: enemy.uid, amount: 2, healthAfter: -1 },
       { type: 'MinionDied', uid: enemy.uid, position: 0 },
     ]);
-    expect(end.events.map((e) => e.type)).toEqual(['TurnEnded', 'TurnStarted', 'ManaChanged', 'CardDrawn']);
+    expect(end.events.map((e) => e.type)).toEqual([
+      'TurnEnded',
+      'TurnStarted',
+      'ManaChanged',
+      'CardDrawn',
+    ]);
     expect(turnDraw).toMatchObject({ player: 1 });
     // Sequence numbers are strictly increasing across actions.
     expect(r1.events[0]?.seq).toBe(before);
@@ -38,10 +64,29 @@ describe('events (03-architecture.md §4.4)', () => {
     const r = act(s, { type: 'PlayCard', player: 0, uid: scholar.uid, position: 0 });
     expect(r.events.map(({ seq: _seq, ...e }) => e)).toEqual([
       { type: 'ManaChanged', player: 0, current: 7, max: 10 },
-      { type: 'CardPlayed', player: 0, uid: scholar.uid, cardId: 'scholar', position: 0, target: null },
-      { type: 'MinionSummoned', player: 0, uid: scholar.uid, cardId: 'scholar', position: 0, source: 'played' },
+      {
+        type: 'CardPlayed',
+        player: 0,
+        uid: scholar.uid,
+        cardId: 'scholar',
+        position: 0,
+        target: null,
+      },
+      {
+        type: 'MinionSummoned',
+        player: 0,
+        uid: scholar.uid,
+        cardId: 'scholar',
+        position: 0,
+        source: 'played',
+      },
       { type: 'BattlecryTriggered', uid: scholar.uid, target: null },
-      { type: 'CardDrawn', player: 0, uid: r.state.players[0].hand.at(-1), cardId: expect.any(String) },
+      {
+        type: 'CardDrawn',
+        player: 0,
+        uid: r.state.players[0].hand.at(-1),
+        cardId: expect.any(String),
+      },
     ]);
   });
 });

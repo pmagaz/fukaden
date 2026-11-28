@@ -48,7 +48,11 @@ describe('errors are values (03-architecture.md §4.3)', () => {
     const uid = s.players[0].hand[0] as number;
     expectError(s, { type: 'Mulligan', player: 0, uids: [uid, uid] }, 'INVALID_ACTION');
     expectError(s, { type: 'Mulligan', player: 0, uids: [9999] }, 'UNKNOWN_ENTITY');
-    expectError(s, { type: 'Mulligan', player: 0, uids: [s.players[1].hand[0]] }, 'CARD_NOT_IN_HAND');
+    expectError(
+      s,
+      { type: 'Mulligan', player: 0, uids: [s.players[1].hand[0]] },
+      'CARD_NOT_IN_HAND',
+    );
   });
 
   it('every error code is reachable', () => {
@@ -65,7 +69,9 @@ function randomGame(seed: number, steps: number, visit: (s: GameState) => void):
     const player = s.phase === 'mulligan' ? (s.players[0].mulliganDone ? 1 : 0) : s.activePlayer;
     const legal = getLegalActions(s, player).filter((a) => a.type !== 'Concede');
     const nonEnd = legal.filter((a) => a.type !== 'EndTurn');
-    const choice = (nonEnd.length && nextInt(rng, 4) > 0 ? pick(rng, nonEnd) : pick(rng, legal)) as Action;
+    const choice = (
+      nonEnd.length && nextInt(rng, 4) > 0 ? pick(rng, nonEnd) : pick(rng, legal)
+    ) as Action;
     const r = applyAction(s, choice);
     if (!r.ok) throw new Error(`legal action failed: ${r.error.code}`);
     s = r.state;
@@ -113,7 +119,9 @@ describe('getLegalActions (property tests)', () => {
     put(s, 0, 'recruit', 'board');
     put(s, 1, 'recruit', 'board');
     const caller = put(s, 0, 'spark_caller');
-    const plays = getLegalActions(s, 0).filter((a) => a.type === 'PlayCard' && a.uid === caller.uid);
+    const plays = getLegalActions(s, 0).filter(
+      (a) => a.type === 'PlayCard' && a.uid === caller.uid,
+    );
     // 2 positions × 4 targets (two heroes, two minions).
     expect(plays).toHaveLength(8);
   });

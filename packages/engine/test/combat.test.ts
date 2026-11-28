@@ -8,7 +8,13 @@ describe('attacking (rules §6)', () => {
     const a = put(s, 0, 'raider', 'board');
     const d = put(s, 1, 'sentry', 'board');
     const r = act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: d.uid });
-    expect(types(r.events)).toEqual(['AttackDeclared', 'DamageDealt', 'DamageDealt', 'MinionDied', 'MinionDied']);
+    expect(types(r.events)).toEqual([
+      'AttackDeclared',
+      'DamageDealt',
+      'DamageDealt',
+      'MinionDied',
+      'MinionDied',
+    ]);
     expect(get(r.state, a.uid).zone).toBe('graveyard');
     expect(get(r.state, d.uid).zone).toBe('graveyard');
   });
@@ -26,7 +32,11 @@ describe('attacking (rules §6)', () => {
     const s = blank();
     const a = put(s, 0, 'raider', 'board');
     const r = act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: 1 });
-    expectError(r.state, { type: 'Attack', player: 0, attacker: a.uid, defender: 1 }, 'CANNOT_ATTACK');
+    expectError(
+      r.state,
+      { type: 'Attack', player: 0, attacker: a.uid, defender: 1 },
+      'CANNOT_ATTACK',
+    );
   });
 
   it('summoning sick minions cannot attack', () => {
@@ -42,7 +52,11 @@ describe('attacking (rules §6)', () => {
     frozen.frozen = true;
     expectError(s, { type: 'Attack', player: 0, attacker: wall.uid, defender: 1 }, 'CANNOT_ATTACK');
     expectError(s, { type: 'Attack', player: 0, attacker: 0, defender: 1 }, 'CANNOT_ATTACK');
-    expectError(s, { type: 'Attack', player: 0, attacker: frozen.uid, defender: 1 }, 'CANNOT_ATTACK');
+    expectError(
+      s,
+      { type: 'Attack', player: 0, attacker: frozen.uid, defender: 1 },
+      'CANNOT_ATTACK',
+    );
   });
 
   it('cannot attack with enemy minions or attack friendly characters', () => {
@@ -59,8 +73,16 @@ describe('attacking (rules §6)', () => {
     const a = put(s, 0, 'raider', 'board');
     const plain = put(s, 1, 'recruit', 'board');
     const taunt = put(s, 1, 'sentry', 'board');
-    expectError(s, { type: 'Attack', player: 0, attacker: a.uid, defender: 1 }, 'MUST_ATTACK_TAUNT');
-    expectError(s, { type: 'Attack', player: 0, attacker: a.uid, defender: plain.uid }, 'MUST_ATTACK_TAUNT');
+    expectError(
+      s,
+      { type: 'Attack', player: 0, attacker: a.uid, defender: 1 },
+      'MUST_ATTACK_TAUNT',
+    );
+    expectError(
+      s,
+      { type: 'Attack', player: 0, attacker: a.uid, defender: plain.uid },
+      'MUST_ATTACK_TAUNT',
+    );
     act(s, { type: 'Attack', player: 0, attacker: a.uid, defender: taunt.uid });
   });
 
@@ -78,7 +100,11 @@ describe('attacking (rules §6)', () => {
     const enemy = put(s, 1, 'wall_guard', 'board');
     enemy.keywords = [];
     let r = act(s, { type: 'PlayCard', player: 0, uid: q.uid, position: 0 });
-    expectError(r.state, { type: 'Attack', player: 0, attacker: q.uid, defender: 1 }, 'INVALID_TARGET');
+    expectError(
+      r.state,
+      { type: 'Attack', player: 0, attacker: q.uid, defender: 1 },
+      'INVALID_TARGET',
+    );
     act(r.state, { type: 'Attack', player: 0, attacker: q.uid, defender: enemy.uid });
     r = act(r.state, { type: 'EndTurn', player: 0 });
     r = act(r.state, { type: 'EndTurn', player: 1 });
@@ -108,7 +134,13 @@ describe('damage and healing (rules §8)', () => {
     expect(hero(r.state, 0).health).toBe(30);
     expect(r.events.find((e) => e.type === 'Healed')).toMatchObject({ amount: 1, healthAfter: 30 });
     const medic2 = put(r.state, 0, 'field_medic');
-    const r2 = act(r.state, { type: 'PlayCard', player: 0, uid: medic2.uid, position: 0, target: 0 });
+    const r2 = act(r.state, {
+      type: 'PlayCard',
+      player: 0,
+      uid: medic2.uid,
+      position: 0,
+      target: 0,
+    });
     expect(types(r2.events)).not.toContain('Healed');
   });
 
@@ -122,7 +154,11 @@ describe('damage and healing (rules §8)', () => {
 
   it('area damage hits every target before one death check', () => {
     const s = blank();
-    const minions = [put(s, 1, 'scout', 'board'), put(s, 1, 'raider', 'board'), put(s, 1, 'sentry', 'board')];
+    const minions = [
+      put(s, 1, 'scout', 'board'),
+      put(s, 1, 'raider', 'board'),
+      put(s, 1, 'sentry', 'board'),
+    ];
     const barrage = put(s, 0, 'barrage');
     const r = act(s, { type: 'PlayCard', player: 0, uid: barrage.uid });
     expect(types(r.events)).toEqual([
@@ -147,7 +183,9 @@ describe('death check (rules §9)', () => {
     const m2 = put(s, 1, 'martyr', 'board');
     const barrage = put(s, 0, 'barrage');
     const r = act(s, { type: 'PlayCard', player: 0, uid: barrage.uid });
-    const deaths = r.events.filter((e) => e.type === 'MinionDied').map((e) => (e.type === 'MinionDied' ? e.uid : 0));
+    const deaths = r.events
+      .filter((e) => e.type === 'MinionDied')
+      .map((e) => (e.type === 'MinionDied' ? e.uid : 0));
     expect(deaths).toEqual([m1.uid, m2.uid]);
     const board = r.state.players[1].board.map((uid) => get(r.state, uid).cardId);
     // Each Recruit appears where its Martyr stood.

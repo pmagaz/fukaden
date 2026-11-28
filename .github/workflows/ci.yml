@@ -38,6 +38,9 @@ jobs:
       - name: Unit tests
         run: pnpm test:coverage
 
+      - name: Bot simulation (1,000 games)
+        run: pnpm simulate --games 1000 --seed ${{ github.run_number }}
+
       - name: Build
         run: pnpm build
 

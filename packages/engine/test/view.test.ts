@@ -44,11 +44,17 @@ describe('filterEventsFor', () => {
       }
     }
     const forOwner = filterEventsFor(r.events, 0);
-    expect(forOwner.filter((e) => e.type === 'CardDrawn').every((e) => e.type === 'CardDrawn' && e.cardId)).toBe(true);
+    expect(
+      forOwner
+        .filter((e) => e.type === 'CardDrawn')
+        .every((e) => e.type === 'CardDrawn' && e.cardId),
+    ).toBe(true);
   });
 
   it('keeps burned cards visible to both players', () => {
-    const events = [{ seq: 1, type: 'CardBurned' as const, player: 0 as const, uid: 5, cardId: 'bolt' }];
+    const events = [
+      { seq: 1, type: 'CardBurned' as const, player: 0 as const, uid: 5, cardId: 'bolt' },
+    ];
     expect(filterEventsFor(events, 1)).toEqual(events);
   });
 });

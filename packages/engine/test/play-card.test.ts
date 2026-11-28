@@ -58,8 +58,16 @@ describe('playing minions (rules §5.1, §5.2)', () => {
     const s = blank();
     const enemy = put(s, 1, 'recruit');
     const onBoard = put(s, 0, 'recruit', 'board');
-    expectError(s, { type: 'PlayCard', player: 0, uid: enemy.uid, position: 0 }, 'CARD_NOT_IN_HAND');
-    expectError(s, { type: 'PlayCard', player: 0, uid: onBoard.uid, position: 0 }, 'CARD_NOT_IN_HAND');
+    expectError(
+      s,
+      { type: 'PlayCard', player: 0, uid: enemy.uid, position: 0 },
+      'CARD_NOT_IN_HAND',
+    );
+    expectError(
+      s,
+      { type: 'PlayCard', player: 0, uid: onBoard.uid, position: 0 },
+      'CARD_NOT_IN_HAND',
+    );
     expectError(s, { type: 'PlayCard', player: 0, uid: 9999, position: 0 }, 'UNKNOWN_ENTITY');
   });
 });
@@ -69,8 +77,18 @@ describe('targeted Battlecry (optional_if_any)', () => {
     const s = blank();
     const caller = put(s, 0, 'spark_caller');
     const enemy = put(s, 1, 'scout', 'board');
-    expectError(s, { type: 'PlayCard', player: 0, uid: caller.uid, position: 0 }, 'TARGET_REQUIRED');
-    const r = act(s, { type: 'PlayCard', player: 0, uid: caller.uid, position: 0, target: enemy.uid });
+    expectError(
+      s,
+      { type: 'PlayCard', player: 0, uid: caller.uid, position: 0 },
+      'TARGET_REQUIRED',
+    );
+    const r = act(s, {
+      type: 'PlayCard',
+      player: 0,
+      uid: caller.uid,
+      position: 0,
+      target: enemy.uid,
+    });
     expect(get(r.state, enemy.uid).zone).toBe('graveyard');
     expect(types(r.events)).toEqual([
       'ManaChanged',
@@ -138,7 +156,11 @@ describe('spells (rules §5.3)', () => {
     const s = blank();
     const insight = put(s, 0, 'insight');
     expectError(s, { type: 'PlayCard', player: 0, uid: insight.uid, target: 1 }, 'INVALID_TARGET');
-    expectError(s, { type: 'PlayCard', player: 0, uid: insight.uid, position: 0 }, 'INVALID_POSITION');
+    expectError(
+      s,
+      { type: 'PlayCard', player: 0, uid: insight.uid, position: 0 },
+      'INVALID_POSITION',
+    );
   });
 
   it('The Coin gives 1 mana this turn only, capped at 10 (rules §5.4, Q-1)', () => {

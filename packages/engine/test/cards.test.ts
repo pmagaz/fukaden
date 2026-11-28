@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { getLegalActions } from '../src/legal-actions.ts';
 import type { GameState } from '../src/types.ts';
-import { act, blank, CARDS, emptyDeck, expectError, get, hero, put, TEST_CARDS, types } from './helpers.ts';
+import {
+  act,
+  blank,
+  CARDS,
+  emptyDeck,
+  expectError,
+  get,
+  hero,
+  put,
+  TEST_CARDS,
+  types,
+} from './helpers.ts';
 
 const tested = new Set<string>();
 const card = (id: string, fn: () => void) => {
@@ -42,7 +53,11 @@ describe('MVP cards (04-cards.md §4)', () => {
     const wall = put(s, 0, 'wall_guard', 'board');
     const raider = put(s, 1, 'raider', 'board');
     s.activePlayer = 1;
-    expectError(s, { type: 'Attack', player: 1, attacker: raider.uid, defender: 0 }, 'MUST_ATTACK_TAUNT');
+    expectError(
+      s,
+      { type: 'Attack', player: 1, attacker: raider.uid, defender: 0 },
+      'MUST_ATTACK_TAUNT',
+    );
     expectError(s, { type: 'Attack', player: 0, attacker: wall.uid, defender: 1 }, 'NOT_YOUR_TURN');
     s.activePlayer = 0;
     expectError(s, { type: 'Attack', player: 0, attacker: wall.uid, defender: 1 }, 'CANNOT_ATTACK');
@@ -89,7 +104,13 @@ describe('MVP cards (04-cards.md §4)', () => {
     const wounded = put(s, 0, 'bulwark', 'board');
     wounded.health = 1;
     const medic = put(s, 0, 'field_medic');
-    const r = act(s, { type: 'PlayCard', player: 0, uid: medic.uid, position: 0, target: wounded.uid });
+    const r = act(s, {
+      type: 'PlayCard',
+      player: 0,
+      uid: medic.uid,
+      position: 0,
+      target: wounded.uid,
+    });
     expect(get(r.state, wounded.uid).health).toBe(4);
   });
   card('charger', () => {
@@ -123,7 +144,11 @@ describe('MVP cards (04-cards.md §4)', () => {
     const s = blank();
     const champ = put(s, 1, 'champion', 'board');
     const raider = put(s, 0, 'raider', 'board');
-    expectError(s, { type: 'Attack', player: 0, attacker: raider.uid, defender: 1 }, 'MUST_ATTACK_TAUNT');
+    expectError(
+      s,
+      { type: 'Attack', player: 0, attacker: raider.uid, defender: 1 },
+      'MUST_ATTACK_TAUNT',
+    );
     const r = act(s, { type: 'Attack', player: 0, attacker: raider.uid, defender: champ.uid });
     expect(get(r.state, champ.uid).health).toBe(4);
     expect(get(r.state, champ.uid).keywords).toEqual(['taunt']);
@@ -209,7 +234,15 @@ describe('MVP cards (04-cards.md §4)', () => {
 
   it('every MVP card in cards.json has a test', () => {
     const testOnly = new Set(TEST_CARDS.map((c) => c.id));
-    const wave2 = new Set(['twin_striker', 'shade', 'frost_shard', 'hush', 'leech', 'viper', 'adept']);
+    const wave2 = new Set([
+      'twin_striker',
+      'shade',
+      'frost_shard',
+      'hush',
+      'leech',
+      'viper',
+      'adept',
+    ]);
     const ids = CARDS.map((c) => c.id).filter((id) => !testOnly.has(id) && !wave2.has(id));
     expect(ids.filter((id) => !tested.has(id))).toEqual([]);
   });
