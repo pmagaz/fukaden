@@ -13,6 +13,7 @@ import type { SceneApi, Timeline } from '../animation/scene-api.ts';
 import type { Click, Highlights, Selection } from '../input/selection.ts';
 import {
   CARD_H,
+  CARD_W,
   CENTER_X,
   handArc,
   handX,
@@ -133,6 +134,8 @@ export class BoardScene extends Container implements SceneApi {
   readonly #backViews = new Map<number, CardView>();
   /** A card in flight between `playCard` and `summon`/`castSpell`. */
   #inFlight: CardView | null = null;
+  /** Played minion cards waiting for their MinionSummoned event, which morphs them into minions. */
+  readonly #pendingMinionCards = new Map<number, CardView>();
 
   #highlights: Highlights | null = null;
   #selection: Selection = null;
@@ -392,6 +395,8 @@ export class BoardScene extends Container implements SceneApi {
       destroyView(this.#inFlight);
       this.#inFlight = null;
     }
+    for (const card of this.#pendingMinionCards.values()) destroyView(card);
+    this.#pendingMinionCards.clear();
     this.#layout(animate ? 0.25 : 0);
     this.#applyGlows();
   }
@@ -1003,9 +1008,8 @@ export class BoardScene extends Container implements SceneApi {
         this.#fxLayer.addChild(v);
       }
       if (v && card?.type === 'minion') {
-        tl.to(v, { y: v.y - 30, alpha: 0, duration: this.#d(0.2) });
-        tl.to(v.scale, { x: 0.8, y: 0.8, duration: this.#d(0.2) }, '<');
-        tl.call(() => destroyView(v));
+        // The card stays visible; summon() moves it into its slot and swaps in the minion.
+        this.#pendingMinionCards.set(uid, v);
         v = null;
       }
       this.#layout(this.#d(0.25), tl);
@@ -1026,9 +1030,7 @@ export class BoardScene extends Container implements SceneApi {
       tl.to({}, { duration: this.#d(0.3) });
       this.#layout(this.#d(0.25), tl);
       if (card?.type === 'minion') {
-        tl.to(v, { alpha: 0, duration: this.#d(0.15) });
-        const done = v;
-        tl.call(() => destroyView(done));
+        this.#pendingMinionCards.set(uid, v);
         v = null;
       }
     }
@@ -1048,13 +1050,43 @@ export class BoardScene extends Container implements SceneApi {
     const v = this.#minions.get(uid) ?? this.#createMinion(e);
     if (!v) return tl;
     const target = this.#minionTarget(player, uid);
-    v.position.set(target.x, target.y - 70);
-    v.scale.set(1.35);
-    v.alpha = 0;
+    const played = this.#pendingMinionCards.get(uid);
+    this.#pendingMinionCards.delete(uid);
     this.#layout(this.#d(0.2), tl);
-    tl.to(v, { alpha: 1, duration: this.#d(0.1) }, this.#d(0.1));
-    tl.to(v, { y: target.y, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
-    tl.to(v.scale, { x: 1, y: 1, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
+    if (played && !played.destroyed) {
+      // Continuous: the card flies into its slot, shrinks to minion size and is replaced by the
+      // minion in the same frame, so nothing ever disappears.
+      const move = this.#d(0.22);
+      v.position.set(target.x, target.y);
+      v.scale.set(1);
+      v.alpha = 0;
+      played.zIndex = 300;
+      tl.to(
+        played,
+        { x: target.x, y: target.y, rotation: 0, alpha: 1, duration: move, ease: 'power2.inOut' },
+        0,
+      );
+      tl.to(
+        played.scale,
+        { x: MINION_W / CARD_W, y: MINION_H / CARD_H, duration: move, ease: 'power2.inOut' },
+        0,
+      );
+      tl.set(v, { alpha: 1 }, move);
+      tl.call(() => destroyView(played), [], move);
+      tl.fromTo(
+        v.scale,
+        { x: 1.12, y: 1.12 },
+        { x: 1, y: 1, duration: this.#d(0.18), ease: 'back.out(3)' },
+        move,
+      );
+    } else {
+      v.position.set(target.x, target.y - 70);
+      v.scale.set(1.35);
+      v.alpha = 0;
+      tl.to(v, { alpha: 1, duration: this.#d(0.1) }, this.#d(0.1));
+      tl.to(v, { y: target.y, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
+      tl.to(v.scale, { x: 1, y: 1, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
+    }
     tl.add(
       this.#fxLayer.burst(target.x, target.y + MINION_H / 2, 0xb0a48a, 10, 70, 0.35),
       this.#d(0.35),
