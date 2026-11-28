@@ -1,6 +1,6 @@
 # 13 — Classes
 
-**Status:** Implemented in phase 6b, pending owner approval · Spec v1 (2026-11-28) — requested by the owner. Names marked *(proposed)* may still change; see §13. Build guide: `phases/phase-06b-classes.md`.
+**Status:** Implemented in phase 6b, pending owner approval · Spec v1 (2026-11-28) — requested by the owner. Names approved (§13 C-1). Build guide: `phases/phase-06b-classes.md`.
 
 Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero power, class mechanics and class cards. Neutral (generic) cards from `04-cards.md` stay available to every class.
 
@@ -41,7 +41,7 @@ Summary: Ninja hides and punishes, Ronin hits hard and duels, Archer shoots from
 
 ## 4. New and changed rules (all classes)
 
-### 4.1 Guard — new name for Taunt *(proposed)*
+### 4.1 Guard — new name for Taunt
 
 Same rule as Taunt today: enemies must attack a non-stealthed Guard minion if one exists. Only the name changes (keyword id `guard`). Alternatives if the owner prefers: *Bodyguard*, *Vanguard*. The rename is step 1 of the phase guide and covers docs, card data, engine, client and AI together.
 
@@ -99,7 +99,7 @@ A **Trap** is a new card type, played on one of your characters (your hero or a 
 | smoke_bomb | Smoke Bomb | 2 | Spell | — | — | Give your hero and your minions Stealth until your next turn. |
 | venom_coat | Venom Coat | 1 | Spell | — | — | Give a friendly minion +1 Attack and Poisonous. |
 | caltrops | Caltrops | 1 | Trap | — | — | When an enemy attacks this character, deal 3 damage to the attacker first. If it dies, the attack is cancelled. |
-| feint | Feint *(proposed name for "Redirection")* | 2 | Trap | — | — | When an enemy attacks this character, the attack hits another random enemy character instead. |
+| feint | Feint | 2 | Trap | — | — | When an enemy attacks this character, the attack hits another random enemy character instead. |
 | shoulder_throw | Shoulder Throw | 3 | Trap | — | — | When an enemy minion attacks this character, cancel the attack and return the attacker to its owner's hand. |
 
 Card rules:
@@ -141,7 +141,7 @@ Alternatives considered and not chosen: "can't reduce a minion below 1 health" (
 | honor_guard | Honor Guard | 5 | Minion | 4/6 | Guard | Guard |
 | kensei | Kensei | 6 | Minion | 6/5 | Duel | Duel. Victory: Draw a card. |
 | slash | Slash | 2 | Spell | — | — | Deal 3 damage to a minion and 1 damage to the minions next to it. |
-| swallow_cut | Swallow Cut *(proposed name for "Swallow")* | 3 | Spell | — | — | Deal 2 damage to an enemy minion, then 2 damage to it again. |
+| swallow_cut | Swallow Cut | 3 | Spell | — | — | Deal 2 damage to an enemy minion, then 2 damage to it again. |
 | reversal | Reversal | 2 | Spell | — | — | Give a friendly minion +2 Attack this turn. It takes no damage while attacking this turn. |
 | challenge | Challenge | 2 | Spell | — | — | Choose a friendly minion and an enemy minion. They fight. |
 
@@ -338,7 +338,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 Built with the proposed answers (names, 30 health, every other turn, 3 Traps, random or chosen computer class, visible "Practice without a class") until the owner decides. Rule details: `01-game-rules.md` §14, Q-10 to Q-15.
 
-- [ ] C-1: Names — approve **Guard** (Taunt), **Feint** (Redirection), **Swallow Cut** (Swallow), or rename.
+- [x] C-1: Names — **Guard**, **Feint** and **Swallow Cut** approved by the owner (2026-11-28).
 - [ ] C-2: Timing — build classes before Release 1 (recommended; phase 6b) or as Release 1.1?
 - [ ] C-3: Hero health — same 30 for all classes (recommended) or different per class?
 - [ ] C-4: Vanish on the hero — every other turn (current) or a longer cooldown?

@@ -115,6 +115,7 @@ Both the player and the computer use this deck in iteration 1. Mirror matches ma
 ## 6. Card view (abstract, text only)
 
 The card face shows, and nothing else:
+- A background colour per class (neutral blue, Ninja purple, Ronin red, Archer green), with a shade per card type
 - Cost (top-left, in a circle)
 - Name (centre band)
 - Type line (`Minion` / `Spell`, with the class: `Ninja Trap`)

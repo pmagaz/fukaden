@@ -123,7 +123,7 @@ The three classes are implemented: rules, 33 class cards, hero powers, starter d
 **Checked:** every class card has a test, plus the 6b.12 interactions. 90,000 random-bot games (10,000 per pairing) had 0 crashes and 0 invariant failures. End-to-end games pass for all classes. A test plays whole games and checks that no hidden Trap reaches the opponent's view, events or the bot's input.
 
 **Open**
-- Names (C-1) and the other §13 answers are the proposed ones, not approved.
+- Names (C-1) are approved; the other §13 answers are the proposed ones.
 - Balance (6b.17): the 10,000-game Normal run was stopped, so there is no report. A small run (40 games per pairing) gave Ninja 11%, Ronin 82%, Archer 58% of non-mirror games. Part of the Ninja result may be how the bot plays it. No card was changed. Command: `pnpm simulate --games 10000 --classes all --bots normal,normal` (one process).
 - Visual check: the class screen and the Ninja board were checked on desktop. Trap tokens, the Duel drop, the hit effects and the compact phone layout were not.
 - 6b.15 owner recordings and 6b.18 play-test.
