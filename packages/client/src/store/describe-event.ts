@@ -1,4 +1,5 @@
 import type { CardDb, GameEvent, PlayerId } from '@card-game/engine';
+import { gameData } from '../game-data.ts';
 
 /** Human-readable event text for the dev log. */
 export function describeEvent(
@@ -37,7 +38,9 @@ export function describeEvent(
     case 'DeathrattleTriggered':
       return `Deathrattle: ${nameOf(e.uid)}`;
     case 'HeroPowerUsed':
-      return `${who(e.player)} used Jab on ${nameOf(e.target)}`;
+      return `${who(e.player)} used ${gameData.powerDb[e.powerId]?.name ?? e.powerId}${
+        e.target === null ? '' : ` on ${nameOf(e.target)}`
+      }`;
     case 'AttackDeclared':
       return `${nameOf(e.attacker)} attacks ${nameOf(e.defender)}`;
     case 'DamageDealt':
@@ -58,6 +61,24 @@ export function describeEvent(
       return `${nameOf(e.uid)} is silenced`;
     case 'MinionDied':
       return `${nameOf(e.uid)} died`;
+    case 'TrapAttached':
+      return `${who(e.player)} set ${e.cardId ? card(e.cardId) : 'a Trap'} on ${nameOf(e.hostUid)}`;
+    case 'TrapTriggered':
+      return `${card(e.cardId)} triggered on ${nameOf(e.hostUid)}`;
+    case 'TrapDestroyed':
+      return `${e.cardId ? card(e.cardId) : 'A Trap'} on ${nameOf(e.hostUid)} was lost`;
+    case 'AttackRedirected':
+      return `${nameOf(e.attacker)} now attacks ${nameOf(e.newDefender)}`;
+    case 'AttackCancelled':
+      return `Attack of ${nameOf(e.attacker)} cancelled`;
+    case 'MinionReturnedToHand':
+      return `${nameOf(e.uid)} returned to hand`;
+    case 'FightStarted':
+      return `${nameOf(e.a)} fights ${nameOf(e.b)}`;
+    case 'VictoryTriggered':
+      return `Victory: ${nameOf(e.uid)}`;
+    case 'ReloadChanged':
+      return `${nameOf(e.uid)} ${e.reloading ? 'is reloading' : 'finished reloading'}`;
     case 'TurnEnded':
       return `${who(e.player)} ended the turn`;
     case 'GameOver':

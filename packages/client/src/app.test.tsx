@@ -14,6 +14,7 @@ describe('App', () => {
   it('opens the game screen from the main menu', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     expect(screen.getByTestId('game-screen')).toBeTruthy();
     expect(await screen.findByTestId('board-stage')).toBeTruthy();
   });
@@ -21,7 +22,27 @@ describe('App', () => {
   it('returns to the menu', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Practice without a class' }));
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+  });
+
+  it('offers the three classes with their hero power and remembers the computer class', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    for (const [cls, power] of [
+      ['Ninja', 'Vanish'],
+      ['Ronin', 'Katana Strike'],
+      ['Archer', 'Long Shot'],
+    ]) {
+      const panel = screen.getByRole('button', { name: `Play ${cls}` });
+      expect(panel.textContent).toContain(power);
+    }
+    fireEvent.click(screen.getByRole('radio', { name: 'Archer' }));
+    expect(settingsStore.getState().opponentClass).toBe('archer');
+    fireEvent.click(screen.getByRole('radio', { name: 'Random' }));
+    expect(settingsStore.getState().opponentClass).toBe('random');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 

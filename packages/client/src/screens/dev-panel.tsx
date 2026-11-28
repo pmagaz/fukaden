@@ -13,11 +13,13 @@ function names(view: PlayerView | null): Map<number, string> {
       e.uid,
       e.cardId
         ? (gameData.db[e.cardId]?.name ?? e.cardId)
-        : e.owner === view.viewer
-          ? 'Your hero'
-          : 'Enemy hero',
+        : e.kind === 'card'
+          ? 'a hidden card'
+          : e.owner === view.viewer
+            ? 'Your hero'
+            : 'Enemy hero',
     );
-  for (const p of view.players) [p.hero, ...p.board, ...p.graveyard].forEach(add);
+  for (const p of view.players) [p.hero, ...p.board, ...p.graveyard, ...p.traps].forEach(add);
   view.hand.forEach(add);
   return map;
 }

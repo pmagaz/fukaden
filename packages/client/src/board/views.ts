@@ -1,6 +1,7 @@
 import type { CardDefinition, Entity, Keyword } from '@card-game/engine';
 import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi.js';
 import { CARD_H, CARD_W, HERO_POWER_R, HERO_R, MINION_H, MINION_W } from './board-layout.ts';
+import { typeLine } from './card-text.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
 import { IconRow } from './icon-badge.ts';
 import { makeNumber, makeRulesText, makeText } from './text.ts';
@@ -79,7 +80,11 @@ export class CardView extends Container {
   }
 
   #buildFace(card: CardDefinition): void {
-    const frame = card.type === 'minion' ? COLORS.minionFrame : COLORS.spellFrame;
+    const frame = {
+      minion: COLORS.minionFrame,
+      spell: COLORS.spellFrame,
+      trap: COLORS.trapFrame,
+    }[card.type];
     this.addChild(
       new Graphics()
         .roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 12)
@@ -92,13 +97,15 @@ export class CardView extends Container {
 
     const name = makeText(card.name, { fontSize: 17, fontWeight: 'bold' });
     name.position.set(0, -42);
-    const type = makeText(card.type === 'minion' ? 'Minion' : 'Spell', {
+    const type = makeText(typeLine(card), {
       fontSize: 12,
       fill: COLORS.muted,
     });
     type.position.set(0, -20);
-    const rules = makeRulesText(card.text, CARD_W - 20);
-    rules.position.set(0, 34);
+    // Long texts shrink; minions also need room for the stat badges.
+    const size = card.text.length > 95 ? 11 : card.text.length > 60 ? 12 : 14;
+    const rules = makeRulesText(card.text, CARD_W - 20, size);
+    rules.position.set(0, card.type === 'minion' ? 34 : 46);
     this.addChild(name, type, rules);
 
     const icons = new IconRow(CARD_W - 44);
@@ -126,6 +133,49 @@ export class CardView extends Container {
   }
 }
 
+/** What a board character shows about its attached Trap; `name` only for the Trap's owner. */
+export type TrapMark = { name: string | null } | null;
+
+/** The small face-down card with a lock on a trapped character. */
+class TrapToken extends Container {
+  #key = '';
+
+  constructor() {
+    super();
+    this.eventMode = 'none';
+  }
+
+  set(mark: TrapMark): void {
+    const key = mark ? `t:${mark.name ?? ''}` : '';
+    if (key === this.#key) return;
+    this.#key = key;
+    this.removeChildren().forEach((c) => c.destroy({ children: true }));
+    if (!mark) return;
+    this.addChild(
+      new Graphics()
+        .roundRect(-15, -20, 30, 40, 5)
+        .fill(COLORS.trapFrame)
+        .stroke({ width: 2.5, color: 0xe0b36a })
+        .roundRect(-8, -2, 16, 13, 3)
+        .fill(0xe0b36a)
+        .moveTo(-5, -2)
+        .lineTo(-5, -7)
+        .quadraticCurveTo(0, -14, 5, -7)
+        .lineTo(5, -2)
+        .stroke({ width: 2.5, color: 0xe0b36a }),
+    );
+    if (mark.name) {
+      const label = makeText(mark.name, {
+        fontSize: 12,
+        fontWeight: 'bold',
+        stroke: { color: 0x10131c, width: 4 },
+      });
+      label.position.set(0, 29);
+      this.addChild(label);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Minion on the board
 // ---------------------------------------------------------------------------
@@ -141,6 +191,7 @@ export class MinionView extends Container {
   readonly #attack: BitmapText;
   readonly #health: BitmapText;
   readonly #icons = new IconRow(MINION_W / 1.3);
+  readonly #trap = new TrapToken();
   readonly #card: CardDefinition;
 
   constructor(entity: Entity, card: CardDefinition) {
@@ -161,6 +212,7 @@ export class MinionView extends Container {
     this.#name.position.set(0, -18);
     this.#icons.position.set(0, -MINION_H / 2);
     this.#icons.scale.set(1.3);
+    this.#trap.position.set(0, 30);
     const atk = badge(COLORS.attack, 20);
     atk.position.set(-MINION_W / 2 + 12, MINION_H / 2 - 14);
     const hp = badge(COLORS.health, 20);
@@ -181,6 +233,7 @@ export class MinionView extends Container {
       this.#attack,
       this.#health,
       this.#icons,
+      this.#trap,
     );
     this.hitArea = new Rectangle(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H);
     this.update(entity);
@@ -217,6 +270,10 @@ export class MinionView extends Container {
     this.#icons.set(minionIcons(e, this.#card), e.spellDamage);
   }
 
+  setTrap(mark: TrapMark): void {
+    this.#trap.set(mark);
+  }
+
   setGlow(glow: Glow): void {
     drawGlow(this.#glow, glow, (g) =>
       g.roundRect(-MINION_W / 2 - 14, -MINION_H / 2 - 14, MINION_W + 28, MINION_H + 28, 32),
@@ -233,20 +290,36 @@ export class HeroView extends Container {
   readonly #glow = new Graphics();
   readonly #frost = new Graphics();
   readonly #health: BitmapText;
+  readonly #name: Text;
+  readonly #body: Graphics;
+  readonly #trap = new TrapToken();
 
   constructor(uid: number, label: string, color: number) {
     super();
     this.entityUid = uid;
-    const body = new Graphics()
+    this.#body = new Graphics()
       .circle(0, 0, HERO_R)
       .fill(color)
       .stroke({ width: 4, color: 0x10131c });
-    const name = makeText(label, { fontSize: 20, fontWeight: 'bold' });
+    this.#name = makeText('', { fontSize: 24, fontWeight: 'bold' });
+    const owner = makeText(label, { fontSize: 15, fill: COLORS.text });
+    owner.position.set(0, 24);
+    this.#name.position.set(0, -4);
+    this.#trap.position.set(-HERO_R * 0.8, HERO_R * 0.45);
     const hp = badge(COLORS.health, 26);
     hp.position.set(HERO_R * 0.75, HERO_R * 0.65);
     this.#health = makeNumber(30, 30);
     this.#health.position.copyFrom(hp.position);
-    this.addChild(this.#glow, body, this.#frost, name, hp, this.#health);
+    this.addChild(
+      this.#glow,
+      this.#body,
+      this.#frost,
+      this.#name,
+      owner,
+      hp,
+      this.#health,
+      this.#trap,
+    );
     this.hitArea = new Rectangle(-HERO_R, -HERO_R, HERO_R * 2, HERO_R * 2);
   }
 
@@ -255,6 +328,16 @@ export class HeroView extends Container {
     this.#health.tint = statColor(e.health, e.maxHealth, e.health < e.maxHealth);
     this.#frost.clear();
     if (e.frozen) this.#frost.circle(0, 0, HERO_R).fill({ color: COLORS.frozen, alpha: 0.35 });
+    this.#body.alpha = e.keywords.includes('stealth') ? 0.35 : 1;
+  }
+
+  /** The class name, or nothing in classless mode. */
+  setClassName(name: string): void {
+    this.#name.text = name;
+  }
+
+  setTrap(mark: TrapMark): void {
+    this.#trap.set(mark);
   }
 
   setGlow(glow: Glow): void {
@@ -266,22 +349,37 @@ export class HeroPowerView extends Container {
   readonly #glow = new Graphics();
   readonly #body = new Graphics();
 
-  constructor(cost: number) {
+  readonly #label: Text;
+  readonly #cost: BitmapText;
+
+  constructor() {
     super();
     this.#body.circle(0, 0, HERO_POWER_R).fill(0x55607f).stroke({ width: 3, color: 0x10131c });
-    const label = makeText('Jab', { fontSize: 16, fontWeight: 'bold' });
-    label.position.set(0, 6);
+    this.#label = makeText('', {
+      fontSize: 16,
+      fontWeight: 'bold',
+      align: 'center',
+      wordWrap: true,
+      wordWrapWidth: HERO_POWER_R * 2 - 8,
+      lineHeight: 18,
+    });
+    this.#label.position.set(0, 6);
     const costBadge = badge(COLORS.cost, 16);
     costBadge.position.set(0, -HERO_POWER_R + 2);
-    const costText = makeNumber(cost, 20);
-    costText.position.copyFrom(costBadge.position);
-    this.addChild(this.#glow, this.#body, label, costBadge, costText);
+    this.#cost = makeNumber(0, 20);
+    this.#cost.position.copyFrom(costBadge.position);
+    this.addChild(this.#glow, this.#body, this.#label, costBadge, this.#cost);
     this.hitArea = new Rectangle(
       -HERO_POWER_R,
       -HERO_POWER_R - 16,
       HERO_POWER_R * 2,
       HERO_POWER_R * 2 + 16,
     );
+  }
+
+  setPower(name: string, cost: number): void {
+    this.#label.text = name;
+    this.#cost.text = String(cost);
   }
 
   update(used: boolean, glow: Glow): void {

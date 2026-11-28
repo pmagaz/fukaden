@@ -1,8 +1,16 @@
-import type { Action, EngineError, GameEvent, PlayerId, PlayerView } from '@card-game/engine';
+import type {
+  Action,
+  ClassId,
+  EngineError,
+  GameEvent,
+  PlayerId,
+  PlayerView,
+} from '@card-game/engine';
 
 export interface GameLogExport {
   seed: number;
   decks: [string[], string[]];
+  classes: [ClassId | null, ClassId | null];
   actions: Action[];
 }
 

@@ -25,9 +25,9 @@ export const BUILDERS = {
   SpellCast: (e, s) => s.castSpell(e.player, e.uid, e.cardId, e.target),
   BattlecryTriggered: (e, s) => s.pulse(e.uid, 'Battlecry'),
   DeathrattleTriggered: (e, s) => s.pulse(e.uid, 'Deathrattle'),
-  HeroPowerUsed: (e, s) => s.heroPower(e.player, e.target),
+  HeroPowerUsed: (e, s) => s.heroPower(e.player, e.powerId, e.target),
   AttackDeclared: (e, s) => s.attack(e.attacker, e.defender),
-  DamageDealt: (e, s) => s.damage(e.target, e.amount, e.healthAfter),
+  DamageDealt: (e, s) => s.damage(e.source, e.target, e.amount, e.healthAfter),
   DivineShieldLost: (e, s) => s.shieldLost(e.uid),
   Healed: (e, s) => s.heal(e.target, e.amount, e.healthAfter),
   StatsChanged: (e, s) => s.stats(e.uid, e.attack, e.health, e.maxHealth),
@@ -36,6 +36,15 @@ export const BUILDERS = {
   Thawed: (e, s) => s.frozen(e.uid, false),
   Silenced: (e, s) => s.silenced(e.uid),
   MinionDied: (e, s) => s.die(e.uid),
+  TrapAttached: (e, s) => s.trapAttached(e.player, e.trapUid, e.hostUid, e.cardId),
+  TrapTriggered: (e, s) => s.trapTriggered(e.trapUid, e.cardId, e.hostUid, e.attacker),
+  TrapDestroyed: (e, s) => s.trapDestroyed(e.trapUid, e.hostUid),
+  AttackRedirected: (e, s) => s.attackRedirected(e.attacker, e.oldDefender, e.newDefender),
+  AttackCancelled: (e, s) => s.attackCancelled(e.attacker),
+  MinionReturnedToHand: (e, s) => s.returnToHand(e.uid, e.owner),
+  FightStarted: (e, s) => s.fight(e.a, e.b),
+  VictoryTriggered: (e, s) => s.victory(e.uid),
+  ReloadChanged: (e, s) => s.reload(e.uid, e.reloading),
   TurnEnded: (e, s) => s.turnEnded(e.player),
   GameOver: (e, s) => s.gameOver(e.winner),
 } satisfies { [T in EventType]: Builder<T> };
@@ -55,6 +64,8 @@ const PARALLEL: ReadonlySet<EventType> = new Set([
   'MinionDied',
   'Frozen',
   'Thawed',
+  'TrapDestroyed',
+  'ReloadChanged',
 ]);
 
 /** Splits an event list into groups; each group plays in parallel, groups play in order. */

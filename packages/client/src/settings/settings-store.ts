@@ -1,3 +1,4 @@
+import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { createStore } from 'zustand/vanilla';
 
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
@@ -11,6 +12,8 @@ export interface Settings {
   sound: boolean;
   volume: number;
   difficulty: BotLevelSetting;
+  /** Class of the computer; `random` picks one each game. */
+  opponentClass: ClassId | 'random';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   volume: 0.7,
   difficulty: 'normal',
+  opponentClass: 'random',
 };
 
 const KEY = 'card-game.settings.v1';
@@ -44,6 +48,10 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof r['volume'] === 'number' && r['volume'] >= 0 && r['volume'] <= 1)
     s.volume = r['volume'];
   if (r['difficulty'] === 'easy' || r['difficulty'] === 'normal') s.difficulty = r['difficulty'];
+  const opponent = r['opponentClass'];
+  if (opponent === 'random') s.opponentClass = opponent;
+  const known = CLASS_IDS.find((c) => c === opponent);
+  if (known) s.opponentClass = known;
   return s;
 }
 

@@ -11,10 +11,16 @@ export const ICON_NAMES = [
   'lifesteal',
   'poisonous',
   'spell_damage',
+  'duel',
+  'victory',
+  'ranged',
+  'volley',
   'battlecry',
   'deathrattle',
   'start_of_turn',
   'end_of_turn',
+  'on_enemy_attack',
+  'reloading',
   'frozen',
   'silenced',
 ] as const;
@@ -26,18 +32,24 @@ const sorted = (names: Iterable<IconName>): IconName[] => {
 };
 
 const triggers = (card: CardDefinition): IconName[] =>
-  card.effects.flatMap((e) => (e.trigger === 'on_cast' ? [] : [e.trigger]));
+  card.effects.flatMap((e) =>
+    e.trigger === 'on_cast' || e.trigger === 'hero_power' ? [] : [e.trigger],
+  );
 
 /** Icons for a card in hand: what is printed on it. */
 export function cardIcons(card: CardDefinition): IconName[] {
   return sorted([...card.keywords, ...triggers(card)]);
 }
 
-/** Icons for a minion on the board: its current state. A Battlecry has already happened there. */
+/** Over once the minion is on the board. */
+const PLAYED: ReadonlySet<IconName> = new Set(['battlecry', 'duel', 'victory']);
+
+/** Icons for a minion on the board: its current state. */
 export function minionIcons(e: Entity, card: CardDefinition): IconName[] {
   return sorted([
-    ...e.keywords,
-    ...(e.silenced ? [] : triggers(card).filter((t) => t !== 'battlecry')),
+    ...e.keywords.filter((k) => !PLAYED.has(k)),
+    ...(e.reloading ? (['reloading'] as const) : []),
+    ...(e.silenced ? [] : triggers(card).filter((t) => !PLAYED.has(t))),
     ...(e.frozen ? (['frozen'] as const) : []),
     ...(e.silenced ? (['silenced'] as const) : []),
   ]);

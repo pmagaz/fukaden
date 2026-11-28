@@ -22,6 +22,12 @@ const BACK: Record<IconName, number> = {
   end_of_turn: 0x2f6fb0,
   frozen: 0x2d83bd,
   silenced: 0x565b6b,
+  duel: 0x8f2f2f,
+  victory: 0xa88412,
+  ranged: 0x2f7a4f,
+  volley: 0x2f7a4f,
+  on_enemy_attack: 0x4b3a2a,
+  reloading: 0x6b6f7d,
 };
 
 /** Simple original shapes, drawn inside a circle of radius 15. */
@@ -129,6 +135,57 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
     }
     g.stroke(line);
   },
+  // Crossed blades.
+  duel: (g) =>
+    g
+      .moveTo(-8, -8)
+      .lineTo(7, 7)
+      .moveTo(8, -8)
+      .lineTo(-7, 7)
+      .moveTo(-8, 3)
+      .lineTo(-3, 8)
+      .moveTo(8, 3)
+      .lineTo(3, 8)
+      .stroke(line),
+  // Laurel-like V.
+  victory: (g) =>
+    g
+      .moveTo(-7, -7)
+      .lineTo(0, 7)
+      .lineTo(7, -7)
+      .stroke({ ...line, width: 4 }),
+  // Bow and arrow.
+  ranged: (g) =>
+    g
+      .moveTo(-3, -9)
+      .quadraticCurveTo(7, 0, -3, 9)
+      .lineTo(-3, -9)
+      .moveTo(-8, 0)
+      .lineTo(9, 0)
+      .moveTo(5, -4)
+      .lineTo(9, 0)
+      .lineTo(5, 4)
+      .stroke({ ...line, width: 2 }),
+  // Three arrows spreading out.
+  volley: (g) =>
+    g
+      .moveTo(-8, 0)
+      .lineTo(8, 0)
+      .moveTo(-8, 0)
+      .lineTo(6, -8)
+      .moveTo(-8, 0)
+      .lineTo(6, 8)
+      .stroke(line),
+  // Jagged jaws.
+  on_enemy_attack: (g) =>
+    g.poly([-9, -5, -5, 1, -2, -5, 1, 1, 4, -5, 7, 1, 9, -5, 9, 7, -9, 7]).fill(INK),
+  // Circular arrow.
+  reloading: (g) =>
+    g
+      .arc(0, 0, 7, -0.4, Math.PI * 1.4)
+      .stroke(line)
+      .poly([7, -9, 9, 0, 1, -3])
+      .fill(INK),
   // Cross.
   silenced: (g) => g.moveTo(-6, -6).lineTo(6, 6).moveTo(6, -6).lineTo(-6, 6).stroke(line),
 };

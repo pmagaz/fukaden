@@ -1,4 +1,5 @@
 import type { CardDefinition } from '@card-game/engine';
+import { typeLine } from '../board/card-text.ts';
 import { markKeywords } from '../board/keyword-markup.ts';
 
 /** DOM version of the abstract card face (mulligan screen). */
@@ -8,7 +9,7 @@ export function CardFace({ card }: { card: CardDefinition }) {
     <div className={`card-face card-face--${card.type}`}>
       <span className="card-face__cost">{card.cost}</span>
       <span className="card-face__name">{card.name}</span>
-      <span className="card-face__type">{card.type === 'minion' ? 'Minion' : 'Spell'}</span>
+      <span className="card-face__type">{typeLine(card)}</span>
       <span className="card-face__text">
         {parts.map((p, i) =>
           p.startsWith('<b>') ? (

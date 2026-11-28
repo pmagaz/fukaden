@@ -17,86 +17,113 @@ async function waitIdle(page: Page) {
   });
 }
 
-test('mulligan and play a full game against the Normal bot', async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Play vs Computer' }).click();
-  await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();
-
-  // Replace the first card through the real UI.
-  await page.locator('.mulligan__card').first().click();
-  await page.getByRole('button', { name: /Replace 1 and start/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeHidden({ timeout: 10_000 });
-
-  // Drive the human side through the test hook: attack first, then play cards, then end the turn.
-  await page.waitForFunction(() => window.__cardGame !== undefined);
-  const deadline = Date.now() + 180_000;
-  let ownTurns = 0;
-  while (Date.now() < deadline) {
-    // Watch the first turns play out at 2×, then skip animations to keep the test fast.
-    if (ownTurns < 3) await waitIdle(page);
-    else await page.evaluate(() => window.__cardGame?.skipAnimations());
-    const phase = await page.evaluate(async () => {
-      const s = window.__cardGame;
-      if (!s) return 'missing';
-      const view = s.store.getState().view;
-      if (!view || view.phase === 'over') return 'over';
-      if (view.activePlayer !== view.viewer) return 'waiting';
-      for (let i = 0; i < 20; i++) {
-        const legal = s.legalActions().filter((a) => a.type !== 'Concede');
-        const pick =
-          legal.find((a) => a.type === 'Attack') ??
-          legal.find((a) => a.type === 'PlayCard') ??
-          legal.find((a) => a.type === 'HeroPower');
-        if (!pick) break;
-        await s.send(pick);
-      }
-      await s.endTurn();
-      return 'played';
+for (const [start, opponentClass] of [
+  ['Practice without a class', 'random'],
+  ['Play Ninja', 'ronin'],
+  ['Play Ronin', 'archer'],
+  ['Play Archer', 'ninja'],
+] as const) {
+  test(`${start}: mulligan and a full game against the Normal bot`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
     });
-    if (phase === 'over') break;
-    if (phase === 'played') ownTurns += 1;
-    expect(phase).not.toBe('missing');
-    await page.waitForTimeout(phase === 'waiting' ? 100 : 20);
-  }
+    await page.addInitScript((cls) => {
+      localStorage.setItem(
+        'card-game.settings.v1',
+        JSON.stringify({ speed: 2, difficulty: 'normal', opponentClass: cls }),
+      );
+    }, opponentClass);
 
-  await page.evaluate(() => window.__cardGame?.skipAnimations());
-  await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByRole('heading', { name: /Victory|Defeat|Draw/ })).toBeVisible();
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Play vs Computer' }).click();
+    await page.getByRole('button', { name: start }).click();
+    await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();
 
-  // Hidden-info check: the opponent hand never appears in the store or the DOM.
-  const leak = await page.evaluate(() => {
-    const s = window.__cardGame?.store.getState();
-    if (!s?.view) return 'no view';
-    const opponent = 1 - s.view.viewer;
-    const drawn = s.events.filter((e) => e.type === 'CardDrawn' && e.player === opponent);
-    if (drawn.some((e) => e.type === 'CardDrawn' && e.cardId !== null))
-      return 'opponent draw revealed';
-    if (JSON.stringify(s).includes('"rng"')) return 'generator state leaked';
-    return null;
+    // Replace the first card through the real UI.
+    await page.locator('.mulligan__card').first().click();
+    await page.getByRole('button', { name: /Replace 1 and start/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeHidden({ timeout: 10_000 });
+
+    // Drive the human side through the test hook: attack first, then play cards, then end the turn.
+    await page.waitForFunction(() => window.__cardGame !== undefined);
+    const deadline = Date.now() + 180_000;
+    let ownTurns = 0;
+    while (Date.now() < deadline) {
+      // Watch the first turns play out at 2×, then skip animations to keep the test fast.
+      if (ownTurns < 3) await waitIdle(page);
+      else await page.evaluate(() => window.__cardGame?.skipAnimations());
+      const phase = await page.evaluate(async () => {
+        const s = window.__cardGame;
+        if (!s) return 'missing';
+        const view = s.store.getState().view;
+        if (!view || view.phase === 'over') return 'over';
+        if (view.activePlayer !== view.viewer) return 'waiting';
+        for (let i = 0; i < 20; i++) {
+          const legal = s.legalActions().filter((a) => a.type !== 'Concede');
+          const pick =
+            legal.find((a) => a.type === 'Attack') ??
+            legal.find((a) => a.type === 'PlayCard') ??
+            legal.find((a) => a.type === 'HeroPower');
+          if (!pick) break;
+          await s.send(pick);
+        }
+        await s.endTurn();
+        return 'played';
+      });
+      if (phase === 'over') break;
+      if (phase === 'played') ownTurns += 1;
+      expect(phase).not.toBe('missing');
+      await page.waitForTimeout(phase === 'waiting' ? 100 : 20);
+    }
+
+    await page.evaluate(() => window.__cardGame?.skipAnimations());
+    await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('heading', { name: /Victory|Defeat|Draw/ })).toBeVisible();
+
+    // Hidden-info check: the opponent hand never appears in the store or the DOM.
+    const leak = await page.evaluate(() => {
+      const s = window.__cardGame?.store.getState();
+      if (!s?.view) return 'no view';
+      const opponent = 1 - s.view.viewer;
+      const drawn = s.events.filter((e) => e.type === 'CardDrawn' && e.player === opponent);
+      if (drawn.some((e) => e.type === 'CardDrawn' && e.cardId !== null))
+        return 'opponent draw revealed';
+      // Opponent Traps stay unknown until they trigger.
+      const shown = new Set(
+        s.events.flatMap((e) => (e.type === 'TrapTriggered' ? [e.trapUid] : [])),
+      );
+      const trap = s.events.some(
+        (e) =>
+          e.type === 'TrapAttached' &&
+          e.player === opponent &&
+          e.cardId !== null &&
+          !shown.has(e.trapUid),
+      );
+      if (trap) return 'opponent Trap revealed';
+      if (JSON.stringify(s).includes('"rng"')) return 'generator state leaked';
+      return null;
+    });
+    expect(leak).toBeNull();
+
+    // Phase 5.8: the Normal bot decides well within the think pause, worker round trip included.
+    const timing = await page.evaluate(() => window.__cardGame?.store.getState().botTiming);
+    expect(timing?.count).toBeGreaterThan(5);
+    expect(timing?.averageMs).toBeLessThan(550);
+    console.log(`bot decisions: ${JSON.stringify(timing)}`);
+
+    await page.getByRole('button', { name: 'Play again' }).click();
+    await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();
+    expect(errors).toEqual([]);
   });
-  expect(leak).toBeNull();
-
-  // Phase 5.8: the Normal bot decides well within the think pause, worker round trip included.
-  const timing = await page.evaluate(() => window.__cardGame?.store.getState().botTiming);
-  expect(timing?.count).toBeGreaterThan(5);
-  expect(timing?.averageMs).toBeLessThan(550);
-  console.log(`bot decisions: ${JSON.stringify(timing)}`);
-
-  await page.getByRole('button', { name: 'Play again' }).click();
-  await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();
-  expect(errors).toEqual([]);
-});
+}
 
 test('click controls play a card and end the turn', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Play vs Computer' }).click();
+  await page.getByRole('button', { name: 'Practice without a class' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await page.waitForFunction(() => window.__cardGame?.store.getState().view?.phase === 'playing');
   await waitIdle(page);

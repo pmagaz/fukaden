@@ -55,7 +55,7 @@ function SceneHost({ session }: { session: GameSession }) {
       },
       onError: (error) => console.error('animation failed', error),
       onEventImpact: (event) => {
-        const name = soundFor(event, session.localPlayer);
+        const name = soundFor(event, session.localPlayer, (source) => scene.hitStyle(source));
         if (name) sounds.play(name);
       },
     });

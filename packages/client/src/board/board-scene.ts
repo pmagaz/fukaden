@@ -1,8 +1,8 @@
 import {
-  HERO_POWER_COST,
   type CardDb,
   type CardDefinition,
   type Entity,
+  type FxStyle,
   type Keyword,
   type PlayerId,
   type PlayerView,
@@ -10,6 +10,7 @@ import {
 import { gsap } from 'gsap';
 import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi.js';
 import { IMPACT, type SceneApi, type Timeline } from '../animation/scene-api.ts';
+import { className, gameData } from '../game-data.ts';
 import type { Click, Highlights, Selection } from '../input/selection.ts';
 import {
   arrowControl,
@@ -29,7 +30,7 @@ import {
 } from './board-layout.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
-import { makeText } from './text.ts';
+import { makeRulesText, makeText } from './text.ts';
 import { COLORS } from './theme.ts';
 import {
   ButtonView,
@@ -40,6 +41,7 @@ import {
   ManaView,
   MinionView,
   type Glow,
+  type TrapMark,
 } from './views.ts';
 
 export interface SceneHandlers {
@@ -55,6 +57,18 @@ const DRAG_THRESHOLD = 14;
 /** Dropping a card above this line counts as "played onto the board". */
 const PLAY_LINE_Y = Y.playerHand - CARD_H / 2 - 10;
 const BOARD_CENTER_Y = Y.divider;
+
+/** Hits this big, and kills, get a short hit-stop and a shake (13-classes.md §11.6). */
+const HEAVY_HIT = 5;
+const HIT_STOP = 0.06;
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Neutral defaults for cards and powers that name no style. */
+const DEFAULT_FX = { minion: 'blunt', spell: 'magic', trap: 'blunt' } as const;
 
 interface Side {
   seat: PlayerId;
@@ -98,6 +112,12 @@ function baseEntity(uid: number, owner: PlayerId, card: CardDefinition): Entity 
     silenced: false,
     playOrder: null,
     markedToDie: false,
+    tempKeywords: [],
+    trapUid: null,
+    faceDown: false,
+    reloading: false,
+    reloadingAtTurnStart: false,
+    noDamageWhileAttacking: false,
   };
 }
 
@@ -155,6 +175,22 @@ export class BoardScene extends Container implements SceneApi {
   #pointer: { x: number; y: number } = { x: CENTER_X, y: BOARD_CENTER_Y };
   #thinking: gsap.core.Tween | null = null;
   readonly #handCardIds = new Map<number, string | null>();
+  /** Card id of every known Trap, by its uid. */
+  readonly #trapCards = new Map<number, string | null>();
+  /** Card ids of spells and Traps that deal damage, by uid. */
+  readonly #sourceCards = new Map<number, string>();
+  /** The attack that is being shown; the attacker waits at its target until the hit. */
+  #attack: { attacker: number; defender: number } | null = null;
+  /** Minions that are meeting in the middle for a fight. */
+  #fighting: ReadonlySet<number> = new Set();
+  /** Hits shown so far per source (staggers arrows, orders double cuts and volleys). */
+  #hits: { source: number; count: number; first: Point } | null = null;
+  /** Minions whose last hit was poisonous: they dissolve in green. */
+  readonly #poisoned = new Set<number>();
+  readonly #powerIds: Record<PlayerId, string> = { 0: 'jab', 1: 'jab' };
+  readonly #hint = new Container();
+  readonly #tooltip = new Container();
+  #hintText: string | null = null;
   /** A drag already handled this press; ignore the tap that follows the pointerup. */
   #suppressTap = false;
 
@@ -209,6 +245,9 @@ export class BoardScene extends Container implements SceneApi {
     this.#handLayer.sortableChildren = true;
     this.#minionLayer.sortableChildren = true;
     this.#arrow.eventMode = 'none';
+    this.#hint.eventMode = 'none';
+    this.#hint.position.set(CENTER_X, BOARD_CENTER_Y);
+    this.#tooltip.eventMode = 'none';
 
     this.#world.addChild(
       table,
@@ -221,7 +260,9 @@ export class BoardScene extends Container implements SceneApi {
       this.#opponentHand,
       this.#handLayer,
       this.#fxLayer,
+      this.#hint,
       this.#arrow,
+      this.#tooltip,
     );
     this.addChild(this.#world);
 
@@ -248,10 +289,12 @@ export class BoardScene extends Container implements SceneApi {
     hero.eventMode = 'static';
     hero.cursor = 'pointer';
     hero.on('pointertap', () => this.#click({ kind: 'character', uid: hero.entityUid }));
-    const heroPower = new HeroPowerView(HERO_POWER_COST);
+    const heroPower = new HeroPowerView();
+    heroPower.eventMode = 'static';
+    heroPower.on('pointerover', () => this.#showPowerTooltip(seat));
+    heroPower.on('pointerout', () => this.#clearTooltip());
     heroPower.position.set(CENTER_X + X.heroPowerOffset, heroY);
     if (seat === this.me) {
-      heroPower.eventMode = 'static';
       heroPower.cursor = 'pointer';
       heroPower.on('pointertap', () => this.#click({ kind: 'heroPower' }));
     }
@@ -265,6 +308,41 @@ export class BoardScene extends Container implements SceneApi {
   #click(click: Click): void {
     if (this.#locked && click.kind !== 'cancel') return;
     this.#handlers.onClick(click);
+  }
+
+  /** Name and rules of a hero power, next to its button. */
+  #showPowerTooltip(seat: PlayerId): void {
+    this.#clearTooltip();
+    const power = gameData.powerDb[this.#powerIds[seat]];
+    if (!power) return;
+    const body = makeRulesText(power.text, 280, 18);
+    const title = makeText(power.name, { fontSize: 22, fontWeight: 'bold' });
+    const h = body.height + 62;
+    title.position.set(0, -h / 2 + 24);
+    body.position.set(0, 16);
+    const bg = new Graphics()
+      .roundRect(-160, -h / 2, 320, h, 12)
+      .fill({ color: 0x0b0d14, alpha: 0.95 })
+      .stroke({ width: 2, color: COLORS.laneEdge });
+    this.#tooltip.addChild(bg, title, body);
+    const p = this.#sides[seat].heroPower.position;
+    this.#tooltip.position.set(p.x + 230, p.y);
+  }
+
+  #clearTooltip(): void {
+    this.#tooltip.removeChildren().forEach((c) => c.destroy({ children: true }));
+  }
+
+  #setHint(text: string | null): void {
+    if (text === this.#hintText) return;
+    this.#hintText = text;
+    this.#hint.removeChildren().forEach((c) => c.destroy({ children: true }));
+    if (!text) return;
+    const label = makeText(text, { fontSize: 24, fontWeight: 'bold' });
+    const bg = new Graphics()
+      .roundRect(-label.width / 2 - 24, -24, label.width + 48, 48, 24)
+      .fill({ color: 0x0b0d14, alpha: 0.85 });
+    this.#hint.addChild(bg, label);
   }
 
   #drawPlayerLane(highlight: boolean): void {
@@ -337,6 +415,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#drag = null;
       if (!this.#dropped) this.#gap = null;
     }
+    this.#setHint(this.#highlights?.hint ?? null);
     this.#applyGlows();
     this.#drawArrow();
   }
@@ -345,9 +424,21 @@ export class BoardScene extends Container implements SceneApi {
   render(view: PlayerView, animate = true): void {
     this.#myTurn = view.phase === 'playing' && view.activePlayer === this.me;
     this.#updateEndTurn();
+    this.#attack = null;
+    this.#fighting = new Set();
+    this.#hits = null;
+    this.#poisoned.clear();
+    this.#trapCards.clear();
     for (const p of view.players) {
+      for (const t of p.traps) this.#trapCards.set(t.uid, t.cardId);
+      this.#powerIds[p.id] = p.heroPowerId;
+      const power = gameData.powerDb[p.heroPowerId];
+      if (power) this.#sides[p.id].heroPower.setPower(power.name, power.cost);
+      this.#sides[p.id].hero.setClassName(className(p.class) ?? '');
       this.#entities.set(p.hero.uid, p.hero);
       this.#sides[p.id].hero.update(p.hero);
+      this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
+      this.#homeHero(p.id);
       this.#sides[p.id].mana.update(p.mana, p.maxMana);
       this.#sides[p.id].deck.update(p.deckCount);
       this.#sides[p.id].heroPower.update(p.heroPowerUsed, 'none');
@@ -368,7 +459,10 @@ export class BoardScene extends Container implements SceneApi {
       const v = this.#minions.get(uid) ?? this.#createMinion(e);
       if (v) {
         v.update(e);
+        v.setTrap(this.#trapMark(e));
         v.alpha = 1;
+        v.zIndex = 0;
+        v.rotation = 0;
         v.scale.set(1);
       }
     }
@@ -405,6 +499,19 @@ export class BoardScene extends Container implements SceneApi {
     this.#pendingMinionCards.clear();
     this.#layout(animate ? 0.25 : 0);
     this.#applyGlows();
+  }
+
+  #trapMark(e: Entity): TrapMark {
+    if (e.trapUid === null) return null;
+    const id = this.#trapCards.get(e.trapUid) ?? null;
+    return { name: this.#card(id)?.name ?? null };
+  }
+
+  #homeHero(seat: PlayerId): void {
+    const hero = this.#sides[seat].hero;
+    gsap.killTweensOf(hero);
+    hero.alpha = 1;
+    hero.position.set(CENTER_X, seat === this.me ? Y.playerHero : Y.opponentHero);
   }
 
   #createMinion(e: Entity): MinionView | null {
@@ -714,8 +821,11 @@ export class BoardScene extends Container implements SceneApi {
     const release = () => {
       if (this.#dropped !== held) return;
       // Still animating earlier events: CardPlayed may be queued behind them.
-      if (this.#locked) {
-        setTimeout(release, 300);
+      // …or the card waits on the board for its target (Duel, Battlecry).
+      const sel = this.#selection;
+      const aiming = sel?.kind === 'card' && sel.uid === uid && sel.position !== undefined;
+      if (this.#locked || aiming) {
+        setTimeout(release, aiming ? 50 : 300);
         return;
       }
       this.#dropped = null;
@@ -736,7 +846,8 @@ export class BoardScene extends Container implements SceneApi {
 
     if (!d.moved) {
       // A press without movement is a click.
-      if (d.kind === 'card') this.#click({ kind: 'hand', uid: d.uid });
+      if (d.kind === 'card' && this.#dropped?.uid === d.uid) this.#click({ kind: 'playZone' });
+      else if (d.kind === 'card') this.#click({ kind: 'hand', uid: d.uid });
       else this.#click({ kind: 'character', uid: d.uid });
       return;
     }
@@ -757,7 +868,9 @@ export class BoardScene extends Container implements SceneApi {
       target !== null &&
       this.#highlights?.targets.has(target)
     ) {
-      this.#holdDropped(d.uid, null);
+      // A two-target spell still needs its second target; it stays selected in the hand.
+      const card = this.#card(this.#handCardIds.get(d.uid) ?? null);
+      if (!card?.secondTargets) this.#holdDropped(d.uid, null);
       this.#click({ kind: 'character', uid: target });
     } else if (!d.isMinion && !d.targeted && p.y < PLAY_LINE_Y) {
       this.#holdDropped(d.uid, null);
@@ -816,6 +929,10 @@ export class BoardScene extends Container implements SceneApi {
       return v ? { x: v.x, y: v.y } : null;
     }
     if (sel.kind === 'heroPower') return this.#sides[this.me].heroPower.position;
+    if (sel.target !== undefined) {
+      const p = this.#pos(sel.target);
+      return { x: p.x, y: p.y };
+    }
     if (sel.position !== undefined) {
       return { x: slotX(sel.position, this.#boards[this.me].length), y: Y.playerBoard };
     }
@@ -864,9 +981,15 @@ export class BoardScene extends Container implements SceneApi {
   #refresh(uid: number): void {
     const e = this.#entities.get(uid);
     if (!e) return;
-    this.#minions.get(uid)?.update(e);
-    for (const side of Object.values(this.#sides))
-      if (side.hero.entityUid === uid) side.hero.update(e);
+    const mark = this.#trapMark(e);
+    const m = this.#minions.get(uid);
+    m?.update(e);
+    m?.setTrap(mark);
+    for (const side of Object.values(this.#sides)) {
+      if (side.hero.entityUid !== uid) continue;
+      side.hero.update(e);
+      side.hero.setTrap(mark);
+    }
   }
 
   #d(seconds: number): number {
@@ -961,7 +1084,7 @@ export class BoardScene extends Container implements SceneApi {
     return Number(this.#sides[player].deck.countText);
   }
 
-  generateCard(player: PlayerId, uid: number, cardId: string): Timeline {
+  generateCard(player: PlayerId, uid: number, cardId: string | null): Timeline {
     const tl = gsap.timeline();
     if (player === this.me) {
       this.#handCardIds.set(uid, cardId);
@@ -1015,7 +1138,7 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  playCard(player: PlayerId, uid: number, cardId: string): Timeline {
+  playCard(player: PlayerId, uid: number, cardId: string | null): Timeline {
     const tl = gsap.timeline();
     const card = this.#card(cardId);
     let v: CardView | null;
@@ -1061,6 +1184,8 @@ export class BoardScene extends Container implements SceneApi {
         v = null;
       }
     }
+    if (cardId !== null) this.#sourceCards.set(uid, cardId);
+    this.#hits = null;
     if (this.#inFlight) destroyView(this.#inFlight);
     this.#inFlight = v;
     return tl;
@@ -1147,7 +1272,21 @@ export class BoardScene extends Container implements SceneApi {
     tl.to(card, { alpha: 0, duration: this.#d(0.2) }, `+=${this.#d(0.1)}`);
     tl.call(() => destroyView(card));
     const color = player === this.me ? COLORS.selected : 0xff8a3d;
-    if (target !== null) {
+    this.#sourceCards.set(uid, cardId);
+    this.#hits = null;
+    const style = this.hitStyle(uid);
+    if (style === 'smoke') {
+      tl.add(this.#fxLayer.smoke(CENTER_X, BOARD_CENTER_Y, this.#d(0.4)), '-=0.15');
+    } else if (style === 'poison' && target !== null) {
+      const to = this.#pos(target);
+      tl.add(this.#fxLayer.drips(to.x, to.y, this.#d(0.5)), '-=0.15');
+    } else if (style === 'slash_vertical' && target !== null) {
+      // Reversal: a glint on the minion that takes the stance.
+      const to = this.#pos(target);
+      tl.add(this.#fxLayer.slash(to.x, to.y, Math.PI / 2, 170, this.#d(0.35)), '-=0.15');
+    } else if (style !== 'magic' && style !== 'blunt') {
+      // Blades and projectiles are drawn by each hit (see `damage`).
+    } else if (target !== null) {
       const to = this.#pos(target);
       tl.add(
         this.#fxLayer.projectile(CENTER_X, BOARD_CENTER_Y, to.x, to.y, color, this.#d(0.25)),
@@ -1161,6 +1300,17 @@ export class BoardScene extends Container implements SceneApi {
 
   pulse(uid: number, label: string): Timeline {
     const tl = gsap.timeline();
+    const source = this.#entities.get(uid);
+    if (
+      label === 'Battlecry' &&
+      this.#card(source?.cardId ?? null)?.effects.some(
+        (e) => e.action.type === 'remove_keyword' && e.target === 'all_enemies',
+      )
+    ) {
+      // Spotter: a light sweeps across the enemy board.
+      const y = source?.owner === this.me ? Y.opponentBoard : Y.playerBoard;
+      tl.add(this.#fxLayer.sweep(y, LANE_W, LANE_H, this.#d(0.5)), 0);
+    }
     const v = this.#minions.get(uid);
     const p = this.#pos(uid);
     if (v && v.parent)
@@ -1169,62 +1319,484 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  heroPower(player: PlayerId, target: number): Timeline {
+  heroPower(player: PlayerId, powerId: string, target: number | null): Timeline {
     const tl = gsap.timeline();
     const button = this.#sides[player].heroPower;
-    const to = this.#pos(target);
+    const power = gameData.powerDb[powerId];
+    this.#hits = null;
     tl.to(button.scale, { x: 0, duration: this.#d(0.1) });
     tl.call(() => button.update(true, 'none'));
     tl.to(button.scale, { x: 1, duration: this.#d(0.1) });
-    tl.add(this.#fxLayer.projectile(button.x, button.y, to.x, to.y, 0xd6d6ff, this.#d(0.25)));
+    if (target !== null && (power?.fx ?? 'magic') === 'magic') {
+      const to = this.#pos(target);
+      tl.add(this.#fxLayer.projectile(button.x, button.y, to.x, to.y, 0xd6d6ff, this.#d(0.25)));
+    }
     return tl;
   }
 
+  // -------------------------------------------------------------------------
+  // Attacks and hits (13-classes.md §11.6)
+  // -------------------------------------------------------------------------
+
+  #sideOfHero(uid: number): Side | null {
+    return Object.values(this.#sides).find((x) => x.hero.entityUid === uid) ?? null;
+  }
+
+  #characterView(uid: number): MinionView | HeroView | null {
+    return this.#minions.get(uid) ?? this.#sideOfHero(uid)?.hero ?? null;
+  }
+
+  #home(uid: number): Point | null {
+    const side = this.#sideOfHero(uid);
+    if (side) return { x: CENTER_X, y: side.seat === this.me ? Y.playerHero : Y.opponentHero };
+    const owner = this.#entities.get(uid)?.owner;
+    if (owner === undefined || !this.#boards[owner].includes(uid)) return null;
+    return this.#minionTarget(owner, uid);
+  }
+
+  #isRanged(uid: number): boolean {
+    return !!this.#entities.get(uid)?.keywords.includes('ranged');
+  }
+
+  hitStyle(source: number | null): FxStyle {
+    if (source === null) return 'blunt';
+    const side = this.#sideOfHero(source);
+    if (side) return gameData.powerDb[this.#powerIds[side.seat]]?.fx ?? 'magic';
+    const card = this.#card(
+      this.#sourceCards.get(source) ?? this.#entities.get(source)?.cardId ?? null,
+    );
+    if (!card) return 'blunt';
+    return card.fx ?? DEFAULT_FX[card.type];
+  }
+
+  /** Where the attacker's centre stops so that it just touches its target. */
+  #hitPoint(from: Point, to: Point, isHero: boolean): Point {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    // A striking hero only steps forward; its blade does the rest.
+    const travel = isHero ? Math.min(110, dist * 0.3) : dist - (MINION_H * 0.55 + 10);
+    return { x: from.x + (dx / dist) * travel, y: from.y + (dy / dist) * travel };
+  }
+
+  /** Wind-up and lunge. The attacker waits at the target; the hit itself is `damage`. */
   attack(attacker: number, defender: number): Timeline {
     const tl = gsap.timeline();
-    const a = this.#minions.get(attacker);
+    const a = this.#characterView(attacker);
     if (!a) return tl;
+    this.#releaseAttack();
+    this.#attack = { attacker, defender };
+    this.#hits = null;
     const from = { x: a.x, y: a.y };
     const to = this.#pos(defender);
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const stop = dist - (MINION_H * 0.55 + 10);
-    const hitX = from.x + (dx / dist) * stop;
-    const hitY = from.y + (dy / dist) * stop;
+    const isHero = this.#sideOfHero(attacker) !== null;
     a.zIndex = 50;
-    // Anticipation, fast lunge, impact, return (05-animations.md §4).
-    tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
+    // Anticipation, then a fast lunge (05-animations.md §4).
+    if (!isHero) tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
     tl.to(
       a,
       { x: from.x - (dx / dist) * 20, y: from.y - (dy / dist) * 20, duration: this.#d(0.12) },
       0,
     );
-    tl.to(a, { x: hitX, y: hitY, duration: this.#d(0.12), ease: 'power3.in' });
-    tl.add(this.#fxLayer.ring(to.x, to.y, 0xffffff, 60, this.#d(0.2)));
-    const defenderView = this.#minions.get(defender);
-    if (defenderView) tl.add(shake(defenderView, 10, this.reducedMotion), '<');
-    tl.to(a, { x: from.x, y: from.y, duration: this.#d(0.2), ease: 'power2.out' });
-    tl.to(a.scale, { x: 1, y: 1, duration: this.#d(0.2) }, '<');
+    // Archers stay where they are and loose their arrow.
+    if (this.#isRanged(attacker)) {
+      tl.to({}, { duration: this.#d(0.08) });
+      return tl;
+    }
+    const hit = this.#hitPoint(from, to, isHero);
+    tl.to(a, { x: hit.x, y: hit.y, duration: this.#d(0.12), ease: 'power3.in' });
+    return tl;
+  }
+
+  /** The attacker goes home in the background, so nothing waits for it. */
+  #releaseAttack(delay = 0): void {
+    const attack = this.#attack;
+    this.#attack = null;
+    if (attack) this.#sendHome(attack.attacker, delay);
+  }
+
+  #sendHome(uid: number, delay: number): void {
+    const v = this.#characterView(uid);
+    const home = this.#home(uid);
+    if (!v || !home) return;
+    gsap.to(v, { ...home, duration: this.#d(0.22), delay, ease: 'power2.out', overwrite: 'auto' });
+    gsap.to(v.scale, { x: 1, y: 1, duration: this.#d(0.2), delay, overwrite: 'auto' });
+    v.zIndex = 0;
+  }
+
+  /**
+   * Draws one hit: travel (if the weapon flies) and impact. Returns the timeline and the moment
+   * of impact, when the number and the health change appear.
+   */
+  #hit(source: number | null, target: number, heavy: boolean): { tl: Timeline; impact: number } {
+    const tl = gsap.timeline();
+    const fx = this.#fxLayer;
+    const to = { x: this.#pos(target).x, y: this.#pos(target).y };
+    if (source === null) return { tl, impact: 0 };
+
+    const index = this.#hits?.source === source ? this.#hits.count : 0;
+    const first = this.#hits?.source === source ? this.#hits.first : to;
+    this.#hits = { source, count: index + 1, first };
+
+    const style = this.hitStyle(source);
+    const inPlay = this.#characterView(source) !== null;
+    const origin = inPlay ? { x: this.#pos(source).x, y: this.#pos(source).y } : null;
+    const from: Point = origin ?? { x: CENTER_X, y: BOARD_CENTER_Y };
+    const dir = Math.sign(to.x - from.x) || 1;
+    const down = Math.sign(to.y - from.y) || -1;
+    const dur = this.#d(0.4);
+    let impact = 0;
+
+    switch (style) {
+      case 'slash_horizontal':
+        tl.add(fx.slash(to.x, to.y, dir > 0 ? 0 : Math.PI, 190, dur), 0);
+        break;
+      case 'slash_vertical':
+        tl.add(fx.slash(to.x, to.y, Math.PI / 2, 220, dur), 0);
+        break;
+      case 'slash_diagonal': {
+        // Slash: one big cut, then smaller ones flick to the neighbours.
+        const small = !inPlay && index > 0;
+        impact = small ? this.#d(0.1) : 0;
+        const angle = small && to.x < first.x ? (Math.PI * 3) / 4 : Math.PI / 4;
+        tl.add(fx.slash(to.x, to.y, angle, small ? 110 : 220, dur), impact);
+        break;
+      }
+      case 'double_cut':
+        // Down, then up.
+        impact = index * this.#d(0.3);
+        tl.add(
+          fx.slash(to.x, to.y, index % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, 210, dur),
+          impact,
+        );
+        break;
+      case 'clash':
+        tl.add(fx.clash(to.x, to.y, dur), 0);
+        break;
+      case 'thrown_star':
+        // Kunai Runner attacks with a blade in hand; thrown stars come from spells.
+        if (inPlay) {
+          tl.add(fx.slash(to.x, to.y, Math.PI / 4, 130, dur), 0);
+        } else {
+          impact = this.#d(0.22);
+          tl.add(fx.thrownStar(from, to, impact), 0);
+        }
+        break;
+      case 'arrow': {
+        // Long Shot arcs high; an archer that strikes back looses a quick arrow.
+        const hero = this.#sideOfHero(source) !== null;
+        impact = this.#d(hero ? 0.42 : 0.2);
+        tl.add(fx.arrow(from, to, hero ? 220 : 50, impact), 0);
+        break;
+      }
+      case 'arrow_volley':
+        if (index === 0 || this.#attack?.attacker !== source) {
+          impact = this.#d(0.2);
+          tl.add(fx.arrow(from, to, 40, impact), 0);
+        } else {
+          // Splits on impact into smaller arrows for the neighbours.
+          impact = this.#d(0.32);
+          tl.add(fx.arrow(first, to, 25, this.#d(0.12), { size: 0.6 }), this.#d(0.2));
+        }
+        break;
+      case 'arrow_rain': {
+        const start = index * this.#d(0.11);
+        impact = start + this.#d(0.18);
+        const land = { x: to.x + ((index * 37) % 60) - 30, y: to.y + ((index * 23) % 40) - 20 };
+        tl.add(fx.arrow({ x: land.x + 60, y: -60 }, land, 0, this.#d(0.18), { size: 0.8 }), start);
+        break;
+      }
+      case 'arrow_pierce':
+        // Straight through the minion, then on to the hero with the excess.
+        if (index === 0) {
+          impact = this.#d(0.14);
+          tl.add(fx.arrow(from, to, 0, impact, { stick: false }), 0);
+        } else {
+          impact = this.#d(0.28);
+          tl.add(fx.arrow(first, to, 0, this.#d(0.14)), this.#d(0.14));
+        }
+        break;
+      case 'arrow_pin':
+        impact = this.#d(0.2);
+        tl.add(fx.arrow(from, to, 30, impact), 0);
+        tl.add(fx.ring(to.x, to.y, COLORS.frozen, 46, this.#d(0.35)), impact);
+        break;
+      case 'poison':
+        tl.add(fx.slash(to.x, to.y, Math.PI / 4, 130, dur, COLORS.poison), 0);
+        break;
+      case 'trap_caltrops':
+        tl.add(fx.spikes(to.x, to.y + MINION_H / 2, this.#d(0.5)), 0);
+        break;
+      case 'blunt':
+      case 'trap_feint':
+      case 'trap_throw':
+      case 'smoke':
+        tl.add(fx.ring(to.x, to.y, 0xffffff, 60, this.#d(0.2)), 0);
+        break;
+      case 'magic':
+        break;
+    }
+
+    // Poison rides on whatever hit carried it.
+    const poisonous =
+      style === 'poison' || !!this.#entities.get(source)?.keywords.includes('poisonous');
+    if (poisonous && this.#minions.has(target)) {
+      this.#poisoned.add(target);
+      tl.add(fx.drips(to.x, to.y, this.#d(0.5)), impact);
+    }
+
+    // Knock-back: away from where the hit came from, back home afterwards.
+    const view = this.#minions.get(target);
+    if (view && !this.reducedMotion && style !== 'magic' && target !== this.#attack?.attacker) {
+      const push = heavy ? 16 : 9;
+      const horizontal = style === 'slash_horizontal' || style === 'thrown_star';
+      const nx = horizontal ? dir * push : 0;
+      const ny = horizontal ? 0 : style === 'slash_vertical' ? push : down * push;
+      tl.call(
+        () => {
+          const home = this.#home(target);
+          if (view.destroyed || !home || this.#fighting.has(target)) return;
+          gsap.set(view, { x: home.x + nx, y: home.y + ny });
+          gsap.to(view, { ...home, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+        },
+        [],
+        impact,
+      );
+    }
+    return { tl, impact };
+  }
+
+  damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline {
+    const tl = gsap.timeline();
+    const p = { x: this.#pos(target).x, y: this.#pos(target).y };
+    const heavy = amount >= HEAVY_HIT || (healthAfter <= 0 && this.#minions.has(target));
+    const { tl: hit, impact } = this.#hit(source, target, heavy);
+    tl.add(hit, 0);
+    tl.addLabel(IMPACT, impact);
+    tl.call(
+      () => {
+        const e = this.#entities.get(target);
+        if (e) {
+          e.health = healthAfter;
+          this.#refresh(target);
+        }
+      },
+      [],
+      impact,
+    );
+    // Heavy hits hold for a moment before the attacker pulls back.
+    const a = this.#attack;
+    if (a && (source === a.attacker || (source === a.defender && target === a.attacker))) {
+      const delay = heavy ? HIT_STOP : 0;
+      tl.call(() => this.#releaseAttack(delay), [], impact);
+    }
+    tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.health, 50, this.#d(0.5)), impact);
+    tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, 0xffffff, 48, this.#d(0.5)), impact);
+    if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
+    return tl;
+  }
+
+  // -------------------------------------------------------------------------
+  // Traps, fights and Reload
+  // -------------------------------------------------------------------------
+
+  trapAttached(player: PlayerId, trap: number, host: number, cardId: string | null): Timeline {
+    const tl = gsap.timeline();
+    this.#trapCards.set(trap, cardId);
+    const to = this.#pos(host);
+    let v = this.#inFlight;
+    this.#inFlight = null;
+    if (!v) {
+      v = new CardView(trap, player === this.me ? this.#card(cardId) : null);
+      v.position.set(CENTER_X, BOARD_CENTER_Y);
+      this.#fxLayer.addChild(v);
+    }
+    const card = v;
+    const land = this.#d(0.3);
+    tl.addLabel(IMPACT, land);
+    tl.to(card, { x: to.x, y: to.y, rotation: 0, duration: land, ease: 'power2.in' }, 0);
+    tl.to(card.scale, { x: 0.22, y: 0.22, duration: land, ease: 'power2.in' }, 0);
+    tl.call(
+      () => {
+        const e = this.#entities.get(host);
+        if (e) e.trapUid = trap;
+        this.#refresh(host);
+        destroyView(card);
+      },
+      [],
+      land,
+    );
+    tl.add(this.#fxLayer.ring(to.x, to.y, 0xe0b36a, 40, this.#d(0.25)), land);
+    return tl;
+  }
+
+  /** Clears the token of a Trap that left its host. */
+  #dropTrap(host: number): void {
+    const e = this.#entities.get(host);
+    if (e) e.trapUid = null;
+    this.#refresh(host);
+  }
+
+  trapTriggered(trap: number, cardId: string, host: number): Timeline {
+    const tl = gsap.timeline();
+    this.#sourceCards.set(trap, cardId);
+    this.#hits = null;
+    const at = this.#pos(host);
+    const card = new CardView(trap, this.#card(cardId));
+    const back = new CardView(trap, null);
+    for (const v of [card, back]) {
+      v.position.set(at.x, at.y);
+      v.scale.set(0.22);
+      this.#fxLayer.addChild(v);
+    }
+    card.visible = false;
+    // Beside the fight, so it never hides the attacker and its target.
+    const x = CENTER_X - 620;
+    const move = { x, y: BOARD_CENTER_Y, duration: this.#d(0.25), ease: 'power2.out' };
+    tl.call(() => this.#dropTrap(host), [], 0);
+    tl.to([card, back], move, 0);
+    tl.to(back.scale, { x: 0.02, y: 1.4, duration: this.#d(0.25) }, 0);
     tl.call(() => {
-      a.zIndex = 0;
+      destroyView(back);
+      card.visible = true;
+    });
+    tl.fromTo(card.scale, { x: 0.02, y: 1.4 }, { x: 1.4, y: 1.4, duration: this.#d(0.15) });
+    tl.add(this.#fxLayer.ring(x, BOARD_CENTER_Y, 0xe0b36a, 110, this.#d(0.3)), '<');
+    tl.to(card, { alpha: 0, duration: this.#d(0.2) }, `+=${this.#d(0.6)}`);
+    tl.call(() => destroyView(card));
+    return tl;
+  }
+
+  trapDestroyed(_trap: number, host: number): Timeline {
+    const tl = gsap.timeline();
+    const p = this.#pos(host);
+    tl.call(() => this.#dropTrap(host));
+    if (this.#characterView(host)) {
+      tl.add(this.#fxLayer.burst(p.x, p.y + 30, 0xe0b36a, 8, 50, this.#d(0.3)), 0);
+    } else tl.to({}, { duration: 0.01 });
+    return tl;
+  }
+
+  /** Feint: a shadow stays behind while the attacker veers to its new target. */
+  attackRedirected(attacker: number, _oldDefender: number, newDefender: number): Timeline {
+    const tl = gsap.timeline();
+    if (this.#attack?.attacker === attacker) this.#attack.defender = newDefender;
+    this.#hits = null;
+    const v = this.#characterView(attacker);
+    if (!v) return tl;
+    const to = this.#pos(newDefender);
+    tl.add(this.#fxLayer.smoke(v.x, v.y, this.#d(0.4)), 0);
+    tl.fromTo(v, { alpha: 0.35 }, { alpha: 1, duration: this.#d(0.3) }, 0);
+    if (this.#isRanged(attacker)) return tl;
+    const isHero = this.#sideOfHero(attacker) !== null;
+    const hit = this.#hitPoint({ x: v.x, y: v.y }, to, isHero);
+    tl.to(v, { x: hit.x, y: hit.y, duration: this.#d(0.25), ease: 'power3.in' }, this.#d(0.1));
+    return tl;
+  }
+
+  attackCancelled(attacker: number): Timeline {
+    const tl = gsap.timeline();
+    const p = this.#pos(attacker);
+    tl.call(() => this.#releaseAttack());
+    if (this.#characterView(attacker)) {
+      tl.add(
+        this.#fxLayer.floatText(p.x, p.y - 60, 'Cancelled', COLORS.muted, 26, this.#d(0.4)),
+        0,
+      );
+    }
+    return tl;
+  }
+
+  /** Shoulder Throw: the minion is thrown in an arc back to its owner's hand. */
+  returnToHand(uid: number, owner: PlayerId): Timeline {
+    const tl = gsap.timeline();
+    const v = this.#minions.get(uid);
+    const cardId = this.#entities.get(uid)?.cardId ?? null;
+    if (this.#attack?.attacker === uid) this.#attack = null;
+    this.#boards[owner] = this.#boards[owner].filter((u) => u !== uid);
+    this.#minions.delete(uid);
+    const start = v ? { x: v.x, y: v.y } : { x: CENTER_X, y: BOARD_CENTER_Y };
+    const handY = owner === this.me ? Y.playerHand : Y.opponentHand + 30;
+    const fly = this.#d(0.45);
+    if (v) {
+      v.zIndex = 60;
+      const peak = Math.min(start.y, handY) - 80;
+      tl.to(v, { x: CENTER_X, duration: fly, ease: 'none' }, 0);
+      tl.to(v, { y: peak, duration: fly * 0.45, ease: 'power2.out' }, 0);
+      tl.to(v, { y: handY, duration: fly * 0.55, ease: 'power2.in' }, fly * 0.45);
+      if (!this.reducedMotion) tl.to(v, { rotation: Math.PI * 2, duration: fly, ease: 'none' }, 0);
+      tl.call(() => destroyView(v), [], fly);
+    }
+    tl.call(
+      () => {
+        if (owner === this.me) {
+          this.#handCardIds.set(uid, cardId);
+          this.#sourceCards.delete(uid);
+          if (!this.#handViews.has(uid)) this.#createHandCard(uid, cardId, CENTER_X, handY);
+          this.#hand.push(uid);
+        } else this.#addBack(uid, CENTER_X, handY);
+        this.#layout(this.#d(0.2));
+      },
+      [],
+      fly,
+    );
+    tl.to({}, { duration: this.#d(0.2) }, fly);
+    return tl;
+  }
+
+  /** Both minions meet in the middle, clash, and go back while the damage shows. */
+  fight(a: number, b: number): Timeline {
+    const tl = gsap.timeline();
+    const [x, y] = [this.#minions.get(a), this.#minions.get(b)];
+    this.#hits = null;
+    if (!x || !y) return tl;
+    const mid = { x: (x.x + y.x) / 2, y: (x.y + y.y) / 2 };
+    const side = y.x - x.x;
+    const gap = MINION_W * 0.55;
+    // Meet face to face: level with each other, a blade's length apart.
+    const left = side >= 0 ? x : y;
+    const right = side >= 0 ? y : x;
+    this.#fighting = new Set([a, b]);
+    x.zIndex = 60;
+    y.zIndex = 60;
+    tl.to(left, { x: mid.x - gap, y: mid.y, duration: this.#d(0.28), ease: 'power3.in' }, 0);
+    tl.to(right, { x: mid.x + gap, y: mid.y, duration: this.#d(0.28), ease: 'power3.in' }, 0);
+    tl.addLabel(IMPACT, this.#d(0.28));
+    tl.add(this.#fxLayer.clash(mid.x, mid.y, this.#d(0.35)), this.#d(0.28));
+    tl.add(shake(this.#world, 8, this.reducedMotion), this.#d(0.28));
+    tl.call(() => {
+      for (const uid of [a, b]) this.#sendHome(uid, this.#d(0.3));
+      gsap.delayedCall(this.#d(0.5), () => {
+        this.#fighting = new Set();
+      });
     });
     return tl;
   }
 
-  damage(target: number, amount: number, healthAfter: number): Timeline {
+  victory(uid: number): Timeline {
     const tl = gsap.timeline();
-    const p = this.#pos(target);
+    const p = this.#home(uid) ?? this.#pos(uid);
+    tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.shield, 90, this.#d(0.45)), 0);
+    tl.add(this.#fxLayer.burst(p.x, p.y, COLORS.shield, 18, 110, this.#d(0.5)), 0);
+    tl.add(this.#fxLayer.floatText(p.x, p.y - 50, 'Victory!', COLORS.shield, 40, this.#d(0.6)), 0);
+    return tl;
+  }
+
+  reload(uid: number, reloading: boolean): Timeline {
+    const tl = gsap.timeline();
+    const p = this.#pos(uid);
     tl.call(() => {
-      const e = this.#entities.get(target);
-      if (e) {
-        e.health = healthAfter;
-        this.#refresh(target);
-      }
+      const e = this.#entities.get(uid);
+      if (!e) return;
+      e.reloading = reloading;
+      this.#refresh(uid);
     });
-    tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.health, 50, this.#d(0.5)), 0);
-    tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, 0xffffff, 48, this.#d(0.5)), 0);
-    if (amount >= 5) tl.add(shake(this.#world, 14, this.reducedMotion), 0);
+    if (reloading) tl.to({}, { duration: 0.01 });
+    else
+      tl.add(this.#fxLayer.floatText(p.x, p.y - 50, 'Ready', COLORS.playable, 24, this.#d(0.3)), 0);
     return tl;
   }
 
@@ -1255,8 +1827,18 @@ export class BoardScene extends Container implements SceneApi {
   shieldLost(uid: number): Timeline {
     const tl = gsap.timeline();
     const p = this.#pos(uid);
-    tl.call(() => this.#setKeyword(uid, 'divine_shield', false));
-    tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.shield, 80, this.#d(0.3)), 0);
+    // A shielded hit still shows its weapon, then the shield breaking.
+    const a = this.#attack;
+    let impact = 0;
+    if (a?.defender === uid) {
+      const hit = this.#hit(a.attacker, uid, false);
+      impact = hit.impact;
+      tl.add(hit.tl, 0);
+      tl.call(() => this.#releaseAttack(), [], impact);
+    }
+    tl.addLabel(IMPACT, impact);
+    tl.call(() => this.#setKeyword(uid, 'divine_shield', false), [], impact);
+    tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.shield, 80, this.#d(0.3)), impact);
     return tl;
   }
 
@@ -1284,6 +1866,9 @@ export class BoardScene extends Container implements SceneApi {
     const p = this.#pos(uid);
     tl.call(() => this.#setKeyword(uid, keyword, gained));
     const name = keyword.replace('_', ' ');
+    if (keyword === 'stealth' && gained) {
+      tl.add(this.#fxLayer.smoke(p.x, p.y, this.#d(0.4)), 0);
+    }
     tl.add(
       this.#fxLayer.floatText(
         p.x,
@@ -1320,6 +1905,7 @@ export class BoardScene extends Container implements SceneApi {
       if (!e) return;
       e.silenced = true;
       e.keywords = [];
+      e.reloading = false;
       this.#refresh(uid);
     });
     tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.muted, 70, this.#d(0.4)), 0);
@@ -1334,9 +1920,12 @@ export class BoardScene extends Container implements SceneApi {
     if (seat !== undefined) this.#boards[seat] = this.#boards[seat].filter((u) => u !== uid);
     if (!v) return tl;
     this.#minions.delete(uid);
+    if (this.#attack?.attacker === uid) this.#attack = null;
     tl.to(v, { alpha: 0, rotation: 0.15, duration: this.#d(0.4), ease: 'power1.in' });
     tl.to(v.scale, { x: 0.6, y: 0.6, duration: this.#d(0.4), ease: 'power1.in' }, 0);
-    tl.add(this.#fxLayer.burst(v.x, v.y, 0x8a8fa8, 16, 90, 0.45), 0);
+    const green = this.#poisoned.delete(uid);
+    if (green) v.tint = COLORS.poison;
+    tl.add(this.#fxLayer.burst(v.x, v.y, green ? COLORS.poison : 0x8a8fa8, 16, 90, 0.45), 0);
     tl.call(() => destroyView(v));
     const closeGap = gsap.timeline();
     this.#layout(this.#d(0.2), closeGap);

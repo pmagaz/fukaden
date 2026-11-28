@@ -7,9 +7,12 @@ import {
   otherPlayer,
   type Action,
   type CardDefinition,
+  type ClassDefinition,
+  type ClassId,
   type EngineError,
   type GameEvent,
   type GameState,
+  type HeroPowerDefinition,
   type PlayerId,
   type PlayerView,
 } from '@card-game/engine';
@@ -19,6 +22,10 @@ import type { GameConnection, GameLogExport, StartOptions } from './game-connect
 export interface LocalConnectionOptions {
   cards: CardDefinition[];
   decks: [string[], string[]];
+  /** Omitted = classless. */
+  classes?: [ClassId | null, ClassId | null];
+  classDefinitions?: ClassDefinition[];
+  heroPowers?: HeroPowerDefinition[];
   bot: BotClient;
   /** Pause before each bot action so the player can follow (ms). */
   botDelayMs?: number;
@@ -79,7 +86,11 @@ export class LocalConnection implements GameConnection {
 
   start(options: StartOptions = {}): void {
     this.#seed = options.seed ?? (this.#options.randomSeed ?? cryptoSeed)();
+    const { classes, classDefinitions, heroPowers } = this.#options;
     const created = createGame({
+      ...(classes ? { classes } : {}),
+      ...(classDefinitions ? { classDefinitions } : {}),
+      ...(heroPowers ? { heroPowers } : {}),
       seed: this.#seed,
       decks: this.#options.decks,
       cards: this.#options.cards,
@@ -120,6 +131,7 @@ export class LocalConnection implements GameConnection {
     return {
       seed: this.#seed,
       decks: [[...this.#options.decks[0]], [...this.#options.decks[1]]],
+      classes: this.#options.classes ?? [null, null],
       actions: this.#actions.map((a) => structuredClone(a)),
     };
   }

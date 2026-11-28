@@ -19,7 +19,15 @@ export type SoundName =
   | 'click'
   | 'win'
   | 'lose'
-  | 'burn';
+  | 'burn'
+  | 'slash'
+  | 'arrow'
+  | 'star'
+  | 'clash'
+  | 'trap'
+  | 'trapSet'
+  | 'smoke'
+  | 'victory';
 
 type Recipe = (ctx: AudioContext, out: AudioNode, t: number) => void;
 
@@ -196,6 +204,42 @@ export const RECIPES: Record<SoundName, Recipe> = {
   turnStart: (c, o, t) => notes(c, o, t, [523, 784], 0.12),
   click: (c, o, t) =>
     tone(c, o, t, { type: 'triangle', from: 1200, to: 900, peak: 0.16, decay: 0.04 }),
+  slash: (c, o, t) => {
+    noise(c, o, t, { filter: 'bandpass', from: 6500, to: 1500, q: 1.5, peak: 0.6, decay: 0.14 });
+    tone(c, o, t, { type: 'triangle', from: 2600, to: 1400, peak: 0.1, decay: 0.16 });
+    tone(c, o, t, { from: 160, to: 70, peak: 0.22, decay: 0.12 });
+  },
+  arrow: (c, o, t) => {
+    noise(c, o, t, { filter: 'lowpass', from: 1600, to: 250, peak: 0.4, decay: 0.08 });
+    tone(c, o, t, { type: 'triangle', from: 260, to: 110, peak: 0.28, decay: 0.12 });
+  },
+  star: (c, o, t) => {
+    tone(c, o, t, { type: 'triangle', from: 3200, to: 2100, peak: 0.14, decay: 0.18 });
+    noise(c, o, t, { filter: 'highpass', from: 4000, to: 2500, peak: 0.22, decay: 0.08 });
+  },
+  clash: (c, o, t) => {
+    tone(c, o, t, { type: 'square', from: 2093, peak: 0.07, decay: 0.3 });
+    tone(c, o, t, { type: 'triangle', from: 3136, peak: 0.12, decay: 0.35 });
+    noise(c, o, t, { filter: 'highpass', from: 3500, to: 6000, peak: 0.22, decay: 0.12 });
+  },
+  trap: (c, o, t) => {
+    tone(c, o, t, { type: 'square', from: 180, to: 420, peak: 0.16, decay: 0.1 });
+    noise(c, o, t + 0.05, { filter: 'bandpass', from: 2400, to: 800, q: 2, peak: 0.5, decay: 0.2 });
+  },
+  trapSet: (c, o, t) => {
+    tone(c, o, t, { type: 'triangle', from: 420, to: 260, peak: 0.22, decay: 0.07 });
+    tone(c, o, t + 0.08, { type: 'triangle', from: 620, to: 420, peak: 0.22, decay: 0.07 });
+  },
+  smoke: (c, o, t) =>
+    noise(c, o, t, {
+      filter: 'lowpass',
+      from: 900,
+      to: 300,
+      peak: 0.5,
+      attack: 0.06,
+      decay: 0.35,
+    }),
+  victory: (c, o, t) => notes(c, o, t, [659, 880, 1175], 0.08),
   win: (c, o, t) => notes(c, o, t, [523, 659, 784, 1047], 0.13),
   lose: (c, o, t) => notes(c, o, t, [440, 392, 349, 262], 0.18, 'sine'),
   burn: (c, o, t) =>

@@ -1,4 +1,4 @@
-import type { Keyword, PlayerId } from '@card-game/engine';
+import type { FxStyle, Keyword, PlayerId } from '@card-game/engine';
 
 export type Timeline = gsap.core.Timeline;
 
@@ -19,16 +19,16 @@ export interface SceneApi {
   banner(text: string): Timeline;
   mana(player: PlayerId, current: number, max: number): Timeline;
   drawCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
-  generateCard(player: PlayerId, uid: number, cardId: string): Timeline;
+  generateCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
   burnCard(player: PlayerId, uid: number, cardId: string): Timeline;
   fatigue(player: PlayerId, amount: number): Timeline;
-  playCard(player: PlayerId, uid: number, cardId: string): Timeline;
+  playCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
   summon(player: PlayerId, uid: number, cardId: string, position: number): Timeline;
   castSpell(player: PlayerId, uid: number, cardId: string, target: number | null): Timeline;
   pulse(uid: number, label: string): Timeline;
-  heroPower(player: PlayerId, target: number): Timeline;
+  heroPower(player: PlayerId, powerId: string, target: number | null): Timeline;
   attack(attacker: number, defender: number): Timeline;
-  damage(target: number, amount: number, healthAfter: number): Timeline;
+  damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline;
   heal(target: number, amount: number, healthAfter: number): Timeline;
   shieldLost(uid: number): Timeline;
   stats(uid: number, attack: number, health: number, maxHealth: number): Timeline;
@@ -36,6 +36,17 @@ export interface SceneApi {
   frozen(uid: number, frozen: boolean): Timeline;
   silenced(uid: number): Timeline;
   die(uid: number): Timeline;
+  trapAttached(player: PlayerId, trap: number, host: number, cardId: string | null): Timeline;
+  trapTriggered(trap: number, cardId: string, host: number, attacker: number): Timeline;
+  trapDestroyed(trap: number, host: number): Timeline;
+  attackRedirected(attacker: number, oldDefender: number, newDefender: number): Timeline;
+  attackCancelled(attacker: number): Timeline;
+  returnToHand(uid: number, owner: PlayerId): Timeline;
+  fight(a: number, b: number): Timeline;
+  victory(uid: number): Timeline;
+  reload(uid: number, reloading: boolean): Timeline;
+  /** How hits from this source look and sound. */
+  hitStyle(source: number | null): FxStyle;
   turnEnded(player: PlayerId): Timeline;
   gameOver(winner: PlayerId | null): Timeline;
 }

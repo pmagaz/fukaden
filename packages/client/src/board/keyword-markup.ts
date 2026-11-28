@@ -14,6 +14,11 @@ const KEYWORD_NAMES = [
   'Poisonous',
   'Freeze',
   'Silence',
+  'Duel',
+  'Victory',
+  'Ranged',
+  'Volley',
+  'Trap',
 ];
 const KEYWORD_RE = new RegExp(`\\b(${KEYWORD_NAMES.join('|')})\\b`, 'g');
 

@@ -1,6 +1,8 @@
+import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import { GameSession } from '../session.ts';
+import { settingsStore } from '../settings/settings-store.ts';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
@@ -24,7 +26,16 @@ declare global {
   }
 }
 
+/** Both sides have a class, or neither does (practice). */
+function pickClasses(player: ClassId | null): [ClassId | null, ClassId | null] {
+  if (player === null) return [null, null];
+  const { opponentClass } = settingsStore.getState();
+  const random = CLASS_IDS[Math.floor(Math.random() * CLASS_IDS.length)] ?? 'ninja';
+  return [player, opponentClass === 'random' ? random : opponentClass];
+}
+
 interface GameScreenProps {
+  playerClass: ClassId | null;
   onExit: () => void;
 }
 
@@ -79,13 +90,13 @@ function Game({
   );
 }
 
-export function GameScreen({ onExit }: GameScreenProps) {
+export function GameScreen({ playerClass, onExit }: GameScreenProps) {
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<GameSession | null>(null);
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
-    const s = new GameSession(testSeed());
+    const s = new GameSession({ ...testSeed(), classes: pickClasses(playerClass) });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- publishing an external resource
     setSession(s);
     if (import.meta.env.VITE_TEST_HOOKS === 'true') window.__cardGame = s;
@@ -93,7 +104,7 @@ export function GameScreen({ onExit }: GameScreenProps) {
       s.dispose();
       if (window.__cardGame === s) delete window.__cardGame;
     };
-  }, [round]);
+  }, [round, playerClass]);
 
   return (
     <main className="game" data-testid="game-screen">

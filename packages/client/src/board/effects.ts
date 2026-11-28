@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { Container, Graphics } from 'pixi.js';
+import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
 import { FONT } from './theme.ts';
 
@@ -120,6 +121,247 @@ export class Effects extends Container {
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     tl.to(g.scale, { x: 1.5, y: 1.5, duration, ease: 'power2.out' }, 0);
     tl.to(g, { alpha: 0, duration, ease: 'power1.in' }, 0);
+    return tl;
+  }
+
+  #temp(g: Graphics, x: number, y: number): Graphics {
+    g.position.set(x, y);
+    this.addChild(g);
+    return g;
+  }
+
+  /** A bright cut: a thin blade-shaped streak drawn along `angle` (radians), then fading. */
+  slash(
+    x: number,
+    y: number,
+    angle: number,
+    length: number,
+    duration: number,
+    color = 0xf4f7ff,
+  ): gsap.core.Timeline {
+    const h = length * 0.055;
+    const g = this.#temp(
+      new Graphics()
+        .poly([-length / 2, 0, 0, -h * 1.9, length / 2, 0, 0, h * 1.9])
+        .fill({ color: 0xff5a4d, alpha: 0.55 })
+        .poly([-length / 2, 0, 0, -h, length / 2, 0, 0, h])
+        .fill(color),
+      x,
+      y,
+    );
+    g.rotation = angle;
+    // Wipes in from the side the swing comes from.
+    g.pivot.x = -length / 2;
+    g.position.set(x - (Math.cos(angle) * length) / 2, y - (Math.sin(angle) * length) / 2);
+    g.scale.set(0.02, 1);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    tl.to(g.scale, { x: 1, duration: duration * 0.3, ease: 'power3.out' });
+    tl.to(g, { alpha: 0, duration: duration * 0.7, ease: 'power1.in' });
+    tl.to(g.scale, { y: 0.2, duration: duration * 0.7 }, '<');
+    return tl;
+  }
+
+  /** Blades meeting: a crossing X of sparks. */
+  clash(x: number, y: number, duration: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    tl.add(this.slash(x, y, Math.PI / 4, 150, duration), 0);
+    tl.add(this.slash(x, y, (Math.PI * 3) / 4, 150, duration), 0);
+    tl.add(this.burst(x, y, 0xffd27a, 22, 120, duration), 0);
+    return tl;
+  }
+
+  /** Moves `g` along a quadratic curve, pointing where it flies. `arc` lifts the middle. */
+  #fly(
+    g: Graphics,
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    arc: number,
+    duration: number,
+    spin: boolean,
+  ): gsap.core.Timeline {
+    const mx = (from.x + to.x) / 2 + (arc > 0 ? arc * 0.6 : 0);
+    const my = (from.y + to.y) / 2 - arc;
+    const state = { t: 0 };
+    const tl = gsap.timeline();
+    const place = () => {
+      const t = state.t;
+      const u = 1 - t;
+      g.position.set(
+        u * u * from.x + 2 * u * t * mx + t * t * to.x,
+        u * u * from.y + 2 * u * t * my + t * t * to.y,
+      );
+      if (spin) g.rotation = t * Math.PI * 6;
+      else {
+        g.rotation = Math.atan2(
+          2 * u * (my - from.y) + 2 * t * (to.y - my),
+          2 * u * (mx - from.x) + 2 * t * (to.x - mx),
+        );
+      }
+    };
+    place();
+    g.visible = false;
+    tl.set(g, { visible: true }, 0);
+    tl.to(state, { t: 1, duration, ease: spin ? 'none' : 'power1.in', onUpdate: place }, 0);
+    return tl;
+  }
+
+  /** An arrow whose tip is at its origin, pointing right. */
+  #arrowShape(size: number): Graphics {
+    const l = 70 * size;
+    return new Graphics()
+      .moveTo(-l, 0)
+      .lineTo(0, 0)
+      .stroke({ width: 5 * size, color: 0xc9a26b })
+      .poly([0, 0, -14 * size, -7 * size, -14 * size, 7 * size])
+      .fill(0xc7cfdd)
+      .poly([-l, 0, -l - 12 * size, -8 * size, -l + 10 * size, 0, -l - 12 * size, 8 * size])
+      .fill(0xe8eaf2);
+  }
+
+  /** An arrow in flight that sticks in the target, then fades. */
+  arrow(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    arc: number,
+    duration: number,
+    opts: { size?: number; stick?: boolean } = {},
+  ): gsap.core.Timeline {
+    const g = this.#temp(this.#arrowShape(opts.size ?? 1), from.x, from.y);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    tl.add(this.#fly(g, from, to, arc, duration, false));
+    if (opts.stick ?? true) {
+      tl.add(this.burst(to.x, to.y, 0xd8cdb8, 8, 45, 0.3), duration);
+      tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.25);
+    } else tl.set(g, { alpha: 0 }, duration);
+    return tl;
+  }
+
+  /** A spinning thrown star with a sharp impact burst; it sticks briefly, then fades. */
+  thrownStar(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    duration: number,
+  ): gsap.core.Timeline {
+    const g = this.#temp(
+      new Graphics()
+        .star(0, 0, 4, 22, 7)
+        .fill(0xc7cfdd)
+        .stroke({ width: 2, color: 0x10131c })
+        .circle(0, 0, 4)
+        .fill(0x10131c),
+      from.x,
+      from.y,
+    );
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    tl.add(this.#fly(g, from, to, 0, duration, true));
+    const flash = this.#temp(new Graphics().star(0, 0, 4, 60, 10).fill(0xffffff), to.x, to.y);
+    flash.alpha = 0;
+    tl.set(flash, { alpha: 1 }, duration);
+    tl.fromTo(flash.scale, { x: 0.3, y: 0.3 }, { x: 1.2, y: 1.2, duration: 0.15 }, duration);
+    tl.to(flash, { alpha: 0, duration: 0.15, onComplete: () => flash.destroy() }, duration + 0.05);
+    tl.add(this.burst(to.x, to.y, 0xffe9a8, 10, 60, 0.3), duration);
+    tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
+    return tl;
+  }
+
+  /** Green drops running down from a hit. */
+  drips(x: number, y: number, duration: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    if (this.reducedMotion) return tl;
+    for (let i = 0; i < 8; i++) {
+      const g = this.#take();
+      g.tint = 0x6fd24a;
+      const gx = x + (i - 3.5) * 11;
+      g.position.set(gx, y - 10);
+      g.alpha = 0;
+      tl.set(g, { alpha: 1 }, i * 0.02);
+      tl.fromTo(
+        g.scale,
+        { x: 0.5, y: 0.5 },
+        { x: 1.1, y: 1.6, duration: duration * 0.4 },
+        i * 0.02,
+      );
+      tl.to(
+        g,
+        {
+          y: y + 40 + (i % 3) * 18,
+          alpha: 0,
+          duration,
+          ease: 'power1.in',
+          onComplete: () => this.#give(g),
+        },
+        i * 0.02,
+      );
+    }
+    return tl;
+  }
+
+  /** Spikes bursting up from the floor. */
+  spikes(x: number, y: number, duration: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    for (let i = -2; i <= 2; i++) {
+      const h = 78 - Math.abs(i) * 14;
+      const g = this.#temp(
+        new Graphics()
+          .poly([-13, 0, 0, -h, 13, 0])
+          .fill(0xc7cfdd)
+          .stroke({ width: 2, color: 0x10131c }),
+        x + i * 24,
+        y,
+      );
+      g.scale.set(1, 0);
+      tl.to(g.scale, { y: 1, duration: duration * 0.2, ease: 'back.out(2)' }, Math.abs(i) * 0.02);
+      tl.to(
+        g,
+        { alpha: 0, duration: duration * 0.4, onComplete: () => g.destroy() },
+        duration * 0.6,
+      );
+    }
+    return tl;
+  }
+
+  /** A puff of smoke expanding from a point. */
+  smoke(x: number, y: number, duration: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    const count = this.reducedMotion ? 1 : 9;
+    for (let i = 0; i < count; i++) {
+      const g = this.#temp(new Graphics().circle(0, 0, 34).fill(0x8f93a6), x, y);
+      g.alpha = 0.75;
+      g.scale.set(0.4);
+      const angle = (Math.PI * 2 * i) / count;
+      const d = count === 1 ? 0 : 55 + (i % 3) * 14;
+      tl.to(
+        g,
+        {
+          x: x + Math.cos(angle) * d,
+          y: y + Math.sin(angle) * d * 0.8 - 15,
+          alpha: 0,
+          duration,
+          ease: 'power2.out',
+          onComplete: () => g.destroy(),
+        },
+        0,
+      );
+      tl.to(g.scale, { x: 1.5, y: 1.5, duration, ease: 'power2.out' }, 0);
+    }
+    return tl;
+  }
+
+  /** A band of light sweeping across a row (Spotter). */
+  sweep(y: number, width: number, height: number, duration: number): gsap.core.Timeline {
+    const g = this.#temp(
+      new Graphics().rect(-70, -height / 2, 140, height).fill({ color: 0xfff3b0, alpha: 0.45 }),
+      0,
+      y,
+    );
+    const centre = DESIGN_WIDTH / 2;
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    tl.fromTo(
+      g,
+      { x: centre - width / 2 },
+      { x: centre + width / 2, duration, ease: 'sine.inOut' },
+    );
+    tl.to(g, { alpha: 0, duration: duration * 0.3 }, duration * 0.8);
     return tl;
   }
 

@@ -1,5 +1,5 @@
 import type { BotLevel } from '@card-game/ai';
-import type { Action, EngineError, GameEvent, PlayerView } from '@card-game/engine';
+import type { Action, ClassId, EngineError, GameEvent, PlayerView } from '@card-game/engine';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
 import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
@@ -11,6 +11,8 @@ import { createGameStore, type GameStore } from './store/game-store.ts';
 export interface SessionOptions {
   level?: BotLevel;
   seed?: number;
+  /** Own and opponent class; `null` (default) is classless practice. */
+  classes?: readonly [ClassId | null, ClassId | null];
   botDelayMs?: number;
   /** Injectable for tests. */
   bot?: BotClient;
@@ -37,15 +39,21 @@ export class GameSession {
   constructor(options: SessionOptions = {}) {
     this.store = createGameStore();
     const botSeed = (options.seed ?? Math.floor(Math.random() * 2 ** 31)) ^ 0x5bd1e995;
+    const classes: [ClassId | null, ClassId | null] = [...(options.classes ?? [null, null])];
+    const deckOf = (c: ClassId | null) => (c ? gameData.classDecks[c] : gameData.starter);
     const connOptions = {
+      classes,
+      classDefinitions: gameData.classes,
+      heroPowers: gameData.heroPowers,
       cards: gameData.cards,
-      decks: [gameData.starter, gameData.starter] as [string[], string[]],
+      decks: [deckOf(classes[0]), deckOf(classes[1])] as [string[], string[]],
       bot:
         options.bot ??
         createWorkerBotClient(
           options.level ?? settingsStore.getState().difficulty,
           botSeed,
           gameData.cards,
+          gameData.heroPowers,
         ),
       botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 550),
       ...(options.sleep ? { sleep: options.sleep } : {}),

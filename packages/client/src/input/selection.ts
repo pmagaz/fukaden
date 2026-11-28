@@ -5,7 +5,8 @@ import type { Action } from '@card-game/engine';
  * actions, so the client never re-implements a rule (phase 3 pitfall).
  */
 export type Selection =
-  | { kind: 'card'; uid: number; position?: number }
+  /** `position`: where a minion goes; `target`: first target of a two-target spell. */
+  | { kind: 'card'; uid: number; position?: number; target?: number }
   | { kind: 'attacker'; uid: number }
   | { kind: 'heroPower' }
   | null;
@@ -31,6 +32,8 @@ export interface Highlights {
   targets: Set<number>;
   /** The selected card can be played without a target (untargeted spell). */
   playZone: boolean;
+  /** What the player should do next, when that is not obvious. */
+  hint: string | null;
 }
 
 type PlayCard = Extract<Action, { type: 'PlayCard' }>;
@@ -47,6 +50,7 @@ export function computeHighlights(legal: readonly Action[], selection: Selection
     positions: [],
     targets: new Set(),
     playZone: false,
+    hint: null,
   };
   for (const a of legal) {
     if (a.type === 'PlayCard') h.playable.add(a.uid);
@@ -64,8 +68,18 @@ export function computeHighlights(legal: readonly Action[], selection: Selection
     } else {
       for (const a of options) {
         if (selection.position !== undefined && a.position !== selection.position) continue;
-        if (a.target !== undefined) h.targets.add(a.target);
-        else if (!isMinion) h.playZone = true;
+        if (selection.target !== undefined) {
+          if (a.target === selection.target && a.target2 !== undefined) h.targets.add(a.target2);
+        } else if (a.target !== undefined) h.targets.add(a.target);
+        else h.playZone = true;
+      }
+      if (isMinion && h.playZone && h.targets.size > 0) {
+        h.hint = 'Choose an enemy minion to duel, or click your board to skip the duel';
+      } else if (options.some((a) => a.target2 !== undefined)) {
+        h.hint =
+          selection.target === undefined
+            ? 'Choose a friendly minion'
+            : 'Choose an enemy minion to fight';
       }
     }
   } else if (selection.kind === 'attacker') {
@@ -100,6 +114,8 @@ export function resolveClick(
   }
 
   if (click.kind === 'heroPower') {
+    const untargeted = legal.find((a) => a.type === 'HeroPower' && a.target === undefined);
+    if (untargeted) return { selection: null, action: untargeted };
     if (selection?.kind === 'heroPower') return { selection: null };
     return legal.some((a) => a.type === 'HeroPower')
       ? { selection: { kind: 'heroPower' } }
@@ -112,8 +128,18 @@ export function resolveClick(
       const atSlot = options.filter((a) => a.position === click.position);
       if (atSlot.length === 0) return { selection };
       const untargeted = atSlot.find((a) => a.target === undefined);
-      if (untargeted) return { selection: null, action: untargeted };
+      const targeted = atSlot.some((a) => a.target !== undefined);
+      if (untargeted && !targeted) return { selection: null, action: untargeted };
       return { selection: { ...selection, position: click.position } };
+    }
+    if (click.kind === 'character' && options.some((a) => a.target2 !== undefined)) {
+      if (selection.target === undefined) {
+        return options.some((a) => a.target === click.uid)
+          ? { selection: { ...selection, target: click.uid } }
+          : { selection };
+      }
+      const match = options.find((a) => a.target === selection.target && a.target2 === click.uid);
+      return match ? { selection: null, action: match } : { selection };
     }
     if (click.kind === 'character') {
       const match = options.find(
@@ -126,7 +152,9 @@ export function resolveClick(
       }
     }
     if (click.kind === 'playZone') {
-      const match = options.find((a) => a.target === undefined && a.position === undefined);
+      const match = options.find(
+        (a) => a.target === undefined && a.position === selection.position,
+      );
       if (match) return { selection: null, action: match };
     }
     return { selection };

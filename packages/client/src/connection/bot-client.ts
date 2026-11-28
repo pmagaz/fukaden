@@ -1,5 +1,5 @@
 import { createBot, type Bot, type BotLevel, type FromWorker, type ToWorker } from '@card-game/ai';
-import type { Action, CardDefinition, PlayerView } from '@card-game/engine';
+import type { Action, CardDefinition, HeroPowerDefinition, PlayerView } from '@card-game/engine';
 
 /** Asynchronous access to a bot, wherever it runs. */
 export interface BotClient {
@@ -22,8 +22,11 @@ export function createWorkerBotClient(
   level: BotLevel,
   seed: number,
   cards: CardDefinition[],
+  heroPowers: HeroPowerDefinition[],
 ): BotClient {
-  if (typeof Worker === 'undefined') return createInlineBotClient(createBot(level, seed, cards));
+  if (typeof Worker === 'undefined') {
+    return createInlineBotClient(createBot(level, seed, cards, heroPowers));
+  }
 
   const worker = new Worker(new URL('../ai-worker/bot.worker.ts', import.meta.url), {
     type: 'module',
@@ -47,7 +50,7 @@ export function createWorkerBotClient(
 
   const post = (msg: ToWorker) => worker.postMessage(msg);
   // Card definitions are public; the worker still only ever receives the bot's player view.
-  post({ type: 'init', level, seed, cards });
+  post({ type: 'init', level, seed, cards, heroPowers });
 
   const request = (type: 'chooseMulligan' | 'chooseAction', view: PlayerView, legal: Action[]) =>
     new Promise<Action>((resolve, reject) => {

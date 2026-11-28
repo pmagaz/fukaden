@@ -1,4 +1,4 @@
-import type { GameEvent, PlayerId } from '@card-game/engine';
+import type { FxStyle, GameEvent, PlayerId } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { RECIPES, type SoundName } from './synth.ts';
@@ -50,8 +50,20 @@ class SoundPlayer {
 
 export const sounds = new SoundPlayer();
 
+/** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
+function hitSound(style: FxStyle): SoundName {
+  if (style.startsWith('slash') || style === 'double_cut' || style === 'clash') return 'slash';
+  if (style.startsWith('arrow')) return 'arrow';
+  if (style === 'thrown_star') return 'star';
+  return 'damage';
+}
+
 /** Which sound an engine event makes, from the local player's point of view. */
-export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
+export function soundFor(
+  event: GameEvent,
+  me: PlayerId,
+  hitStyle: (source: number | null) => FxStyle = () => 'blunt',
+): SoundName | null {
   switch (event.type) {
     case 'CardDrawn':
     case 'CardGenerated':
@@ -61,7 +73,9 @@ export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
       return 'burn';
     case 'CardPlayed':
       // The player's own minion is already over the board; its only sound is the landing.
-      return event.player === me && gameData.db[event.cardId]?.type === 'minion' ? null : 'play';
+      return event.player === me && gameData.db[event.cardId ?? '']?.type === 'minion'
+        ? null
+        : 'play';
     case 'MinionSummoned':
       return 'summon';
     case 'SpellCast':
@@ -71,7 +85,21 @@ export function soundFor(event: GameEvent, me: PlayerId): SoundName | null {
     case 'AttackDeclared':
       return 'attack';
     case 'DamageDealt':
-      return 'damage';
+      return hitSound(hitStyle(event.source));
+    case 'TrapAttached':
+      return 'trapSet';
+    case 'TrapTriggered':
+      return 'trap';
+    case 'FightStarted':
+      return 'clash';
+    case 'VictoryTriggered':
+      return 'victory';
+    case 'MinionReturnedToHand':
+      return 'play';
+    case 'AttackRedirected':
+      return 'attack';
+    case 'KeywordChanged':
+      return event.keyword === 'stealth' && event.gained ? 'smoke' : null;
     case 'Healed':
       return 'heal';
     case 'DivineShieldLost':
