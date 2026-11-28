@@ -74,4 +74,4 @@ MCTS (optional, later), server-side bots (phase 8, only if rewards exist).
 
 **Tests:** scorer ordering, lethal over a good trade, two-step lethal through a Taunt, forced Taunt trade, no pointless suicide attack, development when mana allows, legal-only output, mulligan rules per level, determinize hides cards and keeps the bot's legal actions identical.
 
-**Open:** timing on the reference laptop (owner). Normal never plays The Coin because it only pays off two plays later; acceptable for now.
+**Open:** timing on the reference laptop (owner).
