@@ -7,7 +7,12 @@ import type { Selection } from '../input/selection.ts';
  * game state (03-architecture.md §3.4).
  */
 export interface GameStoreState {
+  /** Latest view from the connection (rules state). */
   view: PlayerView | null;
+  /** The view the board currently shows; lags `view` while animations play. */
+  shownView: PlayerView | null;
+  /** The animation queue is playing; player input is locked. */
+  animating: boolean;
   legal: Action[];
   selection: Selection;
   /** Every filtered event received so far, oldest first (dev log, animations). */
@@ -18,6 +23,8 @@ export interface GameStoreState {
 
 export const initialGameState: GameStoreState = {
   view: null,
+  shownView: null,
+  animating: false,
   legal: [],
   selection: null,
   events: [],

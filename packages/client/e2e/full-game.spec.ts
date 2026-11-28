@@ -1,4 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// Phase 4 gate: games run at 2× animation speed.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('card-game.settings.v1', JSON.stringify({ speed: 2 }));
+  });
+});
+
+/** Waits until the animation queue is idle and the input lock is released. */
+async function waitIdle(page: Page) {
+  await page.waitForFunction(() => window.__cardGame?.store.getState().animating === false, null, {
+    timeout: 30_000,
+  });
+}
 
 test('mulligan and play a full game against the random bot', async ({ page }) => {
   test.setTimeout(240_000);
@@ -20,7 +34,11 @@ test('mulligan and play a full game against the random bot', async ({ page }) =>
   // Drive the human side through the test hook: attack first, then play cards, then end the turn.
   await page.waitForFunction(() => window.__cardGame !== undefined);
   const deadline = Date.now() + 180_000;
+  let ownTurns = 0;
   while (Date.now() < deadline) {
+    // Watch the first turns play out at 2×, then skip animations to keep the test fast.
+    if (ownTurns < 3) await waitIdle(page);
+    else await page.evaluate(() => window.__cardGame?.skipAnimations());
     const phase = await page.evaluate(async () => {
       const s = window.__cardGame;
       if (!s) return 'missing';
@@ -40,10 +58,12 @@ test('mulligan and play a full game against the random bot', async ({ page }) =>
       return 'played';
     });
     if (phase === 'over') break;
+    if (phase === 'played') ownTurns += 1;
     expect(phase).not.toBe('missing');
     await page.waitForTimeout(phase === 'waiting' ? 100 : 20);
   }
 
+  await page.evaluate(() => window.__cardGame?.skipAnimations());
   await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('heading', { name: /Victory|Defeat|Draw/ })).toBeVisible();
 
@@ -70,6 +90,7 @@ test('click controls play a card and end the turn', async ({ page }) => {
   await page.getByRole('button', { name: 'Play vs Computer' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await page.waitForFunction(() => window.__cardGame?.store.getState().view?.phase === 'playing');
+  await waitIdle(page);
   const turn = await page.evaluate(() => window.__cardGame?.store.getState().view?.turn);
   // End Turn button sits at design (1760, 480) on a 16:9 area scaled to the viewport.
   const box = await page.getByTestId('board-stage').boundingBox();
@@ -77,10 +98,12 @@ test('click controls play a card and end the turn', async ({ page }) => {
   const scale = Math.min(box.width / 1920, box.height / 1080);
   const ox = (box.width - 1920 * scale) / 2;
   const oy = (box.height - 1080 * scale) / 2;
-  const isMyTurn = await page.evaluate(() => {
-    const v = window.__cardGame?.store.getState().view;
-    return v?.activePlayer === v?.viewer;
+  // Wait until it is our turn and nothing is animating (input lock released).
+  await page.waitForFunction(() => {
+    const s = window.__cardGame?.store.getState();
+    return s?.animating === false && s.shownView?.activePlayer === s.shownView?.viewer;
   });
+  const isMyTurn = true;
   if (isMyTurn) {
     await page.mouse.click(box.x + ox + 1760 * scale, box.y + oy + 480 * scale);
     await expect

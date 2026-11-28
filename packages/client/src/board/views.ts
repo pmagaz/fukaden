@@ -280,6 +280,10 @@ export class HeroPowerView extends Container {
 
   update(used: boolean, glow: Glow): void {
     this.#body.alpha = used ? 0.35 : 1;
+    this.setGlow(glow);
+  }
+
+  setGlow(glow: Glow): void {
     drawGlow(this.#glow, glow, (g) => g.circle(0, 0, HERO_POWER_R + 8));
   }
 }
@@ -324,6 +328,10 @@ export class DeckView extends Container {
     const label = makeText('Deck', { fontSize: 14, fill: COLORS.muted });
     label.position.set(0, 64);
     this.addChild(this.#stack, this.#count, label);
+  }
+
+  get countText(): string {
+    return this.#count.text;
   }
 
   update(count: number): void {

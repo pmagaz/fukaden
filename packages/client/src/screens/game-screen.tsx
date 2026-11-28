@@ -30,12 +30,14 @@ function Game({
   onExit: () => void;
   onPlayAgain: () => void;
 }) {
-  const view = useStore(session.store, (s) => s.view);
+  const view = useStore(session.store, (s) => s.shownView);
+  const animating = useStore(session.store, (s) => s.animating);
   const error = useStore(session.store, (s) => s.lastError);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') session.click({ kind: 'cancel' });
+      if (e.key === ' ' && session.store.getState().animating) session.skipAnimations();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -49,6 +51,11 @@ function Game({
       <button type="button" className="game__exit" onClick={onExit}>
         Menu
       </button>
+      {animating && (
+        <button type="button" className="game__skip" onClick={() => session.skipAnimations()}>
+          Skip
+        </button>
+      )}
       {error && (
         <p className="game__error" role="status">
           {error}

@@ -1,9 +1,11 @@
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics } from 'pixi.js';
 import { useEffect, useRef } from 'react';
+import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
 import { computeHighlights } from '../input/selection.ts';
 import type { GameSession } from '../session.ts';
+import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
 import { fitDesignArea } from './layout.ts';
 import { COLORS } from './theme.ts';
@@ -31,18 +33,52 @@ function SceneHost({ session }: { session: GameSession }) {
     fit();
     app.renderer.on('resize', fit);
 
-    const render = () => {
-      const { view, legal, selection } = session.store.getState();
-      if (view) scene.render(view, computeHighlights(legal, selection), selection);
+    const applySettings = () => {
+      const reduced = prefersReducedMotion();
+      scene.reducedMotion = reduced;
     };
-    render();
-    const unsubscribe = session.store.subscribe(render);
+    applySettings();
+    const unsubscribeSettings = settingsStore.subscribe(applySettings);
+
+    const queue = new AnimationQueue({
+      scene,
+      getSpeed: () => settingsStore.getState().speed,
+      onBusy: (busy) => session.store.setState({ animating: busy }),
+      onIdle: (view) => {
+        // Re-render from the latest view to correct any drift (05-animations.md §1).
+        session.store.setState({ shownView: view });
+        scene.render(view);
+      },
+      onError: (error) => console.error('animation failed', error),
+    });
+    const detach = session.attachAnimator(
+      (batch) => queue.enqueue(batch),
+      () => queue.skip(),
+    );
+
+    const { shownView } = session.store.getState();
+    if (shownView) scene.render(shownView, false);
+
+    const sync = () => {
+      const { shownView: view, legal, selection, animating } = session.store.getState();
+      const myTurn =
+        !!view && view.phase === 'playing' && view.activePlayer === session.localPlayer;
+      const locked = animating || !myTurn;
+      scene.setInteraction(locked, computeHighlights(legal, selection), selection);
+      scene.setOpponentThinking(!animating && !!view && view.phase === 'playing' && !myTurn);
+    };
+    sync();
+    const unsubscribe = session.store.subscribe(sync);
 
     return () => {
       unsubscribe();
+      unsubscribeSettings();
+      detach();
+      queue.dispose();
+      session.store.setState({ animating: false, shownView: session.store.getState().view });
       // The Pixi application may already be destroyed when React unmounts children.
       app.renderer?.off('resize', fit);
-      app.stage.removeChild(root);
+      app.stage?.removeChild(root);
       root.destroy({ children: true });
     };
   }, [app, isInitialised, session]);

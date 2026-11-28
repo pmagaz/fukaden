@@ -1,5 +1,5 @@
 import type { BotLevel } from '@card-game/ai';
-import type { Action, EngineError } from '@card-game/engine';
+import type { Action, EngineError, GameEvent, PlayerView } from '@card-game/engine';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
 import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
@@ -19,11 +19,19 @@ export interface SessionOptions {
 /** One local game: wires a LocalConnection to a store and turns clicks into actions. */
 let nextSessionId = 1;
 
+export interface Batch {
+  events: GameEvent[];
+  view: PlayerView;
+}
+
 export class GameSession {
   /** Distinct per game, so React remounts the board for a new game. */
   readonly id = nextSessionId++;
   readonly store: GameStore;
   readonly #connection: LocalConnection;
+  #animator: ((batch: Batch) => void) | null = null;
+  #skip: (() => void) | null = null;
+  #pendingEvents: GameEvent[] = [];
 
   constructor(options: SessionOptions = {}) {
     this.store = createGameStore();
@@ -36,11 +44,17 @@ export class GameSession {
       ...(options.sleep ? { sleep: options.sleep } : {}),
     };
     this.#connection = new LocalConnection(connOptions);
-    this.#connection.onView((view) => {
-      this.store.setState({ view, legal: this.#connection.legalActions(), selection: null });
-    });
+    // The connection sends a batch's events first, then the view after them.
     this.#connection.onEvents((events) => {
+      this.#pendingEvents.push(...events);
       this.store.setState((s) => ({ events: [...s.events, ...events] }));
+    });
+    this.#connection.onView((view) => {
+      const events = this.#pendingEvents;
+      this.#pendingEvents = [];
+      this.store.setState({ view, legal: this.#connection.legalActions(), selection: null });
+      if (this.#animator && events.length) this.#animator({ events, view });
+      else if (!this.store.getState().animating) this.store.setState({ shownView: view });
     });
     this.#connection.onBotError((error) => this.store.setState({ lastError: error.message }));
     this.#connection.start(options.seed === undefined ? {} : { seed: options.seed });
@@ -51,7 +65,27 @@ export class GameSession {
     return this.#connection.localPlayer;
   }
 
+  /**
+   * Routes future event batches to an animation queue. Until one is attached (or after it is
+   * detached) the shown view simply follows the latest view.
+   */
+  attachAnimator(animate: (batch: Batch) => void, skip: () => void): () => void {
+    this.#animator = animate;
+    this.#skip = skip;
+    return () => {
+      if (this.#animator === animate) {
+        this.#animator = null;
+        this.#skip = null;
+      }
+    };
+  }
+
+  skipAnimations(): void {
+    this.#skip?.();
+  }
+
   click(click: Click): void {
+    if (this.store.getState().animating && click.kind !== 'cancel') return;
     const { legal, selection } = this.store.getState();
     const result = resolveClick(legal, selection, click);
     this.store.setState({ selection: result.selection });
