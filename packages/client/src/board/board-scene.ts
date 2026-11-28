@@ -143,6 +143,11 @@ export class BoardScene extends Container implements SceneApi {
   #hovered: number | null = null;
   #drag: Drag | null = null;
   #gap: number | null = null;
+  /**
+   * A card released over a valid drop zone: it stays where it was dropped (and the board keeps its
+   * gap) until the engine's CardPlayed event takes it over, instead of snapping back to the hand.
+   */
+  #dropped: { uid: number } | null = null;
   #pointer: { x: number; y: number } = { x: CENTER_X, y: BOARD_CENTER_Y };
   #thinking: gsap.core.Tween | null = null;
   readonly #handCardIds = new Map<number, string | null>();
@@ -326,7 +331,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#selection = locked ? null : selection;
     if (locked) {
       this.#drag = null;
-      this.#gap = null;
+      if (!this.#dropped) this.#gap = null;
     }
     this.#applyGlows();
     this.#drawArrow();
@@ -490,6 +495,7 @@ export class BoardScene extends Container implements SceneApi {
       const v = this.#handViews.get(uid);
       if (!v || (this.#drag?.kind === 'card' && this.#drag.uid === uid && this.#drag.moved))
         continue;
+      if (this.#dropped?.uid === uid) continue;
       const t = this.#handTarget(uid);
       v.zIndex = t.z;
       move(v, { x: t.x, y: t.y, rotation: t.rotation });
@@ -674,6 +680,25 @@ export class BoardScene extends Container implements SceneApi {
     this.#drawArrow();
   }
 
+  /** Keeps a dropped card in place; if no CardPlayed arrives (rejected play), it returns to hand. */
+  #holdDropped(uid: number, gap: number | null): void {
+    const held = { uid };
+    this.#dropped = held;
+    this.#gap = gap;
+    const release = () => {
+      if (this.#dropped !== held) return;
+      // Still animating earlier events: CardPlayed may be queued behind them.
+      if (this.#locked && this.#hand.includes(uid)) {
+        setTimeout(release, 300);
+        return;
+      }
+      this.#dropped = null;
+      this.#gap = null;
+      this.#layout(0.3);
+    };
+    setTimeout(release, 800);
+  }
+
   #onUp(e: FederatedPointerEvent): void {
     const d = this.#drag;
     if (!d) return;
@@ -698,6 +723,7 @@ export class BoardScene extends Container implements SceneApi {
 
     const target = this.#characterAt(p.x, p.y);
     if (d.isMinion && gap !== null) {
+      this.#holdDropped(d.uid, gap);
       this.#click({ kind: 'slot', position: gap });
     } else if (
       !d.isMinion &&
@@ -705,8 +731,10 @@ export class BoardScene extends Container implements SceneApi {
       target !== null &&
       this.#highlights?.targets.has(target)
     ) {
+      this.#holdDropped(d.uid, null);
       this.#click({ kind: 'character', uid: target });
     } else if (!d.isMinion && !d.targeted && p.y < PLAY_LINE_Y) {
+      this.#holdDropped(d.uid, null);
       this.#click({ kind: 'playZone' });
     } else if (!(d.targeted && p.y < PLAY_LINE_Y)) {
       // Invalid drop: spring back to the hand.
@@ -962,6 +990,11 @@ export class BoardScene extends Container implements SceneApi {
     const card = this.#card(cardId);
     let v: CardView | null;
     if (player === this.me) {
+      if (this.#dropped?.uid === uid) {
+        // Played by drag and drop: start from where the card was released.
+        this.#dropped = null;
+        this.#gap = null;
+      }
       v = this.#handViews.get(uid) ?? null;
       this.#handViews.delete(uid);
       this.#hand = this.#hand.filter((u) => u !== uid);
@@ -970,7 +1003,8 @@ export class BoardScene extends Container implements SceneApi {
         this.#fxLayer.addChild(v);
       }
       if (v && card?.type === 'minion') {
-        tl.to(v, { x: this.#pointer.x, y: Y.playerBoard, alpha: 0, duration: this.#d(0.2) });
+        tl.to(v, { y: v.y - 30, alpha: 0, duration: this.#d(0.2) });
+        tl.to(v.scale, { x: 0.8, y: 0.8, duration: this.#d(0.2) }, '<');
         tl.call(() => destroyView(v));
         v = null;
       }
