@@ -41,6 +41,11 @@ jobs:
       - name: Bot simulation (1,000 games)
         run: pnpm simulate --games 1000 --seed ${{ github.run_number }}
 
+      - name: Normal bot beats Random and Easy in both seats (no illegal actions)
+        run: |
+          pnpm simulate --games 500 --seed ${{ github.run_number }} --bots normal,random --expect-win 0.9
+          pnpm simulate --games 500 --seed ${{ github.run_number }} --bots normal,easy --expect-win 0.75
+
       - name: Build
         run: pnpm build
 

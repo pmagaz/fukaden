@@ -24,3 +24,8 @@ jobs:
 
       - name: Bot simulation (10,000 games)
         run: pnpm simulate --games 10000 --seed ${{ github.run_id }}
+
+      - name: Greedy bots (1,000 games per seat order)
+        run: |
+          pnpm simulate --games 1000 --seed ${{ github.run_id }} --bots normal,random --expect-win 0.9
+          pnpm simulate --games 1000 --seed ${{ github.run_id }} --bots normal,easy --expect-win 0.75

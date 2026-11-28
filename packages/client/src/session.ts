@@ -5,6 +5,7 @@ import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
 import { gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
+import { settingsStore } from './settings/settings-store.ts';
 import { createGameStore, type GameStore } from './store/game-store.ts';
 
 export interface SessionOptions {
@@ -39,7 +40,13 @@ export class GameSession {
     const connOptions = {
       cards: gameData.cards,
       decks: [gameData.starter, gameData.starter] as [string[], string[]],
-      bot: options.bot ?? createWorkerBotClient(options.level ?? 'random', botSeed),
+      bot:
+        options.bot ??
+        createWorkerBotClient(
+          options.level ?? settingsStore.getState().difficulty,
+          botSeed,
+          gameData.cards,
+        ),
       botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 550),
       ...(options.sleep ? { sleep: options.sleep } : {}),
     };

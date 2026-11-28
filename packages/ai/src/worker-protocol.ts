@@ -1,13 +1,14 @@
-import type { Action, PlayerView } from '@card-game/engine';
+import type { Action, CardDefinition, PlayerView } from '@card-game/engine';
+import { createEasyBot, createNormalBot } from './greedy-bot.ts';
 import { createRandomBot } from './random-bot.ts';
 import type { Bot } from './types.ts';
 
 /** Bot levels the worker can host (06-ai-opponent.md §1). */
-export type BotLevel = 'random';
+export type BotLevel = 'random' | 'easy' | 'normal';
 
 /** Messages from the client to the bot worker (06-ai-opponent.md §6). */
 export type ToWorker =
-  | { type: 'init'; level: BotLevel; seed: number }
+  | { type: 'init'; level: BotLevel; seed: number; cards: CardDefinition[] }
   | { type: 'chooseMulligan'; requestId: number; view: PlayerView; legal: Action[] }
   | { type: 'chooseAction'; requestId: number; view: PlayerView; legal: Action[] };
 
@@ -17,10 +18,14 @@ export type FromWorker =
   | { type: 'actionChosen'; requestId: number; action: Action }
   | { type: 'error'; requestId: number | null; message: string };
 
-export function createBot(level: BotLevel, seed: number): Bot {
+export function createBot(level: BotLevel, seed: number, cards: readonly CardDefinition[]): Bot {
   switch (level) {
     case 'random':
       return createRandomBot(seed);
+    case 'easy':
+      return createEasyBot(cards, seed);
+    case 'normal':
+      return createNormalBot(cards, seed);
   }
 }
 
@@ -34,7 +39,7 @@ export function createWorkerHandler(): (msg: ToWorker) => FromWorker | null {
     try {
       switch (msg.type) {
         case 'init':
-          bot = createBot(msg.level, msg.seed);
+          bot = createBot(msg.level, msg.seed, msg.cards);
           return null;
         case 'chooseMulligan':
         case 'chooseAction': {

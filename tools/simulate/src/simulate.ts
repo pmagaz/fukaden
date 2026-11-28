@@ -1,12 +1,16 @@
-import { createRandomBot, type Bot } from '@card-game/ai';
+import { createEasyBot, createNormalBot, createRandomBot, type Bot } from '@card-game/ai';
 import type { GameOutcome } from './run-game.ts';
 import { runGame } from './run-game.ts';
 import { loadGameData } from './game-data.ts';
 
 export type BotFactory = (seed: number) => Bot;
 
+const { cards: CARDS } = loadGameData();
+
 export const BOTS: Record<string, BotFactory> = {
   random: createRandomBot,
+  easy: (seed) => createEasyBot(CARDS, seed),
+  normal: (seed) => createNormalBot(CARDS, seed),
 };
 
 export interface SimulationOptions {
@@ -25,6 +29,32 @@ export interface SimulationReport {
   firstPlayerWinRate: number;
   averageTurns: number;
   averageActions: number;
+  /** Decision time per seat in milliseconds (06-ai-opponent.md §7). */
+  decisions: [DecisionTiming, DecisionTiming];
+}
+
+export interface DecisionTiming {
+  count: number;
+  averageMs: number;
+  maxMs: number;
+}
+
+/** Wraps a bot so every decision is timed into `acc`. */
+function timed(bot: Bot, acc: { count: number; total: number; max: number }): Bot {
+  const time = <T>(f: () => T): T => {
+    const start = performance.now();
+    const r = f();
+    const ms = performance.now() - start;
+    acc.count += 1;
+    acc.total += ms;
+    acc.max = Math.max(acc.max, ms);
+    return r;
+  };
+  return {
+    name: bot.name,
+    chooseMulligan: (view, legal) => time(() => bot.chooseMulligan(view, legal)),
+    chooseAction: (view, legal) => time(() => bot.chooseAction(view, legal)),
+  };
 }
 
 export function simulate(options: SimulationOptions): SimulationReport {
@@ -37,6 +67,10 @@ export function simulate(options: SimulationOptions): SimulationReport {
   let decided = 0;
   let turns = 0;
   let actions = 0;
+  const timing = [
+    { count: 0, total: 0, max: 0 },
+    { count: 0, total: 0, max: 0 },
+  ] as const;
 
   for (let i = 0; i < options.games; i++) {
     const seed = options.startSeed + i;
@@ -44,7 +78,10 @@ export function simulate(options: SimulationOptions): SimulationReport {
       seed,
       cards,
       decks: [starter, starter],
-      bots: [options.bots[0](seed * 2 + 1), options.bots[1](seed * 2 + 2)],
+      bots: [
+        timed(options.bots[0](seed * 2 + 1), timing[0]),
+        timed(options.bots[1](seed * 2 + 2), timing[1]),
+      ],
     });
     if (outcome.crash) crashes.push(outcome);
     if (outcome.invariantFailures.length) invariantFailures.push(outcome);
@@ -69,8 +106,15 @@ export function simulate(options: SimulationOptions): SimulationReport {
     firstPlayerWinRate: decided ? firstWins / decided : 0,
     averageTurns: turns / n,
     averageActions: actions / n,
+    decisions: [summary(timing[0]), summary(timing[1])],
   };
 }
+
+const summary = (t: { count: number; total: number; max: number }): DecisionTiming => ({
+  count: t.count,
+  averageMs: t.count ? t.total / t.count : 0,
+  maxMs: t.max,
+});
 
 export function formatReport(r: SimulationReport): string {
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -82,6 +126,10 @@ export function formatReport(r: SimulationReport): string {
     `first-player wins:  ${pct(r.firstPlayerWinRate)}`,
     `average turns:      ${r.averageTurns.toFixed(1)}`,
     `average actions:    ${r.averageActions.toFixed(1)}`,
+    ...r.decisions.map(
+      (d, seat) =>
+        `decision seat ${seat}:    avg ${d.averageMs.toFixed(2)} ms, max ${d.maxMs.toFixed(1)} ms (${d.count})`,
+    ),
   ];
   for (const c of r.crashes.slice(0, 3)) lines.push(`\ncrash (seed ${c.seed}):\n${c.crash}`);
   for (const f of r.invariantFailures.slice(0, 3)) {
