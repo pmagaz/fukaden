@@ -16,16 +16,16 @@ pnpm dev
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `pnpm dev` | Start the client dev server |
-| `pnpm build` | Build every package |
-| `pnpm test` | Run all unit tests (Vitest) |
-| `pnpm e2e` | Run end-to-end tests (Playwright) |
-| `pnpm lint` | Lint every package (ESLint) |
-| `pnpm typecheck` | Type check every package |
-| `pnpm format` | Format the repository (Prettier) |
-| `pnpm simulate` | Bot-vs-bot simulator (not implemented yet) |
+| Script           | What it does                               |
+| ---------------- | ------------------------------------------ |
+| `pnpm dev`       | Start the client dev server                |
+| `pnpm build`     | Build every package                        |
+| `pnpm test`      | Run all unit tests (Vitest)                |
+| `pnpm e2e`       | Run end-to-end tests (Playwright)          |
+| `pnpm lint`      | Lint every package (ESLint)                |
+| `pnpm typecheck` | Type check every package                   |
+| `pnpm format`    | Format the repository (Prettier)           |
+| `pnpm simulate`  | Bot-vs-bot simulator (not implemented yet) |
 
 ## License
 
