@@ -61,7 +61,7 @@ D1 = TypeScript: the engine lives in `packages/engine` as plain TypeScript. No R
 - [x] Triggers: `battlecry`, `deathrattle`, `on_cast`, `start_of_turn`, `end_of_turn`.
 - [x] Actions: `damage`, `heal`, `draw`, `summon`, `buff`, `destroy`, `gain_mana_this_turn`.
 - [x] Target selectors from `04-cards.md` §3.
-- [x] Script registry for cards the language can't express (expected to stay empty in this phase).
+- [ ] Script registry for cards the language can't express — not built: no card needs one yet.
 
 ### 2.10 Damage, healing, destroy
 - [x] Rules §8 including Divine Shield and area damage ordering. Poisonous and Lifesteal hooks may exist but are implemented in phase 6.
