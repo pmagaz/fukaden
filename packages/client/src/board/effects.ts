@@ -11,7 +11,7 @@ const BURST_CAP = 24;
 const POOL_CAP = 160;
 
 /** Size of all blood, against the numbers in `blood.ts`. */
-const BLOOD_SCALE = 1.2;
+const BLOOD_SCALE = 1.38;
 const BLOOD_TONES = [COLORS.bloodDark, COLORS.blood, COLORS.bloodBright] as const;
 /**
  * Pooled particle bursts, floating text and projectiles. Everything is a short GSAP timeline so

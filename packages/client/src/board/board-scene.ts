@@ -34,6 +34,7 @@ import {
   HAND_SCALE,
   handArc,
   handX,
+  HERO_POWER_R,
   HERO_R,
   MINION_H,
   RIVAL_HAND_SCALE,
@@ -112,7 +113,9 @@ type Drag =
       isMinion: boolean;
       targeted: boolean;
     }
-  | { kind: 'attack'; uid: number; startX: number; startY: number; moved: boolean };
+  | { kind: 'attack'; uid: number; startX: number; startY: number; moved: boolean }
+  /** `selected`: the power was already chosen before the press. */
+  | { kind: 'power'; selected: boolean; startX: number; startY: number; moved: boolean };
 
 function baseEntity(uid: number, owner: PlayerId, card: CardDefinition): Entity {
   return {
@@ -238,10 +241,14 @@ export class BoardScene extends Container implements SceneApi {
     const table = new Container();
     table.hitArea = new Rectangle(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
     table.eventMode = 'static';
-    table.on('pointertap', () => this.#click({ kind: 'cancel' }));
+    table.on('pointertap', (e: FederatedPointerEvent) => {
+      if (!this.#tapTarget(e)) this.#click({ kind: 'cancel' });
+    });
     table.on('rightclick', () => this.#click({ kind: 'cancel' }));
     this.#playerLane.eventMode = 'static';
-    this.#playerLane.on('pointertap', () => this.#click({ kind: 'playZone' }));
+    this.#playerLane.on('pointertap', (e: FederatedPointerEvent) => {
+      if (!this.#tapTarget(e)) this.#click({ kind: 'playZone' });
+    });
     this.#playerLane.on('rightclick', () => this.#click({ kind: 'cancel' }));
     this.#drawPlayerLane(false);
 
@@ -307,6 +314,10 @@ export class BoardScene extends Container implements SceneApi {
     this.addChild(this.#world);
 
     this.eventMode = 'static';
+    // A new press never inherits the tap that an earlier drag wanted to ignore.
+    this.on('pointerdowncapture', () => {
+      this.#suppressTap = false;
+    });
     this.on('globalpointermove', (e: FederatedPointerEvent) => this.#onMove(e));
     this.on('pointerup', (e: FederatedPointerEvent) => this.#onUp(e));
     this.on('pointerupoutside', (e: FederatedPointerEvent) => this.#onUp(e));
@@ -336,7 +347,7 @@ export class BoardScene extends Container implements SceneApi {
     heroPower.position.set(CENTER_X + X.heroPowerOffset, heroY);
     if (seat === this.me) {
       heroPower.cursor = 'pointer';
-      heroPower.on('pointertap', () => this.#click({ kind: 'heroPower' }));
+      heroPower.on('pointerdown', (e: FederatedPointerEvent) => this.#onPowerDown(e));
     }
     const energy = new EnergyView();
     energy.position.set(X.energy, energyY);
@@ -896,6 +907,47 @@ export class BoardScene extends Container implements SceneApi {
     };
   }
 
+  /** The hero power works by click and then target, and by dragging from it to the target. */
+  #onPowerDown(e: FederatedPointerEvent): void {
+    if (this.#locked || e.button === 2) return;
+    const p = this.#local(e);
+    this.#pointer = p;
+    const selected = this.#selection?.kind === 'heroPower';
+    this.#drag = { kind: 'power', selected, startX: p.x, startY: p.y, moved: false };
+    // Chosen on the press, so the arrow is there before the pointer moves.
+    if (!selected && this.#powerNeedsTarget()) this.#click({ kind: 'heroPower' });
+  }
+
+  #powerNeedsTarget(): boolean {
+    return gameData.powerDb[this.#powerIds[this.me]]?.targeting === 'required';
+  }
+
+  #onPowerUp(d: Extract<Drag, { kind: 'power' }>, p: Point): void {
+    const button = this.#sides[this.me].heroPower.position;
+    const onButton = Math.hypot(p.x - button.x, p.y - button.y) <= HERO_POWER_R + 20;
+    const target = this.#characterAt(p.x, p.y);
+    if (target !== null && this.#highlights?.targets.has(target)) {
+      this.#click({ kind: 'character', uid: target });
+    } else if (this.#powerNeedsTarget()) {
+      // A press on the chosen power puts it back.
+      if (onButton && d.selected) this.#click({ kind: 'heroPower' });
+    } else if (onButton || target === this.#sides[(1 - this.me) as PlayerId].hero.entityUid) {
+      // Without a target to choose (Long Shot): used on release, also when dragged to the enemy hero.
+      this.#click({ kind: 'heroPower' });
+    }
+    // Released anywhere else: the power stays chosen, the next click picks the target.
+    this.#drawArrow();
+  }
+
+  /** Clicks the valid target under the pointer, as the arrow shows it (a bit beyond its edge). */
+  #tapTarget(e: FederatedPointerEvent): boolean {
+    const p = this.#local(e);
+    const uid = this.#characterAt(p.x, p.y);
+    if (uid === null || !this.#highlights?.targets.has(uid)) return false;
+    this.#click({ kind: 'character', uid });
+    return true;
+  }
+
   #onMinionDown(uid: number, e: FederatedPointerEvent): void {
     if (this.#locked || e.button === 2) return;
     if (!this.#highlights?.attackers.has(uid)) return;
@@ -910,7 +962,9 @@ export class BoardScene extends Container implements SceneApi {
     if (d && !d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > DRAG_THRESHOLD) {
       d.moved = true;
       this.#hovered = null;
-      if (d.kind === 'attack') {
+      if (d.kind === 'power') {
+        // Already chosen on the press.
+      } else if (d.kind === 'attack') {
         if (!(this.#selection?.kind === 'attacker' && this.#selection.uid === d.uid)) {
           this.#click({ kind: 'character', uid: d.uid });
         }
@@ -972,6 +1026,10 @@ export class BoardScene extends Container implements SceneApi {
     const p = this.#local(e);
     this.#drag = null;
     this.#suppressTap = d.kind === 'attack';
+    if (d.kind === 'power') {
+      this.#onPowerUp(d, p);
+      return;
+    }
     const gap = this.#gap;
     this.#gap = null;
 

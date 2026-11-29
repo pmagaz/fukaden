@@ -68,6 +68,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Invalid drop | Card springs back to the hand (elastic ease) |
 | Targeting | Arrow from source to pointer, straight ahead and curving gradually towards the sides, redrawn each frame; valid targets highlight; invalid targets dim |
 | Lethal aim | Targets that the chosen attack, spell or power would kill tremble, glow red and show a skull; the arrow turns red. Anything else that would die with the target under the pointer (the attacker, neighbours) is marked too |
+| Hero power | Chosen on the press: drag to the target and release, or release and click the target. Released over nothing, it stays chosen; another press on it puts it back |
 | Attack drag | Same arrow from attacker; Guard minions pulse if they must be attacked |
 | Opponent hover | Opponent's hand cards wiggle slightly while the computer "thinks" |
 
