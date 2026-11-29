@@ -10,6 +10,8 @@ import { FONT } from './theme.ts';
 const BURST_CAP = 24;
 const POOL_CAP = 160;
 
+/** Size of all blood, against the numbers in `blood.ts`. */
+const BLOOD_SCALE = 1.2;
 const BLOOD_TONES = [COLORS.bloodDark, COLORS.blood, COLORS.bloodBright] as const;
 /**
  * Pooled particle bursts, floating text and projectiles. Everything is a short GSAP timeline so
@@ -188,6 +190,7 @@ export class Effects extends Container {
     const g = this.#temp(new Graphics(), x, y);
     // Over the splash (just added at the bottom); under the cut, the arrow and the number.
     this.addChildAt(g, 1);
+    g.scale.set(BLOOD_SCALE);
     const spray = makeSpray(level, side);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
