@@ -46,7 +46,7 @@ import {
   Y,
 } from './board-layout.ts';
 import { type Cover, coversFor } from './art.ts';
-import { bloodLevel } from './blood.ts';
+import { bloodLevel, bloodPose } from './blood.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
@@ -1766,13 +1766,12 @@ export class BoardScene extends Container implements SceneApi {
     }
     tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
     if (source !== null && amount > 0 && this.#sideOfHero(source)) {
-      // A hero's hit draws blood, away from where the hit came from.
-      const from = this.#pos(source);
-      const angle = Math.atan2(p.y - from.y, p.x - from.x);
+      // A hero's hit draws blood, to one side.
+      const pose = bloodPose(p.x - this.#pos(source).x);
       const level = bloodLevel(amount, healthAfter <= 0);
       const cut = /slash|cut/.test(this.hitStyle(source));
       const start = impact + (cut ? this.#d(BLOOD_AFTER_CUT) : 0);
-      tl.add(this.#fxLayer.blood(p.x, p.y, angle, level, this.#d(0.55)), start);
+      tl.add(this.#fxLayer.blood(p.x, p.y, pose, level, this.#d(0.55)), start);
     }
     tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
     if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);

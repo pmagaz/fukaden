@@ -22,6 +22,32 @@ export function bloodLevel(amount: number, kills: boolean): BloodLevel {
   return amount === 2 ? 'medium' : 'light';
 }
 
+/** How one spray is turned: sideways, never twice quite the same. */
+export interface BloodPose {
+  /** 1 = left to right, -1 = right to left. */
+  side: 1 | -1;
+  /** Upside down or not. */
+  flip: 1 | -1;
+  /** Slope in radians. */
+  tilt: number;
+  size: number;
+}
+
+/** Closer than this, the source counts as straight above or below. */
+const IN_LINE = 60;
+const MAX_TILT = 0.4;
+
+/** `dx`: from the source to the target. Blood follows the hit; from straight ahead, either way. */
+export function bloodPose(dx: number, random: () => number = Math.random): BloodPose {
+  const either = (): 1 | -1 => (random() < 0.5 ? 1 : -1);
+  return {
+    side: Math.abs(dx) < IN_LINE ? either() : dx > 0 ? 1 : -1,
+    flip: either(),
+    tilt: (random() * 2 - 1) * MAX_TILT,
+    size: 0.9 + random() * 0.35,
+  };
+}
+
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (v: number) => 1 - (1 - clamp(v)) ** 3;
 

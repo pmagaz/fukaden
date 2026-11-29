@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BLOOD_FRAMES, bloodFrames, bloodLevel } from './blood.ts';
+import { BLOOD_FRAMES, bloodFrames, bloodLevel, bloodPose } from './blood.ts';
+import { generator } from './petals.ts';
 
 const LEVELS = ['light', 'medium', 'heavy'] as const;
 const sizes = (level: (typeof LEVELS)[number]) => bloodFrames(level).map((f) => f.length);
@@ -16,6 +17,17 @@ describe('blood', () => {
     expect(bloodLevel(1, true)).toBe('heavy');
     expect(peak('light')).toBeLessThan(peak('medium'));
     expect(peak('medium')).toBeLessThan(peak('heavy'));
+  });
+
+  it('sprays sideways with variations', () => {
+    const rnd = generator(5);
+    const poses = (dx: number) => Array.from({ length: 60 }, () => bloodPose(dx, rnd));
+    expect(new Set(poses(0).map((p) => p.side))).toEqual(new Set([1, -1]));
+    expect(new Set(poses(300).map((p) => p.side))).toEqual(new Set([1]));
+    expect(new Set(poses(-300).map((p) => p.side))).toEqual(new Set([-1]));
+    for (const p of poses(0)) expect(Math.abs(p.tilt)).toBeLessThan(Math.PI / 6);
+    expect(new Set(poses(0).map((p) => p.tilt)).size).toBeGreaterThan(50);
+    expect(new Set(poses(0).map((p) => p.flip)).size).toBe(2);
   });
 
   it('flows away from the impact and thins out at the end', () => {

@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { Container, Graphics, GraphicsContext } from 'pixi.js';
-import { BLOOD_PIXEL, bloodFrames, type BloodLevel } from './blood.ts';
+import { BLOOD_PIXEL, bloodFrames, type BloodLevel, type BloodPose } from './blood.ts';
 import { COLORS } from './theme.ts';
 import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
@@ -198,11 +198,11 @@ export class Effects extends Container {
     return tl;
   }
 
-  /** Pixel blood spraying from a point along `angle` (radians). */
+  /** Pixel blood spraying from a point sideways, as `pose` says. */
   blood(
     x: number,
     y: number,
-    angle: number,
+    pose: BloodPose,
     level: BloodLevel,
     duration: number,
   ): gsap.core.Timeline {
@@ -211,7 +211,8 @@ export class Effects extends Container {
     const g = this.#temp(new Graphics(frames[0]), x, y);
     // Under the cut, the arrow and the number, so they stay visible.
     this.addChildAt(g, 0);
-    g.rotation = angle;
+    g.rotation = pose.tilt;
+    g.scale.set(pose.side * pose.size, pose.flip * pose.size);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
     const state = { f: 0 };
