@@ -40,15 +40,16 @@ export const SAMPLES = {
   endTurn: s('end-turn.mp3', 0.6, 0.02),
   // Fights
   // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
-  // `impact` takes over.
+  // `katanaImpact` takes over.
   heroKatana: s('hero-katana.mp3', 0.8, 0.14, 0.27),
+  katanaImpact: s('katana-impact.mp3', 0.9, 0.08),
   bladeHit: s('blade-hit.mp3', 0.9, 0.15),
   bladeHitHeavy: s('blade-hit-heavy.mp3', 0.8, 0.29),
   poisonHit: s('poison-hit.mp3', 0.65, 0.15),
   duel: s('duel.mp3', 0.35),
   arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
   starLaunched: s('star-launched.mp3', 0.5, 0.13),
-  /** An arrow, a thrown star or the Ronin's katana lands. */
+  /** An arrow or a thrown star lands. */
   impact: s('impact.mp3', 0.6, 0.04),
   blowHit: s('blow-hit.mp3', 0.55, 0.09),
   bloodHero: s('blood-hero.mp3', 1.3, 0.27),

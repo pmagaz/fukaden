@@ -190,7 +190,7 @@ function hitSound(style: FxStyle, heavy: boolean): SoundName {
   return 'blowHit';
 }
 
-/** Arrows, thrown stars and the Ronin's katana land with the impact sound. */
+/** Arrows, thrown stars and the Ronin's katana: an impact, then blood. */
 function strikesHard(source: number | null, scene: SoundScene): boolean {
   if (source === null) return false;
   return scene.flies(source) || (scene.isHero(source) && isBlade(scene.hitStyle(source)));
@@ -216,7 +216,9 @@ function mainSound(
       // A minion's weapon is heard when it hits.
       return scene.isHero(event.attacker) ? 'heroKatana' : null;
     case 'DamageDealt':
-      if (strikesHard(event.source, scene)) return 'impact';
+      if (strikesHard(event.source, scene)) {
+        return event.source !== null && scene.flies(event.source) ? 'impact' : 'katanaImpact';
+      }
       return hitSound(
         scene.hitStyle(event.source),
         event.amount >= HEAVY || event.healthAfter <= 0,

@@ -67,7 +67,7 @@ describe('sounds', () => {
       bleeds: () => by,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
-    expect(soundsFor(hit, scene('hero'))).toEqual(['impact', 'bloodHero']);
+    expect(soundsFor(hit, scene('hero'))).toEqual(['katanaImpact', 'bloodHero']);
     expect(soundDelay('bloodHero', hit, scene('hero'))).toBeGreaterThan(0);
     expect(soundsFor(hit, scene('minion'))).toEqual(['bladeHit', 'bloodMinion']);
     expect(soundsFor(hit, scene(null))).toEqual(['bladeHit']);
