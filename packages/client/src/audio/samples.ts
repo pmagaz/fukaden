@@ -35,10 +35,10 @@ export const SAMPLES = {
   classChosen: s('class-chosen.mp3', 0.5),
   gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards (`cardPlayed` also for choosing a card of the starting hand)
-  cardPlayed: s('card-played.mp3', 2.2, 0.25),
+  cardPlayed: s('card-played.mp3', 1, 0.25),
   cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
-  endTurn: s('end-turn.mp3', 0.6, 0.02),
+  endTurn: s('end-turn.mp3', 0.28, 0.02),
   // Fights
   // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
   // `katanaImpact` takes over.
