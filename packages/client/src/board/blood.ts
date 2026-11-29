@@ -1,20 +1,38 @@
-import { generator } from './petals.ts';
-
 /**
- * Pixel blood that sprays along +x from the point of impact (0, 0): short animations drawn frame by
- * frame on a coarse grid (no PixiJS). Always the same frames.
+ * Blood spraying sideways from the point of impact (0, 0), as drops in flight (no PixiJS). Every
+ * spray is made anew, so no two look the same.
  */
 export type BloodLevel = 'light' | 'medium' | 'heavy';
-/** `tone`: 0 dark edge, 1 red, 2 bright core. */
-export interface BloodCell {
-  x: number;
-  y: number;
-  tone: 0 | 1 | 2;
+/** 0 dark, 1 red, 2 bright. */
+export type BloodTone = 0 | 1 | 2;
+
+interface Drop {
+  /** Launch direction in radians; 0 = along +x. */
+  angle: number;
+  /** How far it flies, before it falls. */
+  reach: number;
+  radius: number;
+  /** When it leaves and when it is gone, 0…1. */
+  start: number;
+  end: number;
+  tone: BloodTone;
 }
 
-/** Size of one cell on the board. */
-export const BLOOD_PIXEL = 5;
-export const BLOOD_FRAMES: Record<BloodLevel, number> = { light: 8, medium: 8, heavy: 10 };
+export interface Spray {
+  /** 1 = left to right, -1 = right to left. */
+  side: 1 | -1;
+  drops: Drop[];
+}
+
+/** A drop at one moment: a round head and a tail pointing back along its flight. */
+export interface DropShape {
+  x: number;
+  y: number;
+  radius: number;
+  tailX: number;
+  tailY: number;
+  tone: BloodTone;
+}
 
 /** How hard a hit bleeds: by its damage, and always fully when it kills. */
 export function bloodLevel(amount: number, kills: boolean): BloodLevel {
@@ -22,135 +40,100 @@ export function bloodLevel(amount: number, kills: boolean): BloodLevel {
   return amount === 2 ? 'medium' : 'light';
 }
 
-/** How one spray is turned: sideways, never twice quite the same. */
-export interface BloodPose {
-  /** 1 = left to right, -1 = right to left. */
-  side: 1 | -1;
-  /** Upside down or not. */
-  flip: 1 | -1;
-  /** Slope in radians. */
-  tilt: number;
-  size: number;
-}
-
 /** Closer than this, the source counts as straight above or below. */
 const IN_LINE = 60;
-const MAX_TILT = 0.4;
 
-/** `dx`: from the source to the target. Blood follows the hit; from straight ahead, either way. */
-export function bloodPose(dx: number, random: () => number = Math.random): BloodPose {
-  const either = (): 1 | -1 => (random() < 0.5 ? 1 : -1);
-  return {
-    side: Math.abs(dx) < IN_LINE ? either() : dx > 0 ? 1 : -1,
-    flip: either(),
-    tilt: (random() * 2 - 1) * MAX_TILT,
-    size: 0.9 + random() * 0.35,
-  };
+/** Blood follows the hit (`dx`: from the source to the target); from straight ahead, either way. */
+export function bloodSide(dx: number, random: () => number): 1 | -1 {
+  if (Math.abs(dx) >= IN_LINE) return dx > 0 ? 1 : -1;
+  return random() < 0.5 ? 1 : -1;
 }
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const easeOut = (v: number) => 1 - (1 - clamp(v)) ** 3;
+const LOOK = {
+  /** A few thin jets. */
+  light: { drops: 18, reach: 62, radius: [0.7, 1.9], jets: 3, spread: 0.5, sweep: 0.05 },
+  /** A fan that swings round while it sprays. */
+  medium: { drops: 34, reach: 84, radius: [0.8, 2.7], jets: 0, spread: 0.28, sweep: 1.1 },
+  /** A wide burst with heavy drops. */
+  heavy: { drops: 62, reach: 118, radius: [0.8, 3.6], jets: 5, spread: 0.62, sweep: 0.1 },
+} as const;
 
-/** Uneven strands: how far each ray of a burst reaches, by its direction. */
-const STRANDS = [0.62, 0.95, 0.7, 1, 0.8, 0.55, 0.9, 1, 0.68, 0.86, 0.6, 0.98, 0.75];
-
-/** The solid part: > 0 inside, up to 1 at its core. `t` runs from 0 to 1. */
-function density(level: BloodLevel, x: number, y: number, t: number): number {
-  switch (level) {
-    case 'light': {
-      // One thin cut of blood with two finer streaks that bend away from it.
-      const reach = 10 + 16 * easeOut(t * 3);
-      const along = (x - reach * 0.5) / (reach * 0.6);
-      if (Math.abs(along) >= 1) return 0;
-      const taper = 1 - along * along;
-      const main = 1 - Math.abs(y + along * 1.2) / (3.2 * taper * (1 - t * 0.5));
-      const upper = 1 - Math.abs(y + 5 + x * x * 0.012) / (1.2 * taper);
-      const lower = 1 - Math.abs(y - 6 - x * 0.2) / (0.9 * taper);
-      return Math.max(main, upper * 0.6, lower * 0.5);
-    }
-    case 'medium': {
-      // A thick splash that swings up and curls forward.
-      const grown = easeOut(t * 2.2);
-      let best = 0;
-      for (let i = 0; i <= 22; i++) {
-        const s = i / 22;
-        if (s > grown) break;
-        const cx = 1 + s * 25 - Math.max(0, s - 0.8) * 22;
-        const cy = 6 - 15 * Math.sin(s * 2.6) + t * 3;
-        const lump = 1 + 0.3 * Math.sin(i * 2.3);
-        const r = (0.8 + 4.8 * Math.sin(Math.PI * Math.min(1, s * 0.95) ** 1.5)) * lump;
-        best = Math.max(best, 1 - Math.hypot(x - cx, y - cy) / (r * (1 - t * 0.3)));
-      }
-      return best;
-    }
-    case 'heavy': {
-      // A burst of uneven strands out of the wound, torn off behind.
-      const reach = 10 + 26 * easeOut(t * 2.6);
-      const back = reach * clamp((t - 0.25) * 1.3);
-      if (x < back || x < 0) return 0;
-      const ray = y / (x * 0.5 + 0.8);
-      if (Math.abs(ray) >= 1) return 0;
-      const strand = STRANDS[Math.floor((ray + 1) * 0.5 * STRANDS.length)] ?? 0;
-      const tip = reach * strand * (1 - ray * ray * 0.3);
-      if (x > tip) return 0;
-      return (1 - Math.abs(ray)) * Math.min(1, (tip - x) / 6 + 0.3);
-    }
-  }
-}
-
-const DROPS: Record<BloodLevel, number> = { light: 34, medium: 80, heavy: 150 };
-const SPREAD: Record<BloodLevel, number> = { light: 0.8, medium: 0.85, heavy: 0.65 };
-const REACH: Record<BloodLevel, number> = { light: 34, medium: 34, heavy: 52 };
-/** When the solid part starts to break up, and how fast. */
-const BREAK: Record<BloodLevel, readonly [number, number]> = {
-  light: [0.12, 1.9],
-  medium: [0.4, 1.6],
-  heavy: [0.28, 1.5],
-};
-
-export function bloodFrames(level: BloodLevel): BloodCell[][] {
-  const rnd = generator(level.length * 31);
-  const noise: number[] = [];
-  for (let i = 0; i < 64 * 64; i++) noise.push(rnd());
-  const drops = Array.from({ length: DROPS[level] }, () => ({
-    angle: (rnd() + rnd() - 1) * SPREAD[level],
-    reach: REACH[level] * (0.35 + rnd() * 0.65),
-    start: 0.08 + rnd() * 0.25,
-    end: 0.6 + rnd() * 0.6,
-    big: rnd() < 0.4,
-    tone: rnd() < 0.5 ? 0 : 1,
-  }));
-  const count = BLOOD_FRAMES[level];
-  const [from, speed] = BREAK[level];
-  return Array.from({ length: count }, (_, f) => {
-    const t = f / (count - 1);
-    const gone = clamp((t - from) * speed);
-    const cells = new Map<string, BloodCell>();
-    const put = (x: number, y: number, tone: 0 | 1 | 2) => cells.set(`${x},${y}`, { x, y, tone });
-    for (const d of drops) {
-      if (t < d.start || t > d.end) continue;
-      const dist = d.reach * easeOut(((t - d.start) / (1 - d.start)) * 1.2);
-      const x = Math.round(Math.cos(d.angle) * dist);
-      const y = Math.round(Math.sin(d.angle) * dist);
-      const tone = t > 0.6 ? 0 : (d.tone as 0 | 1);
-      put(x, y, tone);
-      if (d.big && t < 0.7) {
-        put(x + 1, y, tone);
-        if (t < 0.45) put(x, y + 1, tone);
-      }
-    }
-    for (let y = -24; y <= 24; y++) {
-      for (let x = -4; x <= 40; x++) {
-        const v = density(level, x, y, t);
-        const n = noise[(y + 24) * 64 + x + 4] ?? 0;
-        // Ragged edges.
-        if (v <= n * 0.14) continue;
-        // The edges go first.
-        if (gone > 0 && n * 0.8 + v * 0.2 < gone) continue;
-        const shade = v + (n - 0.5) * 0.35 - t * 0.4;
-        put(x, y, shade > 0.5 ? 2 : shade > 0.22 ? 1 : 0);
-      }
-    }
-    return [...cells.values()];
+export function makeSpray(
+  level: BloodLevel,
+  side: 1 | -1,
+  random: () => number = Math.random,
+): Spray {
+  const look = LOOK[level];
+  const tilt = (random() - 0.6) * 0.5;
+  const swing = random() < 0.5 ? 1 : -1;
+  const jets = Array.from({ length: look.jets }, () => (random() * 2 - 1) * look.spread);
+  const size = 0.85 + random() * 0.3;
+  const drops = Array.from({ length: look.drops }, (_, i): Drop => {
+    const s = i / look.drops;
+    const jet = jets.length > 0 && random() < 0.65 ? jets[i % jets.length] : undefined;
+    const aim =
+      jet === undefined
+        ? (random() + random() - 1) * look.spread * 1.2
+        : jet + (random() - 0.5) * 0.09;
+    // Most drops are small; a few are big and fly less far.
+    const big = random() ** 2.2;
+    const [min, max] = look.radius;
+    const start = s * (look.sweep > 0.5 ? 0.3 : 0.12) + random() * 0.06;
+    const tone = random();
+    return {
+      angle: tilt + aim + swing * look.sweep * (0.5 - s),
+      reach: look.reach * size * (0.3 + random() * 0.7) * (1 - big * 0.25),
+      radius: min + (max - min) * big,
+      start,
+      end: Math.min(1, start + 0.5 + random() * 0.4),
+      tone: tone < 0.45 ? 0 : tone < 0.9 ? 1 : 2,
+    };
   });
+  return { side, drops };
+}
+
+const FALL = 34;
+/** Longest tail, against the reach of the drop. */
+const TAIL = 0.34;
+
+/** The drops in flight at `t` (0…1), dark ones first. */
+export function sprayAt(spray: Spray, t: number): DropShape[] {
+  const shapes: DropShape[] = [];
+  for (const d of spray.drops) {
+    if (t < d.start || t >= d.end) continue;
+    const life = (t - d.start) / (d.end - d.start);
+    const at = (u: number) => {
+      const out = d.reach * (1 - (1 - u) ** 2.4);
+      return {
+        x: Math.cos(d.angle) * out * spray.side,
+        y: Math.sin(d.angle) * out + FALL * u * u * (0.4 + d.radius * 0.2),
+      };
+    };
+    const head = at(life);
+    // The tail is where the drop was a moment ago: long while it is fast, gone when it slows.
+    const tail = at(Math.max(0, life - TAIL * (1 - life)));
+    const thin = life < 0.6 ? 1 : 1 - (life - 0.6) / 0.4;
+    shapes.push({
+      x: head.x,
+      y: head.y,
+      radius: d.radius * thin,
+      tailX: tail.x,
+      tailY: tail.y,
+      tone: d.tone,
+    });
+  }
+  return shapes.sort((a, b) => a.tone - b.tone);
+}
+
+/** A drop's outline as a polygon: round at the head, pointed at the tail. */
+export function dropOutline(s: DropShape): number[] {
+  const back = Math.atan2(s.tailY - s.y, s.tailX - s.x);
+  const points: number[] = [s.tailX, s.tailY];
+  const steps = 10;
+  // Round the head, from one side of the tail to the other.
+  for (let i = 0; i <= steps; i++) {
+    const a = back + Math.PI * 0.45 + (i / steps) * Math.PI * 1.1;
+    points.push(s.x + Math.cos(a) * s.radius, s.y + Math.sin(a) * s.radius);
+  }
+  return points;
 }

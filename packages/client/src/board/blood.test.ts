@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BLOOD_FRAMES, bloodFrames, bloodLevel, bloodPose } from './blood.ts';
+import { bloodLevel, bloodSide, dropOutline, makeSpray, sprayAt } from './blood.ts';
 import { generator } from './petals.ts';
 
 const LEVELS = ['light', 'medium', 'heavy'] as const;
-const sizes = (level: (typeof LEVELS)[number]) => bloodFrames(level).map((f) => f.length);
-const peak = (level: (typeof LEVELS)[number]) => Math.max(...sizes(level));
+const TIMES = Array.from({ length: 21 }, (_, i) => i / 20);
 
 describe('blood', () => {
   it('bleeds more the harder the hit, and fully on a kill', () => {
@@ -15,31 +14,42 @@ describe('blood', () => {
       'heavy',
     ]);
     expect(bloodLevel(1, true)).toBe('heavy');
-    expect(peak('light')).toBeLessThan(peak('medium'));
-    expect(peak('medium')).toBeLessThan(peak('heavy'));
+    const drops = LEVELS.map((l) => makeSpray(l, 1, generator(1)).drops.length);
+    expect(drops).toEqual([...drops].sort((a, b) => a - b));
   });
 
-  it('sprays sideways with variations', () => {
+  it('follows the hit, and goes either way from straight ahead', () => {
     const rnd = generator(5);
-    const poses = (dx: number) => Array.from({ length: 60 }, () => bloodPose(dx, rnd));
-    expect(new Set(poses(0).map((p) => p.side))).toEqual(new Set([1, -1]));
-    expect(new Set(poses(300).map((p) => p.side))).toEqual(new Set([1]));
-    expect(new Set(poses(-300).map((p) => p.side))).toEqual(new Set([-1]));
-    for (const p of poses(0)) expect(Math.abs(p.tilt)).toBeLessThan(Math.PI / 6);
-    expect(new Set(poses(0).map((p) => p.tilt)).size).toBeGreaterThan(50);
-    expect(new Set(poses(0).map((p) => p.flip)).size).toBe(2);
+    const sides = (dx: number) => new Set(Array.from({ length: 40 }, () => bloodSide(dx, rnd)));
+    expect(sides(300)).toEqual(new Set([1]));
+    expect(sides(-300)).toEqual(new Set([-1]));
+    expect(sides(0)).toEqual(new Set([1, -1]));
   });
 
-  it('flows away from the impact and thins out at the end', () => {
+  it('is different every time', () => {
+    const rnd = generator(9);
     for (const level of LEVELS) {
-      const frames = bloodFrames(level);
-      expect(frames).toHaveLength(BLOOD_FRAMES[level]);
-      expect(frames).toEqual(bloodFrames(level));
-      const last = frames.at(-1) ?? [];
-      expect(last.length).toBeGreaterThan(0);
-      expect(last.length).toBeLessThan(peak(level) * 0.25);
-      const mean = last.reduce((sum, c) => sum + c.x, 0) / last.length;
-      expect(mean).toBeGreaterThan(8);
+      expect(makeSpray(level, 1, rnd)).not.toEqual(makeSpray(level, 1, rnd));
+    }
+  });
+
+  it('flies sideways, stays small and is gone at the end', () => {
+    const rnd = generator(3);
+    for (const level of LEVELS) {
+      for (const side of [1, -1] as const) {
+        for (let i = 0; i < 20; i++) {
+          const spray = makeSpray(level, side, rnd);
+          const mid = sprayAt(spray, 0.5);
+          const mean = mid.reduce((sum, s) => sum + s.x * side, 0) / mid.length;
+          expect(mean).toBeGreaterThan(10);
+          for (const s of TIMES.flatMap((t) => sprayAt(spray, t))) {
+            expect(Math.hypot(s.x, s.y)).toBeLessThan(180);
+            expect(s.radius).toBeLessThan(4);
+            expect(dropOutline(s).every(Number.isFinite)).toBe(true);
+          }
+          expect(sprayAt(spray, 1)).toEqual([]);
+        }
+      }
     }
   });
 });

@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
-import { Container, Graphics, GraphicsContext } from 'pixi.js';
-import { BLOOD_PIXEL, bloodFrames, type BloodLevel, type BloodPose } from './blood.ts';
+import { Container, Graphics } from 'pixi.js';
+import { dropOutline, makeSpray, sprayAt, type BloodLevel } from './blood.ts';
 import { COLORS } from './theme.ts';
 import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
@@ -11,29 +11,6 @@ const BURST_CAP = 24;
 const POOL_CAP = 160;
 
 const BLOOD_TONES = [COLORS.bloodDark, COLORS.blood, COLORS.bloodBright] as const;
-const bloodCache = new Map<BloodLevel, GraphicsContext[]>();
-
-/** Each frame is drawn once and shared. */
-function bloodContexts(level: BloodLevel): GraphicsContext[] {
-  let contexts = bloodCache.get(level);
-  if (!contexts) {
-    contexts = bloodFrames(level).map((cells) => {
-      const c = new GraphicsContext();
-      BLOOD_TONES.forEach((color, tone) => {
-        const same = cells.filter((cell) => cell.tone === tone);
-        if (same.length === 0) return;
-        for (const { x, y } of same) {
-          c.rect(x * BLOOD_PIXEL, (y - 0.5) * BLOOD_PIXEL, BLOOD_PIXEL, BLOOD_PIXEL);
-        }
-        c.fill(color);
-      });
-      return c;
-    });
-    bloodCache.set(level, contexts);
-  }
-  return contexts;
-}
-
 /**
  * Pooled particle bursts, floating text and projectiles. Everything is a short GSAP timeline so
  * the animation queue can wait for it.
@@ -139,7 +116,8 @@ export class Effects extends Container {
     const g = new Graphics().star(0, 0, 10, radius, radius * 0.6).fill(color);
     g.position.set(x, y);
     g.scale.set(0.2);
-    this.addChild(g);
+    // At the bottom: cuts, blood and the number are drawn over it.
+    this.addChildAt(g, 0);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
     tl.to(g.scale, { x: 1, y: 1, duration: duration * 0.25, ease: 'back.out(2)' }, 0);
@@ -198,33 +176,34 @@ export class Effects extends Container {
     return tl;
   }
 
-  /** Pixel blood spraying from a point sideways, as `pose` says. */
+  /** Blood spraying sideways from a point; every spray is different. */
   blood(
     x: number,
     y: number,
-    pose: BloodPose,
+    side: 1 | -1,
     level: BloodLevel,
     duration: number,
   ): gsap.core.Timeline {
     if (this.reducedMotion) return gsap.timeline();
-    const frames = bloodContexts(level);
-    const g = this.#temp(new Graphics(frames[0]), x, y);
-    // Under the cut, the arrow and the number, so they stay visible.
-    this.addChildAt(g, 0);
-    g.rotation = pose.tilt;
-    g.scale.set(pose.side * pose.size, pose.flip * pose.size);
+    const g = this.#temp(new Graphics(), x, y);
+    // Over the splash (just added at the bottom); under the cut, the arrow and the number.
+    this.addChildAt(g, 1);
+    const spray = makeSpray(level, side);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
-    const state = { f: 0 };
+    const state = { t: 0 };
     tl.to(
       state,
       {
-        f: frames.length,
+        t: 1,
         duration,
         ease: 'none',
         onUpdate: () => {
-          const frame = frames[Math.min(frames.length - 1, Math.floor(state.f))];
-          if (frame && !g.destroyed && g.context !== frame) g.context = frame;
+          if (g.destroyed) return;
+          g.clear();
+          for (const s of sprayAt(spray, state.t)) {
+            g.poly(dropOutline(s)).fill(BLOOD_TONES[s.tone]);
+          }
         },
       },
       0,
