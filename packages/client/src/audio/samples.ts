@@ -27,7 +27,7 @@ export const SAMPLES = {
   classChosen: s('class-chosen.mp3', 0.6, 0.25),
   // Cards
   cardPlayed: s('card-played.mp3', 2.2, 0.25),
-  cardLanded: s('card-landed.wav', 0.8, 0.05),
+  cardLanded: s('card-landed.wav', 1),
   coinPlayed: s('coin-played.mp3', 0.5),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
   endTurn: s('end-turn.mp3', 0.6, 0.02),

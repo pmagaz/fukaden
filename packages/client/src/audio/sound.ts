@@ -149,6 +149,8 @@ class SoundPlayer {
     source.connect(gain);
     source.onended = () => gain.disconnect();
     source.start(now, sample.skip);
+    // Shows in the browser console (level Verbose) which file was heard.
+    if (import.meta.env.DEV) console.debug(`sound: ${name} = ${sample.file}`);
     return { source, gain };
   }
 }
