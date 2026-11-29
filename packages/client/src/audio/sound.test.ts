@@ -72,6 +72,12 @@ describe('sounds', () => {
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
     expect(soundsFor(hit, scene('hero'))).toEqual(['katanaImpact', 'bloodHero']);
     expect(soundDelay('bloodHero', hit, scene('hero'))).toBeGreaterThan(0);
+    // A killed minion bleeds later, when it comes apart; a hero does not.
+    const strike = { ...scene('hero'), isHero: (uid: number) => uid === 5 };
+    const kill = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 1, healthAfter: 0 });
+    expect(soundDelay('bloodHero', kill, strike)).toBeGreaterThan(
+      soundDelay('bloodHero', hit, strike),
+    );
     expect(soundsFor(hit, scene('minion'))).toEqual(['bladeHit', 'bloodMinion']);
     expect(soundsFor(hit, scene(null))).toEqual(['bladeHit']);
     const swing = ev({ type: 'AttackDeclared', attacker: 5, defender: 6 });

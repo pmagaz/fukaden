@@ -1,3 +1,4 @@
+import { KATANA, KATANA_BLOOD, KATANA_KILL_BLOOD, KATANA_WHOLE } from '../board/katana.ts';
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
@@ -249,7 +250,11 @@ const BLOOD_AFTER_IMPACT = 0.12;
 /** How long after the hit a sound of `soundsFor` plays, in seconds. */
 export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
   if (name !== 'bloodHero' && name !== 'bloodMinion') return 0;
-  return event.type === 'DamageDealt' && strikesHard(event.source, scene) ? BLOOD_AFTER_IMPACT : 0;
+  if (event.type !== 'DamageDealt' || !strikesHard(event.source, scene)) return 0;
+  if (event.source === null || scene.flies(event.source)) return BLOOD_AFTER_IMPACT;
+  // The katana's blood waits for the release; a killed minion bleeds when it comes apart.
+  const splits = event.healthAfter <= 0 && !scene.isHero(event.target);
+  return KATANA.hold + (splits ? KATANA_WHOLE + KATANA_KILL_BLOOD : KATANA_BLOOD);
 }
 
 /** The sound of an arrow or star that sets off; its hit sounds when it lands. */

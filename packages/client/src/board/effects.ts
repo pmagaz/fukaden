@@ -87,7 +87,7 @@ export class Effects extends Container {
     return tl;
   }
 
-  /** A number or word that pops up and fades (damage splash, heal, keyword labels). */
+  /** A number or word that pops up (or just appears) and fades (damage splash, heal, keyword labels). */
   floatText(
     x: number,
     y: number,
@@ -95,6 +95,7 @@ export class Effects extends Container {
     color: number,
     size = 52,
     duration = 0.5,
+    pop = true,
   ): gsap.core.Timeline {
     const t = makeText(text, {
       fontFamily: FONT,
@@ -104,7 +105,7 @@ export class Effects extends Container {
       stroke: { color: COLORS.black, width: 6 },
     });
     t.position.set(x, y);
-    t.scale.set(0.4);
+    t.scale.set(pop ? 0.4 : 1);
     this.addChild(t);
     const tl = gsap.timeline({ onComplete: () => t.destroy() });
     this.#revealAtStart(t, tl);
@@ -289,17 +290,24 @@ export class Effects extends Container {
     return tl;
   }
 
+  /** The control point of a flight. */
+  #bend(from: { x: number; y: number }, to: { x: number; y: number }, arc: number) {
+    return {
+      x: (from.x + to.x) / 2 + (arc > 0 ? arc * 0.6 : 0),
+      y: (from.y + to.y) / 2 - arc,
+    };
+  }
+
   /** Moves `g` along a quadratic curve, pointing where it flies. `arc` lifts the middle. */
   #fly(
-    g: Graphics,
+    g: Container,
     from: { x: number; y: number },
     to: { x: number; y: number },
     arc: number,
     duration: number,
     spin: boolean,
   ): gsap.core.Timeline {
-    const mx = (from.x + to.x) / 2 + (arc > 0 ? arc * 0.6 : 0);
-    const my = (from.y + to.y) / 2 - arc;
+    const { x: mx, y: my } = this.#bend(from, to, arc);
     const state = { t: 0 };
     const tl = gsap.timeline();
     const place = () => {
@@ -324,38 +332,99 @@ export class Effects extends Container {
     return tl;
   }
 
-  /** An arrow whose tip is at its origin, pointing right. */
-  #arrowShape(size: number): Graphics {
-    const l = 70 * size;
-    return new Graphics()
+  /** An arrow whose tip is at its origin, pointing right. The head is buried when it lands. */
+  #arrowShape(size: number): { arrow: Container; head: Graphics } {
+    const l = 78 * size;
+    const vane = (side: 1 | -1) => [
+      ...[-l, 0, -l - 7 * size, side * 5 * size],
+      ...[-l + 9 * size, side * 5 * size, -l + 17 * size, 0],
+    ];
+    const shaft = new Graphics()
       .moveTo(-l, 0)
-      .lineTo(0, 0)
-      .stroke({ width: 5 * size, color: COLORS.wood })
-      .poly([0, 0, -14 * size, -7 * size, -14 * size, 7 * size])
+      .lineTo(-8 * size, 0)
+      .stroke({ width: 2.8 * size, color: COLORS.wood })
+      .poly(vane(-1))
+      .poly(vane(1))
+      .fill(COLORS.text)
+      .moveTo(-l - 4 * size, 0)
+      .lineTo(-l + 17 * size, 0)
+      .stroke({ width: 1.2 * size, color: COLORS.ink });
+    const head = new Graphics()
+      .poly([0, 0, -13 * size, -4 * size, -17 * size, 0, -13 * size, 4 * size])
       .fill(COLORS.steel)
-      .poly([-l, 0, -l - 12 * size, -8 * size, -l + 10 * size, 0, -l - 12 * size, 8 * size])
-      .fill(COLORS.text);
+      .stroke({ width: 1 * size, color: COLORS.ink });
+    const arrow = new Container();
+    arrow.addChild(shaft, head);
+    return { arrow, head };
   }
 
-  /** A weapon that goes right through its target, with scraps of paper behind it. */
-  #exit(g: Graphics, x: number, y: number, angle: () => number): gsap.core.Timeline {
+  /** Thin slivers thrown out in a cone around `angle`. */
+  #slivers(
+    x: number,
+    y: number,
+    angle: number,
+    color: number,
+    count: number,
+    reach: number,
+    duration: number,
+  ): gsap.core.Timeline {
     const tl = gsap.timeline();
-    tl.add(this.burst(x, y, COLORS.paper, 14, 80, 0.4), 0);
+    if (this.reducedMotion) return tl;
+    for (let i = 0; i < count; i++) {
+      const a = angle + (Math.random() - 0.5) * 1.5;
+      const l = 5 + Math.random() * 11;
+      const g = this.#temp(
+        new Graphics().poly([-l, 0, 0, -1.1, l, 0, 0, 1.1]).fill(color),
+        x + Math.cos(a) * 6,
+        y + Math.sin(a) * 6,
+      );
+      g.rotation = a;
+      this.#revealAtStart(g, tl);
+      const dist = reach * (0.35 + Math.random() * 0.65);
+      const time = duration * (0.6 + Math.random() * 0.4);
+      tl.to(
+        g,
+        {
+          x: x + Math.cos(a) * dist,
+          y: y + Math.sin(a) * dist + 8,
+          rotation: a + (Math.random() - 0.5) * 1.6,
+          duration: time,
+          ease: 'power3.out',
+        },
+        0,
+      );
+      tl.to(
+        g,
+        { alpha: 0, duration: time * 0.5, ease: 'power1.in', onComplete: () => g.destroy() },
+        time * 0.5,
+      );
+    }
+    return tl;
+  }
+
+  /** A weapon that goes right through its target and tears scraps out of its back. */
+  #exit(g: Container, x: number, y: number, angle: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    tl.add(this.#slivers(x, y, angle, COLORS.paper, 12, 95, 0.4), 0);
+    tl.add(this.#slivers(x, y, angle + Math.PI, COLORS.paper, 4, 36, 0.3), 0);
     tl.to(
       g,
       {
-        x: () => g.x + Math.cos(angle()) * 190,
-        y: () => g.y + Math.sin(angle()) * 190,
-        alpha: 0,
-        duration: 0.18,
+        x: x + Math.cos(angle) * 210,
+        y: y + Math.sin(angle) * 210,
+        duration: 0.14,
         ease: 'power1.out',
       },
       0,
     );
+    tl.to(g, { alpha: 0, duration: 0.07 }, 0.07);
     return tl;
   }
 
-  /** An arrow in flight that sticks in the target, then fades; `through`: it flies on instead. */
+  /**
+   * An arrow in flight. It bites in up to the shaft and quivers, then fades; `through`: it flies
+   * on instead.
+   */
   arrow(
     from: { x: number; y: number },
     to: { x: number; y: number },
@@ -363,17 +432,31 @@ export class Effects extends Container {
     duration: number,
     opts: { size?: number; stick?: boolean; through?: boolean } = {},
   ): gsap.core.Timeline {
-    const g = this.#temp(this.#arrowShape(opts.size ?? 1), from.x, from.y);
-    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    const { arrow: g, head } = this.#arrowShape(opts.size ?? 1);
+    g.position.set(from.x, from.y);
+    this.addChild(g);
+    const tl = gsap.timeline({ onComplete: () => g.destroy({ children: true }) });
     tl.add(this.#fly(g, from, to, arc, duration, false));
+    const bend = this.#bend(from, to, arc);
+    const angle = Math.atan2(to.y - bend.y, to.x - bend.x);
     if (opts.through) {
-      tl.add(
-        this.#exit(g, to.x, to.y, () => g.rotation),
-        duration,
-      );
+      tl.add(this.#exit(g, to.x, to.y, angle), duration);
     } else if (opts.stick ?? true) {
-      tl.add(this.burst(to.x, to.y, COLORS.dust, 8, 45, 0.3), duration);
-      tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.25);
+      tl.set(head, { visible: false }, duration);
+      tl.add(this.#slivers(to.x, to.y, angle + Math.PI, COLORS.wood, 7, 46, 0.3), duration);
+      if (!this.reducedMotion) {
+        tl.to(
+          g,
+          {
+            keyframes: [0.07, -0.05, 0.03, -0.015, 0].map((r) => ({
+              rotation: angle + r,
+              duration: 0.045,
+            })),
+          },
+          duration,
+        );
+      }
+      tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.32);
     } else tl.set(g, { alpha: 0 }, duration);
     return tl;
   }
@@ -397,18 +480,11 @@ export class Effects extends Container {
     );
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     tl.add(this.#fly(g, from, to, 0, duration, true));
-    const flash = this.#temp(new Graphics().star(0, 0, 4, 60, 10).fill(COLORS.white), to.x, to.y);
-    flash.alpha = 0;
-    tl.set(flash, { alpha: 1 }, duration);
-    tl.fromTo(flash.scale, { x: 0.3, y: 0.3 }, { x: 1.2, y: 1.2, duration: 0.15 }, duration);
-    tl.to(flash, { alpha: 0, duration: 0.15, onComplete: () => flash.destroy() }, duration + 0.05);
-    tl.add(this.burst(to.x, to.y, COLORS.starBurst, 10, 60, 0.3), duration);
     const angle = Math.atan2(to.y - from.y, to.x - from.x);
-    if (through)
-      tl.add(
-        this.#exit(g, to.x, to.y, () => angle),
-        duration,
-      );
+    if (!through) {
+      tl.add(this.#slivers(to.x, to.y, angle + Math.PI, COLORS.starBurst, 7, 46, 0.3), duration);
+    }
+    if (through) tl.add(this.#exit(g, to.x, to.y, angle), duration);
     else tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
     return tl;
   }

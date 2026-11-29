@@ -80,7 +80,7 @@ function SceneHost({ session }: { session: GameSession }) {
       },
       onEventImpact: (event) => {
         for (const name of soundsFor(event, scene)) {
-          sounds.play(name, soundDelay(name, event, scene));
+          sounds.play(name, soundDelay(name, event, scene) / settingsStore.getState().speed);
         }
       },
     });

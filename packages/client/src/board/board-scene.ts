@@ -73,6 +73,7 @@ import {
   type Glow,
   type TrapMark,
 } from './views.ts';
+import { KATANA, KATANA_BLOOD, KATANA_KILL_BLOOD, KATANA_WHOLE } from './katana.ts';
 import { cutPieces, shatterPieces, woundOf, type Wound } from './wounds.ts';
 
 export interface SceneHandlers {
@@ -100,8 +101,6 @@ const BLOOD_IN_CUT = (CUT_TIME * Effects.STROKE) / 2;
 const BLOOD_IN_BLOW = 0.04;
 /** An arrow or star strikes first; its blood follows at once. */
 const BLOOD_AFTER_IMPACT = 0.06;
-/** The hero's katana: the draw, the stroke, the stillness after it, and the release. */
-const KATANA = { draw: 0.24, stroke: 0.1, hold: 0.12, fade: 0.3 } as const;
 /** Down to the left, like a /. */
 const KATANA_ANGLE = (Math.PI * 3) / 4;
 const KATANA_LENGTH = 330;
@@ -250,6 +249,8 @@ export class BoardScene extends Container implements SceneApi {
   #attack: { attacker: number; defender: number } | null = null;
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
+  /** Blood of minions that a katana killed: it flows when they come apart. */
+  readonly #lateBlood = new Map<number, { drops: Spray; time: number }>();
   /** Minions that a weapon killed and how; they fall accordingly. */
   readonly #wounds = new Map<number, Wound>();
   readonly #dim = new Graphics();
@@ -651,6 +652,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#poisoned.clear();
     for (const uid of this.#wounds.keys()) this.#minions.get(uid)?.mend();
     this.#wounds.clear();
+    this.#lateBlood.clear();
     this.#lighten();
     this.#trapCards.clear();
     const classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
@@ -2111,19 +2113,40 @@ export class BoardScene extends Container implements SceneApi {
       const delay = heavy ? HIT_STOP : 0;
       tl.call(() => this.#releaseAttack(delay), [], impact);
     }
-    tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
+    // Arrows and stars are sharp: no splash behind their number.
+    const sharp = source !== null && this.flies(source);
+    if (!sharp) tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
     if (source !== null && amount > 0) {
       const spray = this.#bloodOf(source, p, bloodLevel(amount, healthAfter <= 0), cut);
       const flies = travel > 0 && !cut;
-      const delay = katana ? 0 : cut ? BLOOD_IN_CUT : flies ? BLOOD_AFTER_IMPACT : BLOOD_IN_BLOW;
-      if (spray) {
+      const delay = katana
+        ? KATANA_BLOOD
+        : cut
+          ? BLOOD_IN_CUT
+          : flies
+            ? BLOOD_AFTER_IMPACT
+            : BLOOD_IN_BLOW;
+      if (spray && katana && wound) {
+        this.#lateBlood.set(target, spray);
+        // The minion comes apart once this is over.
+        tl.to({}, { duration: this.#d(KATANA_WHOLE) }, impact);
+      } else if (spray) {
         tl.add(
           this.#fxLayer.blood(p.x, p.y, spray.drops, this.#d(spray.time)),
           impact + this.#d(delay),
         );
       }
     }
-    tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
+    const number = this.#fxLayer.floatText(
+      p.x,
+      p.y,
+      `-${amount}`,
+      COLORS.white,
+      sharp ? 42 : 48,
+      this.#d(0.5),
+      !sharp,
+    );
+    tl.add(number, impact);
     const shakes = heavy || (katana && this.isHero(target));
     if (shakes) {
       tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
@@ -2559,6 +2582,14 @@ export class BoardScene extends Container implements SceneApi {
     const green = this.#poisoned.delete(uid);
     const wound = green ? undefined : this.#wounds.get(uid);
     this.#wounds.delete(uid);
+    const blood = this.#lateBlood.get(uid);
+    this.#lateBlood.delete(uid);
+    if (blood) {
+      tl.add(
+        this.#fxLayer.blood(v.x, v.y, blood.drops, this.#d(blood.time)),
+        this.#d(KATANA_KILL_BLOOD),
+      );
+    }
     if (wound && e && this.#fall(v, e, wound, tl)) {
       const gap = gsap.timeline();
       this.#layout(this.#d(0.2), gap);
