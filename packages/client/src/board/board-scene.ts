@@ -1509,7 +1509,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#layout(this.#d(0.2), tl);
     // Touchdown: the tap, dust and shake all happen here.
     const landing = this.#d(played && !played.destroyed ? 0.22 : 0.26);
-    // The recording starts with a soft slide; its tap comes about 0.1 s in.
+    // The card sound's tap comes about 0.1 s in.
     tl.addLabel(IMPACT, Math.max(0, landing - 0.1));
     if (played && !played.destroyed) {
       // Continuous: the card flies into its slot, shrinks to minion size and is replaced by the

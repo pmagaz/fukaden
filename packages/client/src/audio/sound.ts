@@ -1,4 +1,4 @@
-import { COIN_CARD_ID, type FxStyle, type GameEvent, type PlayerId } from '@card-game/engine';
+import type { FxStyle, GameEvent } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
@@ -181,19 +181,15 @@ function hitSound(style: FxStyle, heavy: boolean): SoundName {
 
 function mainSound(
   event: GameEvent,
-  me: PlayerId,
   scene: SoundScene = { hitStyle: () => 'blunt', isHero: () => false, bleeds: () => null },
 ): SoundName | null {
   switch (event.type) {
     case 'CardPlayed':
-      // The player's own minion is already over the board; its only sound is the landing.
-      if (event.cardId === COIN_CARD_ID) return 'coinPlayed';
-      return event.player === me && gameData.db[event.cardId ?? '']?.type === 'minion'
-        ? null
-        : 'cardPlayed';
+      // A minion is heard when it lands.
+      return gameData.db[event.cardId ?? '']?.type === 'minion' ? null : 'cardPlayed';
     case 'MinionSummoned':
     case 'TrapAttached':
-      return 'cardLanded';
+      return 'cardOnDeck';
     case 'AttackDeclared':
       // A minion's weapon is heard when it hits.
       return scene.isHero(event.attacker) ? 'heroKatana' : null;
@@ -220,9 +216,9 @@ function mainSound(
   }
 }
 
-/** The sounds an engine event makes, from the local player's point of view. */
-export function soundsFor(event: GameEvent, me: PlayerId, scene?: SoundScene): SoundName[] {
-  const main = mainSound(event, me, scene);
+/** The sounds an engine event makes. */
+export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
+  const main = mainSound(event, scene);
   const names = main ? [main] : [];
   if (event.type === 'DamageDealt' && event.amount > 0) {
     const by = scene?.bleeds(event.source);

@@ -77,7 +77,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               value={settings.volume}
               disabled={!settings.sound}
               onChange={(e) => set({ volume: Number(e.target.value) })}
-              onPointerUp={() => sounds.play('cardLanded')}
+              onPointerUp={() => sounds.play('cardPlayed')}
             />
           </label>
         </fieldset>

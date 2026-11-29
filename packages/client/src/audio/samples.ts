@@ -18,8 +18,8 @@ const s = (file: string, gain: number, skip = 0): Sample => ({ file, gain, skip 
 
 /**
  * Every sound of the game. No recording is used twice (test enforced), so moments without one of
- * their own are silent. `sword-attack.mp3` is a copy of `hero-katana.mp3`, and
- * `card-on-deck.mp3` and `punch02.mp3` are one and the same punch: nothing uses them.
+ * their own are silent. Not used: `sword-attack.mp3` (copy of `hero-katana.mp3`), `punch02.mp3`
+ * (copy of `card-on-deck.mp3`), `card-on-deck.wav` and `coin-pickup.mp3` (dropped by the owner).
  */
 export const SAMPLES = {
   // Menus
@@ -28,8 +28,7 @@ export const SAMPLES = {
   gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards
   cardPlayed: s('card-played.mp3', 2.2, 0.25),
-  cardLanded: s('card-landed.wav', 1),
-  coinPlayed: s('coin-played.mp3', 0.5),
+  cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
   endTurn: s('end-turn.mp3', 0.6, 0.02),
   // Fights

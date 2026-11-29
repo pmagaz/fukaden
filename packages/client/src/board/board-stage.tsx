@@ -72,7 +72,7 @@ function SceneHost({ session }: { session: GameSession }) {
       },
       onError: (error) => console.error('animation failed', error),
       onEventImpact: (event) => {
-        for (const name of soundsFor(event, session.localPlayer, scene)) sounds.play(name);
+        for (const name of soundsFor(event, scene)) sounds.play(name);
       },
     });
     const detach = session.attachAnimator(
