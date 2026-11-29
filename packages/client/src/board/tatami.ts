@@ -68,7 +68,7 @@ export function drawTatami(g: Graphics): void {
   }
 }
 
-const EDGE_W = 16;
+const EDGE_W = 18;
 
 /** A strip of dark cloth with its fold and stitches, along one axis. */
 function drawCloth(
@@ -87,11 +87,11 @@ function drawCloth(
   // A soft shadow on the straw around it.
   g.rect(strip.x - 4, strip.y - 4, strip.w + 8, strip.h + 8).fill({
     color: COLORS.black,
-    alpha: 0.08,
+    alpha: 0.1,
   });
   g.rect(strip.x, strip.y, strip.w, strip.h).fill(COLORS.tableEdge);
   line(fold, from, to);
-  g.stroke({ width: 1.5, color: COLORS.black, alpha: 0.15 });
+  g.stroke({ width: 1.5, color: COLORS.black, alpha: 0.2 });
   for (const seam of seams) for (let p = from; p < to; p += 9) line(seam, p, p + 5);
   g.stroke({ width: 1.2, color: COLORS.tableStitch });
 }
