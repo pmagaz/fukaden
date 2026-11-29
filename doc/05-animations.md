@@ -61,6 +61,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | --- | --- |
 | Hand layout | Cards on an arc; overlap grows as the hand fills |
 | Hover a hand card | Card scales up and rises fully into view; neighbours spread apart |
+| Hover an icon, rules text or Trap | A tooltip beside the card explains it (texts in `board/card-terms.ts`). An icon explains itself, the rules text explains every keyword in it; your own Trap shows its card, the rival's stays hidden. Also in the mulligan, for the hero powers and on keyboard focus (mulligan). Hidden while dragging |
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |
 | Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds |
@@ -76,7 +77,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 
 - **Hit effects match the attack.** A sword leaves a slash line in the direction of the swing (horizontal, vertical or diagonal), a thrown star leaves a sharp impact burst, an arrow arcs and sticks, poison drips, magic bursts. Plain neutral minion attacks use a round shockwave. Full table: `13-classes.md` §11.6.
 - The damage number appears on the impact frame, never before the hit lands.
-- **Hero hits draw blood.** Damage dealt by a hero (hero powers) sprays blood sideways in smooth drops (left to right or right to left, following the hit; every spray is made anew), after the cut (which stays on top of it): light for 1 damage, medium for 2, heavy for 3 or more or a kill. Own drawing in `board/blood.ts`; none with reduced motion.
+- **Hits draw blood** from half-way through the stroke of a cut (a blow: half-way through the knock; an arrow: when it lands). *Heroes* (hero powers) spray it sideways in smooth drops, left to right or right to left, following the hit: light for 1 damage, medium for 2, heavy for 3 or more or a kill. *Minions* (attacking, striking back, fighting) only fling a few small drops: along the line of a cut as the blade passes, or away from a blow; always less than a hero's lightest spray. Every one is made anew. Under the cut and the number. Own drawing in `board/blood.ts`; none from spells, Traps and magic, none with reduced motion.
 
 - Use one easing family consistently (e.g. power curves for travel, back/elastic only for landings and springs).
 - Anticipation before big moves (attack wind-up, card lift).

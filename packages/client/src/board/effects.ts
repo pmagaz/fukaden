@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { Container, Graphics } from 'pixi.js';
-import { dropOutline, makeSpray, sprayAt, type BloodLevel } from './blood.ts';
+import { dropOutline, sprayAt, type Spray } from './blood.ts';
 import { COLORS } from './theme.ts';
 import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
@@ -146,6 +146,9 @@ export class Effects extends Container {
     return g;
   }
 
+  /** How much of a cut's time its stroke takes; the rest is fading. */
+  static readonly STROKE = 0.3;
+
   /** A bright cut: a thin blade-shaped streak drawn along `angle` (radians), then fading. */
   slash(
     x: number,
@@ -172,26 +175,19 @@ export class Effects extends Container {
     g.scale.set(0.02, 1);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
-    tl.to(g.scale, { x: 1, duration: duration * 0.3, ease: 'power3.out' }, 0);
+    tl.to(g.scale, { x: 1, duration: duration * Effects.STROKE, ease: 'power3.out' }, 0);
     tl.to(g, { alpha: 0, duration: duration * 0.7, ease: 'power1.in' });
     tl.to(g.scale, { y: 0.2, duration: duration * 0.7 }, '<');
     return tl;
   }
 
-  /** Blood spraying sideways from a point; every spray is different. */
-  blood(
-    x: number,
-    y: number,
-    side: 1 | -1,
-    level: BloodLevel,
-    duration: number,
-  ): gsap.core.Timeline {
+  /** The drops of one spray flying from a point. */
+  blood(x: number, y: number, spray: Spray, duration: number): gsap.core.Timeline {
     if (this.reducedMotion) return gsap.timeline();
     const g = this.#temp(new Graphics(), x, y);
     // Over the splash (just added at the bottom); under the cut, the arrow and the number.
     this.addChildAt(g, 1);
     g.scale.set(BLOOD_SCALE);
-    const spray = makeSpray(level, side);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);
     const state = { t: 0 };

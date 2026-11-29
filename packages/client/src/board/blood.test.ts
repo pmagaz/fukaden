@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bloodLevel, bloodSide, dropOutline, makeSpray, sprayAt } from './blood.ts';
+import { bloodLevel, bloodSide, dropOutline, makeFleck, makeSpray, sprayAt } from './blood.ts';
 import { generator } from './petals.ts';
 
 const LEVELS = ['light', 'medium', 'heavy'] as const;
@@ -51,5 +51,26 @@ describe('blood', () => {
         }
       }
     }
+  });
+
+  it('is much less for minions, along the cut or away from the blow', () => {
+    const rnd = generator(7);
+    for (const level of LEVELS) {
+      for (const cut of [null, { angle: Math.PI / 4, length: 220 }]) {
+        const fleck = makeFleck(level, 0, cut, rnd);
+        expect(fleck.drops.length).toBeLessThan(makeSpray('light', 1, rnd).drops.length);
+        expect(makeFleck(level, 0, cut, rnd)).not.toEqual(fleck);
+        expect(TIMES.some((t) => sprayAt(fleck, t).length > 0)).toBe(true);
+        expect(sprayAt(fleck, 1)).toEqual([]);
+        for (const s of TIMES.flatMap((t) => sprayAt(fleck, t))) {
+          expect(Math.hypot(s.x, s.y)).toBeLessThan(150);
+          expect(s.radius).toBeLessThan(1.8);
+        }
+      }
+    }
+    // A cut lets go along its whole line, in the order it is drawn.
+    const cut = makeFleck('heavy', 0, { angle: 0, length: 200 }, rnd).drops;
+    expect(cut.map((d) => d.x)).toEqual(cut.map((d) => d.x).sort((a, b) => a - b));
+    expect(cut.map((d) => d.start)).toEqual(cut.map((d) => d.start).sort((a, b) => a - b));
   });
 });

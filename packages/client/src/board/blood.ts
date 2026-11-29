@@ -1,12 +1,16 @@
 /**
- * Blood spraying sideways from the point of impact (0, 0), as drops in flight (no PixiJS). Every
- * spray is made anew, so no two look the same.
+ * Blood from the point of impact (0, 0), as drops in flight (no PixiJS). Every
+ * spray is made anew, so no two look the same. Heroes' hits spray sideways (`makeSpray`); minions' hits only
+ * fling a few drops (`makeFleck`).
  */
 export type BloodLevel = 'light' | 'medium' | 'heavy';
 /** 0 dark, 1 red, 2 bright. */
 export type BloodTone = 0 | 1 | 2;
 
 interface Drop {
+  /** Where it leaves, from the point of impact. */
+  x: number;
+  y: number;
   /** Launch direction in radians; 0 = along +x. */
   angle: number;
   /** How far it flies, before it falls. */
@@ -16,6 +20,8 @@ interface Drop {
   start: number;
   end: number;
   tone: BloodTone;
+  /** How far it falls, against a drop of a spray. */
+  weight: number;
 }
 
 export interface Spray {
@@ -81,6 +87,9 @@ export function makeSpray(
     const start = s * (look.sweep > 0.5 ? 0.3 : 0.12) + random() * 0.06;
     const tone = random();
     return {
+      x: 0,
+      y: 0,
+      weight: 1,
       angle: tilt + aim + swing * look.sweep * (0.5 - s),
       reach: look.reach * size * (0.3 + random() * 0.7) * (1 - big * 0.25),
       radius: min + (max - min) * big,
@@ -90,6 +99,55 @@ export function makeSpray(
     };
   });
   return { side, drops };
+}
+
+/** The line a blade draws through the point of impact, in the order it is drawn. */
+export interface Cut {
+  angle: number;
+  length: number;
+}
+
+/** Always fewer, smaller and shorter than the lightest spray of a hero. */
+const FLECK = {
+  light: { drops: 5, reach: 26, radius: [0.6, 1.2] },
+  medium: { drops: 8, reach: 32, radius: [0.6, 1.4] },
+  heavy: { drops: 12, reach: 40, radius: [0.6, 1.7] },
+} as const;
+
+/**
+ * The little blood of a minion's hit. A cut lets drops go along its line, one after the other as
+ * the blade passes; a blow (`cut` null) knocks them away at once, along `direction`.
+ */
+export function makeFleck(
+  level: BloodLevel,
+  direction: number,
+  cut: Cut | null,
+  random: () => number = Math.random,
+): Spray {
+  const look = FLECK[level];
+  const drops = Array.from({ length: look.drops }, (_, i): Drop => {
+    const along = (i + random()) / look.drops;
+    const big = random() ** 2;
+    const [min, max] = look.radius;
+    const off = cut ? (along - 0.5) * cut.length * 0.55 : 0;
+    const start = cut ? along * 0.22 : random() * 0.06;
+    const aim = cut
+      ? cut.angle + (random() < 0.5 ? -1 : 1) * (0.2 + random() * 0.7)
+      : direction + (random() + random() - 1) * 1.1;
+    const tone = random();
+    return {
+      x: cut ? Math.cos(cut.angle) * off : (random() - 0.5) * 10,
+      y: cut ? Math.sin(cut.angle) * off : (random() - 0.5) * 10,
+      angle: aim,
+      reach: look.reach * (0.35 + random() * 0.65),
+      radius: min + (max - min) * big,
+      start,
+      end: start + 0.4 + random() * 0.35,
+      tone: tone < 0.55 ? 0 : 1,
+      weight: cut ? 1 : 1.6,
+    };
+  });
+  return { side: 1, drops };
 }
 
 const FALL = 34;
@@ -105,8 +163,8 @@ export function sprayAt(spray: Spray, t: number): DropShape[] {
     const at = (u: number) => {
       const out = d.reach * (1 - (1 - u) ** 2.4);
       return {
-        x: Math.cos(d.angle) * out * spray.side,
-        y: Math.sin(d.angle) * out + FALL * u * u * (0.4 + d.radius * 0.2),
+        x: (d.x + Math.cos(d.angle) * out) * spray.side,
+        y: d.y + Math.sin(d.angle) * out + FALL * d.weight * u * u * (0.4 + d.radius * 0.2),
       };
     };
     const head = at(life);

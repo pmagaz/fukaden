@@ -47,7 +47,16 @@ import {
   Y,
 } from './board-layout.ts';
 import { type Cover, coversFor } from './art.ts';
-import { bloodLevel, bloodSide } from './blood.ts';
+import {
+  bloodLevel,
+  bloodSide,
+  makeFleck,
+  makeSpray,
+  type BloodLevel,
+  type Cut,
+  type Spray,
+} from './blood.ts';
+import { TERMS, termsInText, tooltipPlace, type Explanation, type TermId } from './card-terms.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
@@ -83,8 +92,13 @@ const HEAVY_HIT = 5;
 const HIT_STOP = 0.06;
 /** zIndex of a character that is attacking. */
 const RAISED = 50;
-/** Blood starts once the cut has been seen. */
-const BLOOD_AFTER_CUT = 0.22;
+/** Length of a cut's animation. */
+const CUT_TIME = 0.4;
+/** Blood starts half-way through the stroke of a cut, or half-way through the knock of a blow. */
+const BLOOD_IN_CUT = (CUT_TIME * Effects.STROKE) / 2;
+const BLOOD_IN_BLOW = 0.04;
+/** Hits that draw no blood. */
+const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
 
 interface Point {
   x: number;
@@ -225,7 +239,14 @@ export class BoardScene extends Container implements SceneApi {
   readonly #covers: Record<PlayerId, Cover> = { 0: null, 1: null };
   readonly #powerIds: Record<PlayerId, string> = { 0: 'jab', 1: 'jab' };
   readonly #hint = new Container();
+  /** Hero power tooltip. */
   readonly #tooltip = new Container();
+  /** Explains the icon, keyword or Trap under the pointer. */
+  readonly #tip = new Container();
+  #tipKey = '';
+  #tipSize = { w: 0, h: 0 };
+  /** Where the pointer rests; null when it is not on the board. */
+  #tipPoint: Point | null = null;
   #hintText: string | null = null;
   /** A drag already handled this press; ignore the tap that follows the pointerup. */
   #suppressTap = false;
@@ -285,6 +306,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#hint.eventMode = 'none';
     this.#hint.position.set(CENTER_X, BOARD_CENTER_Y);
     this.#tooltip.eventMode = 'none';
+    this.#tip.eventMode = 'none';
 
     // Raising one child makes PixiJS sort them all by zIndex and keep that order, so every layer says
     // where it belongs. A striking hero (RAISED) is above the minions, below hands and effects.
@@ -295,6 +317,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#hint.zIndex = 120;
     this.#arrow.zIndex = 130;
     this.#tooltip.zIndex = 140;
+    this.#tip.zIndex = 150;
     this.#world.sortableChildren = true;
     this.#world.addChild(
       table,
@@ -310,17 +333,24 @@ export class BoardScene extends Container implements SceneApi {
       this.#hint,
       this.#arrow,
       this.#tooltip,
+      this.#tip,
     );
     this.addChild(this.#world);
 
     this.eventMode = 'static';
     // A new press never inherits the tap that an earlier drag wanted to ignore.
-    this.on('pointerdowncapture', () => {
+    this.on('pointerdowncapture', (e: FederatedPointerEvent) => {
       this.#suppressTap = false;
+      this.#tipPoint = this.#local(e);
     });
     this.on('globalpointermove', (e: FederatedPointerEvent) => this.#onMove(e));
     this.on('pointerup', (e: FederatedPointerEvent) => this.#onUp(e));
     this.on('pointerupoutside', (e: FederatedPointerEvent) => this.#onUp(e));
+    this.on('pointerleave', () => {
+      this.#tipPoint = null;
+    });
+    // Every frame, because cards also move away from under a resting pointer.
+    this.onRender = () => this.#updateTip();
   }
 
   // -------------------------------------------------------------------------
@@ -366,18 +396,93 @@ export class BoardScene extends Container implements SceneApi {
     this.#clearTooltip();
     const power = gameData.powerDb[this.#powerIds[seat]];
     if (!power) return;
-    const body = makeRulesText(power.text, 280, 18);
-    const title = makeText(power.name, { fontSize: 22, fontWeight: 'bold' });
-    const h = body.height + 62;
-    title.position.set(0, -h / 2 + 24);
-    body.position.set(0, 16);
-    const bg = new Graphics()
-      .roundRect(-160, -h / 2, 320, h, 12)
-      .fill({ color: COLORS.panel, alpha: 0.95 })
-      .stroke({ width: 2, color: COLORS.laneEdge });
-    this.#tooltip.addChild(bg, title, body);
+    const terms = termsInText(power.text).map((id) => TERMS[id]);
+    this.#fillTooltip(this.#tooltip, [power, ...terms]);
     const p = this.#sides[seat].heroPower.position;
     this.#tooltip.position.set(p.x + 230, p.y);
+  }
+
+  /** Draws the explanations below each other, centred on (0, 0). Returns the panel's size. */
+  #fillTooltip(view: Container, items: readonly Explanation[]): { w: number; h: number } {
+    const w = 320;
+    const pad = 16;
+    let y = pad;
+    const parts = items.flatMap((item) => {
+      const title = makeText(item.name, { fontSize: 22, fontWeight: 'bold' });
+      const body = makeRulesText(item.text, w - 40, 18);
+      title.position.y = y + title.height / 2;
+      body.position.y = y + title.height + 4 + body.height / 2;
+      y += title.height + 4 + body.height + pad;
+      return [title, body];
+    });
+    for (const part of parts) part.position.y -= y / 2;
+    const bg = new Graphics()
+      .roundRect(-w / 2, -y / 2, w, y, 12)
+      .fill({ color: COLORS.panel, alpha: 0.95 })
+      .stroke({ width: 2, color: COLORS.laneEdge });
+    view.addChild(bg, ...parts);
+    return { w, h: y };
+  }
+
+  /** The topmost card or character under the pointer and what is being pointed at on it. */
+  #termsUnderPointer(): {
+    uid: number;
+    view: Container;
+    w: number;
+    terms: readonly TermId[];
+  } | null {
+    const p = this.#tipPoint;
+    if (!p || this.#drag?.moved) return null;
+    const local = (v: Container) => {
+      const dx = (p.x - v.x) / v.scale.x;
+      const dy = (p.y - v.y) / v.scale.y;
+      const cos = Math.cos(-v.rotation);
+      const sin = Math.sin(-v.rotation);
+      return { x: dx * cos - dy * sin, y: dx * sin + dy * cos };
+    };
+    const hand = [...this.#handViews.values()].sort((a, b) => b.zIndex - a.zIndex);
+    for (const v of hand) {
+      const at = local(v);
+      const terms = v.termsAt(at.x, at.y);
+      if (terms.length) return { uid: v.entityUid, view: v, w: CARD_W * v.scale.x, terms };
+      // A card hides what is behind it.
+      if (Math.abs(at.x) <= CARD_W / 2 && Math.abs(at.y) <= CARD_H / 2) return null;
+    }
+    const heroes = Object.values(this.#sides).map((s) => s.hero);
+    for (const v of [...this.#minions.values(), ...heroes]) {
+      const at = local(v);
+      const terms = v.termsAt(at.x, at.y);
+      const w = v instanceof HeroView ? HERO_R * 2 : MINION_W;
+      if (terms.length) return { uid: v.entityUid, view: v, w, terms };
+    }
+    return null;
+  }
+
+  #updateTip(): void {
+    const found = this.#termsUnderPointer();
+    const key = found ? `${found.uid}:${found.terms.join()}` : '';
+    if (key !== this.#tipKey) {
+      this.#tipKey = key;
+      this.#tip.removeChildren().forEach((c) => c.destroy({ children: true }));
+      if (!found) return;
+      // A Trap of your own on a character is named; the rival's stays hidden.
+      const trapUid = this.#handViews.has(found.uid)
+        ? null
+        : (this.#entities.get(found.uid)?.trapUid ?? null);
+      const trap = trapUid === null ? null : this.#card(this.#trapCards.get(trapUid) ?? null);
+      const items = found.terms.map((id): Explanation =>
+        id === 'on_enemy_attack' && trap ? trap : TERMS[id],
+      );
+      this.#tipSize = this.#fillTooltip(this.#tip, items);
+    }
+    if (!found) return;
+    const { x, y } = found.view;
+    const { w, h } = this.#tipSize;
+    const place = tooltipPlace({ x, y, w: found.w }, w, h, {
+      w: DESIGN_WIDTH,
+      h: DESIGN_HEIGHT,
+    });
+    this.#tip.position.set(place.x, place.y);
   }
 
   #clearTooltip(): void {
@@ -958,6 +1063,7 @@ export class BoardScene extends Container implements SceneApi {
   #onMove(e: FederatedPointerEvent): void {
     const p = this.#local(e);
     this.#pointer = p;
+    this.#tipPoint = p;
     const d = this.#drag;
     if (d && !d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > DRAG_THRESHOLD) {
       d.moved = true;
@@ -1021,6 +1127,8 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   #onUp(e: FederatedPointerEvent): void {
+    // A finger that is lifted no longer points at anything.
+    if (e.pointerType === 'touch') this.#tipPoint = null;
     const d = this.#drag;
     if (!d) return;
     const p = this.#local(e);
@@ -1623,13 +1731,17 @@ export class BoardScene extends Container implements SceneApi {
 
   /**
    * Draws one hit: travel (if the weapon flies) and impact. Returns the timeline and the moment
-   * of impact, when the number and the health change appear.
+   * of impact, when the number and the health change appear. `cut`: the line a blade drew.
    */
-  #hit(source: number | null, target: number, heavy: boolean): { tl: Timeline; impact: number } {
+  #hit(
+    source: number | null,
+    target: number,
+    heavy: boolean,
+  ): { tl: Timeline; impact: number; cut: Cut | null } {
     const tl = gsap.timeline();
     const fx = this.#fxLayer;
     const to = { x: this.#pos(target).x, y: this.#pos(target).y };
-    if (source === null) return { tl, impact: 0 };
+    if (source === null) return { tl, impact: 0, cut: null };
 
     const index = this.#hits?.source === source ? this.#hits.count : 0;
     const first = this.#hits?.source === source ? this.#hits.first : to;
@@ -1641,15 +1753,20 @@ export class BoardScene extends Container implements SceneApi {
     const from: Point = origin ?? { x: CENTER_X, y: BOARD_CENTER_Y };
     const dir = Math.sign(to.x - from.x) || 1;
     const down = Math.sign(to.y - from.y) || -1;
-    const dur = this.#d(0.4);
+    const dur = this.#d(CUT_TIME);
     let impact = 0;
+    let cut: Cut | null = null;
+    const slash = (angle: number, length: number, color?: number) => {
+      cut = { angle, length };
+      tl.add(fx.slash(to.x, to.y, angle, length, dur, color), impact);
+    };
 
     switch (style) {
       case 'slash_horizontal':
-        tl.add(fx.slash(to.x, to.y, dir > 0 ? 0 : Math.PI, 190, dur), 0);
+        slash(dir > 0 ? 0 : Math.PI, 190);
         break;
       case 'slash_vertical':
-        tl.add(fx.slash(to.x, to.y, Math.PI / 2, 220, dur), 0);
+        slash(Math.PI / 2, 220);
         break;
       case 'slash_diagonal': {
         // Slash: one big cut, then smaller ones flick to the neighbours.
@@ -1658,25 +1775,22 @@ export class BoardScene extends Container implements SceneApi {
         // A hero's katana comes down like a /, from the upper right.
         const katana = this.#sideOfHero(source) !== null;
         const falling = katana || (small && to.x < first.x);
-        const angle = falling ? (Math.PI * 3) / 4 : Math.PI / 4;
-        tl.add(fx.slash(to.x, to.y, angle, small ? 110 : 220, dur), impact);
+        slash(falling ? (Math.PI * 3) / 4 : Math.PI / 4, small ? 110 : 220);
         break;
       }
       case 'double_cut':
         // Down, then up.
         impact = index * this.#d(0.3);
-        tl.add(
-          fx.slash(to.x, to.y, index % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, 210, dur),
-          impact,
-        );
+        slash(index % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, 210);
         break;
       case 'clash':
         tl.add(fx.clash(to.x, to.y, dur), 0);
+        cut = { angle: Math.random() < 0.5 ? Math.PI / 4 : (Math.PI * 3) / 4, length: 150 };
         break;
       case 'thrown_star':
         // Kunai Runner attacks with a blade in hand; thrown stars come from spells.
         if (inPlay) {
-          tl.add(fx.slash(to.x, to.y, Math.PI / 4, 130, dur), 0);
+          slash(Math.PI / 4, 130);
         } else {
           impact = this.#d(0.22);
           tl.add(fx.thrownStar(from, to, impact), 0);
@@ -1722,7 +1836,7 @@ export class BoardScene extends Container implements SceneApi {
         tl.add(fx.ring(to.x, to.y, COLORS.frozen, 46, this.#d(0.35)), impact);
         break;
       case 'poison':
-        tl.add(fx.slash(to.x, to.y, Math.PI / 4, 130, dur, COLORS.poison), 0);
+        slash(Math.PI / 4, 130, COLORS.poison);
         break;
       case 'trap_caltrops':
         tl.add(fx.spikes(to.x, to.y + MINION_H / 2, this.#d(0.5)), 0);
@@ -1763,7 +1877,7 @@ export class BoardScene extends Container implements SceneApi {
         impact,
       );
     }
-    return { tl, impact };
+    return { tl, impact, cut };
   }
 
   /**
@@ -1789,6 +1903,22 @@ export class BoardScene extends Container implements SceneApi {
     return windUp + lunge;
   }
 
+  /** Heroes' hits spray blood to one side; minions' hits only fling a few drops. */
+  #bloodOf(
+    source: number,
+    p: Point,
+    level: BloodLevel,
+    cut: Cut | null,
+  ): { drops: Spray; time: number } | null {
+    const from = this.#pos(source);
+    if (this.#sideOfHero(source)) {
+      return { drops: makeSpray(level, bloodSide(p.x - from.x, Math.random)), time: 0.6 };
+    }
+    if (!this.#minions.has(source) || BLOODLESS.has(this.hitStyle(source))) return null;
+    const away = Math.atan2(p.y - from.y, p.x - from.x);
+    return { drops: makeFleck(level, away, cut), time: 0.45 };
+  }
+
   damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline {
     const tl = gsap.timeline();
     const p = { x: this.#pos(target).x, y: this.#pos(target).y };
@@ -1801,7 +1931,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#heroStrike = null;
       start = this.#strikeBack(counter, tl);
     }
-    const { tl: hit, impact: travel } = this.#hit(source, target, heavy);
+    const { tl: hit, impact: travel, cut } = this.#hit(source, target, heavy);
     const impact = start + travel;
     tl.add(hit, start);
     if (strikesBack) {
@@ -1826,13 +1956,16 @@ export class BoardScene extends Container implements SceneApi {
       tl.call(() => this.#releaseAttack(delay), [], impact);
     }
     tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
-    if (source !== null && amount > 0 && this.#sideOfHero(source)) {
-      // A hero's hit draws blood, to one side.
-      const side = bloodSide(p.x - this.#pos(source).x, Math.random);
-      const level = bloodLevel(amount, healthAfter <= 0);
-      const cut = /slash|cut/.test(this.hitStyle(source));
-      const start = impact + (cut ? this.#d(BLOOD_AFTER_CUT) : 0);
-      tl.add(this.#fxLayer.blood(p.x, p.y, side, level, this.#d(0.6)), start);
+    if (source !== null && amount > 0) {
+      const spray = this.#bloodOf(source, p, bloodLevel(amount, healthAfter <= 0), cut);
+      const flies = travel > 0 && !cut;
+      const delay = cut ? BLOOD_IN_CUT : flies ? 0 : BLOOD_IN_BLOW;
+      if (spray) {
+        tl.add(
+          this.#fxLayer.blood(p.x, p.y, spray.drops, this.#d(spray.time)),
+          impact + this.#d(delay),
+        );
+      }
     }
     tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
     if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);

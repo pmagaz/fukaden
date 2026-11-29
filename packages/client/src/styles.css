@@ -217,6 +217,38 @@ body,
   font-weight: 700;
 }
 
+.terms-tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  width: max(100%, 13rem);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  text-align: left;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  /* Beside the cards there is no room: at the bottom of the screen instead. */
+  .mulligan__card:hover {
+    transform: none;
+  }
+
+  .terms-tip {
+    position: fixed;
+    bottom: 1rem;
+    width: min(26rem, calc(100vw - 2rem));
+  }
+}
+
 .card-face {
   position: relative;
   overflow: hidden;

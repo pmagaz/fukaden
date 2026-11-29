@@ -26,3 +26,8 @@ const KEYWORD_RE = new RegExp(`\\b(${KEYWORD_NAMES.join('|')})\\b`, 'g');
 export function markKeywords(text: string): string {
   return text.replace(/</g, '‹').replace(KEYWORD_RE, '<b>$1</b>');
 }
+
+/** Keyword names in a text, in reading order, each once. */
+export function keywordsIn(text: string): string[] {
+  return [...new Set(text.match(KEYWORD_RE) ?? [])];
+}

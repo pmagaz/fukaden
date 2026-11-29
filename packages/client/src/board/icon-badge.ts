@@ -214,6 +214,7 @@ function iconBadge(name: IconName, amount?: number): Container {
 export class IconRow extends Container {
   readonly #maxWidth: number;
   #key = '';
+  #names: readonly IconName[] = [];
 
   constructor(maxWidth: number) {
     super();
@@ -225,6 +226,7 @@ export class IconRow extends Container {
     const key = `${names.join()}:${spellDamage}`;
     if (key === this.#key) return;
     this.#key = key;
+    this.#names = names;
     this.removeChildren().forEach((c) => c.destroy({ children: true }));
     const n = names.length;
     const step = n > 1 ? Math.min(R * 2 + 3, (this.#maxWidth - R * 2) / (n - 1)) : 0;
@@ -236,5 +238,21 @@ export class IconRow extends Container {
       b.x = (i - (n - 1) / 2) * step;
       this.addChild(b);
     });
+  }
+
+  /** The icon at a point in the parent's units; the closest one where icons overlap. */
+  nameAt(x: number, y: number): IconName | null {
+    const lx = (x - this.x) / this.scale.x;
+    const ly = (y - this.y) / this.scale.y;
+    let best: IconName | null = null;
+    let bestDist = R + 2;
+    this.#names.forEach((name, i) => {
+      const dist = Math.hypot(lx - (this.children[i]?.x ?? 0), ly);
+      if (dist <= bestDist) {
+        best = name;
+        bestDist = dist;
+      }
+    });
+    return best;
   }
 }

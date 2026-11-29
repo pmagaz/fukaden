@@ -7,7 +7,14 @@ import { cssColor, paperColor } from '../board/theme.ts';
 import { PatternBand } from './pattern-band.tsx';
 
 /** DOM version of the abstract card face (mulligan screen). */
-export function CardFace({ card }: { card: CardDefinition }) {
+export function CardFace({
+  card,
+  onTextHover,
+}: {
+  card: CardDefinition;
+  /** The pointer is over the rules text, or no longer is. */
+  onTextHover?: (over: boolean) => void;
+}) {
   const parts = markKeywords(card.text).split(/(<b>.*?<\/b>)/);
   return (
     <div
@@ -22,7 +29,11 @@ export function CardFace({ card }: { card: CardDefinition }) {
       <span className="card-face__cost">{card.cost}</span>
       <span className="card-face__name">{card.name}</span>
       <span className="card-face__type">{typeLine(card)}</span>
-      <span className="card-face__text">
+      <span
+        className="card-face__text"
+        onPointerEnter={() => onTextHover?.(true)}
+        onPointerLeave={() => onTextHover?.(false)}
+      >
         {parts.map((p, i) =>
           p.startsWith('<b>') ? (
             <strong key={i}>{p.slice(3, -4)}</strong>

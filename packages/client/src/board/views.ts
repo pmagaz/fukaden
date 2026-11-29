@@ -11,6 +11,7 @@ import {
   MINION_W,
 } from './board-layout.ts';
 import { typeLine } from './card-text.ts';
+import { termsInText, type TermId } from './card-terms.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
 import { drawShuriken, IconRow } from './icon-badge.ts';
 import { cardTop } from './patterns.ts';
@@ -57,6 +58,9 @@ export function statColor(current: number, base: number, damaged = false): numbe
 export class CardView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
+  #icons: IconRow | null = null;
+  #rules: Text | null = null;
+  #terms: TermId[] = [];
 
   /** `cover`: the scene that shows when there is no face. */
   constructor(uid: number, card: CardDefinition | null, cover: Cover = null) {
@@ -74,7 +78,18 @@ export class CardView extends Container {
    */
   setLifted(lifted: boolean): void {
     const below = lifted ? CARD_H * 3 : 0;
-    this.hitArea = new Rectangle(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H + below);
+    // The icons on the top edge stick out.
+    const above = lifted ? 16 : 0;
+    this.hitArea = new Rectangle(-CARD_W / 2, -CARD_H / 2 - above, CARD_W, CARD_H + above + below);
+  }
+
+  /** What the face says at a local point: one icon, or everything named in the rules text. */
+  termsAt(x: number, y: number): readonly TermId[] {
+    const icon = this.#icons?.nameAt(x, y);
+    if (icon) return [icon];
+    const rules = this.#rules;
+    if (!rules || Math.abs(x) > CARD_W / 2) return [];
+    return Math.abs(y - rules.y) <= rules.height / 2 + 4 ? this.#terms : [];
   }
 
   setGlow(glow: Glow): void {
@@ -111,6 +126,9 @@ export class CardView extends Container {
     icons.set(cardIcons(card), card.spellDamage);
     icons.position.set(18, -CARD_H / 2 + 2);
     this.addChild(icons);
+    this.#icons = icons;
+    this.#rules = rules;
+    this.#terms = termsInText(card.text);
 
     const cost = badge(COLORS.ink, STAT_R);
     cost.position.set(-CARD_W / 2 + STAT_INSET, -CARD_H / 2 + STAT_INSET);
@@ -166,6 +184,11 @@ class TrapToken extends Container {
       label.position.set(0, 29);
       this.addChild(label);
     }
+  }
+
+  /** Is a point in the parent's units on the token? */
+  hit(x: number, y: number): boolean {
+    return this.#key !== '' && Math.abs(x - this.x) <= 17 && Math.abs(y - this.y) <= 22;
   }
 }
 
@@ -289,6 +312,13 @@ export class MinionView extends Container {
     this.#trap.set(mark);
   }
 
+  /** The icon or Trap token at a local point. */
+  termsAt(x: number, y: number): readonly TermId[] {
+    const icon = this.#icons.nameAt(x, y);
+    if (icon) return [icon];
+    return this.#trap.hit(x, y) ? ['on_enemy_attack'] : [];
+  }
+
   setGlow(glow: Glow): void {
     this.#skull.visible = glow === 'lethal';
     drawGlow(this.#glow, glow, (g) =>
@@ -361,6 +391,11 @@ export class HeroView extends Container {
 
   setTrap(mark: TrapMark): void {
     this.#trap.set(mark);
+  }
+
+  /** The Trap token at a local point. */
+  termsAt(x: number, y: number): readonly TermId[] {
+    return this.#trap.hit(x, y) ? ['on_enemy_attack'] : [];
   }
 
   setGlow(glow: Glow): void {
