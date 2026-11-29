@@ -359,7 +359,7 @@ export class MinionView extends Container {
         edges.moveTo(x, y).lineTo(x + (x - cx) * reach, y + (y - cy) * reach);
       }
       edges.stroke({ width: 1.5, color: COLORS.ink, alpha: 0.7 });
-      edges.poly(hole).stroke({ width: 5, color: COLORS.ink });
+      edges.poly(hole).stroke({ width: 3, color: COLORS.ink });
     }
     this.#holes = [edges, mask];
     this.addChild(edges, mask);

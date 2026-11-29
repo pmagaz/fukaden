@@ -69,7 +69,7 @@ export function woundOf(
     case 'arrow_rain':
     case 'arrow_pierce':
     case 'arrow_pin':
-      return { kind: 'hole', holes: [tornHole(at.x, at.y, 17, random)], angle };
+      return { kind: 'hole', holes: [tornHole(at.x, at.y, 8, random)], angle };
     case 'thrown_star':
       return { kind: 'hole', holes: [starHole(at.x, at.y, random() * Math.PI)], angle };
     case 'trap_caltrops':
