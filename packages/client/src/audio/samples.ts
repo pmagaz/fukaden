@@ -30,7 +30,7 @@ export const SAMPLES = {
   land: s('card-on-deck.wav', 0.8, 0.05),
   coin: s('coin-pickup.mp3', 0.5),
   trap: s('ninja-star 2.mp3', 0.8, 0.05),
-  endTurn: s('class-selection.mp3', 1.6, 0.08),
+  endTurn: s('turn.mp3', 0.6, 0.02),
   // Fights
   heroKatana: s('hero-katana.mp3', 0.8),
   slash: s('sword-slice.mp3', 0.9, 0.15),
