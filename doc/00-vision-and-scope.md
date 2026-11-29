@@ -2,7 +2,7 @@
 
 ## Vision
 
-A browser card battler that plays and feels like Hearthstone: energy curve, minions on a board, spells, keywords, and juicy animations (cards flying from the deck, slamming onto the board, lunging attacks, damage splashes, deaths). It runs in any modern browser with no install.
+A browser card battler that plays and feels like Hearthstone: spirit curve, minions on a board, spells, keywords, and juicy animations (cards flying from the deck, slamming onto the board, lunging attacks, damage splashes, deaths). It runs in any modern browser with no install.
 
 ## Iterations
 
@@ -13,7 +13,7 @@ A browser card battler that plays and feels like Hearthstone: energy curve, mini
 
 ## In scope — iteration 1
 
-- Core rules from `01-game-rules.md`: 30 HP heroes, 30-card decks, energy 1→10, mulligan, The Coin, 10-card hand, 7-minion board, fatigue, overdraw burn, turn-90 draw.
+- Core rules from `01-game-rules.md`: 30 HP heroes, 30-card decks, spirit 1→10, mulligan, The Coin, 10-card hand, 7-minion board, fatigue, overdraw burn, turn-90 draw.
 - Three classes — Ninja, Ronin, Archer — each with its own hero power, mechanics and cards (`13-classes.md`, phase 6b). A classless mode (neutral hero with Jab) stays for tests and practice.
 - MVP keywords: Guard, Charge, Rush, Omamori, Kiai, Last Breath.
 - Wave-2 keywords (phase 6): Twin Strike, Stealth, Lifesteal, Poisonous, Freeze, Silence, Spell Damage.

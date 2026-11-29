@@ -146,7 +146,7 @@ function checkPlayCard(state: GameState, a: Extract<Action, { type: 'PlayCard' }
   const p = state.players[a.player];
   if (!p.hand.includes(a.uid)) return fail('CARD_NOT_IN_HAND', 'That card is not in your hand.');
   const cardDef = def(state, card.cardId ?? '');
-  if (cardDef.cost > p.energy) return fail('NOT_ENOUGH_ENERGY', 'Not enough energy.');
+  if (cardDef.cost > p.spirit) return fail('NOT_ENOUGH_SPIRIT', 'Not enough spirit.');
   if (cardDef.type === 'minion') {
     if (p.board.length >= MAX_BOARD_SIZE) return fail('BOARD_FULL', 'Your board is full.');
     if (a.position === undefined || a.position < 0 || a.position > p.board.length) {
@@ -227,7 +227,7 @@ export function heroPowerProblem(state: GameState, player: PlayerId): Check {
   const p = state.players[player];
   const power = heroPowerOf(state, player);
   if (p.heroPowerUsed) return fail('HERO_POWER_USED', 'Hero power already used this turn.');
-  if (p.energy < power.cost) return fail('NOT_ENOUGH_ENERGY', 'Not enough energy.');
+  if (p.spirit < power.cost) return fail('NOT_ENOUGH_SPIRIT', 'Not enough spirit.');
   if (power.strike && heroOf(state, player).frozen) {
     return fail('CANNOT_ATTACK', 'Your hero is frozen.');
   }
@@ -340,8 +340,8 @@ function resolvePlayCard(ctx: Ctx, a: Extract<Action, { type: 'PlayCard' }>): vo
   const target = a.target ?? null;
   const target2 = a.target2 ?? null;
 
-  p.energy -= cardDef.cost;
-  emit(ctx, { type: 'EnergyChanged', player: a.player, current: p.energy, max: p.maxEnergy });
+  p.spirit -= cardDef.cost;
+  emit(ctx, { type: 'SpiritChanged', player: a.player, current: p.spirit, max: p.maxSpirit });
   emit(ctx, {
     type: 'CardPlayed',
     player: a.player,
@@ -413,9 +413,9 @@ function resolveHeroPower(ctx: Ctx, a: Extract<Action, { type: 'HeroPower' }>): 
   const p = state.players[a.player];
   const power = heroPowerOf(state, a.player);
   const target = a.target ?? null;
-  p.energy -= power.cost;
+  p.spirit -= power.cost;
   p.heroPowerUsed = true;
-  emit(ctx, { type: 'EnergyChanged', player: a.player, current: p.energy, max: p.maxEnergy });
+  emit(ctx, { type: 'SpiritChanged', player: a.player, current: p.spirit, max: p.maxSpirit });
   emit(ctx, { type: 'HeroPowerUsed', player: a.player, powerId: power.id, target });
   if (power.heroNotTwiceInARow && target === p.heroUid) p.lastHeroVanishTurn = state.turn;
   if (power.strike && target !== null) performAttack(ctx, p.heroUid, target, power.strike);

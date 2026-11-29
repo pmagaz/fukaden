@@ -3,7 +3,7 @@ import {
   DRAW_TURN,
   MAX_BOARD_SIZE,
   MAX_HAND_SIZE,
-  MAX_ENERGY,
+  MAX_SPIRIT,
   TWIN_STRIKE_ATTACKS_PER_TURN,
 } from './constants.ts';
 import { pick, shuffle } from './rng.ts';
@@ -707,10 +707,10 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
     case 'draw':
       for (let i = 0; i < action.amount; i++) drawCard(ctx, ec.owner);
       return;
-    case 'gain_energy_this_turn': {
+    case 'gain_spirit_this_turn': {
       const p = state.players[ec.owner];
-      p.energy = Math.min(MAX_ENERGY, p.energy + action.amount);
-      emit(ctx, { type: 'EnergyChanged', player: ec.owner, current: p.energy, max: p.maxEnergy });
+      p.spirit = Math.min(MAX_SPIRIT, p.spirit + action.amount);
+      emit(ctx, { type: 'SpiritChanged', player: ec.owner, current: p.spirit, max: p.maxSpirit });
       return;
     }
     case 'summon': {
@@ -969,9 +969,9 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
   }
 
   const p = state.players[player];
-  p.maxEnergy = Math.min(MAX_ENERGY, p.maxEnergy + 1);
-  p.energy = p.maxEnergy;
-  emit(ctx, { type: 'EnergyChanged', player, current: p.energy, max: p.maxEnergy });
+  p.maxSpirit = Math.min(MAX_SPIRIT, p.maxSpirit + 1);
+  p.spirit = p.maxSpirit;
+  emit(ctx, { type: 'SpiritChanged', player, current: p.spirit, max: p.maxSpirit });
 
   for (const c of friendlyCharacters(state, player)) {
     c.attacksThisTurn = 0;

@@ -363,10 +363,10 @@ export function drawCrest(g: Pen, cls: ClassId | null, ink: number, ground: numb
 export function drawLantern(g: Pen, x: number, state: 'lit' | 'spent' | 'locked'): void {
   g.ellipse(x, 0, 7.5, 10);
   if (state === 'locked') {
-    g.stroke({ width: 1.2, color: COLORS.energyFull, alpha: 0.35 });
+    g.stroke({ width: 1.2, color: COLORS.spiritFull, alpha: 0.35 });
     return;
   }
-  g.fill(state === 'lit' ? COLORS.energyFull : COLORS.energyEmpty);
+  g.fill(state === 'lit' ? COLORS.spiritFull : COLORS.spiritEmpty);
   g.moveTo(x - 6, -3.5)
     .lineTo(x + 6, -3.5)
     .moveTo(x - 6, 3.5)
@@ -374,5 +374,5 @@ export function drawLantern(g: Pen, x: number, state: 'lit' | 'spent' | 'locked'
   g.stroke({ width: 1, color: COLORS.table, alpha: 0.5 });
   g.roundRect(x - 3.5, -12.5, 7, 3, 1)
     .roundRect(x - 3.5, 9.5, 7, 3, 1)
-    .fill(state === 'lit' ? COLORS.muted : COLORS.energyEmpty);
+    .fill(state === 'lit' ? COLORS.muted : COLORS.spiritEmpty);
 }

@@ -298,7 +298,7 @@ export class MinionView extends Container {
 }
 
 // ---------------------------------------------------------------------------
-// Hero, hero power, energy, deck, buttons
+// Hero, hero power, spirit, deck, buttons
 // ---------------------------------------------------------------------------
 
 export class HeroView extends Container {
@@ -418,7 +418,7 @@ export class HeroPowerView extends Container {
   }
 }
 
-export class EnergyView extends Container {
+export class SpiritView extends Container {
   readonly #lanterns = new Graphics();
   readonly #label: BitmapText;
 

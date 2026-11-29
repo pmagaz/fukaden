@@ -23,12 +23,12 @@ describe('checkInvariants', () => {
       'minions',
     ],
     [
-      'bad energy',
+      'bad spirit',
       (s: ReturnType<typeof blank>) => {
-        s.players[0].energy = 11;
-        s.players[1].maxEnergy = -1;
+        s.players[0].spirit = 11;
+        s.players[1].maxSpirit = -1;
       },
-      'energy',
+      'spirit',
     ],
     [
       'dead minion on board',

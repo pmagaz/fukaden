@@ -186,9 +186,9 @@ describe('Ninja hero power: Vanish', () => {
     expect(get(foe, m.uid).keywords).toContain('stealth');
     const back = endTurn(foe);
     expect(get(back.state, m.uid).keywords).not.toContain('stealth');
-    // Expires before energy and draw (13-classes.md §4.2).
+    // Expires before spirit and draw (13-classes.md §4.2).
     const order = types(back.events);
-    expect(order.indexOf('KeywordChanged')).toBeLessThan(order.indexOf('EnergyChanged'));
+    expect(order.indexOf('KeywordChanged')).toBeLessThan(order.indexOf('SpiritChanged'));
   });
 
   it('an attack removes it and it does not come back', () => {
@@ -210,14 +210,14 @@ describe('Ninja hero power: Vanish', () => {
     const h = hero(s, 0).uid;
     const m = put(s, 0, 'raider', 'board');
     let t = round(vanish(s, h).state);
-    t.players[0].energy = 10;
+    t.players[0].spirit = 10;
     expectError(t, { type: 'HeroPower', player: 0, target: h }, 'INVALID_TARGET');
     expect(checkTransition(t, { type: 'HeroPower', player: 0, target: h }, [])).toHaveLength(1);
     t = round(vanish(t, m.uid).state);
-    t.players[0].energy = 10;
+    t.players[0].spirit = 10;
     expect(get(vanish(t, h).state, h).keywords).toContain('stealth');
     const again = round(vanish(t, m.uid).state);
-    again.players[0].energy = 10;
+    again.players[0].spirit = 10;
     vanish(again, m.uid);
   });
 
@@ -352,7 +352,7 @@ describe('Traps', () => {
     const s = classBlank('ninja', 'ronin');
     const t = put(s, 0, 'caltrops');
     const r = play(s, t, { target: hero(s, 0).uid });
-    expect(types(r.events)).toEqual(['EnergyChanged', 'CardPlayed', 'TrapAttached']);
+    expect(types(r.events)).toEqual(['SpiritChanged', 'CardPlayed', 'TrapAttached']);
     expect(hero(r.state, 0).trapUid).toBe(t.uid);
     expect(JSON.stringify(filterEventsFor(r.events, 1))).not.toContain('caltrops');
     expect(JSON.stringify(filterEventsFor(r.events, 0))).toContain('caltrops');

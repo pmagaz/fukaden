@@ -20,7 +20,7 @@
 | Fatigue | Damage taken when drawing from an empty deck (1, 2, 3 …) |
 | Gate | Checklist that must pass before the next phase starts |
 | GameConnection | Client interface to the engine: local (iteration 1) or server (iteration 2) |
-| Hero power | Once-per-turn ability; iteration 1: Jab (2 energy, deal 1 damage) |
+| Hero power | Once-per-turn ability; iteration 1: Jab (2 spirit, deal 1 damage) |
 | Intent | An action sent by the client, not yet validated |
 | Keyword | Bold rule word on a card (Guard, Rush, …) |
 | MCTS | Monte Carlo Tree Search, a search algorithm used for the Hard bot |
@@ -29,7 +29,7 @@
 | Play order | Order in which minions entered the board; used to order deaths and triggers |
 | Seed | Number that fixes all randomness in a game |
 | Summoning sick | A minion that entered the board this turn and cannot attack (unless Charge/Rush) |
-| The Coin | 0-cost spell given to the second player: +1 energy this turn |
+| The Coin | 0-cost spell given to the second player: +1 spirit this turn |
 | Wave (MVP / 2) | Groups of keywords added in phase 2 (MVP) and phase 6 (wave 2) |
 | WebAssembly (WASM) | Format that lets Rust code run in the browser and in Node |
 | Class | Ninja, Ronin or Archer: sets the hero power, class mechanics and which class cards a deck may use (`13-classes.md`) |

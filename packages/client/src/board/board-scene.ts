@@ -59,7 +59,7 @@ import {
   DeckView,
   HeroPowerView,
   HeroView,
-  EnergyView,
+  SpiritView,
   MinionView,
   type Glow,
   type TrapMark,
@@ -98,7 +98,7 @@ interface Side {
   seat: PlayerId;
   hero: HeroView;
   heroPower: HeroPowerView;
-  energy: EnergyView;
+  spirit: SpiritView;
   deck: DeckView;
 }
 
@@ -300,7 +300,7 @@ export class BoardScene extends Container implements SceneApi {
       table,
       this.#playerLane,
       this.#slots,
-      ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),
+      ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.spirit, s.deck]),
       this.#minionLayer,
       this.#endTurn,
       this.#clock,
@@ -330,7 +330,7 @@ export class BoardScene extends Container implements SceneApi {
   #makeSide(
     seat: PlayerId,
     heroY: number,
-    energyY: number,
+    spiritY: number,
     deckY: number,
     label: string,
     color: number,
@@ -349,11 +349,11 @@ export class BoardScene extends Container implements SceneApi {
       heroPower.cursor = 'pointer';
       heroPower.on('pointerdown', (e: FederatedPointerEvent) => this.#onPowerDown(e));
     }
-    const energy = new EnergyView();
-    energy.position.set(X.energy, energyY);
+    const spirit = new SpiritView();
+    spirit.position.set(X.spirit, spiritY);
     const deck = new DeckView();
     deck.position.set(X.deck, deckY);
-    return { seat, hero, heroPower, energy, deck };
+    return { seat, hero, heroPower, spirit, deck };
   }
 
   #click(click: Click): void {
@@ -532,7 +532,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#sides[p.id].hero.update(p.hero);
       this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
       this.#homeHero(p.id);
-      this.#sides[p.id].energy.update(p.energy, p.maxEnergy);
+      this.#sides[p.id].spirit.update(p.spirit, p.maxSpirit);
       this.#sides[p.id].deck.update(p.deckCount);
       this.#sides[p.id].heroPower.update(p.heroPowerUsed, 'none');
       this.#boards[p.id] = p.board.map((e) => e.uid);
@@ -1221,8 +1221,8 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  energy(player: PlayerId, current: number, max: number): Timeline {
-    const view = this.#sides[player].energy;
+  spirit(player: PlayerId, current: number, max: number): Timeline {
+    const view = this.#sides[player].spirit;
     const tl = gsap.timeline();
     // The pulse runs alongside whatever comes next; it must not delay a card just played.
     tl.call(() => {

@@ -57,7 +57,7 @@ One step = one or a few commits. Never mix unrelated changes in one commit.
 ### Invariants to check after every action
 
 - Each player has ≤ 10 cards in hand and ≤ 7 minions on board.
-- 0 ≤ current energy ≤ 10; max energy ≤ 10.
+- 0 ≤ current spirit ≤ 10; max spirit ≤ 10.
 - Every entity is in exactly one zone; total entity count never changes except for generated cards.
 - No minion on the board has health ≤ 0 after the death check.
 - Hero health ≤ 30.

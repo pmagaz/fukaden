@@ -508,12 +508,12 @@
     "type": "spell",
     "cost": 0,
     "keywords": [],
-    "text": "Gain 1 Energy this turn only.",
+    "text": "Gain 1 Spirit this turn only.",
     "effects": [
       {
         "trigger": "on_cast",
         "action": {
-          "type": "gain_energy_this_turn",
+          "type": "gain_spirit_this_turn",
           "amount": 1
         }
       }

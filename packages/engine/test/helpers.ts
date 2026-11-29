@@ -122,10 +122,10 @@ export function started(seed = 1): GameState {
 }
 
 /**
- * A blank playing state for focused rule tests: empty hands, empty boards, given energy, player 0
+ * A blank playing state for focused rule tests: empty hands, empty boards, given spirit, player 0
  * active. Decks keep their cards so draws work.
  */
-export function blank(opts: { energy?: number; seed?: number } = {}): GameState {
+export function blank(opts: { spirit?: number; seed?: number } = {}): GameState {
   const s = started(opts.seed ?? 1);
   for (const p of s.players) {
     for (const uid of [...p.hand]) {
@@ -134,8 +134,8 @@ export function blank(opts: { energy?: number; seed?: number } = {}): GameState 
       p.deck.push(uid);
     }
     p.hand = [];
-    p.energy = opts.energy ?? 10;
-    p.maxEnergy = opts.energy ?? 10;
+    p.spirit = opts.spirit ?? 10;
+    p.maxSpirit = opts.spirit ?? 10;
   }
   s.activePlayer = 0;
   return s;
@@ -145,7 +145,7 @@ export function blank(opts: { energy?: number; seed?: number } = {}): GameState 
 export function classBlank(
   p0: ClassId | null,
   p1: ClassId | null,
-  opts: { energy?: number; seed?: number } = {},
+  opts: { spirit?: number; seed?: number } = {},
 ): GameState {
   const s = blank(opts);
   s.heroPowers = { ...s.heroPowers, ...Object.fromEntries(HERO_POWERS.map((x) => [x.id, x])) };

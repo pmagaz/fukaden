@@ -54,7 +54,7 @@ An effect = **trigger** + **action** + **target selector** (+ optional amount / 
 | Part | Allowed values |
 | --- | --- |
 | Trigger | `kiai`, `last_breath`, `on_cast` (spells), `start_of_turn`, `end_of_turn`, `on_enemy_attack` (Traps), `victory`, `hero_power` |
-| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_energy_this_turn(n)`, `freeze`, `silence`, `challenge`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(hits, damage)`, `redirect_attack`, `ready`, `add_card(cardId)`, `add_random_card(type, class)` |
+| Action | `damage(n)`, `heal(n)`, `draw(n)`, `summon(cardId)`, `buff(attack, health)`, `give_keyword(k)`, `destroy`, `gain_spirit_this_turn(n)`, `freeze`, `silence`, `challenge`, `return_to_hand`, `remove_keyword(k)`, `give_keyword_until_next_turn(k)`, `multi_hit(hits, damage)`, `redirect_attack`, `ready`, `add_card(cardId)`, `add_random_card(type, class)` |
 | Target selector | `chosen`, `self`, `friendly_hero`, `enemy_hero`, `all_enemy_minions`, `all_friendly_minions`, `all_minions`, `all_enemies`, `random_enemy_minion`, `random_enemy_character`, `adjacent_minions`, `adjacent_to_chosen`, `other_friendly_minions`, `random_friendly_minion`, `friendly_ranged_minions`, `two_random_enemy_characters`, `attacker` (Traps) |
 
 Rules:
@@ -92,7 +92,7 @@ Rules:
 | 23 | insight | Insight | 3 | Spell | — | — | Draw 2 cards. | MVP | Multi-draw, burn |
 | 24 | barrage | Barrage | 4 | Spell | — | — | Deal 2 damage to all enemy minions. | MVP | Area damage, multi-death |
 | 25 | purge | Purge | 5 | Spell | — | — | Destroy a minion. | MVP | Destroy ignores Omamori |
-| — | the_coin | The Coin | 0 | Spell | — | — | Gain 1 Energy this turn only. | MVP | Given to second player; `collectible: false` |
+| — | the_coin | The Coin | 0 | Spell | — | — | Gain 1 Spirit this turn only. | MVP | Given to second player; `collectible: false` |
 
 Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
 
@@ -108,7 +108,7 @@ Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
 
 2 copies each of cards 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 20, 21, 24 (30 cards).
 
-Energy curve: 8 cards at cost 1, 10 at cost 2, 6 at cost 3, 4 at cost 4, 2 at cost 5.
+Spirit curve: 8 cards at cost 1, 10 at cost 2, 6 at cost 3, 4 at cost 4, 2 at cost 5.
 
 Both the player and the computer use this deck in iteration 1. Mirror matches make balance problems easy to spot.
 

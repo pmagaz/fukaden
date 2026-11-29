@@ -27,7 +27,7 @@ const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 const OWNER_ACTIONS = new Set([
   'draw',
   'summon',
-  'gain_energy_this_turn',
+  'gain_spirit_this_turn',
   'multi_hit',
   'redirect_attack',
   'add_card',
@@ -62,7 +62,7 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
     case 'damage':
     case 'heal':
     case 'draw':
-    case 'gain_energy_this_turn': {
+    case 'gain_spirit_this_turn': {
       const n = amount(1);
       return n === null ? null : { type: raw['type'], amount: n };
     }

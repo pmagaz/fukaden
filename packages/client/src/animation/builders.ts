@@ -15,7 +15,7 @@ export const BUILDERS = {
   GameStarted: (e, s) => s.gameStarted(e.firstPlayer),
   MulliganDone: (_e, s) => s.banner(''),
   TurnStarted: (e, s) => s.banner(e.player === s.me ? 'Your turn' : "Opponent's turn"),
-  EnergyChanged: (e, s) => s.energy(e.player, e.current, e.max),
+  SpiritChanged: (e, s) => s.spirit(e.player, e.current, e.max),
   CardDrawn: (e, s) => s.drawCard(e.player, e.uid, e.cardId),
   CardBurned: (e, s) => s.burnCard(e.player, e.uid, e.cardId),
   CardGenerated: (e, s) => s.generateCard(e.player, e.uid, e.cardId),

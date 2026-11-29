@@ -162,7 +162,7 @@ describe('damage and healing (rules §8)', () => {
     const barrage = put(s, 0, 'barrage');
     const r = act(s, { type: 'PlayCard', player: 0, uid: barrage.uid });
     expect(types(r.events)).toEqual([
-      'EnergyChanged',
+      'SpiritChanged',
       'CardPlayed',
       'SpellCast',
       'DamageDealt',
@@ -253,20 +253,20 @@ describe('death check (rules §9)', () => {
 });
 
 describe('hero power (rules §7) and concede', () => {
-  it('Jab deals 1 damage for 2 energy, once per turn', () => {
-    const s = blank({ energy: 4 });
+  it('Jab deals 1 damage for 2 spirit, once per turn', () => {
+    const s = blank({ spirit: 4 });
     const r = act(s, { type: 'HeroPower', player: 0, target: 1 });
     expect(hero(r.state, 1).health).toBe(29);
-    expect(r.state.players[0].energy).toBe(2);
-    expect(types(r.events)).toEqual(['EnergyChanged', 'HeroPowerUsed', 'DamageDealt']);
+    expect(r.state.players[0].spirit).toBe(2);
+    expect(types(r.events)).toEqual(['SpiritChanged', 'HeroPowerUsed', 'DamageDealt']);
     expectError(r.state, { type: 'HeroPower', player: 0, target: 1 }, 'HERO_POWER_USED');
   });
 
-  it('needs energy and a valid target', () => {
+  it('needs spirit and a valid target', () => {
     expectError(
-      blank({ energy: 1 }),
+      blank({ spirit: 1 }),
       { type: 'HeroPower', player: 0, target: 1 },
-      'NOT_ENOUGH_ENERGY',
+      'NOT_ENOUGH_SPIRIT',
     );
     expectError(blank(), { type: 'HeroPower', player: 0 }, 'TARGET_REQUIRED');
     expectError(blank(), { type: 'HeroPower', player: 0, target: 9999 }, 'UNKNOWN_ENTITY');

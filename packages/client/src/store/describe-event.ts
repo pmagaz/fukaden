@@ -17,8 +17,8 @@ export function describeEvent(
       return `${who(e.player)} replaced ${e.count} card${e.count === 1 ? '' : 's'}`;
     case 'TurnStarted':
       return `Turn ${e.turn}: ${who(e.player)}`;
-    case 'EnergyChanged':
-      return `${who(e.player)} energy ${e.current}/${e.max}`;
+    case 'SpiritChanged':
+      return `${who(e.player)} spirit ${e.current}/${e.max}`;
     case 'CardDrawn':
       return `${who(e.player)} drew ${card(e.cardId)}`;
     case 'CardBurned':

@@ -222,14 +222,14 @@ describe('MVP cards (04-cards.md §4)', () => {
     expect(get(r.state, own.uid).zone).toBe('graveyard');
   });
   card('the_coin', () => {
-    const s = blank({ energy: 1 });
+    const s = blank({ spirit: 1 });
     const coin = put(s, 0, 'the_coin');
     const raider = put(s, 0, 'raider');
     let r = act(s, { type: 'PlayCard', player: 0, uid: coin.uid });
     r = act(r.state, { type: 'PlayCard', player: 0, uid: raider.uid, position: 0 });
-    expect(r.state.players[0].energy).toBe(0);
+    expect(r.state.players[0].spirit).toBe(0);
     r = act(act(r.state, { type: 'EndTurn', player: 0 }).state, { type: 'EndTurn', player: 1 });
-    expect(r.state.players[0].maxEnergy).toBe(2);
+    expect(r.state.players[0].maxSpirit).toBe(2);
   });
 
   it('every MVP card in cards.json has a test', () => {

@@ -158,7 +158,7 @@ describe('effect interpreter: actions', () => {
     const r = cast(s, c.uid, m.uid);
     const after = get(r.state, m.uid);
     expect(types(r.events)).toEqual([
-      'EnergyChanged',
+      'SpiritChanged',
       'CardPlayed',
       'SpellCast',
       'StatsChanged',

@@ -10,7 +10,7 @@ Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero po
 | --- | --- | --- | --- |
 | Play style | Stealth, fast attacks, traps | Strong katana attacks, duels | Long-distance attacks, hits several minions |
 | Minion stats | Low attack, low health, cheap | High attack, medium health | Low–medium attack, medium health, slow |
-| Hero power | **Vanish** (1 energy): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
+| Hero power | **Vanish** (1 spirit): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
 | Class-only mechanics | **Traps** | **Duel** (+ Victory) | **Ranged** (+ Reload), **Volley** |
 | Keywords with more presence | Stealth, Rush, Guard, Poisonous | Rush, Guard | — (no Rush, no Guard in class cards) |
 | Strong against | Ronin (traps punish big attacks) | Archer (kills fragile archers fast) | Ninja (Spotter removes Stealth; steady face damage) |
@@ -48,7 +48,7 @@ Same rule as Taunt today: enemies must attack a non-stealthed Guard minion if on
 
 ### 4.2 "Until your next turn"
 
-Some effects last until the start of their owner's next turn. They expire at step 1 of that player's start of turn (`01-game-rules.md` §4.1), before energy and draw.
+Some effects last until the start of their owner's next turn. They expire at step 1 of that player's start of turn (`01-game-rules.md` §4.1), before spirit and draw.
 
 ### 4.3 Hero Stealth
 
@@ -65,7 +65,7 @@ Used by Duel. Two minions **fight**: each deals damage equal to its Attack to th
 
 Hides, strikes first, and turns enemy attacks against them.
 
-### 5.1 Hero power — Vanish (1 energy)
+### 5.1 Hero power — Vanish (1 spirit)
 
 "Give a friendly minion or your hero Stealth until your next turn."
 - Your hero can't be chosen two turns in a row *(tunable; anti-stall rule)*. A minion can be chosen every turn.
@@ -112,7 +112,7 @@ Card rules:
 
 Hits hard, fights face to face, and wins duels.
 
-### 6.1 Hero power — Katana Strike (2 energy)
+### 6.1 Hero power — Katana Strike (2 spirit)
 
 "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A struck minion strikes back."
 
@@ -155,7 +155,7 @@ Card rules:
 
 Shoots from a distance, slowly, and hits several targets at once.
 
-### 7.1 Hero power — Long Shot (2 energy)
+### 7.1 Hero power — Long Shot (2 spirit)
 
 "Deal 2 damage to the enemy hero."
 - No target choice, and it can only hit the enemy hero.
@@ -327,7 +327,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 - Picks its class at random unless set.
 - Knows that a Trap exists, never which one. Attacking a trapped character gets an expected penalty *(start: −3 score)*.
-- Hero power use: Vanish on the hero when enemy board attack ≥ own health ÷ 3, otherwise on the most valuable minion; Katana Strike only when the trade is worth the strike-back; Long Shot whenever 2 energy are spare.
+- Hero power use: Vanish on the hero when enemy board attack ≥ own health ÷ 3, otherwise on the most valuable minion; Katana Strike only when the trade is worth the strike-back; Long Shot whenever 2 spirit are spare.
 - Duel targets: pick the fight with the best score, preferring Victory.
 - Ranged minions: prefer attacking minions they can kill without dying (no strike-back).
 - Score terms for Stealth hero, Traps, Reload state.

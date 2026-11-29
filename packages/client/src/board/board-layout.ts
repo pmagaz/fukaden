@@ -31,7 +31,7 @@ export const Y = {
 
 export const X = {
   heroPowerOffset: 168,
-  energy: 1560,
+  spirit: 1560,
   deck: 1790,
   endTurn: 1760,
 } as const;

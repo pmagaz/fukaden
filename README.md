@@ -1,6 +1,6 @@
 # card-game
 
-Browser card battler: energy curve, minions on a board, spells, keywords and readable animations.
+Browser card battler: spirit curve, minions on a board, spells, keywords and readable animations.
 Iteration 1 is player vs computer and runs entirely in the browser.
 
 - Documentation: [`doc/README.md`](doc/README.md)

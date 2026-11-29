@@ -114,7 +114,7 @@ export type EffectAction =
   | { type: 'buff'; attack: number; health: number }
   | { type: 'give_keyword'; keyword: Keyword }
   | { type: 'destroy' }
-  | { type: 'gain_energy_this_turn'; amount: number }
+  | { type: 'gain_spirit_this_turn'; amount: number }
   | { type: 'freeze' }
   | { type: 'silence' }
   /** The second chosen minion can only attack the chosen one (13-classes.md §6.3). */
@@ -135,7 +135,7 @@ export type EffectActionType = EffectAction['type'];
 export interface Effect {
   trigger: Trigger;
   action: EffectAction;
-  /** Omitted for actions that act on the card's owner (draw, summon, gain energy). */
+  /** Omitted for actions that act on the card's owner (draw, summon, gain spirit). */
   target?: TargetSelector;
 }
 
@@ -265,8 +265,8 @@ export interface PlayerState {
   heroPowerId: string;
   /** Turn on which Vanish last chose the hero. */
   lastHeroVanishTurn: number | null;
-  energy: number;
-  maxEnergy: number;
+  spirit: number;
+  maxSpirit: number;
   fatigue: number;
   heroPowerUsed: boolean;
   mulliganDone: boolean;
@@ -336,7 +336,7 @@ export const ERROR_CODES = [
   'GAME_OVER',
   'WRONG_PHASE',
   'CARD_NOT_IN_HAND',
-  'NOT_ENOUGH_ENERGY',
+  'NOT_ENOUGH_SPIRIT',
   'BOARD_FULL',
   'INVALID_POSITION',
   'TARGET_REQUIRED',
@@ -367,7 +367,7 @@ export type EventBody =
     }
   | { type: 'MulliganDone'; player: PlayerId; count: number; replacedUids: number[] }
   | { type: 'TurnStarted'; player: PlayerId; turn: number }
-  | { type: 'EnergyChanged'; player: PlayerId; current: number; max: number }
+  | { type: 'SpiritChanged'; player: PlayerId; current: number; max: number }
   | { type: 'CardDrawn'; player: PlayerId; uid: number; cardId: string | null }
   | { type: 'CardBurned'; player: PlayerId; uid: number; cardId: string }
   | {
@@ -462,7 +462,7 @@ export const EVENT_TYPES = [
   'GameStarted',
   'MulliganDone',
   'TurnStarted',
-  'EnergyChanged',
+  'SpiritChanged',
   'CardDrawn',
   'CardBurned',
   'CardGenerated',
@@ -510,8 +510,8 @@ export interface PlayerPublicView {
   class: ClassId | null;
   heroPowerId: string;
   lastHeroVanishTurn: number | null;
-  energy: number;
-  maxEnergy: number;
+  spirit: number;
+  maxSpirit: number;
   fatigue: number;
   heroPowerUsed: boolean;
   mulliganDone: boolean;
