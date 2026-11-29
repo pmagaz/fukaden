@@ -1,6 +1,7 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { useStore } from 'zustand';
 import { className, gameData } from '../game-data.ts';
+import { heroArtUrl } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
@@ -25,6 +26,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
       <div className="classes__panels">
         {gameData.classes.map((c) => {
           const power = gameData.powerDb[c.heroPower];
+          const art = heroArtUrl(c.id);
           return (
             <button
               key={c.id}
@@ -35,6 +37,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               onClick={() => onChoose(c.id)}
             >
               <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
+              {art && <img className="class-panel__art" src={art} alt="" draggable={false} />}
               <span className="class-panel__name">{c.name}</span>
               <span className="class-panel__style">{c.style}</span>
               <span className="class-panel__text">{c.description}</span>

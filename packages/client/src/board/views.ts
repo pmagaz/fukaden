@@ -1,5 +1,17 @@
 import type { CardDefinition, ClassId, Entity, Keyword } from '@card-game/engine';
-import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi.js';
+import {
+  Assets,
+  Color,
+  Container,
+  FillGradient,
+  Graphics,
+  Matrix,
+  Rectangle,
+  type BitmapText,
+  type Text,
+  type Texture,
+} from 'pixi.js';
+import { HERO_CROP, heroArtUrl } from '../hero-art.ts';
 import { type Cover, coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
 import {
   CARD_H,
@@ -339,6 +351,9 @@ export class HeroView extends Container {
   readonly #name: Text;
   readonly #body: Graphics;
   readonly #crest = new Graphics();
+  readonly #portrait = new Graphics();
+  readonly #owner: Text;
+  #cls: ClassId | null | undefined;
   readonly #color: number;
   readonly #trap = new TrapToken();
 
@@ -353,8 +368,8 @@ export class HeroView extends Container {
     this.#crest.position.set(0, -24);
     this.#crest.scale.set(0.8);
     this.#name = makeText('', { fontSize: 21, fontWeight: 'bold' });
-    const owner = makeText(label, { fontSize: 14, fill: COLORS.muted });
-    owner.position.set(0, 35);
+    this.#owner = makeText(label, { fontSize: 14, fill: COLORS.muted });
+    this.#owner.position.set(0, 35);
     this.#name.position.set(0, 14);
     this.#trap.position.set(-HERO_R * 0.8, HERO_R * 0.45);
     const hp = badge(COLORS.health, 18);
@@ -365,9 +380,10 @@ export class HeroView extends Container {
       this.#glow,
       this.#body,
       this.#crest,
+      this.#portrait,
       this.#frost,
       this.#name,
-      owner,
+      this.#owner,
       hp,
       this.#health,
       this.#trap,
@@ -381,12 +397,56 @@ export class HeroView extends Container {
     this.#frost.clear();
     if (e.frozen) this.#frost.circle(0, 0, HERO_R).fill({ color: COLORS.frozen, alpha: 0.35 });
     this.#body.alpha = e.keywords.includes('stealth') ? 0.35 : 1;
+    this.#portrait.alpha = this.#body.alpha;
   }
 
-  /** The class crest and name; no name in classless mode. */
+  /** The class portrait, or the crest in classless mode and until it is loaded. */
   setClass(cls: ClassId | null, name: string): void {
     this.#name.text = name;
+    if (cls === this.#cls) return;
+    this.#cls = cls;
     drawCrest(this.#crest.clear(), cls, COLORS.paper, this.#color);
+    this.#crest.visible = true;
+    this.#portrait.clear();
+    const url = heroArtUrl(cls);
+    if (cls === null || url === null) return;
+    Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } }).then(
+      (texture) => {
+        if (!this.destroyed && this.#cls === cls) this.#drawPortrait(cls, texture);
+      },
+      (error: unknown) => console.error('hero portrait failed to load', error),
+    );
+  }
+
+  #drawPortrait(cls: ClassId, texture: Texture): void {
+    const crop = HERO_CROP[cls];
+    const scale = HERO_R / (crop.r * texture.width);
+    const at = new Matrix()
+      .scale(scale, scale)
+      .translate(-crop.x * texture.width * scale, -crop.y * texture.width * scale);
+    // Darker towards the bottom, where the name is.
+    const ink = new Color(COLORS.ink);
+    const shade = new FillGradient({
+      type: 'linear',
+      start: { x: 0, y: 0 },
+      end: { x: 0, y: 1 },
+      colorStops: [
+        { offset: 0.5, color: ink.setAlpha(0).toRgbaString() },
+        { offset: 0.74, color: ink.setAlpha(0.8).toRgbaString() },
+        { offset: 1, color: ink.setAlpha(0.95).toRgbaString() },
+      ],
+      textureSpace: 'local',
+    });
+    this.#portrait
+      .circle(0, 0, HERO_R)
+      .fill({ texture, matrix: at, textureSpace: 'global' })
+      .circle(0, 0, HERO_R)
+      .fill(shade)
+      .circle(0, 0, HERO_R)
+      .stroke({ width: 4, color: this.#color });
+    this.#crest.visible = false;
+    this.#name.position.y = 27;
+    this.#owner.position.y = 45;
   }
 
   setTrap(mark: TrapMark): void {

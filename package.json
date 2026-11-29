@@ -15,6 +15,7 @@
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "images": "node scripts/convert-images.mjs",
     "simulate": "pnpm --filter @card-game/simulate start",
     "test:coverage": "vitest run --coverage"
   },

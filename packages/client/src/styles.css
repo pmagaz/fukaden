@@ -547,6 +547,16 @@ body,
   background: var(--color-paper-archer);
 }
 
+.class-panel__art {
+  width: 100%;
+  /* Leaves room for the buttons below the panels. */
+  height: clamp(4rem, 60vh - 22.2rem, 13rem);
+  object-fit: cover;
+  object-position: 50% 33%;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.5rem;
+}
+
 .class-panel__name {
   font-size: 1.5rem;
   font-weight: 800;
@@ -598,6 +608,14 @@ body,
     gap: 0.25rem;
     padding: 2.8rem 0.6rem 0.6rem;
     font-size: 0.8rem;
+  }
+
+  .class-panel__art {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.5rem;
+    width: 3rem;
+    height: 3rem;
   }
 
   .class-panel__name {

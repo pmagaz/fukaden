@@ -71,7 +71,7 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['tools/**/*.ts', '*.config.{js,ts}', 'packages/*/*.config.{js,ts}'],
+    files: ['**/{tools,scripts}/**/*.{ts,mjs}', '*.config.{js,ts}', 'packages/*/*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   prettier,

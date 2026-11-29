@@ -25,6 +25,7 @@ pnpm dev
 | `pnpm lint`      | Lint every package (ESLint)                |
 | `pnpm typecheck` | Type check every package                   |
 | `pnpm format`    | Format the repository (Prettier)           |
+| `pnpm images x`  | Make WebP copies of `assets/images/x`      |
 | `pnpm simulate`  | Bot-vs-bot simulator (not implemented yet) |
 
 ## License
