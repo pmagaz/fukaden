@@ -80,6 +80,7 @@ export function MulliganOverlay({ view, onConfirm }: Props) {
       <MenuButton
         label={replace.size ? `Replace ${replace.size} and start` : 'Keep and start'}
         onClick={() => onConfirm([...replace])}
+        sound="startGame"
         top={{ cls: 'archer', type: 'minion' }}
       />
     </div>

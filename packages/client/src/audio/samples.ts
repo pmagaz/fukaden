@@ -25,7 +25,7 @@ export const SAMPLES = {
   // Menus
   intro: s('intro.mp3', 0.35),
   classChosen: s('mode-selection.mp3', 0.6, 0.25),
-  rivalChosen: s('class-selection.mp3', 1.6, 0.08),
+  startGame: s('class-selection.mp3', 1.6, 0.08),
   // Cards
   play: s('playing-card.mp3', 2.2, 0.25),
   land: s('card-on-deck.wav', 0.6, 0.12),

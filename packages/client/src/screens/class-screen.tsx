@@ -57,7 +57,6 @@ export function ClassScreen({ onChoose, onBack }: Props) {
             <input
               type="radio"
               name="opponent-class"
-              data-sound="rivalChosen"
               value={id}
               checked={opponentClass === id}
               onChange={() => settingsStore.setState({ opponentClass: id })}
