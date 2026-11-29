@@ -274,8 +274,9 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 | Attack type | How it travels | Impact on the target | Used by |
 | --- | --- | --- | --- |
-| Sword cut — horizontal | No projectile; fast swing from the attacker | Bright **horizontal** slash line across the target; target recoils sideways | Katana Strike, Ronin minion attacks |
+| Sword cut — horizontal | No projectile; fast swing from the attacker | Bright **horizontal** slash line across the target; target recoils sideways | Ronin minion attacks |
 | Sword cut — vertical | Same, overhead swing | **Vertical** slash line top to bottom; short hit-stop; target is pushed down | Heavy/finishing blows: Kensei, Masterless Samurai, Victory finishers |
+| Sword cut — diagonal (hero) | The hero steps forward | One cut from the **upper right to the lower left** (/) | Katana Strike |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
 | Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
@@ -305,7 +306,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Caltrops | Spikes burst from the floor under the attacker |
 | Feint (`AttackRedirected`) | Attacker veers mid-lunge to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
-| Katana Strike | Hero slash arc to the target; then, once the hero is back, the minion lunges at the hero (archers shoot) with its own hit style |
+| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); then, once the hero is back, the minion lunges at the hero (archers shoot) with its own hit style |
 | Duel (`FightStarted`) | Both minions meet in the middle, clash, return |
 | Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |

@@ -1655,7 +1655,10 @@ export class BoardScene extends Container implements SceneApi {
         // Slash: one big cut, then smaller ones flick to the neighbours.
         const small = !inPlay && index > 0;
         impact = small ? this.#d(0.1) : 0;
-        const angle = small && to.x < first.x ? (Math.PI * 3) / 4 : Math.PI / 4;
+        // A hero's katana comes down like a /, from the upper right.
+        const katana = this.#sideOfHero(source) !== null;
+        const falling = katana || (small && to.x < first.x);
+        const angle = falling ? (Math.PI * 3) / 4 : Math.PI / 4;
         tl.add(fx.slash(to.x, to.y, angle, small ? 110 : 220, dur), impact);
         break;
       }

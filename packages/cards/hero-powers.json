@@ -31,7 +31,7 @@
       "minion": 1,
       "hero": 2
     },
-    "fx": "slash_horizontal"
+    "fx": "slash_diagonal"
   },
   {
     "id": "long_shot",
