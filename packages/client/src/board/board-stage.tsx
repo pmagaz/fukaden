@@ -1,4 +1,4 @@
-import { launchSound, soundsFor, sounds } from '../audio/sound.ts';
+import { launchSound, soundDelay, soundsFor, sounds } from '../audio/sound.ts';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics } from 'pixi.js';
 import { useEffect, useRef } from 'react';
@@ -76,7 +76,9 @@ function SceneHost({ session }: { session: GameSession }) {
         if (name) sounds.play(name);
       },
       onEventImpact: (event) => {
-        for (const name of soundsFor(event, scene)) sounds.play(name);
+        for (const name of soundsFor(event, scene)) {
+          sounds.play(name, soundDelay(name, event, scene));
+        }
       },
     });
     const detach = session.attachAnimator(

@@ -97,6 +97,8 @@ const CUT_TIME = 0.4;
 /** Blood starts half-way through the stroke of a cut, or half-way through the knock of a blow. */
 const BLOOD_IN_CUT = (CUT_TIME * Effects.STROKE) / 2;
 const BLOOD_IN_BLOW = 0.04;
+/** An arrow or star strikes first; its blood follows at once. */
+const BLOOD_AFTER_IMPACT = 0.06;
 /** Hits that draw no blood. */
 const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
 
@@ -1923,6 +1925,8 @@ export class BoardScene extends Container implements SceneApi {
   bleeds(source: number | null): 'hero' | 'minion' | null {
     if (source === null || this.reducedMotion) return null;
     if (this.#sideOfHero(source)) return 'hero';
+    // Arrows and stars draw blood whoever sends them, spells too.
+    if (this.flies(source)) return 'minion';
     return this.#minions.has(source) && !BLOODLESS.has(this.hitStyle(source)) ? 'minion' : null;
   }
 
@@ -1984,7 +1988,7 @@ export class BoardScene extends Container implements SceneApi {
     if (source !== null && amount > 0) {
       const spray = this.#bloodOf(source, p, bloodLevel(amount, healthAfter <= 0), cut);
       const flies = travel > 0 && !cut;
-      const delay = cut ? BLOOD_IN_CUT : flies ? 0 : BLOOD_IN_BLOW;
+      const delay = cut ? BLOOD_IN_CUT : flies ? BLOOD_AFTER_IMPACT : BLOOD_IN_BLOW;
       if (spray) {
         tl.add(
           this.#fxLayer.blood(p.x, p.y, spray.drops, this.#d(spray.time)),

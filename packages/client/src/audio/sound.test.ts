@@ -1,7 +1,7 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { SAMPLES, sampleUrl } from './samples.ts';
-import { launchSound, soundsFor, sounds, type SoundScene } from './sound.ts';
+import { launchSound, soundDelay, soundsFor, sounds, type SoundScene } from './sound.ts';
 
 const soundFor = (event: GameEvent, scene?: SoundScene) => soundsFor(event, scene)[0] ?? null;
 const ev = (body: Record<string, unknown>) => ({ seq: 1, ...body }) as GameEvent;
@@ -51,6 +51,11 @@ describe('sounds', () => {
     expect(soundsFor(hit, scene('arrow', true))).toEqual(['impact']);
     expect(soundsFor(hit, scene('thrown_star', true))).toEqual(['impact']);
     expect(launchSound(hit, scene('blunt', false))).toBeNull();
+    // Blood comes after the impact.
+    const arrow: SoundScene = { ...scene('arrow', true), bleeds: () => 'minion' };
+    expect(soundsFor(hit, arrow)).toEqual(['impact', 'bloodMinion']);
+    expect(soundDelay('impact', hit, arrow)).toBe(0);
+    expect(soundDelay('bloodMinion', hit, arrow)).toBeGreaterThan(0);
     expect(SAMPLES.impact.file).toBe('impact.mp3');
   });
 

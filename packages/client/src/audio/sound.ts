@@ -74,14 +74,15 @@ class SoundPlayer {
     }
   }
 
-  play(name: SoundName): void {
+  /** `delay` in seconds. */
+  play(name: SoundName, delay = 0): void {
     const ctx = this.#ready();
     if (!ctx) return;
     const now = ctx.currentTime;
     if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
     this.#last.set(name, now);
     try {
-      this.#playSample(ctx, name);
+      this.#playSample(ctx, name, delay);
     } catch {
       // A failing sound must never break the game.
     }
@@ -133,12 +134,13 @@ class SoundPlayer {
   #playSample(
     ctx: AudioContext,
     name: SoundName,
+    delay = 0,
   ): { source: AudioBufferSourceNode; gain: GainNode } | null {
     const sample: Sample = SAMPLES[name];
     if (!this.#master) return null;
     const buffer = this.#buffers.get(sample.file);
     if (!buffer) return null;
-    const now = ctx.currentTime;
+    const now = ctx.currentTime + delay;
     const gain = ctx.createGain();
     // Cutting in after the silence must not click.
     gain.gain.setValueAtTime(0, now);
@@ -233,6 +235,16 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
     if (by) names.push(by === 'hero' ? 'bloodHero' : 'bloodMinion');
   }
   return names;
+}
+
+/** An arrow or star strikes first; its blood follows at once. */
+const BLOOD_AFTER_IMPACT = 0.12;
+
+/** How long after the hit a sound of `soundsFor` plays, in seconds. */
+export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
+  if (name !== 'bloodHero' && name !== 'bloodMinion') return 0;
+  const flies = event.type === 'DamageDealt' && event.source !== null && scene.flies(event.source);
+  return flies ? BLOOD_AFTER_IMPACT : 0;
 }
 
 /** The sound of an arrow or star that sets off; its hit sounds when it lands. */
