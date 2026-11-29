@@ -1,5 +1,5 @@
-/** Recorded sounds in /assets/sound, each named after its event (`cardPlayed` is `card-played`). */
-const URLS = import.meta.glob<string>('../../../../assets/sound/*.{mp3,wav}', {
+/** Recorded sounds (the music: music.ts) in /assets/sound, each named after its event (`cardPlayed` is `card-played`). */
+const URLS = import.meta.glob<string>(['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3'], {
   eager: true,
   query: '?url',
   import: 'default',

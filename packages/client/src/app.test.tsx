@@ -8,6 +8,10 @@ vi.mock('./board/board-stage.tsx', () => ({
   BoardStage: () => <div data-testid="board-stage" />,
 }));
 
+// Nor can it play music.
+vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
+
 afterEach(cleanup);
 
 describe('App', () => {
@@ -50,7 +54,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     fireEvent.click(screen.getByRole('radio', { name: '2×' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sound effects' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sound effects and music' }));
     expect(settingsStore.getState().speed).toBe(2);
     expect(settingsStore.getState().sound).toBe(false);
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').speed).toBe(2);

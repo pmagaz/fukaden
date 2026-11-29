@@ -1,6 +1,7 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
+import { music } from '../audio/music.ts';
 import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { DevPanel } from './dev-panel.tsx';
@@ -95,6 +96,11 @@ function Game({
 export function GameScreen({ playerClass, onExit }: GameScreenProps) {
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<GameSession | null>(null);
+
+  useEffect(() => {
+    music.start();
+    return () => music.stop();
+  }, []);
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.

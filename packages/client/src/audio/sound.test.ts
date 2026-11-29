@@ -1,5 +1,6 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
+import { TRACKS, trackUrl } from './music.ts';
 import { SAMPLES, sampleUrl } from './samples.ts';
 import { launchSound, soundDelay, soundsFor, sounds, type SoundScene } from './sound.ts';
 
@@ -89,6 +90,11 @@ describe('sounds', () => {
     expect(files).not.toContain('sword-attack.mp3');
     expect(files).not.toContain('punch02.mp3');
     expect(SAMPLES.cardOnDeck.file).toBe('card-on-deck.mp3');
+  });
+
+  it('opens every match with music03 and finds all tracks', () => {
+    expect(TRACKS.map((t) => t.file)).toEqual(['music03.mp3', 'music.mp3', 'music02.mp3']);
+    for (const t of TRACKS) expect(trackUrl(t.file)).toBeTruthy();
   });
 
   it('does nothing without an audio context (jsdom) instead of throwing', () => {

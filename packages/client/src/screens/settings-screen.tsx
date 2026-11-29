@@ -65,7 +65,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               checked={settings.sound}
               onChange={(e) => set({ sound: e.target.checked })}
             />
-            Sound effects
+            Sound effects and music
           </label>
           <label className="settings__slider">
             Volume
