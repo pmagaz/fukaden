@@ -19,13 +19,7 @@ export function StartOverlay() {
 
   if (!shown) return null;
   return (
-    <button
-      type="button"
-      className="start-overlay"
-      data-sound="none"
-      autoFocus
-      onClick={() => setShown(false)}
-    >
+    <button type="button" className="start-overlay" autoFocus onClick={() => setShown(false)}>
       Click to start
     </button>
   );

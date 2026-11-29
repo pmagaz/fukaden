@@ -1903,6 +1903,10 @@ export class BoardScene extends Container implements SceneApi {
     return windUp + lunge;
   }
 
+  isHero(uid: number): boolean {
+    return this.#sideOfHero(uid) !== null;
+  }
+
   /** Who draws blood with a hit from this source (for the drawing and its sound). */
   bleeds(source: number | null): 'hero' | 'minion' | null {
     if (source === null || this.reducedMotion) return null;

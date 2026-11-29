@@ -77,10 +77,9 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               value={settings.volume}
               disabled={!settings.sound}
               onChange={(e) => set({ volume: Number(e.target.value) })}
-              onPointerUp={() => sounds.play('click')}
+              onPointerUp={() => sounds.play('land')}
             />
           </label>
-          <p className="settings__hint">All sounds are generated in the browser.</p>
         </fieldset>
       </form>
       <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />

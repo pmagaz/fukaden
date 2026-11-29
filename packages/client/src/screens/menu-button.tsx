@@ -6,7 +6,7 @@ interface Props {
   label: string;
   onClick: () => void;
   top: CardTop;
-  /** Instead of the click (main.tsx). */
+  /** Played on a click (main.tsx). */
   sound?: SoundName;
 }
 

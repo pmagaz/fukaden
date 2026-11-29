@@ -7,7 +7,6 @@ import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 const MIN_GAP = 0.05;
 
 const FADE_IN = 0.01;
-const FADE_OUT = 0.15;
 
 /**
  * Plays the recordings (samples.ts) at the volume from settings. Browsers
@@ -18,8 +17,6 @@ class SoundPlayer {
   #master: GainNode | null = null;
   readonly #last = new Map<SoundName, number>();
   readonly #buffers = new Map<string, AudioBuffer>();
-  /** Whose turn it is among several recordings of one sound. */
-  readonly #turn = new Map<SoundName, number>();
   #introWanted = false;
   #introPlayed = false;
   #intro: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
@@ -60,12 +57,7 @@ class SoundPlayer {
   }
 
   #load(ctx: AudioContext): void {
-    const samples = new Map(
-      Object.values<readonly Sample[]>(SAMPLES).flatMap((list) =>
-        list.map((x) => [x.file, x] as const),
-      ),
-    );
-    for (const sample of samples.values()) {
+    for (const sample of Object.values(SAMPLES)) {
       const url = sampleUrl(sample);
       if (!url) continue;
       void (async () => {
@@ -142,13 +134,10 @@ class SoundPlayer {
     ctx: AudioContext,
     name: SoundName,
   ): { source: AudioBufferSourceNode; gain: GainNode } | null {
-    const list: readonly Sample[] = SAMPLES[name];
+    const sample: Sample = SAMPLES[name];
     if (!this.#master) return null;
-    const turn = this.#turn.get(name) ?? 0;
-    const sample = list[turn % list.length];
-    const buffer = sample && this.#buffers.get(sample.file);
+    const buffer = this.#buffers.get(sample.file);
     if (!buffer) return null;
-    this.#turn.set(name, turn + 1);
     const now = ctx.currentTime;
     const gain = ctx.createGain();
     // Cutting in after the silence must not click.
@@ -159,14 +148,7 @@ class SoundPlayer {
     source.buffer = buffer;
     source.connect(gain);
     source.onended = () => gain.disconnect();
-    source.playbackRate.value = sample.rate;
     source.start(now, sample.skip);
-    if (sample.length !== null) {
-      const end = now + sample.length;
-      gain.gain.setValueAtTime(sample.gain, end - FADE_OUT);
-      gain.gain.linearRampToValueAtTime(0, end);
-      source.stop(end);
-    }
     return { source, gain };
   }
 }
@@ -176,6 +158,7 @@ export const sounds = new SoundPlayer();
 /** What the sounds need to know about the board. */
 export interface SoundScene {
   hitStyle: (source: number | null) => FxStyle;
+  isHero: (uid: number) => boolean;
   /** Who draws blood with this hit. */
   bleeds: (source: number | null) => 'hero' | 'minion' | null;
 }
@@ -183,11 +166,10 @@ export interface SoundScene {
 /** Hits from this much damage on, and kills, sound heavier. */
 const HEAVY = 3;
 
-const isBlade = (style: FxStyle) => /^slash|^double_cut$|^poison$/.test(style);
+const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
-  if (style === 'clash') return 'clash';
   if (style === 'poison') return 'stab';
   if (isBlade(style)) return heavy ? 'slashHeavy' : 'slash';
   if (style.startsWith('arrow')) return 'arrow';
@@ -198,67 +180,41 @@ function hitSound(style: FxStyle, heavy: boolean): SoundName {
 function mainSound(
   event: GameEvent,
   me: PlayerId,
-  scene: SoundScene = { hitStyle: () => 'blunt', bleeds: () => null },
+  scene: SoundScene = { hitStyle: () => 'blunt', isHero: () => false, bleeds: () => null },
 ): SoundName | null {
   switch (event.type) {
-    case 'CardDrawn':
     case 'CardGenerated':
-      return event.cardId === COIN_CARD_ID ? 'coin' : 'draw';
-    case 'CardBurned':
-    case 'FatigueDamage':
-      return 'burn';
+      return event.cardId === COIN_CARD_ID ? 'coin' : null;
     case 'CardPlayed':
       // The player's own minion is already over the board; its only sound is the landing.
+      if (event.cardId === COIN_CARD_ID) return 'coin';
       return event.player === me && gameData.db[event.cardId ?? '']?.type === 'minion'
         ? null
         : 'play';
     case 'MinionSummoned':
-      return 'summon';
-    case 'SpellCast':
-      return event.cardId === COIN_CARD_ID ? 'coin' : 'spell';
-    case 'HeroPowerUsed':
-      // What the power does has its own sound: the swing, the arrow, the punch, the smoke.
-      return null;
+    case 'TrapAttached':
+      return 'land';
     case 'AttackDeclared':
-      if (scene.bleeds(event.attacker) === 'hero') return 'heroKatana';
-      // A minion's blade is heard in its cut, which follows at once.
-      return isBlade(scene.hitStyle(event.attacker)) ? null : 'attack';
+      // A minion's weapon is heard when it hits.
+      return scene.isHero(event.attacker) ? 'heroKatana' : null;
     case 'DamageDealt':
+      // The katana's own sound carries on through its cut; the other blades are the minions'.
+      if (
+        event.source !== null &&
+        scene.isHero(event.source) &&
+        isBlade(scene.hitStyle(event.source))
+      )
+        return null;
       return hitSound(
         scene.hitStyle(event.source),
         event.amount >= HEAVY || event.healthAfter <= 0,
       );
-    case 'TrapAttached':
-      return 'trapSet';
     case 'TrapTriggered':
       return 'trap';
     case 'FightStarted':
       return 'clash';
     case 'ChallengeChanged':
       return event.challenger === null ? null : 'clash';
-    case 'VictoryTriggered':
-      return 'victory';
-    case 'MinionReturnedToHand':
-      return 'play';
-    case 'AttackRedirected':
-      return 'attack';
-    case 'KeywordChanged':
-      return event.keyword === 'stealth' && event.gained ? 'smoke' : null;
-    case 'Healed':
-      return 'heal';
-    case 'OmamoriBroken':
-      return 'shield';
-    case 'MinionDied':
-      return 'death';
-    case 'Frozen':
-      return 'freeze';
-    case 'Silenced':
-      return 'silence';
-    case 'TurnStarted':
-      return event.player === me ? 'turnStart' : null;
-    case 'GameOver':
-      if (event.result === 'draw') return null;
-      return event.winner === me ? 'win' : 'lose';
     default:
       return null;
   }

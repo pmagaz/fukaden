@@ -60,4 +60,4 @@ Checked on 2026-11-28.
 
 Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. **Source and license of each file: not recorded yet.** Fill this in before any public release (phase 6.6).
 
-All sounds of the game use these files; the synthesised sounds are gone.
+All sounds of the game use these files, each for one sound only; the synthesised sounds are gone.
