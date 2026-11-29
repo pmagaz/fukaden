@@ -57,6 +57,7 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
         <MenuButton
           label="Play vs Computer"
           onClick={onPlay}
+          sound="playVsComputer"
           top={{ cls: 'archer', type: 'minion' }}
         />
         <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />

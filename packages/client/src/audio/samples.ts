@@ -26,14 +26,15 @@ const s = (file: string, gain: number, skip = 0, length: number | null = null): 
 /**
  * Every sound of the game. No recording is used twice (test enforced), so moments without one of
  * their own are silent. Not used: `sword-attack.mp3` (copy of `hero-katana.mp3`), `punch02.mp3`
- * (copy of `card-on-deck.mp3`), `card-on-deck.wav` and `coin-pickup.mp3` (dropped by the owner).
+ * (copy of `card-on-deck.mp3`) and `card-on-deck.wav` (dropped by the owner).
  */
 export const SAMPLES = {
   // Menus
   intro: s('intro.mp3', 0.35),
-  classChosen: s('class-chosen.mp3', 0.6, 0.25),
+  playVsComputer: s('play-vs-computer.mp3', 0.6, 0.25),
+  classChosen: s('class-chosen.mp3', 0.5),
   gameStarted: s('game-started.mp3', 1.6, 0.08),
-  // Cards
+  // Cards (`cardPlayed` also for choosing a card of the starting hand)
   cardPlayed: s('card-played.mp3', 2.2, 0.25),
   cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
