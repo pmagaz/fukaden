@@ -15,7 +15,7 @@ export const TILE_H = PERIOD * 5;
 export const WEAVE_SCALE = 0.24;
 
 /** How strongly the weave stands out from the plain table color: 0 hides it, 1 is full contrast. */
-const WEAVE_STRENGTH = 0.55;
+const WEAVE_STRENGTH = 0.28;
 
 /** One seamless tile of woven straw: fine strands, upright cords, and pale ties in groups of four. */
 export function drawTatami(g: Graphics): void {
@@ -68,7 +68,7 @@ export function drawTatami(g: Graphics): void {
   }
 }
 
-const EDGE_W = 26;
+const EDGE_W = 16;
 
 /** A strip of dark cloth with its fold and stitches, along one axis. */
 function drawCloth(
@@ -87,11 +87,11 @@ function drawCloth(
   // A soft shadow on the straw around it.
   g.rect(strip.x - 4, strip.y - 4, strip.w + 8, strip.h + 8).fill({
     color: COLORS.black,
-    alpha: 0.18,
+    alpha: 0.08,
   });
   g.rect(strip.x, strip.y, strip.w, strip.h).fill(COLORS.tableEdge);
   line(fold, from, to);
-  g.stroke({ width: 1.5, color: COLORS.black, alpha: 0.35 });
+  g.stroke({ width: 1.5, color: COLORS.black, alpha: 0.15 });
   for (const seam of seams) for (let p = from; p < to; p += 9) line(seam, p, p + 5);
   g.stroke({ width: 1.2, color: COLORS.tableStitch });
 }
@@ -108,16 +108,16 @@ export function drawEdges(
   g.clear();
   const half = EDGE_W / 2;
   const top = divider - half;
-  drawCloth(g, { x: area.x, y: top, w: area.w, h: EDGE_W }, [top + 4, top + EDGE_W - 4], divider);
+  drawCloth(g, { x: area.x, y: top, w: area.w, h: EDGE_W }, [top + 3, top + EDGE_W - 3], divider);
   const right = area.x + area.w - EDGE_W;
   const left = area.x;
   drawCloth(
     g,
     { x: left, y: area.y, w: EDGE_W, h: area.h },
-    [left + EDGE_W - 4],
+    [left + EDGE_W - 3],
     left + EDGE_W * 0.45,
   );
-  drawCloth(g, { x: right, y: area.y, w: EDGE_W, h: area.h }, [right + 4], right + EDGE_W * 0.55);
+  drawCloth(g, { x: right, y: area.y, w: EDGE_W, h: area.h }, [right + 3], right + EDGE_W * 0.55);
 }
 
 /** The mat as one repeated texture; far larger than the design area, so it fills every screen. */

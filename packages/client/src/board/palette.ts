@@ -39,11 +39,11 @@ export const PALETTE = {
   coral: 0xff9b8f,
 
   // Tatami at dusk.
-  straw: 0x77604a,
+  straw: 0x6e6152,
   strawDark: 0x5c4229,
   strawLight: 0xa08058,
-  cloth: 0x352a2c,
-  clothLight: 0x57474a,
+  cloth: 0x564b42,
+  clothLight: 0x6b5e52,
   strawPale: 0xc4aa80,
 
   // Cherry petals.
