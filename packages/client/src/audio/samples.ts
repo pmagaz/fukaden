@@ -25,6 +25,7 @@ export const SAMPLES = {
   // Menus
   intro: s('intro.mp3', 0.35),
   classChosen: s('class-chosen.mp3', 0.6, 0.25),
+  gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards
   cardPlayed: s('card-played.mp3', 2.2, 0.25),
   cardLanded: s('card-landed.wav', 1),
