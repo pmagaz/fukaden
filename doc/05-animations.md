@@ -33,7 +33,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `SpellCast` | Card grows in the centre, then dissolves; a projectile flies along a curved path to the target | 600 ms |
 | `KiaiTriggered` / `LastBreathTriggered` | Source pulses; icon flash | 250 ms |
 | `HeroPowerUsed` | Hero power button flips; the hit uses the power's `fx` style | 400 ms |
-| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), waits at the target until the hit (`DamageDealt`) lands, then returns in the background. Ranged minions stay in place and loose an arrow. A hero (Katana Strike) stays in place and draws its blade | 550 ms |
+| `AttackDeclared` | No card ever flies into its target. The attacker lifts a little in place with a glint of steel; its weapon does the hit (`DamageDealt`). Ranged minions stay in place and loose an arrow. A hero (Katana Strike) stays in place and draws its blade | 550 ms |
 | `DamageDealt` | Hit effect of the source's `fx` style, then on impact: damage splash with the number pops and fades; health text flashes red | 500 ms |
 | `Healed` | Green splash with the number; health text flashes green | 450 ms |
 | `OmamoriBroken` | The charm breaks: gold ring and fragments | 300 ms |
@@ -48,7 +48,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `AttackRedirected` | Smoke after-image; the attacker veers to the new target | 350 ms |
 | `AttackCancelled` | "Cancelled"; the attacker goes home | 400 ms |
 | `MinionReturnedToHand` | Thrown in an arc to its owner's hand | 650 ms |
-| `FightStarted` | Both minions meet in the middle, blades clash, return | 600 ms |
+| `FightStarted` | Both minions stay in place and lift; their blades clash between them | 600 ms |
 | `ChallengeChanged` | A red spark flies from the challenger, "Challenged!"; a war banner badge stays on the minion | 900 ms |
 | `VictoryTriggered` | "Victory!" and a glow on the winner | 600 ms |
 | `ReloadChanged` | Reload icon appears, or "Ready" | 300 ms |

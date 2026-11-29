@@ -279,7 +279,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper right to the lower left** (/), a moment of stillness, then it turns red: blood, number and recoil. See *Kills* below | Katana Strike |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
-| Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
+| Sword clash | Both minions stay in place | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
 | Thrown star | Spinning star on a fast straight line | Small star-shaped **impact burst** with sparks; the star sticks for a moment, then fades; slight knock-back | Ninja Star (two stars, two targets) |
 | Arrow | Arcing flight (straight for Long Shot) | Thud with a small dust/feather burst; the arrow sticks, then fades | Long Shot, Ranged attacks, Arrow Rain (arrows falling from above) |
 | Volley arrow | Single arrow | Splits on impact into smaller arrows that hit the neighbours | Volley minions |
@@ -299,7 +299,8 @@ A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a
 | Arrows | A torn round hole; the arrow flies on through and the card falls |
 | Thrown stars | A hole in the shape of the star; the star flies on through |
 | Caltrops | Three small holes |
-| Blows (neutral minions) | Shatters into shards |
+| Spears | A torn round hole |
+| Clubs and fists (Wall Guard, Bulwark, Bomber, Brute, Colossus) | Shatters into shards |
 | Poison | Dissolves in green, whatever the weapon |
 
 **Alignment rules**
@@ -317,10 +318,10 @@ A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a
 | `TrapAttached` | Face-down trap token drops onto the host; a shuriken token stays visible |
 | `TrapTriggered` | Token flips face up, card shown large, then its effect |
 | Caltrops | Spikes burst from the floor under the attacker |
-| Feint (`AttackRedirected`) | Attacker veers mid-lunge to the new target |
+| Feint (`AttackRedirected`) | The attacker is wrapped in smoke and its blow goes to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
-| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); the hero does not move; then the minion lunges at the hero (archers shoot) with its own hit style |
-| Duel (`FightStarted`) | Both minions meet in the middle, clash, return |
+| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); the hero does not move; then the minion strikes back from its place with its own hit style |
+| Duel (`FightStarted`) | Both stay in place; their blades clash between them |
 | Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |
 | Long Shot | Arrow arcs from hero to hero |

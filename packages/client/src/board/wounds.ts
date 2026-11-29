@@ -82,6 +82,8 @@ export function woundOf(
         ],
         angle: -Math.PI / 2,
       };
+    case 'thrust':
+      return { kind: 'hole', holes: [tornHole(at.x, at.y, 14, random)], angle };
     case 'blunt':
       return { kind: 'shatter' };
     default:

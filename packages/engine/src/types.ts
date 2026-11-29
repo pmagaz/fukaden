@@ -36,6 +36,7 @@ export const FX_STYLES = [
   'slash_vertical',
   'slash_diagonal',
   'double_cut',
+  'thrust',
   'clash',
   'thrown_star',
   'arrow',

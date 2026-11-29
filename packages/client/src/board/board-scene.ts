@@ -254,8 +254,6 @@ export class BoardScene extends Container implements SceneApi {
   /** Minions that a weapon killed and how; they fall accordingly. */
   readonly #wounds = new Map<number, Wound>();
   readonly #dim = new Graphics();
-  /** Minions that are meeting in the middle for a fight. */
-  #fighting: ReadonlySet<number> = new Set();
   /** Hits shown so far per source (staggers arrows, orders double cuts and volleys). */
   #hits: { source: number; count: number; first: Point } | null = null;
   /** Minions whose last hit was poisonous: they dissolve in green. */
@@ -647,7 +645,6 @@ export class BoardScene extends Container implements SceneApi {
     this.#updateEndTurn();
     this.#attack = null;
     this.#heroStrike = null;
-    this.#fighting = new Set();
     this.#hits = null;
     this.#poisoned.clear();
     for (const uid of this.#wounds.keys()) this.#minions.get(uid)?.mend();
@@ -1720,10 +1717,6 @@ export class BoardScene extends Container implements SceneApi {
     return this.#minionTarget(owner, uid);
   }
 
-  #isRanged(uid: number): boolean {
-    return !!this.#entities.get(uid)?.keywords.includes('ranged');
-  }
-
   hitStyle(source: number | null): FxStyle {
     if (source === null) return 'blunt';
     const side = this.#sideOfHero(source);
@@ -1735,16 +1728,17 @@ export class BoardScene extends Container implements SceneApi {
     return card.fx ?? DEFAULT_FX[card.type];
   }
 
-  /** Where the attacker's centre stops so that it just touches its target. */
-  #hitPoint(from: Point, to: Point): Point {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const travel = dist - (MINION_H * 0.55 + 10);
-    return { x: from.x + (dx / dist) * travel, y: from.y + (dy / dist) * travel };
+  /** A minion readies its weapon: it lifts a little where it stands, with a glint of steel. */
+  #ready(v: MinionView, uid: number, tl: Timeline): number {
+    const time = this.#d(0.2);
+    const home = this.#home(uid) ?? { x: v.x, y: v.y };
+    v.zIndex = RAISED;
+    tl.to(v.scale, { x: 1.08, y: 1.08, duration: time, ease: 'power2.out' }, 0);
+    tl.add(this.#fxLayer.glint(home.x, home.y, MINION_W * 0.55, time), 0);
+    return time;
   }
 
-  /** Wind-up and lunge. The attacker waits at the target; the hit itself is `damage`. */
+  /** The attacker never leaves its place: it readies its weapon; the hit itself is `damage`. */
   attack(attacker: number, defender: number): Timeline {
     const tl = gsap.timeline();
     const a = this.#characterView(attacker);
@@ -1753,10 +1747,6 @@ export class BoardScene extends Container implements SceneApi {
     this.#attack = { attacker, defender };
     this.#hits = null;
     const from = { x: a.x, y: a.y };
-    const to = this.#pos(defender);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const dist = Math.hypot(dx, dy) || 1;
     const isHero = this.#sideOfHero(attacker) !== null;
     this.#heroStrike = isHero ? { attacker, defender } : null;
     if (isHero) {
@@ -1768,21 +1758,8 @@ export class BoardScene extends Container implements SceneApi {
       if (!this.reducedMotion) tl.to(this.#dim, { alpha: KATANA_DIM, duration: draw * 0.6 }, 0);
       return tl;
     }
-    a.zIndex = RAISED;
-    // Anticipation, then a fast lunge (05-animations.md §4).
-    tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
-    tl.to(
-      a,
-      { x: from.x - (dx / dist) * 20, y: from.y - (dy / dist) * 20, duration: this.#d(0.12) },
-      0,
-    );
-    // Archers stay where they are and loose their arrow.
-    if (this.#isRanged(attacker)) {
-      tl.to({}, { duration: this.#d(0.08) });
-      return tl;
-    }
-    const hit = this.#hitPoint(from, to);
-    tl.to(a, { x: hit.x, y: hit.y, duration: this.#d(0.12), ease: 'power3.in' });
+    const minion = this.#minions.get(attacker);
+    if (minion) this.#ready(minion, attacker, tl);
     return tl;
   }
 
@@ -1936,13 +1913,26 @@ export class BoardScene extends Container implements SceneApi {
       case 'trap_caltrops':
         tl.add(fx.spikes(to.x, to.y + MINION_H / 2, this.#d(0.5)), 0);
         break;
+      case 'thrust': {
+        // A spear goes in along the line from its bearer.
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        tl.add(fx.slash(to.x, to.y, angle, 230, dur, COLORS.blade, 0.026), 0);
+        break;
+      }
       case 'blunt':
+        tl.add(fx.blow(to.x, to.y, Math.PI / 2 - dir * 0.5, dur), 0);
+        break;
       case 'trap_feint':
       case 'trap_throw':
       case 'smoke':
         tl.add(fx.ring(to.x, to.y, COLORS.white, 60, this.#d(0.2)), 0);
         break;
       case 'magic':
+        // Spells and hero powers send their own; a minion's magic flies from where it stands.
+        if (this.#minions.has(source)) {
+          impact = this.#d(0.25);
+          tl.add(fx.projectile(from.x, from.y, to.x, to.y, COLORS.blade, impact), 0);
+        }
         break;
     }
 
@@ -1972,7 +1962,7 @@ export class BoardScene extends Container implements SceneApi {
       tl.call(
         () => {
           const home = this.#home(target);
-          if (view.destroyed || !home || this.#fighting.has(target)) return;
+          if (view.destroyed || !home) return;
           gsap.set(view, { x: home.x + nx, y: home.y + ny });
           gsap.to(view, { ...home, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
         },
@@ -1989,27 +1979,10 @@ export class BoardScene extends Container implements SceneApi {
     return { tl, impact, hold, cut, launch, wound };
   }
 
-  /**
-   * The struck minion's turn: wind-up and lunge at the hero, who is back home by now. Archers stay
-   * put and shoot. Returns when the hit starts; the caller sends the minion home.
-   */
+  /** The struck minion's turn. Returns when the hit starts; the caller lets the minion settle. */
   #strikeBack(s: { attacker: number; defender: number }, tl: Timeline): number {
     const v = this.#minions.get(s.defender);
-    const to = this.#home(s.attacker);
-    if (!v || !to) return 0;
-    const from = this.#home(s.defender) ?? { x: v.x, y: v.y };
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const windUp = this.#d(0.16);
-    const lunge = this.#d(0.14);
-    v.zIndex = RAISED;
-    tl.to(v.scale, { x: 1.12, y: 1.12, duration: windUp, ease: 'power1.out' }, 0);
-    tl.to(v, { x: from.x - (dx / dist) * 24, y: from.y - (dy / dist) * 24, duration: windUp }, 0);
-    if (this.#isRanged(s.defender)) return windUp;
-    const hit = this.#hitPoint(from, to);
-    tl.to(v, { x: hit.x, y: hit.y, duration: lunge, ease: 'power3.in' }, windUp);
-    return windUp + lunge;
+    return v ? this.#ready(v, s.defender, tl) : 0;
   }
 
   flies(source: number): boolean {
@@ -2238,7 +2211,7 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  /** Feint: a shadow stays behind while the attacker veers to its new target. */
+  /** Feint: the attacker's blow goes astray in a puff of smoke, to its new target. */
   attackRedirected(attacker: number, _oldDefender: number, newDefender: number): Timeline {
     const tl = gsap.timeline();
     if (this.#attack?.attacker === attacker) this.#attack.defender = newDefender;
@@ -2246,13 +2219,8 @@ export class BoardScene extends Container implements SceneApi {
     this.#hits = null;
     const v = this.#characterView(attacker);
     if (!v) return tl;
-    const to = this.#pos(newDefender);
     tl.add(this.#fxLayer.smoke(v.x, v.y, this.#d(0.4)), 0);
     tl.fromTo(v, { alpha: 0.35 }, { alpha: 1, duration: this.#d(0.3) }, 0);
-    if (this.#isRanged(attacker)) return tl;
-    if (this.isHero(attacker)) return tl;
-    const hit = this.#hitPoint({ x: v.x, y: v.y }, to);
-    tl.to(v, { x: hit.x, y: hit.y, duration: this.#d(0.25), ease: 'power3.in' }, this.#d(0.1));
     return tl;
   }
 
@@ -2314,24 +2282,13 @@ export class BoardScene extends Container implements SceneApi {
     this.#hits = null;
     if (!x || !y) return tl;
     const mid = { x: (x.x + y.x) / 2, y: (x.y + y.y) / 2 };
-    const side = y.x - x.x;
-    const gap = MINION_W * 0.55;
-    // Meet face to face: level with each other, a blade's length apart.
-    const left = side >= 0 ? x : y;
-    const right = side >= 0 ? y : x;
-    this.#fighting = new Set([a, b]);
-    x.zIndex = 60;
-    y.zIndex = 60;
-    tl.to(left, { x: mid.x - gap, y: mid.y, duration: this.#d(0.28), ease: 'power3.in' }, 0);
-    tl.to(right, { x: mid.x + gap, y: mid.y, duration: this.#d(0.28), ease: 'power3.in' }, 0);
-    tl.addLabel(IMPACT, this.#d(0.28));
-    tl.add(this.#fxLayer.clash(mid.x, mid.y, this.#d(0.35)), this.#d(0.28));
-    tl.add(shake(this.#world, 8, this.reducedMotion), this.#d(0.28));
+    // Both stay in place; their blades meet between them.
+    const meet = Math.max(this.#ready(x, a, tl), this.#ready(y, b, tl));
+    tl.addLabel(IMPACT, meet);
+    tl.add(this.#fxLayer.clash(mid.x, mid.y, this.#d(0.35)), meet);
+    tl.add(shake(this.#world, 6, this.reducedMotion), meet);
     tl.call(() => {
       for (const uid of [a, b]) this.#sendHome(uid, this.#d(0.3));
-      gsap.delayedCall(this.#d(0.5), () => {
-        this.#fighting = new Set();
-      });
     });
     return tl;
   }

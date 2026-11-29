@@ -10,7 +10,8 @@
     "text": "",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "thrust"
   },
   {
     "id": "scout",
@@ -23,7 +24,8 @@
     "text": "",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_diagonal"
   },
   {
     "id": "shieldling",
@@ -36,7 +38,8 @@
     "text": "Omamori",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "magic"
   },
   {
     "id": "wall_guard",
@@ -62,7 +65,8 @@
     "text": "",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_horizontal"
   },
   {
     "id": "sentry",
@@ -75,7 +79,8 @@
     "text": "Guard",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "thrust"
   },
   {
     "id": "spark_caller",
@@ -98,7 +103,8 @@
     ],
     "collectible": true,
     "targeting": "optional_if_any",
-    "validTargets": "any_character"
+    "validTargets": "any_character",
+    "fx": "magic"
   },
   {
     "id": "quickblade",
@@ -111,7 +117,8 @@
     "text": "Rush",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_diagonal"
   },
   {
     "id": "martyr",
@@ -132,7 +139,8 @@
       }
     ],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "thrust"
   },
   {
     "id": "field_medic",
@@ -155,7 +163,8 @@
     ],
     "collectible": true,
     "targeting": "optional_if_any",
-    "validTargets": "any_character"
+    "validTargets": "any_character",
+    "fx": "slash_diagonal"
   },
   {
     "id": "charger",
@@ -168,7 +177,8 @@
     "text": "Charge",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "thrust"
   },
   {
     "id": "scholar",
@@ -189,7 +199,8 @@
       }
     ],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "magic"
   },
   {
     "id": "bulwark",
@@ -215,7 +226,8 @@
     "text": "Guard. Omamori",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_vertical"
   },
   {
     "id": "bomber",
@@ -399,7 +411,8 @@
     "text": "Twin Strike",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_horizontal"
   },
   {
     "id": "shade",
@@ -412,7 +425,8 @@
     "text": "Stealth",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "slash_horizontal"
   },
   {
     "id": "leech",
@@ -425,7 +439,8 @@
     "text": "Lifesteal",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "magic"
   },
   {
     "id": "viper",
@@ -438,7 +453,8 @@
     "text": "Poisonous",
     "effects": [],
     "collectible": true,
-    "targeting": "none"
+    "targeting": "none",
+    "fx": "poison"
   },
   {
     "id": "adept",
@@ -452,7 +468,8 @@
     "effects": [],
     "collectible": true,
     "targeting": "none",
-    "spellDamage": 1
+    "spellDamage": 1,
+    "fx": "magic"
   },
   {
     "id": "frost_shard",

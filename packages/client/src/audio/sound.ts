@@ -175,7 +175,7 @@ export interface SoundScene {
 /** Hits from this much damage on, and kills, sound heavier. */
 const HEAVY = 3;
 
-const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
+const isBlade = (style: FxStyle) => /^slash|^double_cut$|^thrust$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
 function hitSound(style: FxStyle, heavy: boolean): SoundName {

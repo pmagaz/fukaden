@@ -33,6 +33,7 @@ describe('woundOf', () => {
     'arrow_pierce',
     'arrow_pin',
     'thrown_star',
+    'thrust',
   ] as const)('%s leaves one hole where it struck', (style) => {
     const w = woundOf(style, null, 0, { x: 12, y: -8 });
     if (w?.kind !== 'hole') throw new Error('no hole');

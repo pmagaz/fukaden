@@ -158,8 +158,9 @@ export class Effects extends Container {
     length: number,
     duration: number,
     color: number = COLORS.blade,
+    width = 0.055,
   ): gsap.core.Timeline {
-    const h = length * 0.055;
+    const h = length * width;
     const g = this.#temp(
       new Graphics()
         .poly([-length / 2, 0, 0, -h * 1.9, length / 2, 0, 0, h * 1.9])
@@ -286,7 +287,32 @@ export class Effects extends Container {
     const tl = gsap.timeline();
     tl.add(this.slash(x, y, Math.PI / 4, 150, duration), 0);
     tl.add(this.slash(x, y, (Math.PI * 3) / 4, 150, duration), 0);
-    tl.add(this.burst(x, y, COLORS.spark, 22, 120, duration), 0);
+    for (const side of [0, Math.PI]) {
+      tl.add(this.#slivers(x, y, side, COLORS.spark, 9, 130, duration), duration * 0.1);
+    }
+    return tl;
+  }
+
+  /** The smear of a heavy club that comes down at `angle`, with splinters where it lands. */
+  blow(x: number, y: number, angle: number, duration: number): gsap.core.Timeline {
+    const g = this.#temp(
+      new Graphics()
+        .moveTo(-90, 0)
+        .quadraticCurveTo(0, -44, 60, 0)
+        .quadraticCurveTo(0, 22, -90, 0)
+        .fill({ color: COLORS.steel, alpha: 0.85 }),
+      x,
+      y,
+    );
+    g.rotation = angle;
+    g.scale.set(0.2, 1);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    this.#revealAtStart(g, tl);
+    tl.to(g.scale, { x: 1, duration: duration * 0.25, ease: 'power3.out' }, 0);
+    tl.to(g, { alpha: 0, duration: duration * 0.5, ease: 'power1.in' }, duration * 0.25);
+    for (const side of [angle - 0.9, angle + 0.9]) {
+      tl.add(this.#slivers(x, y, side, COLORS.paper, 6, 80, duration), duration * 0.15);
+    }
     return tl;
   }
 
