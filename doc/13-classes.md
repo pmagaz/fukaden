@@ -335,7 +335,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 
 - Simulate all 9 class pairings (including mirrors), 10,000 games each, Normal vs Normal.
 - Targets *(owner to confirm)*: each class wins 45–55% overall; no pairing worse than 40/60; first-player win rate close to 50%.
-- **Result (2026-11-28, before the new Challenge, 300 Normal-vs-Normal games per pairing, seed 5001):** Ninja 50.2%, Ronin 46.8%, Archer 53.0% of non-mirror games. Pairings (both seats): Ninja beats Ronin 60.5%, Archer beats Ninja 60.2%, Ronin beats Archer 54.2%. 0 crashes. Before tuning (100 per pairing): 14.5 / 77.0 / 58.5%. The first two pairings sit on the 60/40 limit and the mean first-player win rate was 54.0%; a 10,000-game run is still open.
+- **Result (2026-11-29, with the new Challenge, 300 Normal-vs-Normal games per pairing, seed 5001):** Ninja 47.8%, Ronin 53.4%, Archer 48.8% of non-mirror games. Pairings (both seats): Ninja beats Ronin 55.7%, Archer beats Ninja 60.2%, Ronin beats Archer 62.5%. 0 crashes; mean first-player win rate 53.3%. Ronin vs Archer is outside the 60/40 limit. Before the new Challenge: 50.2 / 46.8 / 53.0%; before any tuning: 14.5 / 77.0 / 58.5%.
 - Tuning knobs: card stats and costs, Vanish hero limit, max Traps per player, Reload length, Long Shot damage.
 
 ## 13. Open questions for the owner

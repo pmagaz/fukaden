@@ -2,6 +2,7 @@ import { sounds } from './audio/sound.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app.tsx';
+import { applyTheme } from './board/theme.ts';
 import './styles.css';
 
 // Browsers only allow audio after a user gesture; unlock it on the first one.
@@ -17,6 +18,8 @@ document.addEventListener('click', (e) => {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
+
+applyTheme(document);
 
 createRoot(root).render(
   <StrictMode>

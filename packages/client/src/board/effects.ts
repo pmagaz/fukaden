@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { Container, Graphics } from 'pixi.js';
+import { COLORS } from './theme.ts';
 import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
 import { FONT } from './theme.ts';
@@ -23,7 +24,7 @@ export class Effects extends Container {
   }
 
   #take(): Graphics {
-    const g = this.#pool.pop() ?? new Graphics().circle(0, 0, 6).fill(0xffffff);
+    const g = this.#pool.pop() ?? new Graphics().circle(0, 0, 6).fill(COLORS.white);
     g.visible = true;
     g.alpha = 1;
     g.scale.set(1);
@@ -89,7 +90,7 @@ export class Effects extends Container {
       fontSize: size,
       fontWeight: '900',
       fill: color,
-      stroke: { color: 0x000000, width: 6 },
+      stroke: { color: COLORS.black, width: 6 },
     });
     t.position.set(x, y);
     t.scale.set(0.4);
@@ -137,13 +138,13 @@ export class Effects extends Container {
     angle: number,
     length: number,
     duration: number,
-    color = 0xf4f7ff,
+    color: number = COLORS.blade,
   ): gsap.core.Timeline {
     const h = length * 0.055;
     const g = this.#temp(
       new Graphics()
         .poly([-length / 2, 0, 0, -h * 1.9, length / 2, 0, 0, h * 1.9])
-        .fill({ color: 0xff5a4d, alpha: 0.55 })
+        .fill({ color: COLORS.bladeTrail, alpha: 0.55 })
         .poly([-length / 2, 0, 0, -h, length / 2, 0, 0, h])
         .fill(color),
       x,
@@ -166,7 +167,7 @@ export class Effects extends Container {
     const tl = gsap.timeline();
     tl.add(this.slash(x, y, Math.PI / 4, 150, duration), 0);
     tl.add(this.slash(x, y, (Math.PI * 3) / 4, 150, duration), 0);
-    tl.add(this.burst(x, y, 0xffd27a, 22, 120, duration), 0);
+    tl.add(this.burst(x, y, COLORS.spark, 22, 120, duration), 0);
     return tl;
   }
 
@@ -211,11 +212,11 @@ export class Effects extends Container {
     return new Graphics()
       .moveTo(-l, 0)
       .lineTo(0, 0)
-      .stroke({ width: 5 * size, color: 0xc9a26b })
+      .stroke({ width: 5 * size, color: COLORS.wood })
       .poly([0, 0, -14 * size, -7 * size, -14 * size, 7 * size])
-      .fill(0xc7cfdd)
+      .fill(COLORS.steel)
       .poly([-l, 0, -l - 12 * size, -8 * size, -l + 10 * size, 0, -l - 12 * size, 8 * size])
-      .fill(0xe8eaf2);
+      .fill(COLORS.text);
   }
 
   /** An arrow in flight that sticks in the target, then fades. */
@@ -230,7 +231,7 @@ export class Effects extends Container {
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     tl.add(this.#fly(g, from, to, arc, duration, false));
     if (opts.stick ?? true) {
-      tl.add(this.burst(to.x, to.y, 0xd8cdb8, 8, 45, 0.3), duration);
+      tl.add(this.burst(to.x, to.y, COLORS.dust, 8, 45, 0.3), duration);
       tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.25);
     } else tl.set(g, { alpha: 0 }, duration);
     return tl;
@@ -245,21 +246,21 @@ export class Effects extends Container {
     const g = this.#temp(
       new Graphics()
         .star(0, 0, 4, 22, 7)
-        .fill(0xc7cfdd)
-        .stroke({ width: 2, color: 0x10131c })
+        .fill(COLORS.steel)
+        .stroke({ width: 2, color: COLORS.ink })
         .circle(0, 0, 4)
-        .fill(0x10131c),
+        .fill(COLORS.ink),
       from.x,
       from.y,
     );
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     tl.add(this.#fly(g, from, to, 0, duration, true));
-    const flash = this.#temp(new Graphics().star(0, 0, 4, 60, 10).fill(0xffffff), to.x, to.y);
+    const flash = this.#temp(new Graphics().star(0, 0, 4, 60, 10).fill(COLORS.white), to.x, to.y);
     flash.alpha = 0;
     tl.set(flash, { alpha: 1 }, duration);
     tl.fromTo(flash.scale, { x: 0.3, y: 0.3 }, { x: 1.2, y: 1.2, duration: 0.15 }, duration);
     tl.to(flash, { alpha: 0, duration: 0.15, onComplete: () => flash.destroy() }, duration + 0.05);
-    tl.add(this.burst(to.x, to.y, 0xffe9a8, 10, 60, 0.3), duration);
+    tl.add(this.burst(to.x, to.y, COLORS.starBurst, 10, 60, 0.3), duration);
     tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
     return tl;
   }
@@ -270,7 +271,7 @@ export class Effects extends Container {
     if (this.reducedMotion) return tl;
     for (let i = 0; i < 8; i++) {
       const g = this.#take();
-      g.tint = 0x6fd24a;
+      g.tint = COLORS.poison;
       const gx = x + (i - 3.5) * 11;
       g.position.set(gx, y - 10);
       g.alpha = 0;
@@ -304,8 +305,8 @@ export class Effects extends Container {
       const g = this.#temp(
         new Graphics()
           .poly([-13, 0, 0, -h, 13, 0])
-          .fill(0xc7cfdd)
-          .stroke({ width: 2, color: 0x10131c }),
+          .fill(COLORS.steel)
+          .stroke({ width: 2, color: COLORS.ink }),
         x + i * 24,
         y,
       );
@@ -325,7 +326,7 @@ export class Effects extends Container {
     const tl = gsap.timeline();
     const count = this.reducedMotion ? 1 : 9;
     for (let i = 0; i < count; i++) {
-      const g = this.#temp(new Graphics().circle(0, 0, 34).fill(0x8f93a6), x, y);
+      const g = this.#temp(new Graphics().circle(0, 0, 34).fill(COLORS.smoke), x, y);
       g.alpha = 0.75;
       g.scale.set(0.4);
       const angle = (Math.PI * 2 * i) / count;
@@ -350,7 +351,7 @@ export class Effects extends Container {
   /** A band of light sweeping across a row (Spotter). */
   sweep(y: number, width: number, height: number, duration: number): gsap.core.Timeline {
     const g = this.#temp(
-      new Graphics().rect(-70, -height / 2, 140, height).fill({ color: 0xfff3b0, alpha: 0.45 }),
+      new Graphics().rect(-70, -height / 2, 140, height).fill({ color: COLORS.light, alpha: 0.45 }),
       0,
       y,
     );

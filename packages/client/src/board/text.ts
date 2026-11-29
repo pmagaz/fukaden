@@ -14,8 +14,14 @@ export function makeText(text: string, style: TextStyleOptions = {}): Text {
   return t;
 }
 
-export function makeRulesText(text: string, width: number, fontSize = 14): Text {
+export function makeRulesText(
+  text: string,
+  width: number,
+  fontSize = 14,
+  fill: number = COLORS.text,
+): Text {
   return makeText(markKeywords(text), {
+    fill,
     fontSize,
     wordWrap: true,
     wordWrapWidth: width,
@@ -37,8 +43,8 @@ export function makeNumber(value: number | string, fontSize = 30): BitmapText {
         fontFamily: FONT,
         fontSize: 64,
         fontWeight: 'bold',
-        fill: '#ffffff',
-        stroke: { color: '#000000', width: 8, join: 'round' },
+        fill: COLORS.white,
+        stroke: { color: COLORS.black, width: 8, join: 'round' },
       },
       chars: [['0', '9'], '-+/'],
       resolution: 2,
@@ -47,5 +53,20 @@ export function makeNumber(value: number | string, fontSize = 30): BitmapText {
   }
   const t = new BitmapText({ text: String(value), style: { fontFamily: NUMBER_FONT, fontSize } });
   t.anchor.set(0.5);
+  return t;
+}
+
+/**
+ * A stat on a paper badge. Trimmed to its ink, so anchor 0.5 is the true middle of the digits.
+ * White, so `tint` sets the colour.
+ */
+export function makeStat(value: number | string, fontSize = 18): Text {
+  const t = makeText(String(value), {
+    fontSize,
+    fontWeight: 'bold',
+    fill: COLORS.white,
+    trim: true,
+  });
+  t.tint = COLORS.ink;
   return t;
 }

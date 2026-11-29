@@ -11,17 +11,17 @@ export const MINION_H = 150;
 export const MINION_GLOW_REACH = 17;
 /** Leaves a clear gap between the glow outlines of neighbours. */
 export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
-export const HERO_R = 72;
+export const HERO_R = 62;
 export const HERO_POWER_R = 44;
 
 export const Y = {
-  opponentHand: 24,
-  opponentHero: 150,
+  opponentHand: 48,
+  opponentHero: 180,
   opponentBoard: 362,
   divider: 480,
   playerBoard: 598,
-  playerHero: 806,
-  playerHand: 990,
+  playerHero: 766,
+  playerHand: 942,
 } as const;
 
 export const X = {
@@ -54,7 +54,7 @@ export function handX(i: number, count: number): number {
 export function handArc(i: number, count: number): { dy: number; rotation: number } {
   if (count <= 1) return { dy: 0, rotation: 0 };
   const t = (i - (count - 1) / 2) / ((count - 1) / 2); // -1 … 1
-  return { dy: t * t * 24, rotation: t * 0.12 };
+  return { dy: t * t * 14, rotation: t * 0.1 };
 }
 
 /** Sideways distance at which the targeting arrow reaches its full bend. */

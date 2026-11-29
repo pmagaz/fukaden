@@ -121,9 +121,12 @@ The card face shows, and nothing else:
 - Type line (`Minion` / `Spell`, with the class: `Ninja Trap`)
 - Rules text (centre, wraps, keywords in bold)
 - Attack (bottom-left) and health (bottom-right) for minions
+- A band on top in the class colour. Its pattern is unique to each class and type, and its lower edge shows the type: straight = minion, scalloped = spell, saw-toothed = Trap
 - Icon badges on the top edge for keywords, Kiai, Last Breath and turn triggers (owner request)
 
 On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
+
+Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card.
 
 ## 7. Balance process
 

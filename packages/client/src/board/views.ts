@@ -1,11 +1,13 @@
-import type { CardDefinition, Entity, Keyword } from '@card-game/engine';
+import type { CardDefinition, ClassId, Entity, Keyword } from '@card-game/engine';
 import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi.js';
+import { coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
 import { CARD_H, CARD_W, HERO_POWER_R, HERO_R, MINION_H, MINION_W } from './board-layout.ts';
 import { typeLine } from './card-text.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
 import { drawShuriken, IconRow } from './icon-badge.ts';
-import { makeNumber, makeRulesText, makeText } from './text.ts';
-import { COLORS, frameColor } from './theme.ts';
+import { cardTop } from './patterns.ts';
+import { makeNumber, makeRulesText, makeStat, makeText } from './text.ts';
+import { COLORS, frameColor, paperColor } from './theme.ts';
 
 /** `lethal`: a target that the aimed attack or spell would kill. */
 export type Glow = 'none' | 'playable' | 'target' | 'selected' | 'lethal';
@@ -23,15 +25,20 @@ function drawGlow(g: Graphics, glow: Glow, draw: (g: Graphics) => Graphics): voi
   draw(g).stroke({ width: 6, color: GLOW_COLOR[glow], alpha: 0.95 });
 }
 
-function badge(color: number, radius: number): Graphics {
-  return new Graphics().circle(0, 0, radius).fill(color).stroke({ width: 3, color: 0x10131c });
+/** A small paper disc with a coloured rim; the number on it is ink. */
+function badge(rim: number, radius: number): Graphics {
+  return new Graphics().circle(0, 0, radius).fill(COLORS.paper).stroke({ width: 2.5, color: rim });
 }
+
+/** Distance of a stat badge from the edges of its card or minion. */
+const STAT_R = 13;
+const STAT_INSET = 19;
 
 /** Stat colour: red when damaged, green when above the printed value (04-cards.md §6). */
 export function statColor(current: number, base: number, damaged = false): number {
   if (damaged) return COLORS.damaged;
   if (current > base) return COLORS.buffed;
-  return COLORS.text;
+  return COLORS.ink;
 }
 
 // ---------------------------------------------------------------------------
@@ -43,12 +50,13 @@ export class CardView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
 
-  constructor(uid: number, card: CardDefinition | null) {
+  /** `cover`: class whose cover shows when there is no face. */
+  constructor(uid: number, card: CardDefinition | null, cover: ClassId | null = null) {
     super();
     this.entityUid = uid;
     this.addChild(this.#glow);
     if (card) this.#buildFace(card);
-    else this.#buildBack();
+    else this.addChild(new Graphics(coverContext(cover)));
     this.setLifted(false);
   }
 
@@ -67,41 +75,27 @@ export class CardView extends Container {
     );
   }
 
-  #buildBack(): void {
-    const g = new Graphics()
-      .roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 12)
-      .fill(COLORS.cardBack)
-      .stroke({ width: 3, color: COLORS.laneEdge });
-    for (let i = -2; i <= 2; i++) {
-      g.roundRect(-36 + i * 6, -60 + i * 18, 72, 16, 8).fill({
-        color: COLORS.cardBackPattern,
-        alpha: 0.6,
-      });
-    }
-    this.addChild(g);
-  }
-
   #buildFace(card: CardDefinition): void {
-    this.addChild(
-      new Graphics()
-        .roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 12)
-        .fill(frameColor(card))
-        .stroke({ width: 3, color: 0x10131c }),
-      new Graphics()
-        .roundRect(-CARD_W / 2 + 8, -6, CARD_W - 16, 2, 1)
-        .fill({ color: COLORS.muted, alpha: 0.4 }),
-    );
-
-    const name = makeText(card.name, { fontSize: 17, fontWeight: 'bold' });
+    const sheet = new Graphics();
+    const color = frameColor(card);
+    drawSheet(sheet, CARD_W, CARD_H, 12, 42, {
+      paper: paperColor(card),
+      color,
+      top: cardTop(card),
+    });
+    sheet.roundRect(-CARD_W / 2 + 12, -8, CARD_W - 24, 2, 1).fill({ color, alpha: 0.7 });
+    this.addChild(sheet);
+    const name = makeText(card.name, { fontSize: 16, fontWeight: 'bold', fill: COLORS.ink });
+    if (name.width > CARD_W - 14) name.scale.set((CARD_W - 14) / name.width);
     name.position.set(0, -42);
     const type = makeText(typeLine(card), {
       fontSize: 12,
-      fill: COLORS.muted,
+      fill: COLORS.inkMuted,
     });
     type.position.set(0, -20);
     // Long texts shrink; minions also need room for the stat badges.
     const size = card.text.length > 95 ? 11 : card.text.length > 60 ? 12 : 14;
-    const rules = makeRulesText(card.text, CARD_W - 20, size);
+    const rules = makeRulesText(card.text, CARD_W - 20, size, COLORS.ink);
     rules.position.set(0, card.type === 'minion' ? 34 : 46);
     this.addChild(name, type, rules);
 
@@ -110,20 +104,20 @@ export class CardView extends Container {
     icons.position.set(18, -CARD_H / 2 + 2);
     this.addChild(icons);
 
-    const cost = badge(COLORS.cost, 20);
-    cost.position.set(-CARD_W / 2 + 14, -CARD_H / 2 + 14);
-    const costText = makeNumber(card.cost, 26);
+    const cost = badge(COLORS.ink, STAT_R);
+    cost.position.set(-CARD_W / 2 + STAT_INSET, -CARD_H / 2 + STAT_INSET);
+    const costText = makeStat(card.cost);
     costText.position.copyFrom(cost.position);
     this.addChild(cost, costText);
 
     if (card.type === 'minion') {
-      const atk = badge(COLORS.attack, 18);
-      atk.position.set(-CARD_W / 2 + 14, CARD_H / 2 - 14);
-      const hp = badge(COLORS.health, 18);
-      hp.position.set(CARD_W / 2 - 14, CARD_H / 2 - 14);
-      const atkText = makeNumber(card.attack ?? 0, 24);
+      const atk = badge(COLORS.attack, STAT_R);
+      atk.position.set(-CARD_W / 2 + STAT_INSET, CARD_H / 2 - STAT_INSET);
+      const hp = badge(COLORS.health, STAT_R);
+      hp.position.set(CARD_W / 2 - STAT_INSET, CARD_H / 2 - STAT_INSET);
+      const atkText = makeStat(card.attack ?? 0);
       atkText.position.copyFrom(atk.position);
-      const hpText = makeNumber(card.health ?? 0, 24);
+      const hpText = makeStat(card.health ?? 0);
       hpText.position.copyFrom(hp.position);
       this.addChild(atk, hp, atkText, hpText);
     }
@@ -152,14 +146,14 @@ class TrapToken extends Container {
       new Graphics()
         .roundRect(-15, -20, 30, 40, 5)
         .fill(COLORS.trapFrame)
-        .stroke({ width: 2.5, color: 0xe0b36a }),
-      drawShuriken(new Graphics(), 13, 0xe0b36a, COLORS.trapFrame),
+        .stroke({ width: 2.5, color: COLORS.trapEdge }),
+      drawShuriken(new Graphics(), 13, COLORS.trapEdge, COLORS.trapFrame),
     );
     if (mark.name) {
       const label = makeText(mark.name, {
         fontSize: 12,
         fontWeight: 'bold',
-        stroke: { color: 0x10131c, width: 4 },
+        stroke: { color: COLORS.ink, width: 4 },
       });
       label.position.set(0, 29);
       this.addChild(label);
@@ -172,13 +166,13 @@ function skullBadge(): Graphics {
   const g = new Graphics()
     .circle(0, 0, 30)
     .fill({ color: COLORS.lethal, alpha: 0.9 })
-    .stroke({ width: 3, color: 0x10131c })
+    .stroke({ width: 3, color: COLORS.ink })
     .circle(0, -4, 15)
     .roundRect(-8.5, 5, 17, 12, 3)
-    .fill(0xffffff)
+    .fill(COLORS.white)
     .circle(-5.5, -4, 4)
     .circle(5.5, -4, 4)
-    .fill(0x2b0d0d);
+    .fill(COLORS.ink);
   g.position.set(0, 14);
   g.visible = false;
   g.eventMode = 'none';
@@ -197,8 +191,8 @@ export class MinionView extends Container {
   readonly #body = new Graphics();
   readonly #frost = new Graphics();
   readonly #name: Text;
-  readonly #attack: BitmapText;
-  readonly #health: BitmapText;
+  readonly #attack: Text;
+  readonly #health: Text;
   readonly #icons = new IconRow(MINION_W / 1.3);
   readonly #trap = new TrapToken();
   readonly #skull = skullBadge();
@@ -208,13 +202,15 @@ export class MinionView extends Container {
     super();
     this.entityUid = entity.uid;
     this.#card = card;
-    this.#body
-      .roundRect(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H, 22)
-      .fill(frameColor(card))
-      .stroke({ width: 3, color: 0x10131c });
+    drawSheet(this.#body, MINION_W, MINION_H, 22, 34, {
+      paper: paperColor(card),
+      color: frameColor(card),
+      top: cardTop(card),
+    });
     this.#name = makeText(card.name, {
       fontSize: 16,
       fontWeight: 'bold',
+      fill: COLORS.ink,
       wordWrap: true,
       wordWrapWidth: MINION_W - 14,
       align: 'center',
@@ -223,13 +219,13 @@ export class MinionView extends Container {
     this.#icons.position.set(0, -MINION_H / 2);
     this.#icons.scale.set(1.3);
     this.#trap.position.set(0, 30);
-    const atk = badge(COLORS.attack, 20);
-    atk.position.set(-MINION_W / 2 + 12, MINION_H / 2 - 14);
-    const hp = badge(COLORS.health, 20);
-    hp.position.set(MINION_W / 2 - 12, MINION_H / 2 - 14);
-    this.#attack = makeNumber(0, 26);
+    const atk = badge(COLORS.attack, STAT_R + 1);
+    atk.position.set(-MINION_W / 2 + STAT_INSET, MINION_H / 2 - STAT_INSET);
+    const hp = badge(COLORS.health, STAT_R + 1);
+    hp.position.set(MINION_W / 2 - STAT_INSET, MINION_H / 2 - STAT_INSET);
+    this.#attack = makeStat(0, 19);
     this.#attack.position.copyFrom(atk.position);
-    this.#health = makeNumber(0, 26);
+    this.#health = makeStat(0, 19);
     this.#health.position.copyFrom(hp.position);
     this.addChild(
       this.#glow,
@@ -263,7 +259,7 @@ export class MinionView extends Container {
       this.#guard
         .roundRect(-MINION_W / 2 - 9, -MINION_H / 2 - 9, MINION_W + 18, MINION_H + 18, 28)
         .fill(COLORS.guard)
-        .stroke({ width: 2, color: 0x10131c });
+        .stroke({ width: 2, color: COLORS.ink });
     }
     this.#shield.clear();
     if (has('omamori')) {
@@ -301,9 +297,11 @@ export class HeroView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
   readonly #frost = new Graphics();
-  readonly #health: BitmapText;
+  readonly #health: Text;
   readonly #name: Text;
   readonly #body: Graphics;
+  readonly #crest = new Graphics();
+  readonly #color: number;
   readonly #trap = new TrapToken();
 
   constructor(uid: number, label: string, color: number) {
@@ -312,19 +310,23 @@ export class HeroView extends Container {
     this.#body = new Graphics()
       .circle(0, 0, HERO_R)
       .fill(color)
-      .stroke({ width: 4, color: 0x10131c });
-    this.#name = makeText('', { fontSize: 24, fontWeight: 'bold' });
-    const owner = makeText(label, { fontSize: 15, fill: COLORS.text });
-    owner.position.set(0, 24);
-    this.#name.position.set(0, -4);
+      .stroke({ width: 2, color: COLORS.laneEdge });
+    this.#color = color;
+    this.#crest.position.set(0, -24);
+    this.#crest.scale.set(0.8);
+    this.#name = makeText('', { fontSize: 21, fontWeight: 'bold' });
+    const owner = makeText(label, { fontSize: 14, fill: COLORS.muted });
+    owner.position.set(0, 35);
+    this.#name.position.set(0, 14);
     this.#trap.position.set(-HERO_R * 0.8, HERO_R * 0.45);
-    const hp = badge(COLORS.health, 26);
-    hp.position.set(HERO_R * 0.75, HERO_R * 0.65);
-    this.#health = makeNumber(30, 30);
+    const hp = badge(COLORS.health, 18);
+    hp.position.set(HERO_R * 0.88, HERO_R * 0.62);
+    this.#health = makeStat(30, 22);
     this.#health.position.copyFrom(hp.position);
     this.addChild(
       this.#glow,
       this.#body,
+      this.#crest,
       this.#frost,
       this.#name,
       owner,
@@ -343,9 +345,10 @@ export class HeroView extends Container {
     this.#body.alpha = e.keywords.includes('stealth') ? 0.35 : 1;
   }
 
-  /** The class name, or nothing in classless mode. */
-  setClassName(name: string): void {
+  /** The class crest and name; no name in classless mode. */
+  setClass(cls: ClassId | null, name: string): void {
     this.#name.text = name;
+    drawCrest(this.#crest.clear(), cls, COLORS.paper, this.#color);
   }
 
   setTrap(mark: TrapMark): void {
@@ -362,11 +365,14 @@ export class HeroPowerView extends Container {
   readonly #body = new Graphics();
 
   readonly #label: Text;
-  readonly #cost: BitmapText;
+  readonly #cost: Text;
 
   constructor() {
     super();
-    this.#body.circle(0, 0, HERO_POWER_R).fill(0x55607f).stroke({ width: 3, color: 0x10131c });
+    this.#body
+      .circle(0, 0, HERO_POWER_R)
+      .fill(COLORS.heroPower)
+      .stroke({ width: 2, color: COLORS.laneEdge });
     this.#label = makeText('', {
       fontSize: 16,
       fontWeight: 'bold',
@@ -376,9 +382,9 @@ export class HeroPowerView extends Container {
       lineHeight: 18,
     });
     this.#label.position.set(0, 6);
-    const costBadge = badge(COLORS.cost, 16);
+    const costBadge = badge(COLORS.ink, STAT_R - 1);
     costBadge.position.set(0, -HERO_POWER_R + 2);
-    this.#cost = makeNumber(0, 20);
+    this.#cost = makeStat(0, 16);
     this.#cost.position.copyFrom(costBadge.position);
     this.addChild(this.#glow, this.#body, this.#label, costBadge, this.#cost);
     this.hitArea = new Rectangle(
@@ -405,60 +411,65 @@ export class HeroPowerView extends Container {
 }
 
 export class EnergyView extends Container {
-  readonly #gems = new Graphics();
+  readonly #lanterns = new Graphics();
   readonly #label: BitmapText;
 
   constructor() {
     super();
-    this.#label = makeNumber('0/0', 30);
+    this.#label = makeNumber('0/0', 24);
     this.#label.position.set(-40, 0);
-    this.addChild(this.#gems, this.#label);
+    this.addChild(this.#lanterns, this.#label);
   }
 
   update(current: number, max: number): void {
     this.#label.text = `${current}/${max}`;
-    this.#gems.clear();
+    this.#lanterns.clear();
     for (let i = 0; i < 10; i++) {
-      const x = 20 + i * 30;
-      if (i < max) {
-        this.#gems
-          .poly([x, -14, x + 12, 0, x, 14, x - 12, 0])
-          .fill(i < current ? COLORS.energyFull : COLORS.energyEmpty);
-      } else {
-        this.#gems
-          .poly([x, -14, x + 12, 0, x, 14, x - 12, 0])
-          .stroke({ width: 2, color: COLORS.energyEmpty });
-      }
+      drawLantern(this.#lanterns, 20 + i * 24, i >= max ? 'locked' : i < current ? 'lit' : 'spent');
     }
   }
 }
 
 export class DeckView extends Container {
-  readonly #count: BitmapText;
+  readonly #count: Text;
   readonly #stack = new Graphics();
+  readonly #cover = new Container();
+  #coverClass: ClassId | null | undefined;
 
   constructor() {
     super();
-    this.#count = makeNumber(30, 30);
-    this.#count.position.set(0, 0);
+    this.#count = makeStat(30, 18);
+    this.#count.position.set(0, 52);
+    const plate = badge(COLORS.ink, 16);
+    plate.position.copyFrom(this.#count.position);
     const label = makeText('Deck', { fontSize: 14, fill: COLORS.muted });
-    label.position.set(0, 64);
-    this.addChild(this.#stack, this.#count, label);
+    label.position.set(0, 82);
+    this.addChild(this.#stack, this.#cover, plate, this.#count, label);
   }
 
   get countText(): string {
     return this.#count.text;
   }
 
+  setClass(cls: ClassId | null): void {
+    if (cls === this.#coverClass) return;
+    this.#coverClass = cls;
+    this.#cover.removeChildren().forEach((c) => c.destroy());
+    const top = new Graphics(coverContext(cls));
+    top.scale.set(80 / CARD_W, 104 / CARD_H);
+    this.#cover.addChild(top);
+  }
+
   update(count: number): void {
+    this.#cover.visible = count > 0;
     this.#count.text = String(count);
     this.#stack.clear();
     const layers = Math.min(4, Math.ceil(count / 8));
-    for (let i = layers - 1; i >= 0; i--) {
+    for (let i = layers - 1; i >= 1; i--) {
       this.#stack
         .roundRect(-40 + i * 3, -52 - i * 3, 80, 104, 8)
         .fill(COLORS.cardBack)
-        .stroke({ width: 2, color: COLORS.laneEdge });
+        .stroke({ width: 2, color: COLORS.ink });
     }
     if (count === 0)
       this.#stack
@@ -487,8 +498,9 @@ export class ButtonView extends Container {
     this.#label.style.fill = enabled ? COLORS.buttonText : COLORS.muted;
     this.#body
       .clear()
-      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, 14)
-      .fill(enabled ? COLORS.button : COLORS.buttonDisabled);
+      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, 10)
+      .fill(enabled ? COLORS.button : COLORS.buttonDisabled)
+      .stroke({ width: 2, color: COLORS.buttonEdge, alpha: enabled ? 1 : 0.35 });
     this.eventMode = enabled ? 'static' : 'none';
     this.cursor = enabled ? 'pointer' : 'default';
   }

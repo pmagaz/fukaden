@@ -127,5 +127,5 @@ The three classes are implemented: rules, 33 class cards, hero powers, starter d
 - Balance (6b.17): a first pass of owner-approved changes was applied; results in `13-classes.md` §12. The full 10,000-game run per pairing is open: `pnpm simulate --games 10000 --classes all --bots normal,normal`.
 - Visual check: the class screen and the Ninja board were checked on desktop. Trap tokens, the Duel drop, the hit effects and the compact phone layout were not.
 - 6b.15 owner recordings and 6b.18 play-test.
-- Owner review (2026-11-29): Trap token is a shuriken, Challenge forces an enemy to attack its challenger instead of fighting, Divine Shield is now Omamori. The balance numbers in `13-classes.md` §12 predate the new Challenge.
+- Owner review (2026-11-29): Trap token is a shuriken, Challenge forces an enemy to attack its challenger instead of fighting, Divine Shield is now Omamori. Balance was rerun with it (`13-classes.md` §12).
 - Rule details to confirm: `01-game-rules.md` §14, Q-11 to Q-15.

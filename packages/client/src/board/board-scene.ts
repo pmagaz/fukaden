@@ -1,6 +1,7 @@
 import {
   type CardDb,
   type CardDefinition,
+  type ClassId,
   type Entity,
   type FxStyle,
   type Keyword,
@@ -29,6 +30,7 @@ import {
   X,
   Y,
 } from './board-layout.ts';
+import { classOf, drawDivider } from './art.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
@@ -193,6 +195,7 @@ export class BoardScene extends Container implements SceneApi {
   #hits: { source: number; count: number; first: Point } | null = null;
   /** Minions whose last hit was poisonous: they dissolve in green. */
   readonly #poisoned = new Set<number>();
+  readonly #classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
   readonly #powerIds: Record<PlayerId, string> = { 0: 'jab', 1: 'jab' };
   readonly #hint = new Container();
   readonly #tooltip = new Container();
@@ -211,10 +214,9 @@ export class BoardScene extends Container implements SceneApi {
     table.eventMode = 'static';
     table.on('pointertap', () => this.#click({ kind: 'cancel' }));
     table.on('rightclick', () => this.#click({ kind: 'cancel' }));
-    const opponentLane = new Graphics()
-      .roundRect(CENTER_X - LANE_W / 2, Y.opponentBoard - LANE_H / 2, LANE_W, LANE_H, 28)
-      .fill(COLORS.lane)
-      .stroke({ width: 2, color: COLORS.laneEdge });
+    const divider = new Graphics();
+    drawDivider(divider, CENTER_X - LANE_W / 2, CENTER_X + LANE_W / 2, Y.divider);
+    divider.eventMode = 'none';
     this.#playerLane.eventMode = 'static';
     this.#playerLane.on('pointertap', () => this.#click({ kind: 'playZone' }));
     this.#playerLane.on('rightclick', () => this.#click({ kind: 'cancel' }));
@@ -244,10 +246,7 @@ export class BoardScene extends Container implements SceneApi {
       if (!this.#locked) this.#handlers.onEndTurn();
     });
 
-    this.#opponentHand.position.set(
-      CENTER_X,
-      Y.opponentHand + (CARD_H * OPPONENT_HAND_SCALE) / 2 - 70,
-    );
+    this.#opponentHand.position.set(CENTER_X, Y.opponentHand);
     this.#handLayer.sortableChildren = true;
     this.#minionLayer.sortableChildren = true;
     this.#arrow.eventMode = 'none';
@@ -257,7 +256,7 @@ export class BoardScene extends Container implements SceneApi {
 
     this.#world.addChild(
       table,
-      opponentLane,
+      divider,
       this.#playerLane,
       this.#slots,
       ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),
@@ -328,7 +327,7 @@ export class BoardScene extends Container implements SceneApi {
     body.position.set(0, 16);
     const bg = new Graphics()
       .roundRect(-160, -h / 2, 320, h, 12)
-      .fill({ color: 0x0b0d14, alpha: 0.95 })
+      .fill({ color: COLORS.panel, alpha: 0.95 })
       .stroke({ width: 2, color: COLORS.laneEdge });
     this.#tooltip.addChild(bg, title, body);
     const p = this.#sides[seat].heroPower.position;
@@ -347,18 +346,17 @@ export class BoardScene extends Container implements SceneApi {
     const label = makeText(text, { fontSize: 24, fontWeight: 'bold' });
     const bg = new Graphics()
       .roundRect(-label.width / 2 - 24, -24, label.width + 48, 48, 24)
-      .fill({ color: 0x0b0d14, alpha: 0.85 });
+      .fill({ color: COLORS.panel, alpha: 0.85 });
     this.#hint.addChild(bg, label);
   }
 
   #drawPlayerLane(highlight: boolean): void {
     this.#playerLane
       .clear()
-      .roundRect(CENTER_X - LANE_W / 2, Y.playerBoard - LANE_H / 2, LANE_W, LANE_H, 28)
-      .fill(COLORS.lane)
-      .stroke(
-        highlight ? { width: 6, color: COLORS.target } : { width: 2, color: COLORS.laneEdge },
-      );
+      .roundRect(CENTER_X - LANE_W / 2, Y.playerBoard - LANE_H / 2, LANE_W, LANE_H, 8)
+      // Invisible, to catch clicks; a soft glow shows where a card can be dropped.
+      .fill({ color: COLORS.zone, alpha: highlight ? 0.06 : 0 });
+    if (highlight) this.#playerLane.stroke({ width: 2, color: COLORS.target, alpha: 0.7 });
     this.#playerLane.cursor = highlight ? 'pointer' : 'default';
   }
 
@@ -446,7 +444,9 @@ export class BoardScene extends Container implements SceneApi {
       this.#powerIds[p.id] = p.heroPowerId;
       const power = gameData.powerDb[p.heroPowerId];
       if (power) this.#sides[p.id].heroPower.setPower(power.name, power.cost);
-      this.#sides[p.id].hero.setClassName(className(p.class) ?? '');
+      this.#classes[p.id] = p.class;
+      this.#sides[p.id].hero.setClass(p.class, className(p.class) ?? '');
+      this.#sides[p.id].deck.setClass(p.class);
       this.#entities.set(p.hero.uid, p.hero);
       this.#sides[p.id].hero.update(p.hero);
       this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
@@ -561,7 +561,7 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   #addBack(key: number, x: number = X.deck, y: number = Y.opponentBoard - 120): CardView {
-    const back = new CardView(key, null);
+    const back = new CardView(key, null, this.#classes[(1 - this.me) as PlayerId]);
     back.scale.set(OPPONENT_HAND_SCALE);
     const local = this.#opponentHand.toLocal({ x, y }, this.#world);
     back.position.copyFrom(local);
@@ -732,7 +732,7 @@ export class BoardScene extends Container implements SceneApi {
     const dim = (v: Container, uid: number) => {
       const source = (sel?.kind === 'attacker' || sel?.kind === 'card') && sel.uid === uid;
       const keep = source || this.#doomed.has(uid);
-      v.tint = aiming && !keep && !h.targets.has(uid) ? 0x6b6b78 : 0xffffff;
+      v.tint = aiming && !keep && !h.targets.has(uid) ? COLORS.dimmed : COLORS.untinted;
     };
     for (const side of Object.values(this.#sides)) dim(side.hero, side.hero.entityUid);
     for (const [uid, v] of this.#minions) dim(v, uid);
@@ -1076,7 +1076,7 @@ export class BoardScene extends Container implements SceneApi {
     if (!text) return tl;
     const bg = new Graphics()
       .roundRect(-330, -60, 660, 120, 24)
-      .fill({ color: 0x0b0d14, alpha: 0.85 });
+      .fill({ color: COLORS.panel, alpha: 0.85 });
     const label = makeText(text, { fontSize: 56, fontWeight: '800' });
     const banner = new Container();
     banner.addChild(bg, label);
@@ -1175,7 +1175,7 @@ export class BoardScene extends Container implements SceneApi {
     tl.call(() => deck.update(Math.max(0, this.#deckCount(player) - 1)));
     tl.to(v.scale, { x: 1.2, y: 1.2, duration: this.#d(0.3), ease: 'back.out(1.5)' });
     tl.to(v, { alpha: 0, duration: this.#d(0.4) }, `+=${this.#d(0.2)}`);
-    tl.add(this.#fxLayer.burst(v.x, v.y, 0xff8a3d, 20, 120, 0.5), '<');
+    tl.add(this.#fxLayer.burst(v.x, v.y, COLORS.fire, 20, 120, 0.5), '<');
     tl.call(() => destroyView(v));
     return tl;
   }
@@ -1189,7 +1189,7 @@ export class BoardScene extends Container implements SceneApi {
         deck.x,
         deck.y - 90,
         `Fatigue ${amount}`,
-        COLORS.damaged,
+        COLORS.damagedOnDark,
         36,
         this.#d(0.7),
       ),
@@ -1306,7 +1306,10 @@ export class BoardScene extends Container implements SceneApi {
       tl.to(v, { y: target.y, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
       tl.to(v.scale, { x: 1, y: 1, duration: this.#d(0.25), ease: 'back.out(2.5)' }, this.#d(0.15));
     }
-    tl.add(this.#fxLayer.burst(target.x, target.y + MINION_H / 2, 0xb0a48a, 10, 70, 0.35), landing);
+    tl.add(
+      this.#fxLayer.burst(target.x, target.y + MINION_H / 2, COLORS.dust, 10, 70, 0.35),
+      landing,
+    );
     if (card.cost >= 5) tl.add(shake(this.#world, 6, this.reducedMotion), landing);
     return tl;
   }
@@ -1331,7 +1334,7 @@ export class BoardScene extends Container implements SceneApi {
     tl.to(card.scale, { x: 1.3, y: 1.3, duration: this.#d(0.2) }, 0);
     tl.to(card, { alpha: 0, duration: this.#d(0.2) }, `+=${this.#d(0.1)}`);
     tl.call(() => destroyView(card));
-    const color = player === this.me ? COLORS.selected : 0xff8a3d;
+    const color = player === this.me ? COLORS.selected : COLORS.fire;
     this.#sourceCards.set(uid, cardId);
     this.#hits = null;
     const style = this.hitStyle(uid);
@@ -1389,7 +1392,7 @@ export class BoardScene extends Container implements SceneApi {
     tl.to(button.scale, { x: 1, duration: this.#d(0.1) });
     if (target !== null && (power?.fx ?? 'magic') === 'magic') {
       const to = this.#pos(target);
-      tl.add(this.#fxLayer.projectile(button.x, button.y, to.x, to.y, 0xd6d6ff, this.#d(0.25)));
+      tl.add(this.#fxLayer.projectile(button.x, button.y, to.x, to.y, COLORS.blade, this.#d(0.25)));
     }
     return tl;
   }
@@ -1594,7 +1597,7 @@ export class BoardScene extends Container implements SceneApi {
       case 'trap_feint':
       case 'trap_throw':
       case 'smoke':
-        tl.add(fx.ring(to.x, to.y, 0xffffff, 60, this.#d(0.2)), 0);
+        tl.add(fx.ring(to.x, to.y, COLORS.white, 60, this.#d(0.2)), 0);
         break;
       case 'magic':
         break;
@@ -1653,8 +1656,8 @@ export class BoardScene extends Container implements SceneApi {
       const delay = heavy ? HIT_STOP : 0;
       tl.call(() => this.#releaseAttack(delay), [], impact);
     }
-    tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.health, 50, this.#d(0.5)), impact);
-    tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, 0xffffff, 48, this.#d(0.5)), impact);
+    tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
+    tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
     if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
     return tl;
   }
@@ -1670,7 +1673,7 @@ export class BoardScene extends Container implements SceneApi {
     let v = this.#inFlight;
     this.#inFlight = null;
     if (!v) {
-      v = new CardView(trap, player === this.me ? this.#card(cardId) : null);
+      v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#classes[player]);
       v.position.set(CENTER_X, BOARD_CENTER_Y);
       this.#fxLayer.addChild(v);
     }
@@ -1689,7 +1692,7 @@ export class BoardScene extends Container implements SceneApi {
       [],
       land,
     );
-    tl.add(this.#fxLayer.ring(to.x, to.y, 0xe0b36a, 40, this.#d(0.25)), land);
+    tl.add(this.#fxLayer.ring(to.x, to.y, COLORS.trapEdge, 40, this.#d(0.25)), land);
     return tl;
   }
 
@@ -1706,7 +1709,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#hits = null;
     const at = this.#pos(host);
     const card = new CardView(trap, this.#card(cardId));
-    const back = new CardView(trap, null);
+    const back = new CardView(trap, null, classOf(this.#card(cardId)?.class));
     for (const v of [card, back]) {
       v.position.set(at.x, at.y);
       v.scale.set(0.22);
@@ -1724,7 +1727,7 @@ export class BoardScene extends Container implements SceneApi {
       card.visible = true;
     });
     tl.fromTo(card.scale, { x: 0.02, y: 1.4 }, { x: 1.4, y: 1.4, duration: this.#d(0.15) });
-    tl.add(this.#fxLayer.ring(x, BOARD_CENTER_Y, 0xe0b36a, 110, this.#d(0.3)), '<');
+    tl.add(this.#fxLayer.ring(x, BOARD_CENTER_Y, COLORS.trapEdge, 110, this.#d(0.3)), '<');
     tl.to(card, { alpha: 0, duration: this.#d(0.2) }, `+=${this.#d(0.6)}`);
     tl.call(() => destroyView(card));
     return tl;
@@ -1735,7 +1738,7 @@ export class BoardScene extends Container implements SceneApi {
     const p = this.#pos(host);
     tl.call(() => this.#dropTrap(host));
     if (this.#characterView(host)) {
-      tl.add(this.#fxLayer.burst(p.x, p.y + 30, 0xe0b36a, 8, 50, this.#d(0.3)), 0);
+      tl.add(this.#fxLayer.burst(p.x, p.y + 30, COLORS.trapEdge, 8, 50, this.#d(0.3)), 0);
     } else tl.to({}, { duration: 0.01 });
     return tl;
   }
@@ -1779,7 +1782,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#boards[owner] = this.#boards[owner].filter((u) => u !== uid);
     this.#minions.delete(uid);
     const start = v ? { x: v.x, y: v.y } : { x: CENTER_X, y: BOARD_CENTER_Y };
-    const handY = owner === this.me ? Y.playerHand : Y.opponentHand + 30;
+    const handY = owner === this.me ? Y.playerHand : Y.opponentHand;
     const fly = this.#d(0.45);
     if (v) {
       v.zIndex = 60;
@@ -1900,7 +1903,7 @@ export class BoardScene extends Container implements SceneApi {
       }
     });
     tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.playable, 44, this.#d(0.45)), 0);
-    tl.add(this.#fxLayer.floatText(p.x, p.y, `+${amount}`, 0xffffff, 44, this.#d(0.45)), 0);
+    tl.add(this.#fxLayer.floatText(p.x, p.y, `+${amount}`, COLORS.white, 44, this.#d(0.45)), 0);
     return tl;
   }
 
@@ -2016,7 +2019,7 @@ export class BoardScene extends Container implements SceneApi {
     tl.to(v.scale, { x: 0.6, y: 0.6, duration: this.#d(0.4), ease: 'power1.in' }, 0);
     const green = this.#poisoned.delete(uid);
     if (green) v.tint = COLORS.poison;
-    tl.add(this.#fxLayer.burst(v.x, v.y, green ? COLORS.poison : 0x8a8fa8, 16, 90, 0.45), 0);
+    tl.add(this.#fxLayer.burst(v.x, v.y, green ? COLORS.poison : COLORS.smoke, 16, 90, 0.45), 0);
     tl.call(() => destroyView(v));
     const closeGap = gsap.timeline();
     this.#layout(this.#d(0.2), closeGap);
@@ -2038,7 +2041,7 @@ export class BoardScene extends Container implements SceneApi {
     const losers = Object.values(this.#sides).filter((s) => winner === null || s.seat !== winner);
     for (const side of losers) {
       tl.add(shake(side.hero, 16, this.reducedMotion), 0);
-      tl.add(this.#fxLayer.burst(side.hero.x, side.hero.y, 0xff8a3d, 24, 180, 0.8), 0.3);
+      tl.add(this.#fxLayer.burst(side.hero.x, side.hero.y, COLORS.fire, 24, 180, 0.8), 0.3);
       tl.to(side.hero, { alpha: 0.25, duration: this.#d(0.6) }, 0.4);
     }
     tl.to({}, { duration: this.#d(0.5) });

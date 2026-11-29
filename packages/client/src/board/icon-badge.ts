@@ -1,35 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
 import type { IconName } from './effect-icons.ts';
+import { COLORS, ICON_COLORS } from './theme.ts';
 import { makeNumber } from './text.ts';
 
 const R = 15;
-const INK = 0xffffff;
+const INK = COLORS.white;
 const line = { width: 2.5, color: INK, cap: 'round', join: 'round' } as const;
-
-const BACK: Record<IconName, number> = {
-  guard: 0x5b6785,
-  omamori: 0xb8860b,
-  charge: 0xc2571a,
-  rush: 0xb03a48,
-  twin_strike: 0x2a8c82,
-  stealth: 0x3d3f5c,
-  lifesteal: 0xb83268,
-  poisonous: 0x3f7d2c,
-  spell_damage: 0x6d43c0,
-  kiai: 0x9a6b16,
-  last_breath: 0x2b2d3a,
-  start_of_turn: 0x2f6fb0,
-  end_of_turn: 0x2f6fb0,
-  frozen: 0x2d83bd,
-  silenced: 0x565b6b,
-  duel: 0x8f2f2f,
-  victory: 0xa88412,
-  ranged: 0x2f7a4f,
-  volley: 0x2f7a4f,
-  on_enemy_attack: 0x4b3a2a,
-  reloading: 0x6b6f7d,
-  challenged: 0xb3261e,
-};
 
 /** A four-bladed throwing star with swept blades and a hole in the middle. */
 export function drawShuriken(g: Graphics, radius: number, ink: number, hole: number): Graphics {
@@ -72,7 +48,7 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       const turn = (i * Math.PI * 2) / 5 - Math.PI / 2;
       g.circle(Math.cos(turn) * 2.6, 3 + Math.sin(turn) * 2.6, 1.6);
     }
-    g.fill(BACK.omamori);
+    g.fill(ICON_COLORS.omamori);
   },
   // Lightning bolt.
   charge: (g) => g.poly([2, -10, -6, 2, -1, 2, -2, 10, 6, -3, 1, -3]).fill(INK),
@@ -125,7 +101,7 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .fill(INK)
       .circle(-3, -2, 2)
       .circle(3, -2, 2)
-      .fill(BACK.last_breath),
+      .fill(ICON_COLORS.last_breath),
   // Sunrise and sunset: a half sun with an arrow up or down.
   start_of_turn: (g) => {
     g.moveTo(-8, 8)
@@ -198,7 +174,7 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .lineTo(6, 8)
       .stroke(line),
   // Shuriken, as on the Trap token.
-  on_enemy_attack: (g) => drawShuriken(g, 11, INK, BACK.on_enemy_attack),
+  on_enemy_attack: (g) => drawShuriken(g, 11, INK, ICON_COLORS.on_enemy_attack),
   // War banner on a pole.
   challenged: (g) =>
     g
@@ -220,7 +196,10 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
 
 function iconBadge(name: IconName, amount?: number): Container {
   const c = new Container();
-  const g = new Graphics().circle(0, 0, R).fill(BACK[name]).stroke({ width: 2.5, color: 0x10131c });
+  const g = new Graphics()
+    .circle(0, 0, R)
+    .fill(ICON_COLORS[name])
+    .stroke({ width: 2.5, color: COLORS.ink });
   DRAW[name](g);
   c.addChild(g);
   if (amount !== undefined) {
