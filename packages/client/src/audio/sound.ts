@@ -204,6 +204,9 @@ function mainSound(
     case 'CardPlayed':
       // A minion is heard when it lands.
       return gameData.db[event.cardId ?? '']?.type === 'minion' ? null : 'cardPlayed';
+    case 'CardDrawn':
+      // The player's own: the opponent's drawn cards are hidden.
+      return event.cardId === null ? null : 'cardPlayed';
     case 'MinionSummoned':
     case 'TrapAttached':
       return 'cardOnDeck';
