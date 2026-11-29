@@ -310,9 +310,19 @@ body,
 .card-face__cost,
 .card-face__attack,
 .card-face__health {
-  bottom: 0.35em;
-  right: 0.35em;
-  border-color: var(--color-health);
+  /* The paper discs of the board's cards: 26 of 150 wide, 6 from the edges. */
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 17.4%;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .card-face__cost {
