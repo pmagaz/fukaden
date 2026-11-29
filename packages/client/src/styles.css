@@ -593,7 +593,7 @@ body,
   width: 5rem;
   height: 5rem;
   margin-top: -3rem;
-  border: 2px solid var(--color-ink);
+  border: 3px solid var(--color-white);
   border-radius: 50%;
 }
 

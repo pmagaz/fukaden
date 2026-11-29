@@ -462,7 +462,7 @@ export class HeroView extends Container {
       .circle(0, 0, HERO_R)
       .fill(shade)
       .circle(0, 0, HERO_R)
-      .stroke({ width: 4, color: this.#color });
+      .stroke({ width: 4, color: COLORS.white });
     this.#crest.visible = false;
     this.#name.position.y = 27;
     this.#owner.position.y = 45;
@@ -536,7 +536,7 @@ export class HeroPowerView extends Container {
       () => !this.destroyed && this.#powerId === id,
       (texture) => {
         drawArt(this.#picture, texture, POWER_CROP[cls], HERO_POWER_R);
-        this.#picture.circle(0, 0, HERO_POWER_R).stroke({ width: 3, color: COLORS.heroPower });
+        this.#picture.circle(0, 0, HERO_POWER_R).stroke({ width: 4, color: COLORS.white });
         // The name moves beside the picture.
         this.#label.anchor.set(0, 0.5);
         this.#label.position.set(HERO_POWER_R + 16, 0);
