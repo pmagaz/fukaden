@@ -9,6 +9,8 @@ import { computeHighlights, type Selection } from '../input/selection.ts';
 import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
+import { cardPainter } from './card-images.ts';
+import { makeCardPainter } from './card-painter.ts';
 import { Y } from './board-layout.ts';
 import { fitDesignArea } from './layout.ts';
 import { drawEdges, makeTatami } from './tatami.ts';
@@ -22,6 +24,7 @@ function SceneHost({ session }: { session: GameSession }) {
   useEffect(() => {
     if (!isInitialised) return;
     const root = new Container();
+    cardPainter.setState({ paint: makeCardPainter(app.renderer) });
     const scene = new BoardScene(gameData.db, session.localPlayer, {
       onClick: (click) => session.click(click),
       onEndTurn: () => {
@@ -116,6 +119,7 @@ function SceneHost({ session }: { session: GameSession }) {
     const unsubscribe = session.store.subscribe(sync);
 
     return () => {
+      cardPainter.setState({ paint: null });
       unsubscribe();
       unsubscribeSettings();
       detach();

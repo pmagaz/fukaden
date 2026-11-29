@@ -210,6 +210,9 @@ body,
 
 .mulligan__card {
   position: relative;
+  width: clamp(110px, 14vw, 160px);
+  aspect-ratio: 150 / 210;
+  font-size: clamp(0.65rem, 1.1vw, 0.85rem);
   padding: 0;
   border: 0;
   background: none;
@@ -227,7 +230,7 @@ body,
   outline-offset: 3px;
 }
 
-.mulligan__card--replace .card-face {
+.mulligan__card--replace .card-picture {
   opacity: 0.45;
 }
 
@@ -272,22 +275,13 @@ body,
   }
 }
 
-.card-face {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: clamp(110px, 14vw, 160px);
-  aspect-ratio: 150 / 210;
-  padding: 34% 0.6rem 1.9rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 0.75rem;
-  background: var(--sheet);
-  color: var(--color-ink);
-  font-size: clamp(0.65rem, 1.1vw, 0.85rem);
-  text-align: center;
-  gap: 0.25rem;
+.card-picture {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
 }
 
 .band {
@@ -295,51 +289,6 @@ body,
   inset: 0 0 auto;
   display: block;
   width: 100%;
-}
-
-.card-face__name {
-  font-weight: 700;
-  font-size: 1.1em;
-}
-
-.card-face__type {
-  color: var(--color-ink-muted);
-  font-size: 0.85em;
-}
-
-.card-face__cost,
-.card-face__attack,
-.card-face__health {
-  /* The paper discs of the board's cards: 26 of 150 wide, 6 from the edges. */
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 17.4%;
-  aspect-ratio: 1;
-  border: 2px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-size: 1.2em;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.card-face__cost {
-  top: 0.35em;
-  left: 0.35em;
-}
-
-.card-face__attack {
-  bottom: 0.35em;
-  left: 0.35em;
-  border-color: var(--color-attack);
-}
-
-.card-face__health {
-  bottom: 0.35em;
-  right: 0.35em;
-  border-color: var(--color-health);
 }
 
 .dev-panel {
