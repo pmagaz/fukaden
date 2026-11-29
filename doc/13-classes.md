@@ -276,7 +276,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | --- | --- | --- | --- |
 | Sword cut — horizontal | No projectile; fast swing from the attacker | Bright **horizontal** slash line across the target; target recoils sideways | Ronin minion attacks |
 | Sword cut — vertical | Same, overhead swing | **Vertical** slash line top to bottom; short hit-stop; target is pushed down | Heavy/finishing blows: Kensei, Masterless Samurai, Victory finishers |
-| Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper right to the lower left** (/), a moment of stillness, then it turns red: blood, number and recoil. A killed minion falls apart along the cut | Katana Strike |
+| Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper right to the lower left** (/), a moment of stillness, then it turns red: blood, number and recoil. See *Kills* below | Katana Strike |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
 | Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
@@ -288,6 +288,19 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Poison | Rides on the hit that carries it | Green drips/bubbles at the impact point; a poison kill dissolves in green | Venomblade, Venom Coat, Poisonous minions |
 | Trap | From under or around the host | Caltrops: spikes burst up from the floor; Feint: shadow after-image swaps to the new target; Shoulder Throw: grab, then an arc throw back to the hand | Ninja Traps |
 | Smoke | Puff expanding from the character | Character fades into the Stealth look | Vanish, Smoke Bomb, Smoke Sentinel |
+
+**Kills**
+
+A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a weapon are not part of this yet.
+
+| Weapon | The killed minion |
+| --- | --- |
+| Blades (katana, sword minions, Slash, Swallow Cut, Kunai Runner) | Falls apart in two along the line of the cut |
+| Arrows | A torn round hole; the arrow flies on through and the card falls |
+| Thrown stars | A hole in the shape of the star; the star flies on through |
+| Caltrops | Three small holes |
+| Blows (neutral minions) | Shatters into shards |
+| Poison | Dissolves in green, whatever the weapon |
 
 **Alignment rules**
 - The effect follows the direction of the attack: a cut's angle follows the swing, a projectile hits from the side it came from, and knock-back pushes away from the source.

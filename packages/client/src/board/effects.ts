@@ -337,18 +337,41 @@ export class Effects extends Container {
       .fill(COLORS.text);
   }
 
-  /** An arrow in flight that sticks in the target, then fades. */
+  /** A weapon that goes right through its target, with scraps of paper behind it. */
+  #exit(g: Graphics, x: number, y: number, angle: () => number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    tl.add(this.burst(x, y, COLORS.paper, 14, 80, 0.4), 0);
+    tl.to(
+      g,
+      {
+        x: () => g.x + Math.cos(angle()) * 190,
+        y: () => g.y + Math.sin(angle()) * 190,
+        alpha: 0,
+        duration: 0.18,
+        ease: 'power1.out',
+      },
+      0,
+    );
+    return tl;
+  }
+
+  /** An arrow in flight that sticks in the target, then fades; `through`: it flies on instead. */
   arrow(
     from: { x: number; y: number },
     to: { x: number; y: number },
     arc: number,
     duration: number,
-    opts: { size?: number; stick?: boolean } = {},
+    opts: { size?: number; stick?: boolean; through?: boolean } = {},
   ): gsap.core.Timeline {
     const g = this.#temp(this.#arrowShape(opts.size ?? 1), from.x, from.y);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     tl.add(this.#fly(g, from, to, arc, duration, false));
-    if (opts.stick ?? true) {
+    if (opts.through) {
+      tl.add(
+        this.#exit(g, to.x, to.y, () => g.rotation),
+        duration,
+      );
+    } else if (opts.stick ?? true) {
       tl.add(this.burst(to.x, to.y, COLORS.dust, 8, 45, 0.3), duration);
       tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.25);
     } else tl.set(g, { alpha: 0 }, duration);
@@ -360,6 +383,7 @@ export class Effects extends Container {
     from: { x: number; y: number },
     to: { x: number; y: number },
     duration: number,
+    through = false,
   ): gsap.core.Timeline {
     const g = this.#temp(
       new Graphics()
@@ -379,7 +403,13 @@ export class Effects extends Container {
     tl.fromTo(flash.scale, { x: 0.3, y: 0.3 }, { x: 1.2, y: 1.2, duration: 0.15 }, duration);
     tl.to(flash, { alpha: 0, duration: 0.15, onComplete: () => flash.destroy() }, duration + 0.05);
     tl.add(this.burst(to.x, to.y, COLORS.starBurst, 10, 60, 0.3), duration);
-    tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
+    const angle = Math.atan2(to.y - from.y, to.x - from.x);
+    if (through)
+      tl.add(
+        this.#exit(g, to.x, to.y, () => angle),
+        duration,
+      );
+    else tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
     return tl;
   }
 

@@ -73,6 +73,7 @@ import {
   type Glow,
   type TrapMark,
 } from './views.ts';
+import { cutPieces, shatterPieces, woundOf, type Wound } from './wounds.ts';
 
 export interface SceneHandlers {
   onClick: (click: Click) => void;
@@ -112,6 +113,16 @@ const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint',
 interface Point {
   x: number;
   y: number;
+}
+
+interface Hit {
+  tl: Timeline;
+  impact: number;
+  hold: number;
+  cut: Cut | null;
+  launch: number | null;
+  /** What a killing hit does to the minion. */
+  wound: Wound | null;
 }
 
 /** Neutral defaults for cards and powers that name no style. */
@@ -239,8 +250,8 @@ export class BoardScene extends Container implements SceneApi {
   #attack: { attacker: number; defender: number } | null = null;
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
-  /** Minions that a katana killed: they fall apart along the cut. */
-  readonly #cutDown = new Set<number>();
+  /** Minions that a weapon killed and how; they fall accordingly. */
+  readonly #wounds = new Map<number, Wound>();
   readonly #dim = new Graphics();
   /** Minions that are meeting in the middle for a fight. */
   #fighting: ReadonlySet<number> = new Set();
@@ -638,7 +649,8 @@ export class BoardScene extends Container implements SceneApi {
     this.#fighting = new Set();
     this.#hits = null;
     this.#poisoned.clear();
-    this.#cutDown.clear();
+    for (const uid of this.#wounds.keys()) this.#minions.get(uid)?.mend();
+    this.#wounds.clear();
     this.#lighten();
     this.#trapCards.clear();
     const classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
@@ -1800,15 +1812,11 @@ export class BoardScene extends Container implements SceneApi {
    * of impact; the number and the health change appear `hold` later. `cut`: the line a blade drew.
    * `launch`: when the arrow or star sets off, if there is one.
    */
-  #hit(
-    source: number | null,
-    target: number,
-    heavy: boolean,
-  ): { tl: Timeline; impact: number; hold: number; cut: Cut | null; launch: number | null } {
+  #hit(source: number | null, target: number, heavy: boolean, kills: boolean): Hit {
     const tl = gsap.timeline();
     const fx = this.#fxLayer;
     const to = { x: this.#pos(target).x, y: this.#pos(target).y };
-    if (source === null) return { tl, impact: 0, hold: 0, cut: null, launch: null };
+    if (source === null) return { tl, impact: 0, hold: 0, cut: null, launch: null, wound: null };
 
     const index = this.#hits?.source === source ? this.#hits.count : 0;
     const first = this.#hits?.source === source ? this.#hits.first : to;
@@ -1825,6 +1833,9 @@ export class BoardScene extends Container implements SceneApi {
     let hold = 0;
     let cut: Cut | null = null;
     let launch: number | null = this.flies(source) ? 0 : null;
+    // Killing arrows and stars go right through.
+    const through = kills && !this.reducedMotion;
+    let at: Point = { x: 0, y: 0 };
     const slash = (angle: number, length: number, color?: number) => {
       cut = { angle, length };
       tl.add(fx.slash(to.x, to.y, angle, length, dur, color), impact);
@@ -1868,40 +1879,44 @@ export class BoardScene extends Container implements SceneApi {
           slash(Math.PI / 4, 130);
         } else {
           impact = this.#d(0.22);
-          tl.add(fx.thrownStar(from, to, impact), 0);
+          tl.add(fx.thrownStar(from, to, impact, through), 0);
         }
         break;
       case 'arrow': {
         // Long Shot flies straight; an archer that strikes back looses a quick arrow.
         const hero = this.#sideOfHero(source) !== null;
         impact = this.#d(hero ? 0.3 : 0.2);
-        tl.add(fx.arrow(from, to, hero ? 0 : 50, impact), 0);
+        tl.add(fx.arrow(from, to, hero ? 0 : 50, impact, { through }), 0);
         break;
       }
       case 'arrow_volley':
         if (index === 0 || this.#attack?.attacker !== source) {
           impact = this.#d(0.2);
-          tl.add(fx.arrow(from, to, 40, impact), 0);
+          tl.add(fx.arrow(from, to, 40, impact, { through }), 0);
         } else {
           // Splits on impact into smaller arrows for the neighbours.
           impact = this.#d(0.32);
           launch = this.#d(0.2);
-          tl.add(fx.arrow(first, to, 25, this.#d(0.12), { size: 0.6 }), this.#d(0.2));
+          tl.add(fx.arrow(first, to, 25, this.#d(0.12), { size: 0.6, through }), this.#d(0.2));
         }
         break;
       case 'arrow_rain': {
         const start = index * this.#d(0.11);
         impact = start + this.#d(0.18);
         launch = start;
-        const land = { x: to.x + ((index * 37) % 60) - 30, y: to.y + ((index * 23) % 40) - 20 };
-        tl.add(fx.arrow({ x: land.x + 60, y: -60 }, land, 0, this.#d(0.18), { size: 0.8 }), start);
+        at = { x: ((index * 37) % 60) - 30, y: ((index * 23) % 40) - 20 };
+        const land = { x: to.x + at.x, y: to.y + at.y };
+        tl.add(
+          fx.arrow({ x: land.x + 60, y: -60 }, land, 0, this.#d(0.18), { size: 0.8, through }),
+          start,
+        );
         break;
       }
       case 'arrow_pierce':
         // Straight through the minion, then on to the hero with the excess.
         if (index === 0) {
           impact = this.#d(0.14);
-          tl.add(fx.arrow(from, to, 0, impact, { stick: false }), 0);
+          tl.add(fx.arrow(from, to, 0, impact, { stick: false, through }), 0);
         } else {
           impact = this.#d(0.28);
           launch = this.#d(0.14);
@@ -1910,7 +1925,7 @@ export class BoardScene extends Container implements SceneApi {
         break;
       case 'arrow_pin':
         impact = this.#d(0.2);
-        tl.add(fx.arrow(from, to, 30, impact), 0);
+        tl.add(fx.arrow(from, to, 30, impact, { through }), 0);
         tl.add(fx.ring(to.x, to.y, COLORS.frozen, 46, this.#d(0.35)), impact);
         break;
       case 'poison':
@@ -1963,7 +1978,13 @@ export class BoardScene extends Container implements SceneApi {
         impact + hold,
       );
     }
-    return { tl, impact, hold, cut, launch };
+    // Poison kills dissolve instead.
+    const line = cut as Cut | null;
+    const wound =
+      through && !this.#poisoned.has(target)
+        ? woundOf(style, line?.angle ?? null, Math.atan2(to.y - from.y, to.x - from.x), at)
+        : null;
+    return { tl, impact, hold, cut, launch, wound };
   }
 
   /**
@@ -2032,7 +2053,8 @@ export class BoardScene extends Container implements SceneApi {
   damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline {
     const tl = gsap.timeline();
     const p = { x: this.#pos(target).x, y: this.#pos(target).y };
-    const heavy = amount >= HEAVY_HIT || (healthAfter <= 0 && this.#minions.has(target));
+    const kills = healthAfter <= 0 && this.#minions.has(target);
+    const heavy = amount >= HEAVY_HIT || kills;
     const counter = this.#heroStrike;
     const strikesBack =
       counter !== null && source === counter.defender && target === counter.attacker;
@@ -2041,13 +2063,31 @@ export class BoardScene extends Container implements SceneApi {
       this.#heroStrike = null;
       start = this.#strikeBack(counter, tl);
     }
-    const { tl: hit, impact: travel, hold, cut, launch } = this.#hit(source, target, heavy);
+    const {
+      tl: hit,
+      impact: travel,
+      hold,
+      cut,
+      launch,
+      wound,
+    } = this.#hit(source, target, heavy, kills);
     // A katana's cut is heard when it lands, but shows its work after a moment of stillness.
     const landing = start + travel;
     const impact = landing + hold;
     const katana = source !== null && this.#sideOfHero(source) !== null && cut !== null;
-    const kills = healthAfter <= 0 && this.#minions.has(target);
-    if (katana && kills) this.#cutDown.add(target);
+    if (wound) {
+      this.#wounds.set(target, wound);
+      if (wound.kind === 'hole') {
+        const view = this.#minions.get(target);
+        tl.call(
+          () => {
+            if (view && !view.destroyed) view.punch(wound.holes);
+          },
+          [],
+          impact,
+        );
+      }
+    }
     tl.add(hit, start);
     if (strikesBack) {
       tl.call(() => this.#sendHome(counter.defender, heavy ? HIT_STOP : 0), [], impact);
@@ -2357,7 +2397,7 @@ export class BoardScene extends Container implements SceneApi {
     const a = this.#attack;
     let impact = 0;
     if (a?.defender === uid) {
-      const hit = this.#hit(a.attacker, uid, false);
+      const hit = this.#hit(a.attacker, uid, false, false);
       impact = hit.impact;
       tl.add(hit.tl, 0);
       tl.call(() => this.#releaseAttack(), [], impact);
@@ -2440,47 +2480,68 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
-  /** Cut in two from the upper right to the lower left; the halves slide apart. */
-  #splitApart(v: MinionView, e: Entity, tl: Timeline): boolean {
+  /** How a minion killed by a weapon falls: in pieces, or with a hole in it. */
+  #fall(v: MinionView, e: Entity, wound: Wound, tl: Timeline): boolean {
+    v.eventMode = 'none';
+    v.zIndex = RAISED;
+    const time = this.#d(0.45);
+    if (wound.kind === 'hole') {
+      const spin = Math.cos(wound.angle) < 0 ? -1 : 1;
+      tl.to(
+        v,
+        {
+          x: v.x + Math.cos(wound.angle) * 24,
+          y: v.y + Math.sin(wound.angle) * 24 + 16,
+          rotation: spin * 0.22,
+          duration: time,
+          ease: 'power1.in',
+        },
+        0,
+      );
+      tl.to(v.scale, { x: 0.86, y: 0.86, duration: time, ease: 'power1.in' }, 0);
+      tl.to(v, { alpha: 0, duration: time * 0.5, ease: 'power1.in' }, time * 0.5);
+      tl.call(() => destroyView(v));
+      return true;
+    }
     const card = this.#card(e.cardId);
     if (!card) return false;
-    const other = new MinionView(e, card);
-    other.position.copyFrom(v.position);
-    other.eventMode = 'none';
-    other.visible = false;
-    v.eventMode = 'none';
-    this.#minionLayer.addChild(other);
-    const far = MINION_H * 1.5;
-    const halves = [
-      { half: v, side: -1 },
-      { half: other, side: 1 },
-    ] as const;
+    const pieces = wound.kind === 'cut' ? cutPieces(wound.angle) : shatterPieces();
+    const parts = pieces.map((piece, i) => {
+      if (i === 0) return { piece, view: v };
+      const view = new MinionView(e, card);
+      view.position.copyFrom(v.position);
+      view.eventMode = 'none';
+      view.visible = false;
+      view.zIndex = RAISED;
+      this.#minionLayer.addChild(view);
+      return { piece, view };
+    });
     tl.call(
       () => {
-        for (const { half, side } of halves) {
-          const mask = new Graphics()
-            .poly([far, -far, -far, far, side * far, side * far])
-            .fill(COLORS.white);
-          half.addChild(mask);
-          half.mask = mask;
-          half.visible = true;
-          half.zIndex = RAISED;
+        for (const { piece, view } of parts) {
+          if (view.destroyed) continue;
+          view.keepOnly(piece.outline);
+          view.visible = true;
         }
       },
       [],
       0,
     );
-    const slide = this.#d(0.45);
-    for (const { half, side } of halves) {
+    for (const { piece, view } of parts) {
       tl.to(
-        half,
-        { x: v.x + side * 24, y: v.y + side * 30, rotation: side * 0.1, duration: slide },
+        view,
+        {
+          x: v.x + piece.dx,
+          y: v.y + piece.dy,
+          rotation: piece.rotation,
+          duration: time,
+        },
         0,
       );
-      tl.to(half, { alpha: 0, duration: slide * 0.5, ease: 'power1.in' }, slide * 0.5);
+      tl.to(view, { alpha: 0, duration: time * 0.5, ease: 'power1.in' }, time * 0.5);
     }
     tl.call(() => {
-      for (const { half } of halves) destroyView(half);
+      for (const { view } of parts) destroyView(view);
     });
     return true;
   }
@@ -2496,8 +2557,9 @@ export class BoardScene extends Container implements SceneApi {
     if (this.#attack?.attacker === uid) this.#attack = null;
     if (this.#heroStrike?.defender === uid) this.#heroStrike = null;
     const green = this.#poisoned.delete(uid);
-    const split = this.#cutDown.delete(uid) && !green && !this.reducedMotion;
-    if (split && e && this.#splitApart(v, e, tl)) {
+    const wound = green ? undefined : this.#wounds.get(uid);
+    this.#wounds.delete(uid);
+    if (wound && e && this.#fall(v, e, wound, tl)) {
       const gap = gsap.timeline();
       this.#layout(this.#d(0.2), gap);
       tl.add(gap, this.#d(0.4));

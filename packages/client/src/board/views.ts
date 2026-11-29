@@ -36,6 +36,7 @@ import { drawShuriken, IconRow } from './icon-badge.ts';
 import { cardTop } from './patterns.ts';
 import { makeNumber, makeRulesText, makeStat, makeText } from './text.ts';
 import { COLORS, frameColor, paperColor } from './theme.ts';
+import type { Outline } from './wounds.ts';
 
 /** `lethal`: a target that the aimed attack or spell would kill. */
 export type Glow = 'none' | 'playable' | 'target' | 'selected' | 'lethal';
@@ -247,6 +248,7 @@ export class MinionView extends Container {
   readonly #trap = new TrapToken();
   readonly #skull = skullBadge();
   readonly #card: CardDefinition;
+  #holes: Graphics[] = [];
 
   constructor(entity: Entity, card: CardDefinition) {
     super();
@@ -329,6 +331,47 @@ export class MinionView extends Container {
 
   setTrap(mark: TrapMark): void {
     this.#trap.set(mark);
+  }
+
+  /** Shows only the part inside an outline. */
+  keepOnly(outline: Outline): void {
+    const mask = new Graphics().poly(outline).fill(COLORS.white);
+    this.addChild(mask);
+    this.mask = mask;
+  }
+
+  /** Holes right through the minion, with torn edges and cracks. */
+  punch(holes: readonly Outline[]): void {
+    this.mend();
+    const mask = new Graphics();
+    const edges = new Graphics();
+    for (const hole of holes) {
+      mask.poly(hole).fill(COLORS.white);
+      let [cx, cy] = [0, 0];
+      const n = hole.length / 2;
+      for (let i = 0; i < n; i++) {
+        cx += (hole[i * 2] ?? 0) / n;
+        cy += (hole[i * 2 + 1] ?? 0) / n;
+      }
+      for (let i = 0; i < n; i += 2) {
+        const [x, y] = [hole[i * 2] ?? 0, hole[i * 2 + 1] ?? 0];
+        const reach = i % 4 === 0 ? 0.75 : 0.35;
+        edges.moveTo(x, y).lineTo(x + (x - cx) * reach, y + (y - cy) * reach);
+      }
+      edges.stroke({ width: 1.5, color: COLORS.ink, alpha: 0.7 });
+      edges.poly(hole).stroke({ width: 5, color: COLORS.ink });
+    }
+    this.#holes = [edges, mask];
+    this.addChild(edges, mask);
+    this.setMask({ mask, inverse: true });
+  }
+
+  /** Undoes `punch`. */
+  mend(): void {
+    if (this.#holes.length === 0) return;
+    this.mask = null;
+    for (const g of this.#holes) g.destroy();
+    this.#holes = [];
   }
 
   /** The icon or Trap token at a local point. */
