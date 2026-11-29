@@ -7,6 +7,7 @@ import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 const MIN_GAP = 0.05;
 
 const FADE_IN = 0.01;
+const FADE_OUT = 0.05;
 
 /**
  * Plays the recordings (samples.ts) at the volume from settings. Browsers
@@ -151,6 +152,12 @@ class SoundPlayer {
     source.connect(gain);
     source.onended = () => gain.disconnect();
     source.start(now, sample.skip);
+    if (sample.length !== null) {
+      const end = now + sample.length;
+      gain.gain.setValueAtTime(sample.gain, end - FADE_OUT);
+      gain.gain.linearRampToValueAtTime(0, end);
+      source.stop(end);
+    }
     // Shows in the browser console (level Verbose) which file was heard.
     if (import.meta.env.DEV) console.debug(`sound: ${name} = ${sample.file}`);
     return { source, gain };

@@ -12,9 +12,16 @@ export interface Sample {
   gain: number;
   /** Silence at the start that is left out, in seconds, so hits sound on time. */
   skip: number;
+  /** Faded out by this many seconds after it starts; null = played to the end. */
+  length: number | null;
 }
 
-const s = (file: string, gain: number, skip = 0): Sample => ({ file, gain, skip });
+const s = (file: string, gain: number, skip = 0, length: number | null = null): Sample => ({
+  file,
+  gain,
+  skip,
+  length,
+});
 
 /**
  * Every sound of the game. No recording is used twice (test enforced), so moments without one of
@@ -32,7 +39,9 @@ export const SAMPLES = {
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
   endTurn: s('end-turn.mp3', 0.6, 0.02),
   // Fights
-  heroKatana: s('hero-katana.mp3', 0.8),
+  // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
+  // `impact` takes over.
+  heroKatana: s('hero-katana.mp3', 0.8, 0.14, 0.27),
   bladeHit: s('blade-hit.mp3', 0.9, 0.15),
   bladeHitHeavy: s('blade-hit-heavy.mp3', 0.8, 0.29),
   poisonHit: s('poison-hit.mp3', 0.65, 0.15),
