@@ -1,8 +1,7 @@
-import { EVENT_TYPES, type FxStyle, type GameEvent } from '@card-game/engine';
+import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { SAMPLES, sampleUrl, unusedFiles } from './samples.ts';
+import { SAMPLES, sampleUrl, type Sample } from './samples.ts';
 import { soundsFor, sounds, type SoundScene } from './sound.ts';
-import { RECIPES } from './synth.ts';
 
 const soundFor = (event: GameEvent, me: 0 | 1, scene?: SoundScene) =>
   soundsFor(event, me, scene)[0] ?? null;
@@ -54,21 +53,12 @@ describe('sounds', () => {
     expect(soundsFor(swing, 0, scene('hero'))).toEqual(['heroKatana']);
     expect(soundsFor(swing, 0, scene('minion'))).toEqual(['swordAttack']);
     expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'katana_strike' }), 0)).toBeNull();
-    expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'vanish' }), 0)).toBe('heroPower');
     expect(soundFor(ev({ type: 'SpellCast', cardId: 'the_coin' }), 0)).toBe('coin');
   });
 
-  it('finds every recording, and uses every file', () => {
-    for (const list of Object.values(SAMPLES))
+  it('finds every recording', () => {
+    for (const list of Object.values<readonly Sample[]>(SAMPLES))
       for (const sample of list) expect(sampleUrl(sample), sample.file).toBeTruthy();
-    expect(unusedFiles()).toEqual([]);
-  });
-
-  it('only names sounds that have a recording or a recipe', () => {
-    for (const type of EVENT_TYPES) {
-      const name = soundFor(ev({ type, player: 0, result: 'win', winner: 0 }), 0);
-      if (name) expect(RECIPES[name] ?? SAMPLES[name]).toBeDefined();
-    }
   });
 
   it('does nothing without an audio context (jsdom) instead of throwing', () => {

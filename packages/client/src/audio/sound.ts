@@ -1,30 +1,17 @@
 import { COIN_CARD_ID, type FxStyle, type GameEvent, type PlayerId } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
-import { SAMPLES, sampleUrl } from './samples.ts';
-import { RECIPES, type SoundName } from './synth.ts';
+import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 
 /** Never play the same sound more than once per this many seconds (area effects hit many targets). */
 const MIN_GAP = 0.05;
 
-/** Stands in while the recording is not loaded. */
-const STAND_IN: Partial<Record<SoundName, SoundName>> = {
-  modeSelection: 'click',
-  classSelection: 'click',
-  coin: 'spell',
-  swordAttack: 'attack',
-  heroKatana: 'attack',
-  slashHeavy: 'slash',
-  stab: 'slash',
-  damageHeavy: 'damage',
-};
-
 const FADE_IN = 0.01;
+const FADE_OUT = 0.15;
 
 /**
- * Plays recordings (samples.ts) or synthesised sounds at the volume from settings. The audio
- * context is created on the first user gesture (browsers block audio before one); until then, and
- * when sound is off, calls do nothing.
+ * Plays the recordings (samples.ts) at the volume from settings. Browsers
+ * block audio before the first user gesture; until then, and when sound is off, calls do nothing.
  */
 class SoundPlayer {
   #ctx: AudioContext | null = null;
@@ -37,8 +24,8 @@ class SoundPlayer {
   #introPlayed = false;
   #intro: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
 
-  /** Call from a user gesture. Safe to call often. */
-  unlock(): void {
+  /** Loads the recordings; call once at startup, so they are ready when sound is allowed. */
+  prepare(): void {
     try {
       if (!this.#ctx) {
         const Ctor = window.AudioContext;
@@ -46,22 +33,37 @@ class SoundPlayer {
         this.#ctx = new Ctor();
         this.#master = this.#ctx.createGain();
         this.#master.connect(this.#ctx.destination);
+        this.#ctx.addEventListener('statechange', () => this.#tryIntro());
         this.#load(this.#ctx);
-      }
-      if (this.#ctx.state === 'suspended') {
-        void this.#ctx.resume().then(
-          () => this.#tryIntro(),
-          () => {},
-        );
       }
     } catch {
       this.#ctx = null;
     }
   }
 
+  /** Is the browser still waiting for a click or key press before it allows sound? */
+  get blocked(): boolean {
+    const { sound, volume } = settingsStore.getState();
+    return sound && volume > 0 && this.#ctx?.state === 'suspended';
+  }
+
+  /** Call from a user gesture. Safe to call often. */
+  unlock(): void {
+    this.prepare();
+    const ctx = this.#ctx;
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch {
+      // Stays silent.
+    }
+  }
+
   #load(ctx: AudioContext): void {
     const samples = new Map(
-      Object.values(SAMPLES).flatMap((list) => list.map((x) => [x.file, x] as const)),
+      Object.values<readonly Sample[]>(SAMPLES).flatMap((list) =>
+        list.map((x) => [x.file, x] as const),
+      ),
     );
     for (const sample of samples.values()) {
       const url = sampleUrl(sample);
@@ -72,9 +74,9 @@ class SoundPlayer {
           if (!response.ok) return;
           const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
           this.#buffers.set(sample.file, buffer);
-          if (SAMPLES.intro?.includes(sample)) this.#tryIntro();
+          this.#tryIntro();
         } catch {
-          // The synthesised sound stands in.
+          // That sound stays silent.
         }
       })();
     }
@@ -87,9 +89,7 @@ class SoundPlayer {
     if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
     this.#last.set(name, now);
     try {
-      if (this.#playSample(ctx, name)) return;
-      const recipe = RECIPES[name] ?? RECIPES[STAND_IN[name] ?? name];
-      if (recipe && this.#master) recipe(ctx, this.#master, now + 0.005);
+      this.#playSample(ctx, name);
     } catch {
       // A failing sound must never break the game.
     }
@@ -142,8 +142,8 @@ class SoundPlayer {
     ctx: AudioContext,
     name: SoundName,
   ): { source: AudioBufferSourceNode; gain: GainNode } | null {
-    const list = SAMPLES[name];
-    if (!list?.length || !this.#master) return null;
+    const list: readonly Sample[] = SAMPLES[name];
+    if (!this.#master) return null;
     const turn = this.#turn.get(name) ?? 0;
     const sample = list[turn % list.length];
     const buffer = sample && this.#buffers.get(sample.file);
@@ -159,7 +159,14 @@ class SoundPlayer {
     source.buffer = buffer;
     source.connect(gain);
     source.onended = () => gain.disconnect();
+    source.playbackRate.value = sample.rate;
     source.start(now, sample.skip);
+    if (sample.length !== null) {
+      const end = now + sample.length;
+      gain.gain.setValueAtTime(sample.gain, end - FADE_OUT);
+      gain.gain.linearRampToValueAtTime(0, end);
+      source.stop(end);
+    }
     return { source, gain };
   }
 }
@@ -210,8 +217,8 @@ function mainSound(
     case 'SpellCast':
       return event.cardId === COIN_CARD_ID ? 'coin' : 'spell';
     case 'HeroPowerUsed':
-      // A strike sounds when the blade is swung.
-      return gameData.powerDb[event.powerId]?.strike ? null : 'heroPower';
+      // What the power does has its own sound: the swing, the arrow, the punch, the smoke.
+      return null;
     case 'AttackDeclared':
       if (scene.bleeds(event.attacker) === 'hero') return 'heroKatana';
       return isBlade(scene.hitStyle(event.attacker)) ? 'swordAttack' : 'attack';

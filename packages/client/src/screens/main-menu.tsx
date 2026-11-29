@@ -5,6 +5,7 @@ import { settingsStore, type BotLevelSetting } from '../settings/settings-store.
 import type { CardTop } from '../board/patterns.ts';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
+import { StartOverlay } from './start-overlay.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface MainMenuProps {
@@ -27,12 +28,12 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
 
   useEffect(() => {
     sounds.startIntro();
-    return () => sounds.stopIntro();
   }, []);
 
   return (
     <main className="menu">
       <FallingPetals />
+      <StartOverlay />
       <h1 className="menu__title">Card Game</h1>
       <fieldset className="menu__difficulty">
         <legend>Opponent</legend>
@@ -56,7 +57,6 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
         <MenuButton
           label="Play vs Computer"
           onClick={onPlay}
-          sound="modeSelection"
           top={{ cls: 'archer', type: 'minion' }}
         />
         <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />

@@ -1,5 +1,6 @@
 import type { ClassId } from '@card-game/engine';
 import { useState } from 'react';
+import { sounds } from './audio/sound.ts';
 import { ClassScreen } from './screens/class-screen.tsx';
 import { GameScreen } from './screens/game-screen.tsx';
 import { MainMenu } from './screens/main-menu.tsx';
@@ -14,7 +15,13 @@ export function App() {
   return (
     <>
       {screen === 'menu' && (
-        <MainMenu onPlay={() => setScreen('class')} onSettings={() => setScreen('settings')} />
+        <MainMenu
+          onPlay={() => {
+            sounds.stopIntro();
+            setScreen('class');
+          }}
+          onSettings={() => setScreen('settings')}
+        />
       )}
       {screen === 'settings' && <SettingsScreen onBack={() => setScreen('menu')} />}
       {screen === 'class' && (

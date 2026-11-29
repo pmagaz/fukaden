@@ -1,3 +1,4 @@
+import type { SoundName } from '../audio/samples.ts';
 import type { CardTop } from '../board/patterns.ts';
 import { PatternBand } from './pattern-band.tsx';
 
@@ -6,7 +7,7 @@ interface Props {
   onClick: () => void;
   top: CardTop;
   /** Instead of the click (main.tsx). */
-  sound?: 'modeSelection' | 'classSelection';
+  sound?: SoundName;
 }
 
 /** A button that looks like a small card: paper with a patterned top. */

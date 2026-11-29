@@ -1,3 +1,4 @@
+import { isSoundName } from './audio/samples.ts';
 import { sounds } from './audio/sound.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -6,7 +7,8 @@ import { applyTheme } from './board/theme.ts';
 import './styles.css';
 
 // Browsers only allow audio after a user gesture; unlock it on the first one.
-for (const type of ['pointerdown', 'keydown'] as const) {
+sounds.prepare();
+for (const type of ['pointerdown', 'pointerup', 'click', 'keydown'] as const) {
   window.addEventListener(type, () => sounds.unlock(), { passive: true });
 }
 
@@ -16,7 +18,8 @@ document.addEventListener('click', (e) => {
   if (!(control instanceof HTMLElement) || control.matches('input[type="range"]')) return;
   // Some choices have a sound of their own.
   const own = control.dataset['sound'];
-  sounds.play(own === 'modeSelection' || own === 'classSelection' ? own : 'click');
+  if (own === 'none') return;
+  sounds.play(own && isSoundName(own) ? own : 'click');
 });
 
 const root = document.getElementById('root');

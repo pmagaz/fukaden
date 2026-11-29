@@ -178,6 +178,24 @@ body,
   color: var(--color-muted);
 }
 
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  border: 0;
+  background: color-mix(in srgb, var(--color-background) 85%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.start-overlay:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -1rem;
+}
+
 .mulligan__cards {
   display: flex;
   gap: 1rem;

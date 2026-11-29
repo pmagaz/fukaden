@@ -31,7 +31,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               type="button"
               className={`class-panel class-panel--${c.id}`}
               aria-label={`Play ${c.name}`}
-              data-sound="classSelection"
+              data-sound="classChosen"
               onClick={() => onChoose(c.id)}
             >
               <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
@@ -57,6 +57,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
             <input
               type="radio"
               name="opponent-class"
+              data-sound="rivalChosen"
               value={id}
               checked={opponentClass === id}
               onChange={() => settingsStore.setState({ opponentClass: id })}
@@ -77,7 +78,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
         <MenuButton
           label="Practice without a class"
           onClick={() => onChoose(null)}
-          sound="classSelection"
+          sound="classChosen"
           top={{ cls: null, type: 'spell' }}
         />
       </div>
