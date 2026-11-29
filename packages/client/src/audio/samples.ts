@@ -67,6 +67,7 @@ export const SAMPLES = {
   silence: [s('sword-hit.mp3', 0.2, 0, { rate: 0.6 })],
   heal: [s('coin-pickup.mp3', 0.25, 0, { rate: 0.75, length: 0.6 })],
   // Moments
+  endTurn: [s('card-on-deck.mp3', 0.6, 0.18)],
   turnStart: [s('class-selection.mp3', 1.2, 0.08, { length: 0.8 })],
   victory: [s('mode-selection.mp3', 0.4, 0.25, { rate: 1.2, length: 0.9 })],
   win: [s('intro.mp3', 0.35)],
