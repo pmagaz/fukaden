@@ -192,6 +192,8 @@ export class BoardScene extends Container implements SceneApi {
   /** The attack that is being shown; the attacker waits at its target until the hit. */
   #attack: { attacker: number; defender: number } | null = null;
   /** Minions that are meeting in the middle for a fight. */
+  /** A hero's strike whose target may still strike back. */
+  #heroStrike: { attacker: number; defender: number } | null = null;
   #fighting: ReadonlySet<number> = new Set();
   /** Hits shown so far per source (staggers arrows, orders double cuts and volleys). */
   #hits: { source: number; count: number; first: Point } | null = null;
@@ -435,6 +437,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#myTurn = view.phase === 'playing' && view.activePlayer === this.me;
     this.#updateEndTurn();
     this.#attack = null;
+    this.#heroStrike = null;
     this.#fighting = new Set();
     this.#hits = null;
     this.#poisoned.clear();
@@ -1460,6 +1463,7 @@ export class BoardScene extends Container implements SceneApi {
     const dy = to.y - from.y;
     const dist = Math.hypot(dx, dy) || 1;
     const isHero = this.#sideOfHero(attacker) !== null;
+    this.#heroStrike = isHero ? { attacker, defender } : null;
     a.zIndex = 50;
     // Anticipation, then a fast lunge (05-animations.md §4).
     if (!isHero) tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
@@ -1636,12 +1640,47 @@ export class BoardScene extends Container implements SceneApi {
     return { tl, impact };
   }
 
+  /**
+   * The struck minion's turn: wind-up and lunge at the hero, who is back home by now. Archers stay
+   * put and shoot. Returns when the hit starts; the caller sends the minion home.
+   */
+  #strikeBack(s: { attacker: number; defender: number }, tl: Timeline): number {
+    const v = this.#minions.get(s.defender);
+    const to = this.#home(s.attacker);
+    if (!v || !to) return 0;
+    const from = this.#home(s.defender) ?? { x: v.x, y: v.y };
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const windUp = this.#d(0.16);
+    const lunge = this.#d(0.14);
+    v.zIndex = 50;
+    tl.to(v.scale, { x: 1.12, y: 1.12, duration: windUp, ease: 'power1.out' }, 0);
+    tl.to(v, { x: from.x - (dx / dist) * 24, y: from.y - (dy / dist) * 24, duration: windUp }, 0);
+    if (this.#isRanged(s.defender)) return windUp;
+    const hit = this.#hitPoint(from, to, false);
+    tl.to(v, { x: hit.x, y: hit.y, duration: lunge, ease: 'power3.in' }, windUp);
+    return windUp + lunge;
+  }
+
   damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline {
     const tl = gsap.timeline();
     const p = { x: this.#pos(target).x, y: this.#pos(target).y };
     const heavy = amount >= HEAVY_HIT || (healthAfter <= 0 && this.#minions.has(target));
-    const { tl: hit, impact } = this.#hit(source, target, heavy);
-    tl.add(hit, 0);
+    const counter = this.#heroStrike;
+    const strikesBack =
+      counter !== null && source === counter.defender && target === counter.attacker;
+    let start = 0;
+    if (strikesBack) {
+      this.#heroStrike = null;
+      start = this.#strikeBack(counter, tl);
+    }
+    const { tl: hit, impact: travel } = this.#hit(source, target, heavy);
+    const impact = start + travel;
+    tl.add(hit, start);
+    if (strikesBack) {
+      tl.call(() => this.#sendHome(counter.defender, heavy ? HIT_STOP : 0), [], impact);
+    }
     tl.addLabel(IMPACT, impact);
     tl.call(
       () => {
@@ -1754,6 +1793,7 @@ export class BoardScene extends Container implements SceneApi {
   attackRedirected(attacker: number, _oldDefender: number, newDefender: number): Timeline {
     const tl = gsap.timeline();
     if (this.#attack?.attacker === attacker) this.#attack.defender = newDefender;
+    if (this.#heroStrike?.attacker === attacker) this.#heroStrike.defender = newDefender;
     this.#hits = null;
     const v = this.#characterView(attacker);
     if (!v) return tl;
@@ -1770,6 +1810,7 @@ export class BoardScene extends Container implements SceneApi {
   attackCancelled(attacker: number): Timeline {
     const tl = gsap.timeline();
     const p = this.#pos(attacker);
+    this.#heroStrike = null;
     tl.call(() => this.#releaseAttack());
     if (this.#characterView(attacker)) {
       tl.add(
@@ -2022,6 +2063,7 @@ export class BoardScene extends Container implements SceneApi {
     if (!v) return tl;
     this.#minions.delete(uid);
     if (this.#attack?.attacker === uid) this.#attack = null;
+    if (this.#heroStrike?.defender === uid) this.#heroStrike = null;
     tl.to(v, { alpha: 0, rotation: 0.15, duration: this.#d(0.4), ease: 'power1.in' });
     tl.to(v.scale, { x: 0.6, y: 0.6, duration: this.#d(0.4), ease: 'power1.in' }, 0);
     const green = this.#poisoned.delete(uid);

@@ -14,13 +14,16 @@ export const TILE_H = PERIOD * 5;
 /** Size of the weave on the table, against the numbers above. */
 export const WEAVE_SCALE = 0.24;
 
+/** How strongly the weave stands out from the plain table color: 0 hides it, 1 is full contrast. */
+const WEAVE_STRENGTH = 0.55;
+
 /** One seamless tile of woven straw: fine strands, upright cords, and pale ties in groups of four. */
 export function drawTatami(g: Graphics): void {
   const rnd = generator(7);
   g.rect(0, 0, TILE_W, TILE_H).fill(COLORS.table);
   for (let y = 0; y < TILE_H; y += 4) {
     const phase = rnd() * Math.PI * 2;
-    const strong = 0.25 + rnd() * 0.35;
+    const strong = (0.25 + rnd() * 0.35) * WEAVE_STRENGTH;
     for (const [dy, color, alpha] of [
       [0, COLORS.tableShade, strong],
       [2, COLORS.tableStraw, strong * 0.4],
@@ -35,8 +38,8 @@ export function drawTatami(g: Graphics): void {
   }
   for (let c = 0; c < COLUMNS; c++) {
     const x = (c + 0.5) * COLUMN;
-    g.rect(x - 4, 0, 8, TILE_H).fill({ color: COLORS.tableShade, alpha: 0.3 });
-    g.rect(x - 2.5, 0, 5, TILE_H).fill({ color: COLORS.tableStraw, alpha: 0.4 });
+    g.rect(x - 4, 0, 8, TILE_H).fill({ color: COLORS.tableShade, alpha: 0.3 * WEAVE_STRENGTH });
+    g.rect(x - 2.5, 0, 5, TILE_H).fill({ color: COLORS.tableStraw, alpha: 0.4 * WEAVE_STRENGTH });
     // One tie above and below the tile, so its edges match.
     for (let i = -1; i <= TILE_H / PERIOD; i++) {
       for (let k = 0; k < 4; k++) {
@@ -44,7 +47,7 @@ export function drawTatami(g: Graphics): void {
         const half = 13 + Math.sin(i * 2.1 + c + k * 1.7) * 1.2 * (i === -1 ? 0 : 1);
         g.poly([x - half, y + 1.6, x, y + 4, x + half, y + 1.6]).fill({
           color: COLORS.tableShade,
-          alpha: 0.35,
+          alpha: 0.35 * WEAVE_STRENGTH,
         });
         g.poly([
           x - half,
@@ -59,7 +62,7 @@ export function drawTatami(g: Graphics): void {
           y + 1.9,
           x - half * 0.6,
           y + 1.9,
-        ]).fill({ color: COLORS.tableTie, alpha: 0.4 });
+        ]).fill({ color: COLORS.tableTie, alpha: 0.4 * WEAVE_STRENGTH });
       }
     }
   }

@@ -41,6 +41,12 @@ export class Effects extends Container {
     else g.destroy();
   }
 
+  /** Effects are built before they start; until then they stay out of sight. */
+  #revealAtStart(view: Container, tl: gsap.core.Timeline): void {
+    view.visible = false;
+    tl.set(view, { visible: true }, 0);
+  }
+
   /** Sparks / dust / embers flying out from a point. */
   burst(
     x: number,
@@ -57,6 +63,7 @@ export class Effects extends Container {
       const g = this.#take();
       g.tint = color;
       g.position.set(x, y);
+      this.#revealAtStart(g, tl);
       const angle = (Math.PI * 2 * i) / n + Math.random() * 0.6;
       const dist = spread * (0.5 + Math.random() * 0.5);
       tl.to(
@@ -96,7 +103,8 @@ export class Effects extends Container {
     t.scale.set(0.4);
     this.addChild(t);
     const tl = gsap.timeline({ onComplete: () => t.destroy() });
-    tl.to(t.scale, { x: 1, y: 1, duration: duration * 0.3, ease: 'back.out(3)' });
+    this.#revealAtStart(t, tl);
+    tl.to(t.scale, { x: 1, y: 1, duration: duration * 0.3, ease: 'back.out(3)' }, 0);
     tl.to(t, { y: y - 40, alpha: 0, duration: duration * 0.7, ease: 'power1.in' });
     return tl;
   }
@@ -108,7 +116,8 @@ export class Effects extends Container {
     g.scale.set(0.2);
     this.addChild(g);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
-    tl.to(g.scale, { x: 1, y: 1, duration: duration * 0.25, ease: 'back.out(2)' });
+    this.#revealAtStart(g, tl);
+    tl.to(g.scale, { x: 1, y: 1, duration: duration * 0.25, ease: 'back.out(2)' }, 0);
     tl.to(g, { alpha: 0, duration: duration * 0.5 }, `+=${duration * 0.25}`);
     return tl;
   }
@@ -120,6 +129,7 @@ export class Effects extends Container {
     g.scale.set(0.8);
     this.addChild(g);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    this.#revealAtStart(g, tl);
     tl.to(g.scale, { x: 1.5, y: 1.5, duration, ease: 'power2.out' }, 0);
     tl.to(g, { alpha: 0, duration, ease: 'power1.in' }, 0);
     return tl;
@@ -156,7 +166,8 @@ export class Effects extends Container {
     g.position.set(x - (Math.cos(angle) * length) / 2, y - (Math.sin(angle) * length) / 2);
     g.scale.set(0.02, 1);
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
-    tl.to(g.scale, { x: 1, duration: duration * 0.3, ease: 'power3.out' });
+    this.#revealAtStart(g, tl);
+    tl.to(g.scale, { x: 1, duration: duration * 0.3, ease: 'power3.out' }, 0);
     tl.to(g, { alpha: 0, duration: duration * 0.7, ease: 'power1.in' });
     tl.to(g.scale, { y: 0.2, duration: duration * 0.7 }, '<');
     return tl;

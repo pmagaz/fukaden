@@ -73,10 +73,26 @@ const PARALLEL: ReadonlySet<EventType> = new Set([
 /** Splits an event list into groups; each group plays in parallel, groups play in order. */
 export function groupEvents(events: readonly GameEvent[]): GameEvent[][] {
   const groups: GameEvent[][] = [];
+  // A hero's strike (Katana Strike): the minion strikes back after it, not at the same time.
+  let strike: { attacker: number; defender: number } | null = null;
+  let before: GameEvent | null = null;
   for (const e of events) {
+    if (e.type === 'AttackDeclared') {
+      strike =
+        before?.type === 'HeroPowerUsed' ? { attacker: e.attacker, defender: e.defender } : null;
+    } else if (e.type === 'AttackRedirected' && strike?.attacker === e.attacker) {
+      strike.defender = e.newDefender;
+    }
+    before = e;
+    const strikeBack =
+      e.type === 'DamageDealt' &&
+      strike !== null &&
+      e.source === strike.defender &&
+      e.target === strike.attacker;
+    if (strikeBack) strike = null;
     const last = groups.at(-1);
     const prev = last?.at(-1);
-    if (last && prev && PARALLEL.has(e.type) && prev.type === e.type) last.push(e);
+    if (last && prev && !strikeBack && PARALLEL.has(e.type) && prev.type === e.type) last.push(e);
     else groups.push([e]);
   }
   return groups;

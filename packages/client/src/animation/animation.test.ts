@@ -63,6 +63,29 @@ describe('animation builders', () => {
     expect(groups.map((g) => g.length)).toEqual([1, 2, 2, 1, 1]);
   });
 
+  it('plays the strike-back against a hero strike after the strike', () => {
+    const events = [
+      ev(1, { type: 'HeroPowerUsed', player: 0, powerId: 'katana_strike', target: 9 }),
+      ev(2, { type: 'AttackDeclared', attacker: 1, defender: 9 }),
+      ev(3, { type: 'DamageDealt', source: 1, target: 9, amount: 1, healthAfter: 2 }),
+      ev(4, { type: 'DamageDealt', source: 9, target: 1, amount: 3, healthAfter: 27 }),
+    ];
+    const sizes = (list: GameEvent[]) => groupEvents(list).map((g) => g.length);
+    expect(sizes(events)).toEqual([1, 1, 1, 1]);
+    const redirect = ev(3, {
+      type: 'AttackRedirected',
+      attacker: 1,
+      oldDefender: 8,
+      newDefender: 9,
+    });
+    const declared = ev(2, { type: 'AttackDeclared', attacker: 1, defender: 8 });
+    expect(sizes([...events.slice(0, 1), declared, redirect, ...events.slice(2)])).toEqual([
+      1, 1, 1, 1, 1,
+    ]);
+    // Minions still hit each other at the same time.
+    expect(sizes(events.slice(1))).toEqual([1, 2]);
+  });
+
   it('a fixed event list produces the expected total duration', () => {
     const scene = stubScene();
     const events = [

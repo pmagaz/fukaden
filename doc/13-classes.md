@@ -305,7 +305,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Caltrops | Spikes burst from the floor under the attacker |
 | Feint (`AttackRedirected`) | Attacker veers mid-lunge to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
-| Katana Strike | Hero slash arc to the target; strike-back hit on the hero |
+| Katana Strike | Hero slash arc to the target; then, once the hero is back, the minion lunges at the hero (archers shoot) with its own hit style |
 | Duel (`FightStarted`) | Both minions meet in the middle, clash, return |
 | Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |

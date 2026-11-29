@@ -7,7 +7,7 @@ Every engine event maps to one GSAP timeline. An **animation queue** plays them 
 - Input: the ordered event list returned by the engine (already filtered for the local player).
 - For each event, build a GSAP timeline with the builder registered for that event type and wait for it to finish.
 - Lock player input while the queue is playing. Unlock when it is empty.
-- Consecutive events that belong together play **in parallel** (e.g. area damage on 5 minions = 5 damage splashes at once; deaths from one death check = one group).
+- Consecutive events that belong together play **in parallel** (e.g. area damage on 5 minions = 5 damage splashes at once; deaths from one death check = one group). Exception: a minion's strike-back against a hero strike (Katana Strike) plays after the strike.
 - Global speed setting: 0.5×, 1×, 1.5×, 2× (applied as GSAP time scale). "Skip" jumps to the end of the queue and renders the final view.
 - Reduced motion (OS setting or in-game toggle): no shakes, no particles, shorter fades.
 - After the queue finishes, re-render the board from the latest player view to correct any drift.
