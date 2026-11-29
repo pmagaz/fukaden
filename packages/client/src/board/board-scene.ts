@@ -99,6 +99,13 @@ const BLOOD_IN_CUT = (CUT_TIME * Effects.STROKE) / 2;
 const BLOOD_IN_BLOW = 0.04;
 /** An arrow or star strikes first; its blood follows at once. */
 const BLOOD_AFTER_IMPACT = 0.06;
+/** The hero's katana: the draw, the stroke, the stillness after it, and the release. */
+const KATANA = { draw: 0.24, stroke: 0.1, hold: 0.12, fade: 0.3 } as const;
+/** Down to the left, like a /. */
+const KATANA_ANGLE = (Math.PI * 3) / 4;
+const KATANA_LENGTH = 330;
+/** How dark the board gets while the blade is drawn. */
+const KATANA_DIM = 0.38;
 /** Hits that draw no blood. */
 const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
 
@@ -232,6 +239,9 @@ export class BoardScene extends Container implements SceneApi {
   #attack: { attacker: number; defender: number } | null = null;
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
+  /** Minions that a katana killed: they fall apart along the cut. */
+  readonly #cutDown = new Set<number>();
+  readonly #dim = new Graphics();
   /** Minions that are meeting in the middle for a fight. */
   #fighting: ReadonlySet<number> = new Set();
   /** Hits shown so far per source (staggers arrows, orders double cuts and volleys). */
@@ -316,6 +326,10 @@ export class BoardScene extends Container implements SceneApi {
     for (const v of [this.#endTurn, this.#clock, this.#opponentHand]) v.zIndex = 20;
     this.#handLayer.zIndex = 100;
     this.#fxLayer.zIndex = 110;
+    this.#dim.rect(-4000, -4000, 10_000, 10_000).fill(COLORS.black);
+    this.#dim.alpha = 0;
+    this.#dim.zIndex = 105;
+    this.#dim.eventMode = 'none';
     this.#hint.zIndex = 120;
     this.#arrow.zIndex = 130;
     this.#tooltip.zIndex = 140;
@@ -337,6 +351,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#tooltip,
       this.#tip,
     );
+    this.#world.addChild(this.#dim);
     this.addChild(this.#world);
 
     this.eventMode = 'static';
@@ -623,6 +638,8 @@ export class BoardScene extends Container implements SceneApi {
     this.#fighting = new Set();
     this.#hits = null;
     this.#poisoned.clear();
+    this.#cutDown.clear();
+    this.#lighten();
     this.#trapCards.clear();
     const classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
     for (const p of view.players) classes[p.id] = p.class;
@@ -1705,12 +1722,11 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   /** Where the attacker's centre stops so that it just touches its target. */
-  #hitPoint(from: Point, to: Point, isHero: boolean): Point {
+  #hitPoint(from: Point, to: Point): Point {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const dist = Math.hypot(dx, dy) || 1;
-    // A striking hero only steps forward; its blade does the rest.
-    const travel = isHero ? Math.min(110, dist * 0.3) : dist - (MINION_H * 0.55 + 10);
+    const travel = dist - (MINION_H * 0.55 + 10);
     return { x: from.x + (dx / dist) * travel, y: from.y + (dy / dist) * travel };
   }
 
@@ -1729,9 +1745,18 @@ export class BoardScene extends Container implements SceneApi {
     const dist = Math.hypot(dx, dy) || 1;
     const isHero = this.#sideOfHero(attacker) !== null;
     this.#heroStrike = isHero ? { attacker, defender } : null;
+    if (isHero) {
+      // The hero draws and stays where it is; the cut is `damage`.
+      const draw = this.#d(KATANA.draw);
+      tl.to({}, { duration: draw }, 0);
+      tl.add(this.#fxLayer.ring(from.x, from.y, COLORS.white, HERO_R, draw), 0);
+      tl.add(this.#fxLayer.glint(from.x, from.y, HERO_R, draw), 0);
+      if (!this.reducedMotion) tl.to(this.#dim, { alpha: KATANA_DIM, duration: draw * 0.6 }, 0);
+      return tl;
+    }
     a.zIndex = RAISED;
     // Anticipation, then a fast lunge (05-animations.md §4).
-    if (!isHero) tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
+    tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
     tl.to(
       a,
       { x: from.x - (dx / dist) * 20, y: from.y - (dy / dist) * 20, duration: this.#d(0.12) },
@@ -1742,16 +1767,23 @@ export class BoardScene extends Container implements SceneApi {
       tl.to({}, { duration: this.#d(0.08) });
       return tl;
     }
-    const hit = this.#hitPoint(from, to, isHero);
+    const hit = this.#hitPoint(from, to);
     tl.to(a, { x: hit.x, y: hit.y, duration: this.#d(0.12), ease: 'power3.in' });
     return tl;
   }
 
   /** The attacker goes home in the background, so nothing waits for it. */
   #releaseAttack(delay = 0): void {
+    this.#lighten();
     const attack = this.#attack;
     this.#attack = null;
     if (attack) this.#sendHome(attack.attacker, delay);
+  }
+
+  #lighten(): void {
+    if (this.#dim.alpha > 0) {
+      gsap.to(this.#dim, { alpha: 0, duration: this.#d(0.2), overwrite: true });
+    }
   }
 
   #sendHome(uid: number, delay: number): void {
@@ -1765,18 +1797,18 @@ export class BoardScene extends Container implements SceneApi {
 
   /**
    * Draws one hit: travel (if the weapon flies) and impact. Returns the timeline and the moment
-   * of impact, when the number and the health change appear. `cut`: the line a blade drew.
+   * of impact; the number and the health change appear `hold` later. `cut`: the line a blade drew.
    * `launch`: when the arrow or star sets off, if there is one.
    */
   #hit(
     source: number | null,
     target: number,
     heavy: boolean,
-  ): { tl: Timeline; impact: number; cut: Cut | null; launch: number | null } {
+  ): { tl: Timeline; impact: number; hold: number; cut: Cut | null; launch: number | null } {
     const tl = gsap.timeline();
     const fx = this.#fxLayer;
     const to = { x: this.#pos(target).x, y: this.#pos(target).y };
-    if (source === null) return { tl, impact: 0, cut: null, launch: null };
+    if (source === null) return { tl, impact: 0, hold: 0, cut: null, launch: null };
 
     const index = this.#hits?.source === source ? this.#hits.count : 0;
     const first = this.#hits?.source === source ? this.#hits.first : to;
@@ -1790,6 +1822,7 @@ export class BoardScene extends Container implements SceneApi {
     const down = Math.sign(to.y - from.y) || -1;
     const dur = this.#d(CUT_TIME);
     let impact = 0;
+    let hold = 0;
     let cut: Cut | null = null;
     let launch: number | null = this.flies(source) ? 0 : null;
     const slash = (angle: number, length: number, color?: number) => {
@@ -1805,12 +1838,18 @@ export class BoardScene extends Container implements SceneApi {
         slash(Math.PI / 2, 220);
         break;
       case 'slash_diagonal': {
+        if (this.#sideOfHero(source)) {
+          impact = this.#d(KATANA.stroke);
+          hold = this.reducedMotion ? 0 : KATANA.hold;
+          cut = { angle: KATANA_ANGLE, length: KATANA_LENGTH };
+          const times = { stroke: impact, hold, fade: this.#d(KATANA.fade) };
+          tl.add(fx.katana(to.x, to.y, KATANA_ANGLE, KATANA_LENGTH, times), 0);
+          break;
+        }
         // Slash: one big cut, then smaller ones flick to the neighbours.
         const small = !inPlay && index > 0;
         impact = small ? this.#d(0.1) : 0;
-        // A hero's katana comes down like a /, from the upper right.
-        const katana = this.#sideOfHero(source) !== null;
-        const falling = katana || (small && to.x < first.x);
+        const falling = small && to.x < first.x;
         slash(falling ? (Math.PI * 3) / 4 : Math.PI / 4, small ? 110 : 220);
         break;
       }
@@ -1833,10 +1872,10 @@ export class BoardScene extends Container implements SceneApi {
         }
         break;
       case 'arrow': {
-        // Long Shot arcs high; an archer that strikes back looses a quick arrow.
+        // Long Shot flies straight; an archer that strikes back looses a quick arrow.
         const hero = this.#sideOfHero(source) !== null;
-        impact = this.#d(hero ? 0.42 : 0.2);
-        tl.add(fx.arrow(from, to, hero ? 220 : 50, impact), 0);
+        impact = this.#d(hero ? 0.3 : 0.2);
+        tl.add(fx.arrow(from, to, hero ? 0 : 50, impact), 0);
         break;
       }
       case 'arrow_volley':
@@ -1898,13 +1937,21 @@ export class BoardScene extends Container implements SceneApi {
       tl.add(fx.drips(to.x, to.y, this.#d(0.5)), impact);
     }
 
+    const katana = style === 'slash_diagonal' && this.#sideOfHero(source) !== null;
     // Knock-back: away from where the hit came from, back home afterwards.
-    const view = this.#minions.get(target);
+    const view = katana ? this.#characterView(target) : this.#minions.get(target);
     if (view && !this.reducedMotion && style !== 'magic' && target !== this.#attack?.attacker) {
       const push = heavy ? 16 : 9;
       const horizontal = style === 'slash_horizontal' || style === 'thrown_star';
-      const nx = horizontal ? dir * push : 0;
-      const ny = horizontal ? 0 : style === 'slash_vertical' ? push : down * push;
+      // A katana pushes along its cut.
+      const nx = katana ? -push * 0.7 : horizontal ? dir * push : 0;
+      const ny = katana
+        ? push * 0.7
+        : horizontal
+          ? 0
+          : style === 'slash_vertical'
+            ? push
+            : down * push;
       tl.call(
         () => {
           const home = this.#home(target);
@@ -1913,10 +1960,10 @@ export class BoardScene extends Container implements SceneApi {
           gsap.to(view, { ...home, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
         },
         [],
-        impact,
+        impact + hold,
       );
     }
-    return { tl, impact, cut, launch };
+    return { tl, impact, hold, cut, launch };
   }
 
   /**
@@ -1937,7 +1984,7 @@ export class BoardScene extends Container implements SceneApi {
     tl.to(v.scale, { x: 1.12, y: 1.12, duration: windUp, ease: 'power1.out' }, 0);
     tl.to(v, { x: from.x - (dx / dist) * 24, y: from.y - (dy / dist) * 24, duration: windUp }, 0);
     if (this.#isRanged(s.defender)) return windUp;
-    const hit = this.#hitPoint(from, to, false);
+    const hit = this.#hitPoint(from, to);
     tl.to(v, { x: hit.x, y: hit.y, duration: lunge, ease: 'power3.in' }, windUp);
     return windUp + lunge;
   }
@@ -1972,7 +2019,11 @@ export class BoardScene extends Container implements SceneApi {
     if (!by) return null;
     const from = this.#pos(source);
     if (by === 'hero') {
-      return { drops: makeSpray(level, bloodSide(p.x - from.x, Math.random)), time: 0.6 };
+      // A katana's blood follows its cut, to the left.
+      return {
+        drops: makeSpray(level, cut ? -1 : bloodSide(p.x - from.x, Math.random)),
+        time: 0.6,
+      };
     }
     const away = Math.atan2(p.y - from.y, p.x - from.x);
     return { drops: makeFleck(level, away, cut), time: 0.45 };
@@ -1990,13 +2041,18 @@ export class BoardScene extends Container implements SceneApi {
       this.#heroStrike = null;
       start = this.#strikeBack(counter, tl);
     }
-    const { tl: hit, impact: travel, cut, launch } = this.#hit(source, target, heavy);
-    const impact = start + travel;
+    const { tl: hit, impact: travel, hold, cut, launch } = this.#hit(source, target, heavy);
+    // A katana's cut is heard when it lands, but shows its work after a moment of stillness.
+    const landing = start + travel;
+    const impact = landing + hold;
+    const katana = source !== null && this.#sideOfHero(source) !== null && cut !== null;
+    const kills = healthAfter <= 0 && this.#minions.has(target);
+    if (katana && kills) this.#cutDown.add(target);
     tl.add(hit, start);
     if (strikesBack) {
       tl.call(() => this.#sendHome(counter.defender, heavy ? HIT_STOP : 0), [], impact);
     }
-    tl.addLabel(IMPACT, impact);
+    tl.addLabel(IMPACT, landing);
     if (launch !== null) tl.addLabel(LAUNCH, start + launch);
     tl.call(
       () => {
@@ -2019,7 +2075,7 @@ export class BoardScene extends Container implements SceneApi {
     if (source !== null && amount > 0) {
       const spray = this.#bloodOf(source, p, bloodLevel(amount, healthAfter <= 0), cut);
       const flies = travel > 0 && !cut;
-      const delay = cut ? BLOOD_IN_CUT : flies ? BLOOD_AFTER_IMPACT : BLOOD_IN_BLOW;
+      const delay = katana ? 0 : cut ? BLOOD_IN_CUT : flies ? BLOOD_AFTER_IMPACT : BLOOD_IN_BLOW;
       if (spray) {
         tl.add(
           this.#fxLayer.blood(p.x, p.y, spray.drops, this.#d(spray.time)),
@@ -2028,7 +2084,10 @@ export class BoardScene extends Container implements SceneApi {
       }
     }
     tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
-    if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
+    const shakes = heavy || (katana && this.isHero(target));
+    if (shakes) {
+      tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
+    }
     return tl;
   }
 
@@ -2128,8 +2187,8 @@ export class BoardScene extends Container implements SceneApi {
     tl.add(this.#fxLayer.smoke(v.x, v.y, this.#d(0.4)), 0);
     tl.fromTo(v, { alpha: 0.35 }, { alpha: 1, duration: this.#d(0.3) }, 0);
     if (this.#isRanged(attacker)) return tl;
-    const isHero = this.#sideOfHero(attacker) !== null;
-    const hit = this.#hitPoint({ x: v.x, y: v.y }, to, isHero);
+    if (this.isHero(attacker)) return tl;
+    const hit = this.#hitPoint({ x: v.x, y: v.y }, to);
     tl.to(v, { x: hit.x, y: hit.y, duration: this.#d(0.25), ease: 'power3.in' }, this.#d(0.1));
     return tl;
   }
@@ -2381,6 +2440,51 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
+  /** Cut in two from the upper right to the lower left; the halves slide apart. */
+  #splitApart(v: MinionView, e: Entity, tl: Timeline): boolean {
+    const card = this.#card(e.cardId);
+    if (!card) return false;
+    const other = new MinionView(e, card);
+    other.position.copyFrom(v.position);
+    other.eventMode = 'none';
+    other.visible = false;
+    v.eventMode = 'none';
+    this.#minionLayer.addChild(other);
+    const far = MINION_H * 1.5;
+    const halves = [
+      { half: v, side: -1 },
+      { half: other, side: 1 },
+    ] as const;
+    tl.call(
+      () => {
+        for (const { half, side } of halves) {
+          const mask = new Graphics()
+            .poly([far, -far, -far, far, side * far, side * far])
+            .fill(COLORS.white);
+          half.addChild(mask);
+          half.mask = mask;
+          half.visible = true;
+          half.zIndex = RAISED;
+        }
+      },
+      [],
+      0,
+    );
+    const slide = this.#d(0.45);
+    for (const { half, side } of halves) {
+      tl.to(
+        half,
+        { x: v.x + side * 24, y: v.y + side * 30, rotation: side * 0.1, duration: slide },
+        0,
+      );
+      tl.to(half, { alpha: 0, duration: slide * 0.5, ease: 'power1.in' }, slide * 0.5);
+    }
+    tl.call(() => {
+      for (const { half } of halves) destroyView(half);
+    });
+    return true;
+  }
+
   die(uid: number): Timeline {
     const tl = gsap.timeline();
     const v = this.#minions.get(uid);
@@ -2391,9 +2495,16 @@ export class BoardScene extends Container implements SceneApi {
     this.#minions.delete(uid);
     if (this.#attack?.attacker === uid) this.#attack = null;
     if (this.#heroStrike?.defender === uid) this.#heroStrike = null;
+    const green = this.#poisoned.delete(uid);
+    const split = this.#cutDown.delete(uid) && !green && !this.reducedMotion;
+    if (split && e && this.#splitApart(v, e, tl)) {
+      const gap = gsap.timeline();
+      this.#layout(this.#d(0.2), gap);
+      tl.add(gap, this.#d(0.4));
+      return tl;
+    }
     tl.to(v, { alpha: 0, rotation: 0.15, duration: this.#d(0.4), ease: 'power1.in' });
     tl.to(v.scale, { x: 0.6, y: 0.6, duration: this.#d(0.4), ease: 'power1.in' }, 0);
-    const green = this.#poisoned.delete(uid);
     if (green) v.tint = COLORS.poison;
     tl.add(this.#fxLayer.burst(v.x, v.y, green ? COLORS.poison : COLORS.smoke, 16, 90, 0.45), 0);
     tl.call(() => destroyView(v));

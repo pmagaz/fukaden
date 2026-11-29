@@ -276,12 +276,12 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | --- | --- | --- | --- |
 | Sword cut — horizontal | No projectile; fast swing from the attacker | Bright **horizontal** slash line across the target; target recoils sideways | Ronin minion attacks |
 | Sword cut — vertical | Same, overhead swing | **Vertical** slash line top to bottom; short hit-stop; target is pushed down | Heavy/finishing blows: Kensei, Masterless Samurai, Victory finishers |
-| Sword cut — diagonal (hero) | The hero steps forward | One cut from the **upper right to the lower left** (/) | Katana Strike |
+| Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper right to the lower left** (/), a moment of stillness, then it turns red: blood, number and recoil. A killed minion falls apart along the cut | Katana Strike |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
 | Sword clash | Both minions meet in the middle | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
 | Thrown star | Spinning star on a fast straight line | Small star-shaped **impact burst** with sparks; the star sticks for a moment, then fades; slight knock-back | Ninja Star (two stars, two targets) |
-| Arrow | Arcing flight (higher arc for Long Shot) | Thud with a small dust/feather burst; the arrow sticks, then fades | Long Shot, Ranged attacks, Arrow Rain (arrows falling from above) |
+| Arrow | Arcing flight (straight for Long Shot) | Thud with a small dust/feather burst; the arrow sticks, then fades | Long Shot, Ranged attacks, Arrow Rain (arrows falling from above) |
 | Volley arrow | Single arrow | Splits on impact into smaller arrows that hit the neighbours | Volley minions |
 | Piercing arrow | Straight, fast | Passes **through** the minion and continues to the enemy hero if there is excess damage | Piercing Shot |
 | Pinning arrow | Arrow | Arrow pins the target; frost spreads from the impact point | Pinning Arrow |
@@ -306,7 +306,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Caltrops | Spikes burst from the floor under the attacker |
 | Feint (`AttackRedirected`) | Attacker veers mid-lunge to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
-| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); then, once the hero is back, the minion lunges at the hero (archers shoot) with its own hit style |
+| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); the hero does not move; then the minion lunges at the hero (archers shoot) with its own hit style |
 | Duel (`FightStarted`) | Both minions meet in the middle, clash, return |
 | Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |

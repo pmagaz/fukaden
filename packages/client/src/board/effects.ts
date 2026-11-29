@@ -181,6 +181,76 @@ export class Effects extends Container {
     return tl;
   }
 
+  /** A glint of steel that runs across a circle, from the upper left to the lower right. */
+  glint(x: number, y: number, radius: number, duration: number): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    if (this.reducedMotion) return tl;
+    const g = this.#temp(
+      new Graphics().poly([-radius, 0, 0, -3, radius, 0, 0, 3]).fill(COLORS.white),
+      x,
+      y,
+    );
+    g.rotation = -Math.PI / 4;
+    tl.eventCallback('onComplete', () => g.destroy());
+    this.#revealAtStart(g, tl);
+    const state = { t: -0.95 };
+    const place = () => {
+      const along = (state.t * radius) / Math.SQRT2;
+      g.position.set(x + along, y + along);
+      // As long as the circle is wide there.
+      g.scale.x = Math.sqrt(1 - state.t ** 2);
+    };
+    place();
+    tl.to(state, { t: 0.95, duration, ease: 'power1.inOut', onUpdate: place }, 0);
+    return tl;
+  }
+
+  /**
+   * The cut of a katana: a long curved stroke, drawn in `stroke`. It stays white for `hold`, then
+   * turns red and drains away along its length in `fade`.
+   */
+  katana(
+    x: number,
+    y: number,
+    angle: number,
+    length: number,
+    { stroke, hold, fade }: { stroke: number; hold: number; fade: number },
+  ): gsap.core.Timeline {
+    const half = length / 2;
+    const bow = length * 0.1;
+    const crescent = (g: Graphics, belly: number) =>
+      g
+        .moveTo(-half, 0)
+        .quadraticCurveTo(0, -bow - belly, half, 0)
+        .quadraticCurveTo(0, -bow + belly, -half, 0)
+        .closePath();
+    const g = this.#temp(new Graphics(), x, y);
+    crescent(g, length * 0.05).fill({ color: COLORS.white, alpha: 0.35 });
+    crescent(g, length * 0.022).fill(COLORS.white);
+    g.rotation = angle;
+    // Keeps the end at `side` of the stroke in place while it is scaled.
+    const anchor = (side: 1 | -1) => {
+      g.pivot.set(side * half, -bow / 2);
+      g.position.set(x + Math.cos(angle) * side * half, y + Math.sin(angle) * side * half);
+    };
+    anchor(-1);
+    g.scale.set(0.02, 1);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    this.#revealAtStart(g, tl);
+    tl.to(g.scale, { x: 1, duration: stroke, ease: 'power3.out' }, 0);
+    tl.call(
+      () => {
+        anchor(1);
+        g.tint = COLORS.blood;
+      },
+      [],
+      stroke + hold,
+    );
+    tl.to(g.scale, { x: 0.02, y: 0.4, duration: fade, ease: 'power2.in' }, stroke + hold);
+    tl.to(g, { alpha: 0, duration: fade, ease: 'power2.in' }, stroke + hold);
+    return tl;
+  }
+
   /** The drops of one spray flying from a point. */
   blood(x: number, y: number, spray: Spray, duration: number): gsap.core.Timeline {
     if (this.reducedMotion) return gsap.timeline();

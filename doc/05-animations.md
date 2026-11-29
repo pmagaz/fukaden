@@ -33,7 +33,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `SpellCast` | Card grows in the centre, then dissolves; a projectile flies along a curved path to the target | 600 ms |
 | `KiaiTriggered` / `LastBreathTriggered` | Source pulses; icon flash | 250 ms |
 | `HeroPowerUsed` | Hero power button flips; the hit uses the power's `fx` style | 400 ms |
-| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), waits at the target until the hit (`DamageDealt`) lands, then returns in the background. Ranged minions stay in place and loose an arrow | 550 ms |
+| `AttackDeclared` | Attacker rises, lunges to the defender (anticipation + fast in), waits at the target until the hit (`DamageDealt`) lands, then returns in the background. Ranged minions stay in place and loose an arrow. A hero (Katana Strike) stays in place and draws its blade | 550 ms |
 | `DamageDealt` | Hit effect of the source's `fx` style, then on impact: damage splash with the number pops and fades; health text flashes red | 500 ms |
 | `Healed` | Green splash with the number; health text flashes green | 450 ms |
 | `OmamoriBroken` | The charm breaks: gold ring and fragments | 300 ms |
