@@ -13,6 +13,7 @@ describe('sounds', () => {
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'raider' }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'CardPlayed', player: 1, cardId: 'raider' }), 0)).toBe('play');
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'bolt' }), 0)).toBe('play');
+    expect(soundFor(ev({ type: 'CardGenerated', player: 0, cardId: 'the_coin' }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'TurnStarted', player: 0 }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 0 }), 0)).toBeNull();
   });
@@ -61,6 +62,8 @@ describe('sounds', () => {
     expect(new Set(files).size).toBe(files.length);
     expect(files).not.toContain('sword-attack.mp3');
     expect(files).not.toContain('punch02.mp3');
+    expect(files).not.toContain('card-on-deck.mp3');
+    expect(SAMPLES.land.file).toBe('card-on-deck.wav');
   });
 
   it('does nothing without an audio context (jsdom) instead of throwing', () => {

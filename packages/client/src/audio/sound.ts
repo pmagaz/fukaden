@@ -183,8 +183,6 @@ function mainSound(
   scene: SoundScene = { hitStyle: () => 'blunt', isHero: () => false, bleeds: () => null },
 ): SoundName | null {
   switch (event.type) {
-    case 'CardGenerated':
-      return event.cardId === COIN_CARD_ID ? 'coin' : null;
     case 'CardPlayed':
       // The player's own minion is already over the board; its only sound is the landing.
       if (event.cardId === COIN_CARD_ID) return 'coin';
