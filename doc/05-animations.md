@@ -61,6 +61,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | --- | --- |
 | Hand layout | Cards on an arc; overlap grows as the hand fills |
 | Hover a hand card | Card scales up and rises fully into view; neighbours spread apart |
+| Keep and start | The button is pressed in, the starting hand closes at once, and the board plays the replaced cards going back to the deck and the first turn |
 | Hover an icon, rules text or Trap | A tooltip beside the card explains it (texts in `board/card-terms.ts`). An icon explains itself, the rules text explains every keyword in it; your own Trap shows its card, the rival's stays hidden. Also in the mulligan, for the hero powers and on keyboard focus (mulligan). Hidden while dragging |
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |

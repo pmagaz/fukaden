@@ -49,6 +49,8 @@ function Game({
   onPlayAgain: () => void;
 }) {
   const view = useStore(session.store, (s) => s.shownView);
+  // The mulligan follows the real state: it closes on the click, before any animation.
+  const latest = useStore(session.store, (s) => s.view);
   const animating = useStore(session.store, (s) => s.animating);
   const error = useStore(session.store, (s) => s.lastError);
 
@@ -79,8 +81,8 @@ function Game({
           {error}
         </p>
       )}
-      {view?.phase === 'mulligan' && (
-        <MulliganOverlay view={view} onConfirm={(uids) => void session.mulligan(uids)} />
+      {latest?.phase === 'mulligan' && (
+        <MulliganOverlay view={latest} onConfirm={(uids) => void session.mulligan(uids)} />
       )}
       {view?.phase === 'over' && (
         <GameOverOverlay view={view} onPlayAgain={onPlayAgain} onMenu={onExit} />

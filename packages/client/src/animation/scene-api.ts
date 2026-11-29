@@ -20,6 +20,8 @@ export interface SceneApi {
   reducedMotion: boolean;
   gameStarted(firstPlayer: PlayerId): Timeline;
   banner(text: string): Timeline;
+  /** Cards replaced in the mulligan go back; `uids` is empty for the rival's hidden cards. */
+  returnToDeck(player: PlayerId, uids: readonly number[], count: number): Timeline;
   spirit(player: PlayerId, current: number, max: number): Timeline;
   drawCard(player: PlayerId, uid: number, cardId: string | null): Timeline;
   generateCard(player: PlayerId, uid: number, cardId: string | null): Timeline;

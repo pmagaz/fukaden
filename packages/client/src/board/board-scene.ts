@@ -1331,6 +1331,37 @@ export class BoardScene extends Container implements SceneApi {
     return tl;
   }
 
+  returnToDeck(player: PlayerId, uids: readonly number[], count: number): Timeline {
+    const tl = gsap.timeline();
+    if (count === 0) return tl;
+    const deck = this.#sides[player].deck;
+    const views =
+      player === this.me
+        ? uids.map((uid) => this.#handViews.get(uid) ?? null)
+        : this.#opponentHandKeys.slice(0, count).map((key) => this.#removeBack(key));
+    if (player === this.me) {
+      for (const uid of uids) {
+        this.#handViews.delete(uid);
+        this.#handCardIds.delete(uid);
+      }
+      this.#hand = this.#hand.filter((uid) => !uids.includes(uid));
+    }
+    for (const v of views) {
+      if (!v) continue;
+      if (player !== this.me) {
+        destroyView(v);
+        continue;
+      }
+      v.eventMode = 'none';
+      tl.to(v, { x: deck.x, y: deck.y, duration: this.#d(0.35), ease: 'power2.in' }, 0);
+      tl.to(v.scale, { x: 0.5, y: 0.5, duration: this.#d(0.35) }, 0);
+      tl.call(() => destroyView(v), [], this.#d(0.35));
+    }
+    this.#layout(this.#d(0.25), tl);
+    tl.call(() => deck.update(this.#deckCount(player) + count));
+    return tl;
+  }
+
   spirit(player: PlayerId, current: number, max: number): Timeline {
     const view = this.#sides[player].spirit;
     const tl = gsap.timeline();

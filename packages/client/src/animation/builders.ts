@@ -13,7 +13,7 @@ export type Builder<T extends EventType = EventType> = (
  */
 export const BUILDERS = {
   GameStarted: (e, s) => s.gameStarted(e.firstPlayer),
-  MulliganDone: (_e, s) => s.banner(''),
+  MulliganDone: (e, s) => s.returnToDeck(e.player, e.replacedUids, e.count),
   TurnStarted: (e, s) => s.banner(e.player === s.me ? 'Your turn' : "Opponent's turn"),
   SpiritChanged: (e, s) => s.spirit(e.player, e.current, e.max),
   CardDrawn: (e, s) => s.drawCard(e.player, e.uid, e.cardId),

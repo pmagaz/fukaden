@@ -63,6 +63,12 @@ describe('animation builders', () => {
     expect(groups.map((g) => g.length)).toEqual([1, 2, 2, 1, 1]);
   });
 
+  it('sends the cards replaced in the mulligan back to the deck', () => {
+    const scene = stubScene();
+    buildTimeline(ev(1, { type: 'MulliganDone', player: 0, count: 1, replacedUids: [4] }), scene);
+    expect(scene.calls).toEqual(['returnToDeck']);
+  });
+
   it('plays the strike-back against a hero strike after the strike', () => {
     const events = [
       ev(1, { type: 'HeroPowerUsed', player: 0, powerId: 'katana_strike', target: 9 }),
