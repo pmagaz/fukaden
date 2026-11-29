@@ -13,7 +13,7 @@ const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/
  */
 export const TRACKS = [
   { file: 'music.mp3', gain: 0.17 },
-  { file: 'music02.mp3', gain: 0.29 },
+  { file: 'music02.mp3', gain: 0.17 },
   { file: 'music03.mp3', gain: 0.24 },
 ] as const;
 
