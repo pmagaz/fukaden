@@ -58,4 +58,6 @@ Checked on 2026-11-28.
 
 ## Sound effects
 
-All sound effects are synthesised at run time with the Web Audio API (`packages/client/src/audio/synth.ts`): oscillators and filtered white noise with short envelopes. No recorded or third-party audio is used, so there is nothing to license.
+Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. **Source and license of each file: not recorded yet.** Fill this in before any public release (phase 6.6).
+
+Every other sound is synthesised at run time with the Web Audio API (`packages/client/src/audio/synth.ts`): oscillators and filtered white noise with short envelopes, nothing to license. They also stand in while a recording loads.

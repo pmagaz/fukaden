@@ -1903,6 +1903,13 @@ export class BoardScene extends Container implements SceneApi {
     return windUp + lunge;
   }
 
+  /** Who draws blood with a hit from this source (for the drawing and its sound). */
+  bleeds(source: number | null): 'hero' | 'minion' | null {
+    if (source === null || this.reducedMotion) return null;
+    if (this.#sideOfHero(source)) return 'hero';
+    return this.#minions.has(source) && !BLOODLESS.has(this.hitStyle(source)) ? 'minion' : null;
+  }
+
   /** Heroes' hits spray blood to one side; minions' hits only fling a few drops. */
   #bloodOf(
     source: number,
@@ -1910,11 +1917,12 @@ export class BoardScene extends Container implements SceneApi {
     level: BloodLevel,
     cut: Cut | null,
   ): { drops: Spray; time: number } | null {
+    const by = this.bleeds(source);
+    if (!by) return null;
     const from = this.#pos(source);
-    if (this.#sideOfHero(source)) {
+    if (by === 'hero') {
       return { drops: makeSpray(level, bloodSide(p.x - from.x, Math.random)), time: 0.6 };
     }
-    if (!this.#minions.has(source) || BLOODLESS.has(this.hitStyle(source))) return null;
     const away = Math.atan2(p.y - from.y, p.x - from.x);
     return { drops: makeFleck(level, away, cut), time: 0.45 };
   }

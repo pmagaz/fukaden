@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useStore } from 'zustand';
+import { sounds } from '../audio/sound.ts';
 import { settingsStore, type BotLevelSetting } from '../settings/settings-store.ts';
 import type { CardTop } from '../board/patterns.ts';
 import { PatternBand } from './pattern-band.tsx';
@@ -22,6 +24,11 @@ const LEVELS: { value: BotLevelSetting; label: string; hint: string; top: CardTo
 
 export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
   const difficulty = useStore(settingsStore, (s) => s.difficulty);
+
+  useEffect(() => {
+    sounds.startIntro();
+    return () => sounds.stopIntro();
+  }, []);
 
   return (
     <main className="menu">
@@ -49,6 +56,7 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
         <MenuButton
           label="Play vs Computer"
           onClick={onPlay}
+          sound="modeSelection"
           top={{ cls: 'archer', type: 'minion' }}
         />
         <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />

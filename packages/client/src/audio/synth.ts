@@ -1,6 +1,6 @@
 /**
- * Every sound is synthesised with the Web Audio API at run time: no audio files, so nothing to
- * license (phase 6.6). Each recipe is a few oscillators and filtered noise with short envelopes.
+ * Sounds synthesised with the Web Audio API: for everything without a recording (samples.ts), and
+ * while a recording is not loaded. A few oscillators and filtered noise with short envelopes.
  */
 export type SoundName =
   | 'draw'
@@ -27,7 +27,19 @@ export type SoundName =
   | 'trap'
   | 'trapSet'
   | 'smoke'
-  | 'victory';
+  | 'victory'
+  // Recorded only.
+  | 'intro'
+  | 'modeSelection'
+  | 'classSelection'
+  | 'coin'
+  | 'swordAttack'
+  | 'heroKatana'
+  | 'slashHeavy'
+  | 'stab'
+  | 'damageHeavy'
+  | 'bloodHero'
+  | 'bloodMinion';
 
 type Recipe = (ctx: AudioContext, out: AudioNode, t: number) => void;
 
@@ -125,7 +137,7 @@ const notes = (
     tone(ctx, out, t + i * step, { type, from: f, peak: 0.18, attack: 0.01, decay: step * 2.5 }),
   );
 
-export const RECIPES: Record<SoundName, Recipe> = {
+export const RECIPES: Partial<Record<SoundName, Recipe>> = {
   draw: (c, o, t) =>
     noise(c, o, t, {
       filter: 'bandpass',

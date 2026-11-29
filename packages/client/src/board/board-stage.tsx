@@ -1,4 +1,4 @@
-import { soundFor, sounds } from '../audio/sound.ts';
+import { soundsFor, sounds } from '../audio/sound.ts';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics } from 'pixi.js';
 import { useEffect, useRef } from 'react';
@@ -72,8 +72,7 @@ function SceneHost({ session }: { session: GameSession }) {
       },
       onError: (error) => console.error('animation failed', error),
       onEventImpact: (event) => {
-        const name = soundFor(event, session.localPlayer, (source) => scene.hitStyle(source));
-        if (name) sounds.play(name);
+        for (const name of soundsFor(event, session.localPlayer, scene)) sounds.play(name);
       },
     });
     const detach = session.attachAnimator(

@@ -13,7 +13,10 @@ for (const type of ['pointerdown', 'keydown'] as const) {
 // Every DOM button, checkbox and radio clicks; board controls play their own sounds.
 document.addEventListener('click', (e) => {
   const control = e.target instanceof Element && e.target.closest('button, input');
-  if (control && !control.matches('input[type="range"]')) sounds.play('click');
+  if (!(control instanceof HTMLElement) || control.matches('input[type="range"]')) return;
+  // Some choices have a sound of their own.
+  const own = control.dataset['sound'];
+  sounds.play(own === 'modeSelection' || own === 'classSelection' ? own : 'click');
 });
 
 const root = document.getElementById('root');
