@@ -221,7 +221,8 @@ function mainSound(
       return null;
     case 'AttackDeclared':
       if (scene.bleeds(event.attacker) === 'hero') return 'heroKatana';
-      return isBlade(scene.hitStyle(event.attacker)) ? 'swordAttack' : 'attack';
+      // A minion's blade is heard in its cut, which follows at once.
+      return isBlade(scene.hitStyle(event.attacker)) ? null : 'attack';
     case 'DamageDealt':
       return hitSound(
         scene.hitStyle(event.source),

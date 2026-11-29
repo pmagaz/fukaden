@@ -51,9 +51,16 @@ describe('sounds', () => {
     expect(soundsFor(hit, 0, scene(null))).toEqual(['slash']);
     const swing = ev({ type: 'AttackDeclared', attacker: 5, defender: 6 });
     expect(soundsFor(swing, 0, scene('hero'))).toEqual(['heroKatana']);
-    expect(soundsFor(swing, 0, scene('minion'))).toEqual(['swordAttack']);
+    expect(soundsFor(swing, 0, scene('minion'))).toEqual([]);
     expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'katana_strike' }), 0)).toBeNull();
     expect(soundFor(ev({ type: 'SpellCast', cardId: 'the_coin' }), 0)).toBe('coin');
+  });
+
+  it('keeps the katana recording for the Ronin hero', () => {
+    const users = Object.entries<readonly Sample[]>(SAMPLES)
+      .filter(([, list]) => list.some((x) => /hero-katana|sword-attack/.test(x.file)))
+      .map(([name]) => name);
+    expect(users).toEqual(['heroKatana']);
   });
 
   it('finds every recording', () => {

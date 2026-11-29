@@ -45,10 +45,10 @@ export const SAMPLES = {
   trapSet: [s('card-on-deck.wav', 0.4, 0.12)],
   trap: [s('sword-stab.mp3', 0.5, 0.15, { rate: 0.85, length: 0.6 })],
   // Swings
-  attack: [s('sword-attack.mp3', 0.3, 0, { rate: 0.8 })],
-  swordAttack: [s('sword-attack.mp3', 0.6)],
+  attack: [s('playing-card.mp3', 1.8, 0.25, { rate: 0.75 })],
+  // The Ronin's alone. sword-attack.mp3 is the same recording, so nothing uses that file.
   heroKatana: [s('hero-katana.mp3', 0.8)],
-  smoke: [s('sword-attack.mp3', 0.45, 0, { rate: 0.5 })],
+  smoke: [s('playing-card.mp3', 2, 0.2, { rate: 0.45 })],
   // Hits
   slash: [s('sword-slice.mp3', 0.9, 0.15)],
   slashHeavy: [s('sword-slice-heavy.mp3', 0.8, 0.29)],
