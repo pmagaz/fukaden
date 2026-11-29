@@ -1,4 +1,5 @@
 import {
+  TURN_SECONDS,
   type CardDb,
   type CardDefinition,
   type ClassId,
@@ -9,11 +10,22 @@ import {
   type PlayerView,
 } from '@card-game/engine';
 import { gsap } from 'gsap';
-import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi.js';
+import {
+  Container,
+  Graphics,
+  Rectangle,
+  type DestroyOptions,
+  type FederatedPointerEvent,
+} from 'pixi.js';
 import { IMPACT, type SceneApi, type Timeline } from '../animation/scene-api.ts';
 import { className, gameData } from '../game-data.ts';
 import type { Forecast } from '../input/forecast.ts';
-import type { Click, Highlights, Selection } from '../input/selection.ts';
+import {
+  onlyEndTurnLeft,
+  type Click,
+  type Highlights,
+  type Selection,
+} from '../input/selection.ts';
 import {
   arrowControl,
   CARD_H,
@@ -34,12 +46,14 @@ import {
   Y,
 } from './board-layout.ts';
 import { type Cover, coversFor } from './art.ts';
+import { bloodLevel } from './blood.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
 import { COLORS } from './theme.ts';
 import {
   ButtonView,
+  ClockView,
   CardView,
   DeckView,
   HeroPowerView,
@@ -147,6 +161,8 @@ export class BoardScene extends Container implements SceneApi {
   readonly #fxLayer = new Effects();
   readonly #arrow = new Graphics();
   readonly #endTurn = new ButtonView('End Turn', 200, 72);
+  readonly #clock = new ClockView();
+  #endTurnPulse: gsap.core.Tween | null = null;
   readonly #sides: Record<PlayerId, Side>;
 
   // Display model: what the board currently shows (may run ahead of the last full render while
@@ -191,9 +207,9 @@ export class BoardScene extends Container implements SceneApi {
   readonly #sourceCards = new Map<number, string>();
   /** The attack that is being shown; the attacker waits at its target until the hit. */
   #attack: { attacker: number; defender: number } | null = null;
-  /** Minions that are meeting in the middle for a fight. */
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
+  /** Minions that are meeting in the middle for a fight. */
   #fighting: ReadonlySet<number> = new Set();
   /** Hits shown so far per source (staggers arrows, orders double cuts and volleys). */
   #hits: { source: number; count: number; first: Point } | null = null;
@@ -245,6 +261,8 @@ export class BoardScene extends Container implements SceneApi {
     } as Record<PlayerId, Side>;
 
     this.#endTurn.position.set(X.endTurn, Y.divider);
+    this.#clock.position.set(X.endTurn, Y.divider + 56);
+    this.#clock.visible = false;
     this.#endTurn.on('pointertap', () => {
       if (!this.#locked) this.#handlers.onEndTurn();
     });
@@ -264,6 +282,7 @@ export class BoardScene extends Container implements SceneApi {
       ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),
       this.#minionLayer,
       this.#endTurn,
+      this.#clock,
       this.#opponentHand,
       this.#handLayer,
       this.#fxLayer,
@@ -411,6 +430,36 @@ export class BoardScene extends Container implements SceneApi {
     this.#endTurn.update(this.#myTurn ? 'End Turn' : 'Enemy Turn', this.#myTurn && !this.#locked);
   }
 
+  /** Time left in the running turn. */
+  setClock(seconds: number | null): void {
+    this.#clock.update(seconds, TURN_SECONDS);
+  }
+
+  /** The button glows when there is nothing else left to do. */
+  #setEndTurnReady(ready: boolean): void {
+    const { glow } = this.#endTurn;
+    if (glow.visible === ready) return;
+    glow.visible = ready;
+    glow.alpha = 1;
+    this.#endTurnPulse?.kill();
+    this.#endTurnPulse =
+      ready && !this.reducedMotion
+        ? gsap.to(glow, {
+            alpha: 0.35,
+            duration: 0.6,
+            yoyo: true,
+            repeat: -1,
+            ease: 'sine.inOut',
+          })
+        : null;
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.#endTurnPulse?.kill();
+    this.#endTurnPulse = null;
+    super.destroy(options);
+  }
+
   /** Locks input (queue playing or not our turn) and updates highlights. */
   setInteraction(
     locked: boolean,
@@ -422,6 +471,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#forecast = locked ? new Map() : forecast;
     this.#updateEndTurn();
     this.#highlights = locked ? null : h;
+    this.#setEndTurnReady(this.#highlights !== null && onlyEndTurnLeft(this.#highlights));
     this.#selection = locked ? null : selection;
     if (locked) {
       this.#drag = null;
@@ -1700,6 +1750,13 @@ export class BoardScene extends Container implements SceneApi {
       tl.call(() => this.#releaseAttack(delay), [], impact);
     }
     tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
+    if (source !== null && amount > 0 && this.#sideOfHero(source)) {
+      // A hero's hit draws blood, away from where the hit came from.
+      const from = this.#pos(source);
+      const angle = Math.atan2(p.y - from.y, p.x - from.x);
+      const level = bloodLevel(amount, healthAfter <= 0);
+      tl.add(this.#fxLayer.blood(p.x, p.y, angle, level, this.#d(0.6)), impact);
+    }
     tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
     if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);
     return tl;

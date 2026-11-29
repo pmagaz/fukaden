@@ -490,6 +490,7 @@ export class DeckView extends Container {
 }
 
 export class ButtonView extends Container {
+  readonly #glow = new Graphics();
   readonly #body = new Graphics();
   readonly #label: Text;
   readonly #w: number;
@@ -500,8 +501,17 @@ export class ButtonView extends Container {
     this.#w = w;
     this.#h = h;
     this.#label = makeText(label, { fontSize: 22, fontWeight: 'bold' });
-    this.addChild(this.#body, this.#label);
+    this.#glow
+      .roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 15)
+      .stroke({ width: 7, color: COLORS.endTurnReady });
+    this.#glow.visible = false;
+    this.addChild(this.#glow, this.#body, this.#label);
     this.hitArea = new Rectangle(-w / 2, -h / 2, w, h);
+  }
+
+  /** A glow around the button; the caller may pulse it. */
+  get glow(): Graphics {
+    return this.#glow;
   }
 
   update(label: string, enabled: boolean): void {
@@ -514,5 +524,37 @@ export class ButtonView extends Container {
       .stroke({ width: 2, color: COLORS.buttonEdge, alpha: enabled ? 1 : 0.35 });
     this.eventMode = enabled ? 'static' : 'none';
     this.cursor = enabled ? 'pointer' : 'default';
+  }
+}
+
+const CLOCK_W = 200;
+const CLOCK_LOW = 10;
+
+/** Time left in the turn: a bar that shrinks and the seconds. */
+export class ClockView extends Container {
+  readonly #bar = new Graphics();
+  readonly #label: Text;
+
+  constructor() {
+    super();
+    this.eventMode = 'none';
+    this.#label = makeText('', { fontSize: 16, fontWeight: 'bold' });
+    this.#label.position.set(0, 18);
+    this.addChild(this.#bar, this.#label);
+  }
+
+  update(seconds: number | null, limit: number): void {
+    this.visible = seconds !== null;
+    if (seconds === null) return;
+    const low = seconds <= CLOCK_LOW;
+    const color = low ? COLORS.timeLow : COLORS.buttonEdge;
+    const w = CLOCK_W * Math.min(1, seconds / limit);
+    this.#bar
+      .clear()
+      .roundRect(-CLOCK_W / 2, -3, CLOCK_W, 6, 3)
+      .fill({ color: COLORS.ink, alpha: 0.45 });
+    if (w > 0) this.#bar.roundRect(-CLOCK_W / 2, -3, w, 6, Math.min(3, w / 2)).fill(color);
+    this.#label.text = String(seconds);
+    this.#label.style.fill = low ? COLORS.timeLow : COLORS.text;
   }
 }

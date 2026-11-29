@@ -17,6 +17,8 @@ export interface GameStoreState {
   selection: Selection;
   /** Every filtered event received so far, oldest first (dev log, animations). */
   events: GameEvent[];
+  /** Seconds left in the running turn; null outside of turns or without a time limit. */
+  secondsLeft: number | null;
   lastError: string | null;
   seed: number | null;
   /** Bot decision times in ms (worker round trip included). */
@@ -30,6 +32,7 @@ export const initialGameState: GameStoreState = {
   legal: [],
   selection: null,
   events: [],
+  secondsLeft: null,
   lastError: null,
   seed: null,
   botTiming: { count: 0, averageMs: 0, maxMs: 0 },

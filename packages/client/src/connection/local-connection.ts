@@ -29,6 +29,8 @@ export interface LocalConnectionOptions {
   bot: BotClient;
   /** Pause before each bot action so the player can follow (ms). */
   botDelayMs?: number;
+  /** The bot ends its turn after this long (ms); 0 or omitted = no limit. */
+  turnMs?: number;
   /** Seat of the human player. */
   localPlayer?: PlayerId;
   /** Random seed source; injectable for tests. */
@@ -59,6 +61,8 @@ export class LocalConnection implements GameConnection {
   #viewListeners = new Set<(view: PlayerView) => void>();
   #disposed = false;
   #botRunning = false;
+  /** The bot's current turn and when it began. */
+  #botTurn = { turn: -1, start: 0 };
   #botError: ((error: Error) => void) | null = null;
   #botTiming: ((ms: number) => void) | null = null;
 
@@ -188,7 +192,13 @@ export class LocalConnection implements GameConnection {
           await sleep(base > 0 ? base * (1 + Math.random() * 0.7) : 0);
           if (this.#disposed) return;
           const started = performance.now();
-          action = await bot.chooseAction(view, legal);
+          if (this.#botTurn.turn !== state.turn) {
+            this.#botTurn = { turn: state.turn, start: started };
+          }
+          const limit = this.#options.turnMs ?? 0;
+          const endTurn = legal.find((a) => a.type === 'EndTurn');
+          const late = limit > 0 && started - this.#botTurn.start >= limit;
+          action = late && endTurn ? endTurn : await bot.chooseAction(view, legal);
           this.#botTiming?.(performance.now() - started);
         }
         if (this.#disposed) return;

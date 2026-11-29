@@ -1,5 +1,12 @@
 import type { BotLevel } from '@card-game/ai';
-import type { Action, ClassId, EngineError, GameEvent, PlayerView } from '@card-game/engine';
+import {
+  TURN_SECONDS,
+  type Action,
+  type ClassId,
+  type EngineError,
+  type GameEvent,
+  type PlayerView,
+} from '@card-game/engine';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
 import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
@@ -7,6 +14,7 @@ import { gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
 import { settingsStore } from './settings/settings-store.ts';
 import { createGameStore, type GameStore } from './store/game-store.ts';
+import { TurnTimer } from './turn-timer.ts';
 
 export interface SessionOptions {
   level?: BotLevel;
@@ -14,6 +22,8 @@ export interface SessionOptions {
   /** Own and opponent class; `null` (default) is classless practice. */
   classes?: readonly [ClassId | null, ClassId | null];
   botDelayMs?: number;
+  /** Time per turn; 0 = no limit. */
+  turnSeconds?: number;
   /** Injectable for tests. */
   bot?: BotClient;
   sleep?: (ms: number) => Promise<void>;
@@ -35,13 +45,18 @@ export class GameSession {
   #animator: ((batch: Batch) => void) | null = null;
   #skip: (() => void) | null = null;
   #pendingEvents: GameEvent[] = [];
+  #timer: TurnTimer | null = null;
+  #clock: ReturnType<typeof setInterval> | null = null;
 
   constructor(options: SessionOptions = {}) {
     this.store = createGameStore();
     const botSeed = (options.seed ?? Math.floor(Math.random() * 2 ** 31)) ^ 0x5bd1e995;
     const classes: [ClassId | null, ClassId | null] = [...(options.classes ?? [null, null])];
     const deckOf = (c: ClassId | null) => (c ? gameData.classDecks[c] : gameData.starter);
+    const turnSeconds =
+      options.turnSeconds ?? Number(import.meta.env.VITE_TURN_SECONDS ?? TURN_SECONDS);
     const connOptions = {
+      turnMs: turnSeconds * 1000,
       classes,
       classDefinitions: gameData.classes,
       heroPowers: gameData.heroPowers,
@@ -83,6 +98,33 @@ export class GameSession {
     );
     this.#connection.start(options.seed === undefined ? {} : { seed: options.seed });
     this.store.setState({ seed: this.#connection.seed });
+    if (turnSeconds > 0) this.#startClock(turnSeconds);
+  }
+
+  /** The time of a turn runs while the board is not animating (nobody can act during animations). */
+  #startClock(seconds: number): void {
+    const timer = new TurnTimer(seconds);
+    this.#timer = timer;
+    let last = performance.now();
+    this.#clock = setInterval(() => {
+      const now = performance.now();
+      const passed = (now - last) / 1000;
+      last = now;
+      this.tickTurn(passed);
+    }, 200);
+  }
+
+  /** Lets `seconds` of turn time pass; ends the player's turn when it is used up. */
+  tickTurn(seconds: number): void {
+    const timer = this.#timer;
+    if (!timer) return;
+    const { view, animating, secondsLeft } = this.store.getState();
+    timer.setTurn(view?.phase === 'playing' ? view.turn : null);
+    const over = !animating && timer.tick(seconds);
+    if (timer.secondsLeft !== secondsLeft) {
+      this.store.setState({ secondsLeft: timer.secondsLeft });
+    }
+    if (over && view?.activePlayer === this.localPlayer) void this.endTurn();
   }
 
   get localPlayer() {
@@ -144,6 +186,7 @@ export class GameSession {
   }
 
   dispose(): void {
+    if (this.#clock !== null) clearInterval(this.#clock);
     this.#connection.dispose();
   }
 }

@@ -89,7 +89,13 @@ function SceneHost({ session }: { session: GameSession }) {
     let forecastFor: [Selection, unknown] = [null, null];
 
     const sync = () => {
-      const { shownView: view, legal, selection, animating } = session.store.getState();
+      const {
+        shownView: view,
+        legal,
+        selection,
+        animating,
+        secondsLeft,
+      } = session.store.getState();
       const myTurn =
         !!view && view.phase === 'playing' && view.activePlayer === session.localPlayer;
       const locked = animating || !myTurn;
@@ -98,6 +104,7 @@ function SceneHost({ session }: { session: GameSession }) {
         forecast = !locked && view ? forecastDeaths(view, legal, selection) : new Map();
       }
       scene.setInteraction(locked, computeHighlights(legal, selection), selection, forecast);
+      scene.setClock(secondsLeft);
       scene.setOpponentThinking(!animating && !!view && view.phase === 'playing' && !myTurn);
     };
     sync();

@@ -1,6 +1,6 @@
 import type { Action } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { computeHighlights, resolveClick } from './selection.ts';
+import { computeHighlights, onlyEndTurnLeft, resolveClick } from './selection.ts';
 
 const P = 0 as const;
 const legal: Action[] = [
@@ -29,6 +29,16 @@ describe('computeHighlights', () => {
     expect([...h.attackers]).toEqual([20]);
     expect(h.heroPowerUsable).toBe(true);
     expect(h.canEndTurn).toBe(true);
+  });
+
+  it('knows when only ending the turn is left', () => {
+    const only = (list: Action[]) => onlyEndTurnLeft(computeHighlights(list, null));
+    const rest = legal.filter((a) => a.type === 'EndTurn' || a.type === 'Concede');
+    expect(only(rest)).toBe(true);
+    for (const type of ['PlayCard', 'Attack', 'HeroPower'] as const) {
+      expect(only([...rest, ...legal.filter((a) => a.type === type)])).toBe(false);
+    }
+    expect(only([])).toBe(false);
   });
 
   it('shows positions for a selected minion, then targets once placed', () => {

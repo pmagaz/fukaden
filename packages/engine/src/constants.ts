@@ -24,6 +24,8 @@ export const JAB: HeroPowerDefinition = {
   effects: [{ trigger: 'hero_power', action: { type: 'damage', amount: 1 }, target: 'chosen' }],
   fx: 'magic',
 };
+/** Time for one turn, in seconds. Kept by whoever runs the game; the engine has no clock. */
+export const TURN_SECONDS = 30;
 /** The game is a draw at the start of this turn. */
 export const DRAW_TURN = 90;
 /** Attacks per turn without and with Twin Strike. */

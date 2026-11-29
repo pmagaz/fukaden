@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, GraphicsContext } from 'pixi.js';
+import { BLOOD_PIXEL, bloodFrames, type BloodLevel } from './blood.ts';
 import { COLORS } from './theme.ts';
 import { DESIGN_WIDTH } from './layout.ts';
 import { makeText } from './text.ts';
@@ -8,6 +9,30 @@ import { FONT } from './theme.ts';
 /** Max particles alive per burst and overall (05-animations.md §4: capped and pooled). */
 const BURST_CAP = 24;
 const POOL_CAP = 160;
+
+const BLOOD_TONES = [COLORS.bloodDark, COLORS.blood, COLORS.bloodBright] as const;
+const bloodCache = new Map<BloodLevel, GraphicsContext[]>();
+
+/** Each frame is drawn once and shared. */
+function bloodContexts(level: BloodLevel): GraphicsContext[] {
+  let contexts = bloodCache.get(level);
+  if (!contexts) {
+    contexts = bloodFrames(level).map((cells) => {
+      const c = new GraphicsContext();
+      BLOOD_TONES.forEach((color, tone) => {
+        const same = cells.filter((cell) => cell.tone === tone);
+        if (same.length === 0) return;
+        for (const { x, y } of same) {
+          c.rect(x * BLOOD_PIXEL, (y - 0.5) * BLOOD_PIXEL, BLOOD_PIXEL, BLOOD_PIXEL);
+        }
+        c.fill(color);
+      });
+      return c;
+    });
+    bloodCache.set(level, contexts);
+  }
+  return contexts;
+}
 
 /**
  * Pooled particle bursts, floating text and projectiles. Everything is a short GSAP timeline so
@@ -170,6 +195,37 @@ export class Effects extends Container {
     tl.to(g.scale, { x: 1, duration: duration * 0.3, ease: 'power3.out' }, 0);
     tl.to(g, { alpha: 0, duration: duration * 0.7, ease: 'power1.in' });
     tl.to(g.scale, { y: 0.2, duration: duration * 0.7 }, '<');
+    return tl;
+  }
+
+  /** Pixel blood spraying from a point along `angle` (radians). */
+  blood(
+    x: number,
+    y: number,
+    angle: number,
+    level: BloodLevel,
+    duration: number,
+  ): gsap.core.Timeline {
+    if (this.reducedMotion) return gsap.timeline();
+    const frames = bloodContexts(level);
+    const g = this.#temp(new Graphics(frames[0]), x, y);
+    g.rotation = angle;
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    this.#revealAtStart(g, tl);
+    const state = { f: 0 };
+    tl.to(
+      state,
+      {
+        f: frames.length,
+        duration,
+        ease: 'none',
+        onUpdate: () => {
+          const frame = frames[Math.min(frames.length - 1, Math.floor(state.f))];
+          if (frame && !g.destroyed && g.context !== frame) g.context = frame;
+        },
+      },
+      0,
+    );
     return tl;
   }
 

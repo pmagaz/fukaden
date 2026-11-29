@@ -1,5 +1,5 @@
 import { createRandomBot } from '@card-game/ai';
-import type { GameEvent, PlayerView } from '@card-game/engine';
+import type { Action, GameEvent, PlayerView } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { gameData } from '../game-data.ts';
 import { createInlineBotClient } from './bot-client.ts';
@@ -46,6 +46,39 @@ describe('LocalConnection', () => {
     expect(view?.phase).toBe('mulligan');
     expect(view?.players[1].mulliganDone).toBe(true);
     expect(conn.legalActions().some((a) => a.type === 'Mulligan')).toBe(true);
+  });
+
+  it('ends the turn of a bot that takes too long', async () => {
+    const random = createRandomBot(1);
+    const conn = new LocalConnection({
+      cards: gameData.cards,
+      decks: [gameData.starter, gameData.starter],
+      bot: createInlineBotClient({
+        ...random,
+        chooseMulligan: (v, l) => random.chooseMulligan(v, l),
+        // Would never end its turn by itself: it only looks at the clock.
+        chooseAction: (_v, l) => {
+          const until = performance.now() + 5;
+          while (performance.now() < until);
+          return l.find((a) => a.type !== 'Concede' && a.type !== 'EndTurn') ?? (l[0] as Action);
+        },
+      }),
+      turnMs: 1,
+      sleep: () => Promise.resolve(),
+    });
+    const ended: number[] = [];
+    conn.onEvents((events) => {
+      for (const e of events) if (e.type === 'TurnEnded') ended.push(e.player);
+    });
+    conn.start({ seed: 7 });
+    await flush();
+    await conn.send({ type: 'Mulligan', player: 0, uids: [] });
+    for (let i = 0; i < 6; i++) {
+      await flush();
+      await conn.send({ type: 'EndTurn', player: 0 });
+    }
+    expect(ended.filter((p) => p === 1).length).toBeGreaterThan(0);
+    conn.dispose();
   });
 
   it('plays a whole game against the bot', async () => {

@@ -62,6 +62,8 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Hand layout | Cards on an arc; overlap grows as the hand fills |
 | Hover a hand card | Card scales up and rises fully into view; neighbours spread apart |
 | Playable cards | Glow outline (from `getLegalActions`) |
+| Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |
+| Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds |
 | Drag a card | Card follows the pointer and tilts with drag speed; board shows an insertion gap for minions |
 | Invalid drop | Card springs back to the hand (elastic ease) |
 | Targeting | Arrow from source to pointer, straight ahead and curving gradually towards the sides, redrawn each frame; valid targets highlight; invalid targets dim |
@@ -73,6 +75,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 
 - **Hit effects match the attack.** A sword leaves a slash line in the direction of the swing (horizontal, vertical or diagonal), a thrown star leaves a sharp impact burst, an arrow arcs and sticks, poison drips, magic bursts. Plain neutral minion attacks use a round shockwave. Full table: `13-classes.md` §11.6.
 - The damage number appears on the impact frame, never before the hit lands.
+- **Hero hits draw blood.** Damage dealt by a hero (hero powers) sprays pixel blood away from the source: light for 1 damage, medium for 2, heavy for 3 or more or a kill. Own frames in `board/blood.ts`; none with reduced motion.
 
 - Use one easing family consistently (e.g. power curves for travel, back/elastic only for landings and springs).
 - Anticipation before big moves (attack wind-up, card lift).

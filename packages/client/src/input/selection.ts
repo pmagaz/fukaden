@@ -93,6 +93,10 @@ export function computeHighlights(legal: readonly Action[], selection: Selection
   return h;
 }
 
+/** Nothing left but to end the turn. */
+export const onlyEndTurnLeft = (h: Highlights): boolean =>
+  h.canEndTurn && h.playable.size === 0 && h.attackers.size === 0 && !h.heroPowerUsable;
+
 export interface ClickResult {
   selection: Selection;
   action?: Action;
