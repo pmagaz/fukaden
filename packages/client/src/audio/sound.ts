@@ -6,6 +6,9 @@ import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 /** Never play the same sound more than once per this many seconds (area effects hit many targets). */
 const MIN_GAP = 0.05;
 
+/** Heard on the first screen, and again when a game is started from it. */
+const INTRO: SoundName = 'playVsComputer';
+
 const FADE_IN = 0.01;
 const FADE_OUT = 0.05;
 
@@ -20,7 +23,7 @@ class SoundPlayer {
   readonly #buffers = new Map<string, AudioBuffer>();
   #introWanted = false;
   #introPlayed = false;
-  #intro: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  #introSounding = false;
 
   /** Loads the recordings; call once at startup, so they are ready when sound is allowed. */
   prepare(): void {
@@ -79,6 +82,8 @@ class SoundPlayer {
   play(name: SoundName, delay = 0): void {
     const ctx = this.#ready();
     if (!ctx) return;
+    // Not on top of itself.
+    if (name === INTRO && this.#introSounding) return;
     const now = ctx.currentTime;
     if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
     this.#last.set(name, now);
@@ -95,20 +100,9 @@ class SoundPlayer {
     this.#tryIntro();
   }
 
-  stopIntro(): void {
+  /** The menu was left: an intro that has not started yet stays out, one that has plays on. */
+  leaveMenu(): void {
     this.#introWanted = false;
-    const playing = this.#intro;
-    const ctx = this.#ctx;
-    this.#intro = null;
-    if (!playing || !ctx) return;
-    try {
-      const now = ctx.currentTime;
-      playing.gain.gain.cancelScheduledValues(now);
-      playing.gain.gain.setTargetAtTime(0, now, 0.15);
-      playing.source.stop(now + 1);
-    } catch {
-      // Already over.
-    }
   }
 
   #tryIntro(): void {
@@ -116,8 +110,13 @@ class SoundPlayer {
     const ctx = this.#ready();
     if (!ctx) return;
     try {
-      this.#intro = this.#playSample(ctx, 'intro');
-      this.#introPlayed = this.#intro !== null;
+      const source = this.#playSample(ctx, INTRO);
+      if (!source) return;
+      this.#introPlayed = true;
+      this.#introSounding = true;
+      source.addEventListener('ended', () => {
+        this.#introSounding = false;
+      });
     } catch {
       // Silent menu.
     }
@@ -132,11 +131,7 @@ class SoundPlayer {
     return ctx;
   }
 
-  #playSample(
-    ctx: AudioContext,
-    name: SoundName,
-    delay = 0,
-  ): { source: AudioBufferSourceNode; gain: GainNode } | null {
+  #playSample(ctx: AudioContext, name: SoundName, delay = 0): AudioBufferSourceNode | null {
     const sample: Sample = SAMPLES[name];
     if (!this.#master) return null;
     const buffer = this.#buffers.get(sample.file);
@@ -160,7 +155,7 @@ class SoundPlayer {
     }
     // Shows in the browser console (level Verbose) which file was heard.
     if (import.meta.env.DEV) console.debug(`sound: ${name} = ${sample.file}`);
-    return { source, gain };
+    return source;
   }
 }
 

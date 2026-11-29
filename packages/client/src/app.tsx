@@ -17,7 +17,7 @@ export function App() {
       {screen === 'menu' && (
         <MainMenu
           onPlay={() => {
-            sounds.stopIntro();
+            sounds.leaveMenu();
             setScreen('class');
           }}
           onSettings={() => setScreen('settings')}
