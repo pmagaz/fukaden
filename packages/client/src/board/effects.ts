@@ -209,6 +209,8 @@ export class Effects extends Container {
     if (this.reducedMotion) return gsap.timeline();
     const frames = bloodContexts(level);
     const g = this.#temp(new Graphics(frames[0]), x, y);
+    // Under the cut, the arrow and the number, so they stay visible.
+    this.addChildAt(g, 0);
     g.rotation = angle;
     const tl = gsap.timeline({ onComplete: () => g.destroy() });
     this.#revealAtStart(g, tl);

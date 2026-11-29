@@ -80,6 +80,10 @@ const BOARD_CENTER_Y = Y.divider;
 /** Hits this big, and kills, get a short hit-stop and a shake (13-classes.md §11.6). */
 const HEAVY_HIT = 5;
 const HIT_STOP = 0.06;
+/** zIndex of a character that is attacking. */
+const RAISED = 50;
+/** Blood starts once the cut has been seen. */
+const BLOOD_AFTER_CUT = 0.22;
 
 interface Point {
   x: number;
@@ -275,6 +279,16 @@ export class BoardScene extends Container implements SceneApi {
     this.#hint.position.set(CENTER_X, BOARD_CENTER_Y);
     this.#tooltip.eventMode = 'none';
 
+    // Raising one child makes PixiJS sort them all by zIndex and keep that order, so every layer says
+    // where it belongs. A striking hero (RAISED) is above the minions, below hands and effects.
+    this.#minionLayer.zIndex = 10;
+    for (const v of [this.#endTurn, this.#clock, this.#opponentHand]) v.zIndex = 20;
+    this.#handLayer.zIndex = 100;
+    this.#fxLayer.zIndex = 110;
+    this.#hint.zIndex = 120;
+    this.#arrow.zIndex = 130;
+    this.#tooltip.zIndex = 140;
+    this.#world.sortableChildren = true;
     this.#world.addChild(
       table,
       this.#playerLane,
@@ -579,6 +593,7 @@ export class BoardScene extends Container implements SceneApi {
     const hero = this.#sides[seat].hero;
     gsap.killTweensOf(hero);
     hero.alpha = 1;
+    hero.zIndex = 0;
     hero.position.set(CENTER_X, seat === this.me ? Y.playerHero : Y.opponentHero);
   }
 
@@ -1514,7 +1529,7 @@ export class BoardScene extends Container implements SceneApi {
     const dist = Math.hypot(dx, dy) || 1;
     const isHero = this.#sideOfHero(attacker) !== null;
     this.#heroStrike = isHero ? { attacker, defender } : null;
-    a.zIndex = 50;
+    a.zIndex = RAISED;
     // Anticipation, then a fast lunge (05-animations.md §4).
     if (!isHero) tl.to(a.scale, { x: 1.12, y: 1.12, duration: this.#d(0.12), ease: 'power1.out' });
     tl.to(
@@ -1704,7 +1719,7 @@ export class BoardScene extends Container implements SceneApi {
     const dist = Math.hypot(dx, dy) || 1;
     const windUp = this.#d(0.16);
     const lunge = this.#d(0.14);
-    v.zIndex = 50;
+    v.zIndex = RAISED;
     tl.to(v.scale, { x: 1.12, y: 1.12, duration: windUp, ease: 'power1.out' }, 0);
     tl.to(v, { x: from.x - (dx / dist) * 24, y: from.y - (dy / dist) * 24, duration: windUp }, 0);
     if (this.#isRanged(s.defender)) return windUp;
@@ -1755,7 +1770,9 @@ export class BoardScene extends Container implements SceneApi {
       const from = this.#pos(source);
       const angle = Math.atan2(p.y - from.y, p.x - from.x);
       const level = bloodLevel(amount, healthAfter <= 0);
-      tl.add(this.#fxLayer.blood(p.x, p.y, angle, level, this.#d(0.6)), impact);
+      const cut = /slash|cut/.test(this.hitStyle(source));
+      const start = impact + (cut ? this.#d(BLOOD_AFTER_CUT) : 0);
+      tl.add(this.#fxLayer.blood(p.x, p.y, angle, level, this.#d(0.55)), start);
     }
     tl.add(this.#fxLayer.floatText(p.x, p.y, `-${amount}`, COLORS.white, 48, this.#d(0.5)), impact);
     if (heavy) tl.add(shake(this.#world, amount >= HEAVY_HIT ? 14 : 6, this.reducedMotion), impact);

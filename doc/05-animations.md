@@ -75,7 +75,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 
 - **Hit effects match the attack.** A sword leaves a slash line in the direction of the swing (horizontal, vertical or diagonal), a thrown star leaves a sharp impact burst, an arrow arcs and sticks, poison drips, magic bursts. Plain neutral minion attacks use a round shockwave. Full table: `13-classes.md` §11.6.
 - The damage number appears on the impact frame, never before the hit lands.
-- **Hero hits draw blood.** Damage dealt by a hero (hero powers) sprays pixel blood away from the source: light for 1 damage, medium for 2, heavy for 3 or more or a kill. Own frames in `board/blood.ts`; none with reduced motion.
+- **Hero hits draw blood.** Damage dealt by a hero (hero powers) sprays pixel blood away from the source, after the cut (which stays on top of it): light for 1 damage, medium for 2, heavy for 3 or more or a kill. Own frames in `board/blood.ts`; none with reduced motion.
 
 - Use one easing family consistently (e.g. power curves for travel, back/elastic only for landings and springs).
 - Anticipation before big moves (attack wind-up, card lift).
