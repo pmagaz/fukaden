@@ -22,7 +22,7 @@
   {
     "id": "katana_strike",
     "name": "Katana Strike",
-    "text": "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A struck minion strikes back.",
+    "text": "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A minion that survives strikes back.",
     "cost": 2,
     "targeting": "required",
     "validTargets": "enemy_character",

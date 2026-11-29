@@ -151,7 +151,7 @@ Heroes have 0 attack, so heroes do not attack, except through Katana Strike (sec
 - Classless power, **Jab**: "Deal 1 damage to any character." Requires a target. It is not a spell (Spell Damage does not apply).
 - Hero powers are data (id, cost, targeting, effects). Each class has its own:
   - **Vanish** (Ninja): give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen on two of your turns in a row.
-  - **Katana Strike** (Ronin): the hero attacks an enemy for 1 damage (minion) or 2 (hero). It is an attack: Guard and Stealth apply, Traps trigger, a struck minion deals its attack to the Ronin hero, and a frozen hero can't use it.
+  - **Katana Strike** (Ronin): the hero attacks an enemy for 1 damage (minion) or 2 (hero). It is an attack: Guard and Stealth apply, Traps trigger, a struck minion that survives deals its attack to the Ronin hero (one that dies does not), and a frozen hero can't use it.
   - **Long Shot** (Archer): 2 damage to the enemy hero. Not an attack. Can't be used while the enemy hero has Stealth.
 
 ## 8. Damage and healing

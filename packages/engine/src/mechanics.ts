@@ -560,7 +560,8 @@ export function performAttack(
   const alsoHit = has(attacker, 'volley') ? neighbours(state, defender.uid) : [];
   dealDamage(ctx, attackerUid, defender.uid, toDefender);
   for (const uid of alsoHit) dealDamage(ctx, attackerUid, uid, toDefender);
-  dealDamage(ctx, defender.uid, attackerUid, toAttacker);
+  // Against a hero's strike, only a minion that survives it strikes back (rules §7).
+  if (!strike || !isDead(defender)) dealDamage(ctx, defender.uid, attackerUid, toAttacker);
   if (has(attacker, 'ranged')) setReloading(ctx, attacker, true);
 }
 

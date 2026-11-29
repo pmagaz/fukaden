@@ -10,7 +10,7 @@ Three classes — **Ninja**, **Ronin**, **Archer** — each with its own hero po
 | --- | --- | --- | --- |
 | Play style | Stealth, fast attacks, traps | Strong katana attacks, duels | Long-distance attacks, hits several minions |
 | Minion stats | Low attack, low health, cheap | High attack, medium health | Low–medium attack, medium health, slow |
-| Hero power | **Vanish** (1 spirit): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; the minion strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
+| Hero power | **Vanish** (1 spirit): Stealth to a friendly minion or your hero | **Katana Strike** (2): 1 damage to a minion or 2 to the hero; a minion that survives strikes back | **Long Shot** (2): 2 damage to the enemy hero only |
 | Class-only mechanics | **Traps** | **Duel** (+ Victory) | **Ranged** (+ Reload), **Volley** |
 | Keywords with more presence | Stealth, Rush, Guard, Poisonous | Rush, Guard | — (no Rush, no Guard in class cards) |
 | Strong against | Ronin (traps punish big attacks) | Archer (kills fragile archers fast) | Ninja (Spotter removes Stealth; steady face damage) |
@@ -114,10 +114,10 @@ Hits hard, fights face to face, and wins duels.
 
 ### 6.1 Hero power — Katana Strike (2 spirit)
 
-"Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A struck minion strikes back."
+"Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A minion that survives strikes back."
 
-**Rule that stops it from killing every 1-health minion for free:** Katana Strike is an **attack by the hero**.
-- The struck minion deals damage equal to its Attack to the Ronin hero. Killing a 3/1 costs the Ronin 3 health.
+Katana Strike is an **attack by the hero**.
+- A struck minion that survives deals damage equal to its Attack to the Ronin hero. One that dies does not: killing a 3/1 is free (owner, 2026-11-29; before, it cost 3 health).
 - Guard applies: if the enemy has a Guard minion, the strike must target a Guard minion. It can't target Stealth characters.
 - It triggers enemy Traps, and a Frozen hero can't use it.
 - Damage rules apply (Omamori absorbs it). Spell Damage does not apply.

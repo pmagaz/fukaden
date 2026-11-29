@@ -258,12 +258,20 @@ describe('Ronin hero power: Katana Strike', () => {
     expect(types(r.events)).toContain('AttackDeclared');
   });
 
-  it('pays the strike-back even when it kills', () => {
+  it('is not struck back by a minion it kills', () => {
     const s = classBlank('ronin', 'ninja');
     const m = put(s, 1, 'charger', 'board'); // 3/1
     const r = strike(s, m.uid);
     expect(get(r.state, m.uid).zone).toBe('graveyard');
-    expect(hero(r.state, 0).health).toBe(27);
+    expect(hero(r.state, 0).health).toBe(30);
+  });
+
+  it('is struck back by a 1-health minion that Omamori saves', () => {
+    const s = classBlank('ronin', 'ninja');
+    const m = put(s, 1, 'shieldling', 'board'); // 1/1 Omamori
+    const r = strike(s, m.uid);
+    expect(get(r.state, m.uid).zone).toBe('board');
+    expect(hero(r.state, 0).health).toBe(29);
   });
 
   it('obeys Guard and Stealth, and needs a hero that is not Frozen', () => {
