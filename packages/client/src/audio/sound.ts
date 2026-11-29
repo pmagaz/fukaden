@@ -161,6 +161,8 @@ export const sounds = new SoundPlayer();
 export interface SoundScene {
   hitStyle: (source: number | null) => FxStyle;
   isHero: (uid: number) => boolean;
+  /** Does this source hit with an arrow or thrown star? */
+  flies: (source: number) => boolean;
   /** Who draws blood with this hit. */
   bleeds: (source: number | null) => 'hero' | 'minion' | null;
 }
@@ -174,14 +176,19 @@ const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
   if (style === 'poison') return 'poisonHit';
   if (isBlade(style)) return heavy ? 'bladeHitHeavy' : 'bladeHit';
-  if (style.startsWith('arrow')) return 'arrowHit';
-  if (style === 'thrown_star') return 'starHit';
-  return heavy ? 'blowHitHeavy' : 'blowHit';
+  // A thrown-star minion that attacks has its blade in hand.
+  if (style === 'thrown_star') return 'bladeHit';
+  return 'blowHit';
 }
 
 function mainSound(
   event: GameEvent,
-  scene: SoundScene = { hitStyle: () => 'blunt', isHero: () => false, bleeds: () => null },
+  scene: SoundScene = {
+    hitStyle: () => 'blunt',
+    isHero: () => false,
+    flies: () => false,
+    bleeds: () => null,
+  },
 ): SoundName | null {
   switch (event.type) {
     case 'CardPlayed':
@@ -201,6 +208,7 @@ function mainSound(
         isBlade(scene.hitStyle(event.source))
       )
         return null;
+      if (event.source !== null && scene.flies(event.source)) return 'impact';
       return hitSound(
         scene.hitStyle(event.source),
         event.amount >= HEAVY || event.healthAfter <= 0,
@@ -225,4 +233,12 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
     if (by) names.push(by === 'hero' ? 'bloodHero' : 'bloodMinion');
   }
   return names;
+}
+
+/** The sound of an arrow or star that sets off; its hit sounds when it lands. */
+export function launchSound(event: GameEvent, scene: SoundScene): SoundName | null {
+  if (event.type !== 'DamageDealt' || event.source === null || !scene.flies(event.source)) {
+    return null;
+  }
+  return scene.hitStyle(event.source) === 'thrown_star' ? 'starLaunched' : 'arrowLaunched';
 }

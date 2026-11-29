@@ -37,10 +37,11 @@ export const SAMPLES = {
   bladeHitHeavy: s('blade-hit-heavy.mp3', 0.8, 0.29),
   poisonHit: s('poison-hit.mp3', 0.65, 0.15),
   duel: s('duel.mp3', 0.35),
-  arrowHit: s('arrow-hit.mp3', 0.7, 0.12),
-  starHit: s('star-hit.mp3', 0.7, 0.03),
+  arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
+  starLaunched: s('star-launched.mp3', 0.7, 0.03),
+  /** An arrow or thrown star lands. */
+  impact: s('impact.mp3', 0.6, 0.04),
   blowHit: s('blow-hit.mp3', 0.55, 0.09),
-  blowHitHeavy: s('blow-hit-heavy.mp3', 0.5, 0.03),
   bloodHero: s('blood-hero.mp3', 1.3, 0.27),
   bloodMinion: s('blood-minion.mp3', 0.3, 0.02),
 } as const satisfies Record<string, Sample>;

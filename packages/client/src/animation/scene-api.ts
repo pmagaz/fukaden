@@ -8,6 +8,9 @@ export type Timeline = gsap.core.Timeline;
  */
 export const IMPACT = 'impact';
 
+/** Optional label: an arrow or thrown star sets off. */
+export const LAUNCH = 'launch';
+
 /**
  * What animation builders may ask the board to do. Each method updates the board's display model
  * and returns a timeline that shows the change. The board implements it; tests use a stub.

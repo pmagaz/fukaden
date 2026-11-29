@@ -17,7 +17,7 @@ import {
   type DestroyOptions,
   type FederatedPointerEvent,
 } from 'pixi.js';
-import { IMPACT, type SceneApi, type Timeline } from '../animation/scene-api.ts';
+import { IMPACT, LAUNCH, type SceneApi, type Timeline } from '../animation/scene-api.ts';
 import { className, gameData } from '../game-data.ts';
 import type { Forecast } from '../input/forecast.ts';
 import {
@@ -1733,16 +1733,17 @@ export class BoardScene extends Container implements SceneApi {
   /**
    * Draws one hit: travel (if the weapon flies) and impact. Returns the timeline and the moment
    * of impact, when the number and the health change appear. `cut`: the line a blade drew.
+   * `launch`: when the arrow or star sets off, if there is one.
    */
   #hit(
     source: number | null,
     target: number,
     heavy: boolean,
-  ): { tl: Timeline; impact: number; cut: Cut | null } {
+  ): { tl: Timeline; impact: number; cut: Cut | null; launch: number | null } {
     const tl = gsap.timeline();
     const fx = this.#fxLayer;
     const to = { x: this.#pos(target).x, y: this.#pos(target).y };
-    if (source === null) return { tl, impact: 0, cut: null };
+    if (source === null) return { tl, impact: 0, cut: null, launch: null };
 
     const index = this.#hits?.source === source ? this.#hits.count : 0;
     const first = this.#hits?.source === source ? this.#hits.first : to;
@@ -1757,6 +1758,7 @@ export class BoardScene extends Container implements SceneApi {
     const dur = this.#d(CUT_TIME);
     let impact = 0;
     let cut: Cut | null = null;
+    let launch: number | null = this.flies(source) ? 0 : null;
     const slash = (angle: number, length: number, color?: number) => {
       cut = { angle, length };
       tl.add(fx.slash(to.x, to.y, angle, length, dur, color), impact);
@@ -1811,12 +1813,14 @@ export class BoardScene extends Container implements SceneApi {
         } else {
           // Splits on impact into smaller arrows for the neighbours.
           impact = this.#d(0.32);
+          launch = this.#d(0.2);
           tl.add(fx.arrow(first, to, 25, this.#d(0.12), { size: 0.6 }), this.#d(0.2));
         }
         break;
       case 'arrow_rain': {
         const start = index * this.#d(0.11);
         impact = start + this.#d(0.18);
+        launch = start;
         const land = { x: to.x + ((index * 37) % 60) - 30, y: to.y + ((index * 23) % 40) - 20 };
         tl.add(fx.arrow({ x: land.x + 60, y: -60 }, land, 0, this.#d(0.18), { size: 0.8 }), start);
         break;
@@ -1828,6 +1832,7 @@ export class BoardScene extends Container implements SceneApi {
           tl.add(fx.arrow(from, to, 0, impact, { stick: false }), 0);
         } else {
           impact = this.#d(0.28);
+          launch = this.#d(0.14);
           tl.add(fx.arrow(first, to, 0, this.#d(0.14)), this.#d(0.14));
         }
         break;
@@ -1878,7 +1883,7 @@ export class BoardScene extends Container implements SceneApi {
         impact,
       );
     }
-    return { tl, impact, cut };
+    return { tl, impact, cut, launch };
   }
 
   /**
@@ -1902,6 +1907,12 @@ export class BoardScene extends Container implements SceneApi {
     const hit = this.#hitPoint(from, to, false);
     tl.to(v, { x: hit.x, y: hit.y, duration: lunge, ease: 'power3.in' }, windUp);
     return windUp + lunge;
+  }
+
+  flies(source: number): boolean {
+    const style = this.hitStyle(source);
+    if (style === 'thrown_star') return this.#characterView(source) === null;
+    return style.startsWith('arrow');
   }
 
   isHero(uid: number): boolean {
@@ -1944,13 +1955,14 @@ export class BoardScene extends Container implements SceneApi {
       this.#heroStrike = null;
       start = this.#strikeBack(counter, tl);
     }
-    const { tl: hit, impact: travel, cut } = this.#hit(source, target, heavy);
+    const { tl: hit, impact: travel, cut, launch } = this.#hit(source, target, heavy);
     const impact = start + travel;
     tl.add(hit, start);
     if (strikesBack) {
       tl.call(() => this.#sendHome(counter.defender, heavy ? HIT_STOP : 0), [], impact);
     }
     tl.addLabel(IMPACT, impact);
+    if (launch !== null) tl.addLabel(LAUNCH, start + launch);
     tl.call(
       () => {
         const e = this.#entities.get(target);

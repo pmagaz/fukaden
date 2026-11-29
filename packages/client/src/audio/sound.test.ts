@@ -1,7 +1,7 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { SAMPLES, sampleUrl } from './samples.ts';
-import { soundsFor, sounds, type SoundScene } from './sound.ts';
+import { launchSound, soundsFor, sounds, type SoundScene } from './sound.ts';
 
 const soundFor = (event: GameEvent, scene?: SoundScene) => soundsFor(event, scene)[0] ?? null;
 const ev = (body: Record<string, unknown>) => ({ seq: 1, ...body }) as GameEvent;
@@ -22,26 +22,43 @@ describe('sounds', () => {
       soundFor(ev({ type: 'DamageDealt', source: 5, amount, healthAfter }), {
         hitStyle: () => style,
         isHero: () => false,
+        flies: () => false,
         bleeds: () => null,
       });
     expect(hit('slash_vertical', 3)).toBe('bladeHitHeavy');
     expect(hit('slash_vertical', 1, 0)).toBe('bladeHitHeavy');
     expect(hit('poison')).toBe('poisonHit');
     expect(hit('clash')).toBe('bladeHit');
-    expect(hit('blunt', 4)).toBe('blowHitHeavy');
+    expect(hit('blunt', 4)).toBe('blowHit');
     expect(hit('slash_vertical')).toBe('bladeHit');
     expect(hit('double_cut')).toBe('bladeHit');
-    expect(hit('arrow_rain')).toBe('arrowHit');
-    expect(hit('thrown_star')).toBe('starHit');
+    expect(hit('thrown_star')).toBe('bladeHit');
     expect(hit('blunt')).toBe('blowHit');
     expect(soundFor(ev({ type: 'TrapTriggered' }))).toBe('trapTriggered');
     expect(soundFor(ev({ type: 'FightStarted' }))).toBe('duel');
+  });
+
+  it('sounds an arrow or star twice: when it sets off and when it lands', () => {
+    const scene = (style: FxStyle, flies: boolean): SoundScene => ({
+      hitStyle: () => style,
+      isHero: () => false,
+      flies: () => flies,
+      bleeds: () => null,
+    });
+    const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
+    expect(launchSound(hit, scene('arrow_rain', true))).toBe('arrowLaunched');
+    expect(launchSound(hit, scene('thrown_star', true))).toBe('starLaunched');
+    expect(soundsFor(hit, scene('arrow', true))).toEqual(['impact']);
+    expect(soundsFor(hit, scene('thrown_star', true))).toEqual(['impact']);
+    expect(launchSound(hit, scene('blunt', false))).toBeNull();
+    expect(SAMPLES.impact.file).toBe('impact.mp3');
   });
 
   it('adds blood to hits that draw it, and a blade to a swing', () => {
     const scene = (by: 'hero' | 'minion' | null): SoundScene => ({
       hitStyle: () => 'slash_diagonal',
       isHero: () => by === 'hero',
+      flies: () => false,
       bleeds: () => by,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
