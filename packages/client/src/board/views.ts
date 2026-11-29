@@ -11,7 +11,14 @@ import {
   type Text,
   type Texture,
 } from 'pixi.js';
-import { HERO_CROP, heroArtUrl } from '../hero-art.ts';
+import {
+  HERO_CROP,
+  heroArtUrl,
+  POWER_CROP,
+  powerArtUrl,
+  powerClass,
+  type Crop,
+} from '../hero-art.ts';
 import { type Cover, coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
 import {
   CARD_H,
@@ -343,6 +350,25 @@ export class MinionView extends Container {
 // Hero, hero power, spirit, deck, buttons
 // ---------------------------------------------------------------------------
 
+/** Calls `draw` with the picture, unless the view has moved on by the time it is loaded. */
+function loadArt(url: string, wanted: () => boolean, draw: (texture: Texture) => void): void {
+  Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } }).then(
+    (texture) => {
+      if (wanted()) draw(texture);
+    },
+    (error: unknown) => console.error('picture failed to load', error),
+  );
+}
+
+/** Fills a circle around the origin with part of a picture. */
+function drawArt(g: Graphics, texture: Texture, crop: Crop, radius: number): void {
+  const scale = radius / (crop.r * texture.width);
+  const at = new Matrix()
+    .scale(scale, scale)
+    .translate(-crop.x * texture.width * scale, -crop.y * texture.width * scale);
+  g.circle(0, 0, radius).fill({ texture, matrix: at, textureSpace: 'global' });
+}
+
 export class HeroView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
@@ -410,20 +436,14 @@ export class HeroView extends Container {
     this.#portrait.clear();
     const url = heroArtUrl(cls);
     if (cls === null || url === null) return;
-    Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } }).then(
-      (texture) => {
-        if (!this.destroyed && this.#cls === cls) this.#drawPortrait(cls, texture);
-      },
-      (error: unknown) => console.error('hero portrait failed to load', error),
+    loadArt(
+      url,
+      () => !this.destroyed && this.#cls === cls,
+      (texture) => this.#drawPortrait(cls, texture),
     );
   }
 
   #drawPortrait(cls: ClassId, texture: Texture): void {
-    const crop = HERO_CROP[cls];
-    const scale = HERO_R / (crop.r * texture.width);
-    const at = new Matrix()
-      .scale(scale, scale)
-      .translate(-crop.x * texture.width * scale, -crop.y * texture.width * scale);
     // Darker towards the bottom, where the name is.
     const ink = new Color(COLORS.ink);
     const shade = new FillGradient({
@@ -437,9 +457,8 @@ export class HeroView extends Container {
       ],
       textureSpace: 'local',
     });
+    drawArt(this.#portrait, texture, HERO_CROP[cls], HERO_R);
     this.#portrait
-      .circle(0, 0, HERO_R)
-      .fill({ texture, matrix: at, textureSpace: 'global' })
       .circle(0, 0, HERO_R)
       .fill(shade)
       .circle(0, 0, HERO_R)
@@ -466,6 +485,8 @@ export class HeroView extends Container {
 export class HeroPowerView extends Container {
   readonly #glow = new Graphics();
   readonly #body = new Graphics();
+  readonly #picture = new Graphics();
+  #powerId: string | undefined;
 
   readonly #label: Text;
   readonly #cost: Text;
@@ -489,7 +510,7 @@ export class HeroPowerView extends Container {
     costBadge.position.set(0, -HERO_POWER_R + 2);
     this.#cost = makeStat(0, 16);
     this.#cost.position.copyFrom(costBadge.position);
-    this.addChild(this.#glow, this.#body, this.#label, costBadge, this.#cost);
+    this.addChild(this.#glow, this.#body, this.#picture, this.#label, costBadge, this.#cost);
     this.hitArea = new Rectangle(
       -HERO_POWER_R,
       -HERO_POWER_R - 16,
@@ -498,13 +519,35 @@ export class HeroPowerView extends Container {
     );
   }
 
-  setPower(name: string, cost: number): void {
+  setPower(id: string, name: string, cost: number): void {
     this.#label.text = name;
     this.#cost.text = String(cost);
+    if (id === this.#powerId) return;
+    this.#powerId = id;
+    this.#picture.clear();
+    this.#label.anchor.set(0.5);
+    this.#label.position.set(0, 6);
+    this.#label.style.align = 'center';
+    const cls = powerClass(id);
+    const url = powerArtUrl(cls);
+    if (cls === null || url === null) return;
+    loadArt(
+      url,
+      () => !this.destroyed && this.#powerId === id,
+      (texture) => {
+        drawArt(this.#picture, texture, POWER_CROP[cls], HERO_POWER_R);
+        this.#picture.circle(0, 0, HERO_POWER_R).stroke({ width: 3, color: COLORS.heroPower });
+        // The name moves beside the picture.
+        this.#label.anchor.set(0, 0.5);
+        this.#label.position.set(HERO_POWER_R + 16, 0);
+        this.#label.style.align = 'left';
+      },
+    );
   }
 
   update(used: boolean, glow: Glow): void {
     this.#body.alpha = used ? 0.35 : 1;
+    this.#picture.alpha = this.#body.alpha;
     this.setGlow(glow);
   }
 

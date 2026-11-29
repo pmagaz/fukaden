@@ -1,7 +1,8 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
+import type { CSSProperties } from 'react';
 import { useStore } from 'zustand';
 import { className, gameData } from '../game-data.ts';
-import { heroArtUrl } from '../hero-art.ts';
+import { heroArtUrl, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
@@ -15,6 +16,16 @@ interface Props {
 
 const OPPONENTS: Settings['opponentClass'][] = ['random', ...CLASS_IDS];
 
+/** Shows the circle `crop` of a picture in an element of any size. */
+function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
+  const at = (centre: number, length: number) => `${((centre - r) / (length - 2 * r)) * 100}%`;
+  return {
+    backgroundImage: `url("${url}")`,
+    backgroundSize: `${50 / r}% auto`,
+    backgroundPosition: `${at(x, 1)} ${at(y, 4 / 3)}`,
+  };
+}
+
 /** Class selection before each game (13-classes.md §11.7). */
 export function ClassScreen({ onChoose, onBack }: Props) {
   const opponentClass = useStore(settingsStore, (s) => s.opponentClass);
@@ -27,6 +38,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
         {gameData.classes.map((c) => {
           const power = gameData.powerDb[c.heroPower];
           const art = heroArtUrl(c.id);
+          const powerArt = powerArtUrl(c.id);
           return (
             <button
               key={c.id}
@@ -43,6 +55,12 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               <span className="class-panel__text">{c.description}</span>
               {power && (
                 <span className="class-panel__power">
+                  {powerArt && (
+                    <span
+                      className="class-panel__power-art"
+                      style={circleStyle(powerArt, POWER_CROP[c.id])}
+                    />
+                  )}
                   <strong>
                     {power.name} ({power.cost} spirit)
                   </strong>

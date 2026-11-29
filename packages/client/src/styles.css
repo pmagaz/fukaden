@@ -550,7 +550,7 @@ body,
 .class-panel__art {
   width: 100%;
   /* Leaves room for the buttons below the panels. */
-  height: clamp(4rem, 60vh - 22.2rem, 13rem);
+  height: clamp(4rem, 60vh - 22rem, 13rem);
   object-fit: cover;
   object-position: 50% 33%;
   border: 2px solid var(--color-ink);
@@ -579,6 +579,28 @@ body,
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   font-size: 0.85rem;
+}
+
+.class-panel__power:has(.class-panel__power-art) {
+  align-items: center;
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+/* Half of the circle stands out above the box. */
+.class-panel__power-art {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  margin-top: -3rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+}
+
+@media (max-height: 800px) {
+  .class-panel__text {
+    display: none;
+  }
 }
 
 .classes__footer {
@@ -616,6 +638,22 @@ body,
     right: 0.5rem;
     width: 3rem;
     height: 3rem;
+  }
+
+  /* Beside the portrait. */
+  .class-panel__power-art {
+    position: absolute;
+    top: 0.3rem;
+    right: 3.8rem;
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+  }
+
+  .class-panel__power:has(.class-panel__power-art) {
+    align-items: stretch;
+    margin-top: 0;
+    text-align: left;
   }
 
   .class-panel__name {

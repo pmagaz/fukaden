@@ -632,7 +632,7 @@ export class BoardScene extends Container implements SceneApi {
       for (const t of p.traps) this.#trapCards.set(t.uid, t.cardId);
       this.#powerIds[p.id] = p.heroPowerId;
       const power = gameData.powerDb[p.heroPowerId];
-      if (power) this.#sides[p.id].heroPower.setPower(power.name, power.cost);
+      if (power) this.#sides[p.id].heroPower.setPower(power.id, power.name, power.cost);
       this.#sides[p.id].hero.setClass(p.class, className(p.class) ?? '');
       this.#sides[p.id].deck.setCover(this.#covers[p.id]);
       this.#entities.set(p.hero.uid, p.hero);
