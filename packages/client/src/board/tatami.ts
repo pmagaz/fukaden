@@ -11,6 +11,9 @@ const STEP = 24;
 export const TILE_W = COLUMN * COLUMNS;
 export const TILE_H = PERIOD * 5;
 
+/** Size of the weave on the table, against the numbers above. */
+export const WEAVE_SCALE = 0.45;
+
 /** One seamless tile of woven straw: fine strands, upright cords, and pale ties in groups of four. */
 export function drawTatami(g: Graphics): void {
   const rnd = generator(7);
@@ -62,17 +65,44 @@ export function drawTatami(g: Graphics): void {
   }
 }
 
+const EDGE_W = 26;
+
+/** Dark cloth edges along the left and right side of `area` (the whole screen). */
+export function drawEdges(g: Graphics, area: { x: number; y: number; w: number; h: number }): void {
+  g.clear();
+  for (const side of [0, 1]) {
+    const x = side === 0 ? area.x : area.x + area.w - EDGE_W;
+    const inner = side === 0 ? x + EDGE_W : x;
+    const towards = side === 0 ? 1 : -1;
+    // A soft shadow on the straw, the cloth, its fold, and a line of stitches.
+    g.rect(Math.min(inner, inner + towards * 5), area.y, 5, area.h).fill({
+      color: COLORS.black,
+      alpha: 0.18,
+    });
+    g.rect(x, area.y, EDGE_W, area.h).fill(COLORS.tableEdge);
+    const fold = inner - towards * EDGE_W * 0.55;
+    g.moveTo(fold, area.y)
+      .lineTo(fold, area.y + area.h)
+      .stroke({ width: 1.5, color: COLORS.black, alpha: 0.35 });
+    const seam = inner - towards * 4;
+    for (let y = area.y; y < area.y + area.h; y += 9) g.moveTo(seam, y).lineTo(seam, y + 5);
+    g.stroke({ width: 1.2, color: COLORS.tableStitch });
+  }
+}
+
 /** The mat as one repeated texture; far larger than the design area, so it fills every screen. */
 export function makeTatami(renderer: Renderer, tile: Graphics): TilingSprite {
   drawTatami(tile);
   const texture = renderer.generateTexture({
     target: tile,
     frame: new Rectangle(0, 0, TILE_W, TILE_H),
-    resolution: 2,
+    // About one texel per pixel at the size it is shown, so the fine strands do not flicker.
+    resolution: Math.ceil(devicePixelRatio) / 2,
     antialias: true,
   });
   tile.destroy();
   const mat = new TilingSprite({ texture, width: 1920 * 3, height: 1080 * 3 });
+  mat.tileScale.set(WEAVE_SCALE);
   mat.position.set(-1920, -1080);
   mat.eventMode = 'none';
   return mat;

@@ -13,6 +13,9 @@ export const COLORS = {
   tableShade: P.strawDark,
   tableStraw: P.strawLight,
   tableTie: P.strawPale,
+  /** Cloth edges of the mat. */
+  tableEdge: P.cloth,
+  tableStitch: P.clothLight,
   /** Petals between the two sides. */
   petal: P.petal,
   petalLight: P.petalLight,

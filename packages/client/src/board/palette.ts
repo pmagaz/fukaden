@@ -42,6 +42,8 @@ export const PALETTE = {
   straw: 0x7d5f40,
   strawDark: 0x5c4229,
   strawLight: 0xa08058,
+  cloth: 0x352a2c,
+  clothLight: 0x57474a,
   strawPale: 0xc4aa80,
 
   // Cherry petals.

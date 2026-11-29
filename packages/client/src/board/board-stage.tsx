@@ -10,7 +10,7 @@ import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
 import { fitDesignArea } from './layout.ts';
-import { makeTatami } from './tatami.ts';
+import { drawEdges, makeTatami } from './tatami.ts';
 import { COLORS } from './theme.ts';
 
 extend({ Container, Graphics });
@@ -30,13 +30,21 @@ function SceneHost({ session }: { session: GameSession }) {
     });
     const mat = makeTatami(app.renderer, new Graphics());
     const matTexture = mat.texture;
-    root.addChild(mat, scene);
+    const edges = new Graphics();
+    edges.eventMode = 'none';
+    root.addChild(mat, edges, scene);
     app.stage.addChild(root);
 
     const fit = () => {
       const f = fitDesignArea(app.screen.width, app.screen.height);
       root.position.set(f.x, f.y);
       root.scale.set(f.scale);
+      drawEdges(edges, {
+        x: -f.x / f.scale,
+        y: -f.y / f.scale,
+        w: app.screen.width / f.scale,
+        h: app.screen.height / f.scale,
+      });
     };
     fit();
     app.renderer.on('resize', fit);
