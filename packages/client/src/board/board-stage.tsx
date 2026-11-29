@@ -10,6 +10,7 @@ import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
 import { fitDesignArea } from './layout.ts';
+import { makeTatami } from './tatami.ts';
 import { COLORS } from './theme.ts';
 
 extend({ Container, Graphics });
@@ -27,7 +28,9 @@ function SceneHost({ session }: { session: GameSession }) {
         void session.endTurn();
       },
     });
-    root.addChild(scene);
+    const mat = makeTatami(app.renderer, new Graphics());
+    const matTexture = mat.texture;
+    root.addChild(mat, scene);
     app.stage.addChild(root);
 
     const fit = () => {
@@ -97,6 +100,7 @@ function SceneHost({ session }: { session: GameSession }) {
       app.renderer?.off('resize', fit);
       app.stage?.removeChild(root);
       root.destroy({ children: true });
+      matTexture.destroy(true);
     };
   }, [app, isInitialised, session]);
 
@@ -115,7 +119,7 @@ export function BoardStage({ session }: { session: GameSession }) {
     >
       <Application
         resizeTo={hostRef}
-        background={COLORS.background}
+        background={COLORS.table}
         resolution={window.devicePixelRatio || 1}
         autoDensity
         antialias

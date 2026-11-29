@@ -10,6 +10,7 @@ import {
   type CardTop,
   type Pattern,
 } from './patterns.ts';
+import { drift, outline, type Petal } from './petals.ts';
 import { COLORS } from './theme.ts';
 
 type Pen = Graphics | GraphicsContext;
@@ -305,7 +306,7 @@ export function drawCrest(g: Pen, cls: ClassId | null, ink: number, ground: numb
 export function drawLantern(g: Pen, x: number, state: 'lit' | 'spent' | 'locked'): void {
   g.ellipse(x, 0, 7.5, 10);
   if (state === 'locked') {
-    g.stroke({ width: 1.2, color: COLORS.energyEmpty, alpha: 0.6 });
+    g.stroke({ width: 1.2, color: COLORS.energyFull, alpha: 0.35 });
     return;
   }
   g.fill(state === 'lit' ? COLORS.energyFull : COLORS.energyEmpty);
@@ -319,32 +320,35 @@ export function drawLantern(g: Pen, x: number, state: 'lit' | 'spent' | 'locked'
     .fill(state === 'lit' ? COLORS.muted : COLORS.energyEmpty);
 }
 
-/** A five-petalled blossom. */
-function blossom(g: Pen, x: number, y: number, size: number, turn: number): void {
-  for (let i = 0; i < 5; i++) {
-    const a = turn + (i / 5) * Math.PI * 2;
-    g.circle(x + Math.cos(a) * size * 0.6, y + Math.sin(a) * size * 0.6, size * 0.42);
-  }
-  g.fill({ color: COLORS.blossom, alpha: 0.75 });
-  g.circle(x, y, size * 0.22).fill({ color: COLORS.blossomCore, alpha: 0.9 });
+/** A colour between two others. */
+function mix(a: number, b: number, t: number): number {
+  const part = (shift: number) => {
+    const [x, y] = [(a >> shift) & 255, (b >> shift) & 255];
+    return Math.round(x + (y - x) * Math.min(1, Math.max(0, t))) << shift;
+  };
+  return part(16) | part(8) | part(0);
 }
 
-/** A thin line across the middle of the table, with a few blossoms on it. */
-export function drawDivider(g: Pen, x1: number, x2: number, y: number): void {
-  g.moveTo(x1, y).lineTo(x2, y).stroke({ width: 2, color: COLORS.divider });
-  const mid = (x1 + x2) / 2;
-  const half = (x2 - x1) / 2;
-  for (const [t, dy, size] of [
-    [-0.98, -1, 9],
-    [-0.94, 5, 6],
-    [-0.52, 0, 7],
-    [-0.04, -3, 11],
-    [0, 5, 8],
-    [0.035, -4, 7],
-    [0.52, 0, 7],
-    [0.94, -5, 6],
-    [0.98, 1, 9],
-  ] as const) {
-    blossom(g, mid + t * half, y + dy, size, t * 9);
+/** One petal with a single soft shade, paler towards the lit tip. */
+function drawPetal(g: Pen, p: Petal): void {
+  // Far petals fade into the table; near ones lie just above it.
+  const haze = 0.4 - 0.4 * Math.min(1, p.depth * 3);
+  if (p.depth > 0.15) {
+    const lift = 1.5 + p.depth * 4;
+    g.poly(outline({ ...p, x: p.x + lift * 0.5, y: p.y + lift })).fill({
+      color: COLORS.black,
+      alpha: 0.22,
+    });
   }
+  const layers = p.size < 7 ? 2 : 6;
+  for (let i = 0; i < layers; i++) {
+    const t = i / layers;
+    const color = mix(COLORS.petal, COLORS.petalLight, t * 0.75);
+    g.poly(outline(p, 1 - t * 0.8)).fill(mix(color, COLORS.table, haze));
+  }
+}
+
+/** Petals on the wind between the two sides. */
+export function drawDrift(g: Pen, x1: number, x2: number, y: number): void {
+  for (const p of drift(x1, x2, y)) drawPetal(g, p);
 }

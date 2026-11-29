@@ -2,6 +2,7 @@ import type { PlayerView } from '@card-game/engine';
 import { useState } from 'react';
 import { gameData } from '../game-data.ts';
 import { CardFace } from './card-face.tsx';
+import { MenuButton } from './menu-button.tsx';
 
 interface Props {
   view: PlayerView;
@@ -55,9 +56,11 @@ export function MulliganOverlay({ view, onConfirm }: Props) {
           );
         })}
       </div>
-      <button type="button" className="menu__button" onClick={() => onConfirm([...replace])}>
-        {replace.size ? `Replace ${replace.size} and start` : 'Keep and start'}
-      </button>
+      <MenuButton
+        label={replace.size ? `Replace ${replace.size} and start` : 'Keep and start'}
+        onClick={() => onConfirm([...replace])}
+        top={{ cls: 'archer', type: 'minion' }}
+      />
     </div>
   );
 }

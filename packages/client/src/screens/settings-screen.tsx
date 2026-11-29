@@ -1,6 +1,7 @@
 import { sounds } from '../audio/sound.ts';
 import { useStore } from 'zustand';
 import { SPEEDS, settingsStore, type Settings } from '../settings/settings-store.ts';
+import { MenuButton } from './menu-button.tsx';
 
 interface SettingsScreenProps {
   onBack: () => void;
@@ -82,9 +83,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           <p className="settings__hint">All sounds are generated in the browser.</p>
         </fieldset>
       </form>
-      <button type="button" className="menu__button" onClick={onBack}>
-        Back
-      </button>
+      <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
     </main>
   );
 }

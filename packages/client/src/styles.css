@@ -44,20 +44,37 @@ body,
 }
 
 .menu__button {
+  position: relative;
+  overflow: hidden;
   font: inherit;
   font-size: 1.125rem;
-  padding: 0.75rem 1.5rem;
-  border: 0;
-  border-radius: 0.4rem;
-  box-shadow: inset 0 0 0 1px var(--color-button-edge);
-  background: var(--color-button);
-  color: var(--color-button-text);
+  font-weight: 700;
+  min-width: 16rem;
+  padding: 2.3rem 1.5rem 0.8rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
   cursor: pointer;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-black) 35%, transparent);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.menu__label {
+  position: relative;
+}
+
+.menu__button:hover:not(:disabled),
+.menu__level:hover .menu__tile,
+.class-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--color-black) 45%, transparent);
 }
 
 .menu__button:disabled {
-  background: var(--color-button-disabled);
-  color: var(--color-muted);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -123,11 +140,6 @@ body,
   align-items: center;
   justify-content: center;
   color: var(--color-muted);
-}
-
-.menu__button--secondary {
-  background: var(--color-button-disabled);
-  color: var(--color-text);
 }
 
 .game__error {
@@ -206,6 +218,7 @@ body,
 
 .card-face {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -221,11 +234,11 @@ body,
   gap: 0.25rem;
 }
 
-.card-face__top {
+.band {
   position: absolute;
   inset: 0 0 auto;
+  display: block;
   width: 100%;
-  border-radius: 0.6rem 0.6rem 0 0;
 }
 
 .card-face__name {
@@ -265,8 +278,8 @@ body,
 
 .dev-panel {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: 3.25rem;
+  left: 0.75rem;
   z-index: 6;
   max-width: min(360px, 40vw);
   font-size: 0.8rem;
@@ -389,22 +402,31 @@ body,
   cursor: pointer;
 }
 
-.menu__level span {
+.menu__tile {
+  position: relative;
+  overflow: hidden;
   display: inline-block;
-  min-width: 7rem;
-  padding: 0.6rem 1rem;
-  border: 2px solid var(--line);
-  border-radius: 999px;
+  min-width: 8.5rem;
+  padding: 2.1rem 1rem 0.6rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
   text-align: center;
   font-weight: 700;
+  opacity: 0.5;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
 }
 
-.menu__level input:checked + span {
-  background: var(--color-button);
-  border-color: var(--color-button);
+.menu__level input:checked + .menu__tile {
+  opacity: 1;
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 3px var(--color-playable);
 }
 
-.menu__level input:focus-visible + span {
+.menu__level input:focus-visible + .menu__tile {
   outline: 3px solid var(--color-target);
   outline-offset: 2px;
 }
@@ -430,23 +452,22 @@ body,
 
 .class-panel {
   position: relative;
-  --class-color: var(--color-lane-edge);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   width: clamp(12rem, 27vw, 18rem);
-  padding: 1rem;
+  padding: 4rem 1rem 1rem;
   font: inherit;
   text-align: left;
-  color: var(--color-text);
-  background: var(--color-table);
-  border: 2px solid var(--class-color);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
   border-radius: 0.75rem;
   cursor: pointer;
-}
-
-.class-panel:hover {
-  background: var(--color-button);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .class-panel:focus-visible {
@@ -455,15 +476,15 @@ body,
 }
 
 .class-panel--ninja {
-  --class-color: var(--color-class-ninja);
+  background: var(--color-paper-ninja);
 }
 
 .class-panel--ronin {
-  --class-color: var(--color-class-ronin);
+  background: var(--color-paper-ronin);
 }
 
 .class-panel--archer {
-  --class-color: var(--color-class-archer);
+  background: var(--color-paper-archer);
 }
 
 .class-panel__name {
@@ -476,7 +497,7 @@ body,
 }
 
 .class-panel__text {
-  color: var(--color-muted);
+  color: var(--color-ink-muted);
   font-size: 0.9rem;
 }
 
@@ -486,7 +507,7 @@ body,
   gap: 0.25rem;
   padding: 0.5rem;
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--color-panel) 55%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   font-size: 0.85rem;
 }
 
@@ -515,7 +536,7 @@ body,
 
   .class-panel {
     gap: 0.25rem;
-    padding: 0.6rem;
+    padding: 2.8rem 0.6rem 0.6rem;
     font-size: 0.8rem;
   }
 
@@ -537,14 +558,15 @@ body,
     font-size: 0.8rem;
   }
 
-  .classes .menu__level span {
+  .classes .menu__tile {
     min-width: 5rem;
-    padding: 0.25rem 0.6rem;
+    padding: 1.2rem 0.6rem 0.2rem;
     font-size: 0.85rem;
   }
 
   .classes .menu__button {
-    padding: 0.35rem 0.9rem;
+    min-width: 11rem;
+    padding: 1.4rem 0.9rem 0.3rem;
     font-size: 0.9rem;
   }
 }

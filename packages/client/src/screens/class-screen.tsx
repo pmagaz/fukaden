@@ -2,6 +2,8 @@ import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { useStore } from 'zustand';
 import { className, gameData } from '../game-data.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
+import { PatternBand } from './pattern-band.tsx';
+import { MenuButton } from './menu-button.tsx';
 
 interface Props {
   /** `null` = classless practice with Jab. */
@@ -29,6 +31,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               aria-label={`Play ${c.name}`}
               onClick={() => onChoose(c.id)}
             >
+              <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
               <span className="class-panel__name">{c.name}</span>
               <span className="class-panel__style">{c.style}</span>
               <span className="class-panel__text">{c.description}</span>
@@ -55,21 +58,24 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               checked={opponentClass === id}
               onChange={() => settingsStore.setState({ opponentClass: id })}
             />
-            <span>{id === 'random' ? 'Random' : className(id)}</span>
+            <span className="menu__tile">
+              <PatternBand
+                top={id === 'random' ? { cls: null, type: 'spell' } : { cls: id, type: 'minion' }}
+                width={140}
+                height={22}
+              />
+              <span className="menu__label">{id === 'random' ? 'Random' : className(id)}</span>
+            </span>
           </label>
         ))}
       </fieldset>
       <div className="classes__footer">
-        <button type="button" className="menu__button menu__button--secondary" onClick={onBack}>
-          Back
-        </button>
-        <button
-          type="button"
-          className="menu__button menu__button--secondary"
+        <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
+        <MenuButton
+          label="Practice without a class"
           onClick={() => onChoose(null)}
-        >
-          Practice without a class
-        </button>
+          top={{ cls: null, type: 'spell' }}
+        />
       </div>
     </main>
   );

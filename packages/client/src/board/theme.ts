@@ -1,4 +1,4 @@
-import type { CardDefinition, ClassId } from '@card-game/engine';
+import type { CardDefinition, CardType, ClassId } from '@card-game/engine';
 import { PALETTE } from './palette.ts';
 
 /**
@@ -8,12 +8,14 @@ import { PALETTE } from './palette.ts';
 const P = PALETTE;
 
 export const COLORS = {
-  background: P.charcoal,
-  table: P.table,
-  /** The line between the two sides. */
-  divider: P.edge,
-  blossom: P.coral,
-  blossomCore: P.paper,
+  background: P.ground,
+  table: P.straw,
+  tableShade: P.strawDark,
+  tableStraw: P.strawLight,
+  tableTie: P.strawPale,
+  /** Petals between the two sides. */
+  petal: P.petal,
+  petalLight: P.petalLight,
   zone: P.paper,
   laneEdge: P.edge,
   panel: P.charcoal,
@@ -58,11 +60,11 @@ export const COLORS = {
   heroPower: P.indigo,
   error: P.redDeep,
   energyFull: P.paper,
-  energyEmpty: P.edge,
+  energyEmpty: P.strawDark,
   button: P.indigo,
   buttonEdge: P.mist,
   buttonText: P.paper,
-  buttonDisabled: P.table,
+  buttonDisabled: P.ground,
 
   blade: P.blade,
   bladeTrail: P.redBright,
@@ -92,6 +94,11 @@ const PAPERS = {
   ronin: P.paperRose,
   archer: P.paperSky,
 } as const;
+
+/** Band colour of a class and type. No class = neutral. */
+export function bandColor(top: { cls: ClassId | null; type: CardType }): number {
+  return FRAMES[top.cls ?? 'neutral'][top.type];
+}
 
 /** Band colour of a card or minion. */
 export function frameColor(card: CardDefinition): number {
@@ -128,24 +135,18 @@ export const ICON_COLORS = {
   challenged: P.red,
 } as const;
 
-const CLASS_ACCENTS: Record<ClassId, number> = {
-  ninja: P.mist,
-  ronin: P.red,
-  archer: P.cornflower,
-};
-
 export const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const cssColor = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
-/** The theme for the DOM: `--color-*` for every colour, plus class colours and the font. */
+/** The theme for the DOM: `--color-*` for every colour, plus the class papers and the font. */
 export function cssVariables(): Record<string, string> {
   const vars: Record<string, string> = { '--font': FONT };
   for (const [name, value] of Object.entries(COLORS)) {
     vars[`--color-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = cssColor(value);
   }
-  for (const id of Object.keys(CLASS_ACCENTS) as ClassId[]) {
-    vars[`--color-class-${id}`] = cssColor(CLASS_ACCENTS[id]);
+  for (const id of Object.keys(PAPERS) as (keyof typeof PAPERS)[]) {
+    vars[`--color-paper-${id}`] = cssColor(PAPERS[id]);
   }
   return vars;
 }

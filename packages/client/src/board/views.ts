@@ -442,7 +442,7 @@ export class DeckView extends Container {
     this.#count.position.set(0, 52);
     const plate = badge(COLORS.ink, 16);
     plate.position.copyFrom(this.#count.position);
-    const label = makeText('Deck', { fontSize: 14, fill: COLORS.muted });
+    const label = makeText('Deck', { fontSize: 14, fontWeight: 'bold' });
     label.position.set(0, 82);
     this.addChild(this.#stack, this.#cover, plate, this.#count, label);
   }

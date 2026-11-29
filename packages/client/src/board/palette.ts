@@ -10,7 +10,7 @@ export const PALETTE = {
 
   // Quiet dark ground.
   charcoal: 0x14161f,
-  table: 0x1c2130,
+  ground: 0x1c2130,
   edge: 0x3a4260,
 
   // White: paper.
@@ -37,6 +37,16 @@ export const PALETTE = {
   red: 0xc62f28,
   redBright: 0xff4a3d,
   coral: 0xff9b8f,
+
+  // Tatami at dusk.
+  straw: 0x7d5f40,
+  strawDark: 0x5c4229,
+  strawLight: 0xa08058,
+  strawPale: 0xc4aa80,
+
+  // Cherry petals.
+  petal: 0xe391a9,
+  petalLight: 0xffd6e0,
 
   // Blue greys.
   slateDark: 0x525d74,

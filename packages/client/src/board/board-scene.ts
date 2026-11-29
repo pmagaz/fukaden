@@ -30,7 +30,7 @@ import {
   X,
   Y,
 } from './board-layout.ts';
-import { classOf, drawDivider } from './art.ts';
+import { classOf, drawDrift } from './art.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
@@ -210,13 +210,15 @@ export class BoardScene extends Container implements SceneApi {
     this.#handlers = handlers;
     const opponent = (1 - me) as PlayerId;
 
-    const table = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLORS.table);
+    // Invisible: the mat is drawn behind the scene (tatami.ts) and also covers the sides.
+    const table = new Container();
+    table.hitArea = new Rectangle(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
     table.eventMode = 'static';
     table.on('pointertap', () => this.#click({ kind: 'cancel' }));
     table.on('rightclick', () => this.#click({ kind: 'cancel' }));
-    const divider = new Graphics();
-    drawDivider(divider, CENTER_X - LANE_W / 2, CENTER_X + LANE_W / 2, Y.divider);
-    divider.eventMode = 'none';
+    const petals = new Graphics();
+    drawDrift(petals, CENTER_X - LANE_W / 2, CENTER_X + LANE_W / 2, Y.divider);
+    petals.eventMode = 'none';
     this.#playerLane.eventMode = 'static';
     this.#playerLane.on('pointertap', () => this.#click({ kind: 'playZone' }));
     this.#playerLane.on('rightclick', () => this.#click({ kind: 'cancel' }));
@@ -256,7 +258,7 @@ export class BoardScene extends Container implements SceneApi {
 
     this.#world.addChild(
       table,
-      divider,
+      petals,
       this.#playerLane,
       this.#slots,
       ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),

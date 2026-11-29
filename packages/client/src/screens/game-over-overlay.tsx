@@ -1,4 +1,5 @@
 import type { PlayerView } from '@card-game/engine';
+import { MenuButton } from './menu-button.tsx';
 
 interface Props {
   view: PlayerView;
@@ -19,12 +20,12 @@ export function GameOverOverlay({ view, onPlayAgain, onMenu }: Props) {
       <h2 className="overlay__title">{title}</h2>
       <p className="overlay__hint">Game ended on turn {view.turn}.</p>
       <div className="menu__actions">
-        <button type="button" className="menu__button" onClick={onPlayAgain}>
-          Play again
-        </button>
-        <button type="button" className="menu__button menu__button--secondary" onClick={onMenu}>
-          Main menu
-        </button>
+        <MenuButton
+          label="Play again"
+          onClick={onPlayAgain}
+          top={{ cls: 'archer', type: 'minion' }}
+        />
+        <MenuButton label="Main menu" onClick={onMenu} top={{ cls: null, type: 'minion' }} />
       </div>
     </div>
   );

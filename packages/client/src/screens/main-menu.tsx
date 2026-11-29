@@ -1,14 +1,22 @@
 import { useStore } from 'zustand';
 import { settingsStore, type BotLevelSetting } from '../settings/settings-store.ts';
+import type { CardTop } from '../board/patterns.ts';
+import { PatternBand } from './pattern-band.tsx';
+import { MenuButton } from './menu-button.tsx';
 
 interface MainMenuProps {
   onPlay: () => void;
   onSettings: () => void;
 }
 
-const LEVELS: { value: BotLevelSetting; label: string; hint: string }[] = [
-  { value: 'easy', label: 'Easy', hint: 'Makes mistakes, good for learning' },
-  { value: 'normal', label: 'Normal', hint: 'Plays to win' },
+const LEVELS: { value: BotLevelSetting; label: string; hint: string; top: CardTop }[] = [
+  {
+    value: 'easy',
+    label: 'Easy',
+    hint: 'Makes mistakes, good for learning',
+    top: { cls: null, type: 'spell' },
+  },
+  { value: 'normal', label: 'Normal', hint: 'Plays to win', top: { cls: 'ninja', type: 'minion' } },
 ];
 
 export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
@@ -28,17 +36,20 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
               checked={difficulty === level.value}
               onChange={() => settingsStore.setState({ difficulty: level.value })}
             />
-            <span>{level.label}</span>
+            <span className="menu__tile">
+              <PatternBand top={level.top} width={140} height={22} />
+              <span className="menu__label">{level.label}</span>
+            </span>
           </label>
         ))}
       </fieldset>
       <nav className="menu__actions">
-        <button type="button" className="menu__button" onClick={onPlay}>
-          Play vs Computer
-        </button>
-        <button type="button" className="menu__button" onClick={onSettings}>
-          Settings
-        </button>
+        <MenuButton
+          label="Play vs Computer"
+          onClick={onPlay}
+          top={{ cls: 'archer', type: 'minion' }}
+        />
+        <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />
       </nav>
     </main>
   );

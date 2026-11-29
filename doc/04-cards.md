@@ -128,6 +128,8 @@ On the board, a minion shows attack, health, and keyword indicators (Guard = thi
 
 Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card.
 
+The table is one repeated tatami tile that also fills the sides of the screen (`tatami.ts`); a thin level line of drifting petals divides it (`petals.ts`). Menu buttons and class panels reuse the card tops.
+
 ## 7. Balance process
 
 - Run at least 10,000 bot-vs-bot games after each card change (`tools/simulate`).
