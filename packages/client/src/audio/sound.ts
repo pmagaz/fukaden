@@ -183,6 +183,12 @@ function hitSound(style: FxStyle, heavy: boolean): SoundName {
   return 'blowHit';
 }
 
+/** Arrows, thrown stars and the Ronin's katana land with the impact sound. */
+function strikesHard(source: number | null, scene: SoundScene): boolean {
+  if (source === null) return false;
+  return scene.flies(source) || (scene.isHero(source) && isBlade(scene.hitStyle(source)));
+}
+
 function mainSound(
   event: GameEvent,
   scene: SoundScene = {
@@ -203,14 +209,7 @@ function mainSound(
       // A minion's weapon is heard when it hits.
       return scene.isHero(event.attacker) ? 'heroKatana' : null;
     case 'DamageDealt':
-      // The katana's own sound carries on through its cut; the other blades are the minions'.
-      if (
-        event.source !== null &&
-        scene.isHero(event.source) &&
-        isBlade(scene.hitStyle(event.source))
-      )
-        return null;
-      if (event.source !== null && scene.flies(event.source)) return 'impact';
+      if (strikesHard(event.source, scene)) return 'impact';
       return hitSound(
         scene.hitStyle(event.source),
         event.amount >= HEAVY || event.healthAfter <= 0,
@@ -237,14 +236,13 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
   return names;
 }
 
-/** An arrow or star strikes first; its blood follows at once. */
+/** These hits strike first; their blood follows at once. */
 const BLOOD_AFTER_IMPACT = 0.12;
 
 /** How long after the hit a sound of `soundsFor` plays, in seconds. */
 export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
   if (name !== 'bloodHero' && name !== 'bloodMinion') return 0;
-  const flies = event.type === 'DamageDealt' && event.source !== null && scene.flies(event.source);
-  return flies ? BLOOD_AFTER_IMPACT : 0;
+  return event.type === 'DamageDealt' && strikesHard(event.source, scene) ? BLOOD_AFTER_IMPACT : 0;
 }
 
 /** The sound of an arrow or star that sets off; its hit sounds when it lands. */

@@ -38,8 +38,8 @@ export const SAMPLES = {
   poisonHit: s('poison-hit.mp3', 0.65, 0.15),
   duel: s('duel.mp3', 0.35),
   arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
-  starLaunched: s('star-launched.mp3', 0.7, 0.03),
-  /** An arrow or thrown star lands. */
+  starLaunched: s('star-launched.mp3', 0.5, 0.13),
+  /** An arrow, a thrown star or the Ronin's katana lands. */
   impact: s('impact.mp3', 0.6, 0.04),
   blowHit: s('blow-hit.mp3', 0.55, 0.09),
   bloodHero: s('blood-hero.mp3', 1.3, 0.27),
