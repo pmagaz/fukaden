@@ -92,8 +92,8 @@ describe('sounds', () => {
     expect(SAMPLES.cardOnDeck.file).toBe('card-on-deck.mp3');
   });
 
-  it('opens every match with music02 and finds all tracks', () => {
-    expect(TRACKS.map((t) => t.file)).toEqual(['music02.mp3', 'music03.mp3', 'music.mp3']);
+  it('opens every match with music.mp3 and finds all tracks', () => {
+    expect(TRACKS.map((t) => t.file)).toEqual(['music.mp3', 'music02.mp3', 'music03.mp3']);
     for (const t of TRACKS) expect(trackUrl(t.file)).toBeTruthy();
   });
 

@@ -12,9 +12,9 @@ const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/
  * the recordings to one level, below the sounds.
  */
 export const TRACKS = [
+  { file: 'music.mp3', gain: 0.17 },
   { file: 'music02.mp3', gain: 0.29 },
   { file: 'music03.mp3', gain: 0.24 },
-  { file: 'music.mp3', gain: 0.17 },
 ] as const;
 
 export const trackUrl = (file: string): string | undefined => BY_FILE.get(file);
