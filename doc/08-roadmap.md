@@ -13,6 +13,7 @@ Build the rules headless first, then the board, then motion, then the bot, then 
 | 5 | AI opponent | 2 weeks | Phase 2 (can overlap 4) | Greedy beats random; no illegal actions; Easy/Normal selectable | `phases/phase-05-ai-opponent.md` |
 | 6 | Content and polish | 2 weeks | Phases 4 and 5 | All cards + wave-2 keywords; mulligan/game-over screens; outside play-test done | `phases/phase-06-content-and-polish.md` |
 | 6b | Classes (Ninja, Ronin, Archer) | 3–4 weeks | Phase 6 steps 6.1–6.4; owner answers `13-classes.md` §13 | Three classes playable; interaction tests and simulations clean; Trap identity never leaks | `phases/phase-06b-classes.md` |
+| 6c | Hero builds (stat points) | 2 weeks | Phase 6b; owner answers `14-hero-builds.md` §9 | Focus measured; every build within ±3 points of its class average; preset pairings within 60/40 | `phases/phase-06c-hero-builds.md` |
 | — | **Release 1: playable PvE game** | ~13 weeks + 3–4 for classes | | Owner may move 6b to Release 1.1 (`13-classes.md` C-2) | |
 | 7 | Authoritative server | 3 weeks | Phase 6, **D2 decided** | Two players in two browsers finish a game; hidden info never leaks | `phases/phase-07-authoritative-server.md` |
 | 8 | Accounts and matchmaking | 2 weeks | Phase 7 | Sign-in, saved decks, queue matches strangers, results saved | `phases/phase-08-accounts-and-matchmaking.md` |
@@ -39,6 +40,7 @@ Tick a gate only when every item in that phase's "Gate" checklist is met.
 - [x] Phase 5 gate (reference-laptop timing pending, see phase file)
 - [ ] Phase 6 gate
 - [ ] Phase 6b gate — Classes — Release 1
+- [ ] Phase 6c gate — Hero builds
 - [ ] D2 decided
 - [ ] Phase 7 gate
 - [ ] Phase 8 gate
