@@ -9,6 +9,7 @@ import { computeHighlights, type Selection } from '../input/selection.ts';
 import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { BoardScene } from './board-scene.ts';
+import { Y } from './board-layout.ts';
 import { fitDesignArea } from './layout.ts';
 import { drawEdges, makeTatami } from './tatami.ts';
 import { COLORS } from './theme.ts';
@@ -39,12 +40,16 @@ function SceneHost({ session }: { session: GameSession }) {
       const f = fitDesignArea(app.screen.width, app.screen.height);
       root.position.set(f.x, f.y);
       root.scale.set(f.scale);
-      drawEdges(edges, {
-        x: -f.x / f.scale,
-        y: -f.y / f.scale,
-        w: app.screen.width / f.scale,
-        h: app.screen.height / f.scale,
-      });
+      drawEdges(
+        edges,
+        {
+          x: -f.x / f.scale,
+          y: -f.y / f.scale,
+          w: app.screen.width / f.scale,
+          h: app.screen.height / f.scale,
+        },
+        Y.divider,
+      );
     };
     fit();
     app.renderer.on('resize', fit);

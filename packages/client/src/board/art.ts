@@ -1,8 +1,7 @@
-import type { CardClass, ClassId } from '@card-game/engine';
+import type { ClassId } from '@card-game/engine';
 import { type Graphics, GraphicsContext } from 'pixi.js';
 import { CARD_H, CARD_W } from './board-layout.ts';
 import {
-  asanoha,
   clampShape,
   topEdge,
   topPattern,
@@ -10,13 +9,9 @@ import {
   type CardTop,
   type Pattern,
 } from './patterns.ts';
-import { drift, outline, type Petal } from './petals.ts';
 import { COLORS } from './theme.ts';
 
 type Pen = Graphics | GraphicsContext;
-
-export const classOf = (c: CardClass | undefined): ClassId | null =>
-  c === undefined || c === 'neutral' ? null : c;
 
 export function drawPattern(g: Pen, p: Pattern, color: number, alpha: number, width = 1.2): void {
   for (const l of p.lines) {
@@ -71,8 +66,9 @@ export function drawSheet(
 }
 
 // ---------------------------------------------------------------------------
-// Card covers: original scenes in the manner of old flower cards. One scene per class; a cover
-// never depends on the card behind it.
+// Card covers: original scenes in the manner of old flower cards. One scene per class, and one for
+// the rival when both sides play the same class. A cover is a single picture and never depends on
+// the card behind it.
 // ---------------------------------------------------------------------------
 
 const COVER: Box = { x: -CARD_W / 2 + 6, y: -CARD_H / 2 + 6, w: CARD_W - 12, h: CARD_H - 12 };
@@ -182,7 +178,65 @@ function ribbon(g: Pen, x: number, y: number): void {
   }
 }
 
-function drawCover(g: Pen, cls: ClassId | null): void {
+function plum(g: Pen, x: number, y: number, r: number): void {
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    g.circle(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.52)
+      .fill(COLORS.cardBack)
+      .stroke({ width: 1.4, color: COLORS.cardBackLine });
+  }
+  g.circle(x, y, r * 0.5).fill(COLORS.cardBack);
+  g.circle(x, y, r * 0.22).fill(COLORS.cardBackAccent);
+}
+
+/** A branch that grows from the lower right corner up to the left. */
+function branch(g: Pen): void {
+  const wood = { color: COLORS.cardBackHill, cap: 'round', join: 'round' } as const;
+  g.moveTo(64, 96)
+    .bezierCurveTo(44, 50, 10, 66, 2, 30)
+    .stroke({ ...wood, width: 11 });
+  g.moveTo(2, 30)
+    .bezierCurveTo(-4, 0, -38, 4, -42, -36)
+    .stroke({ ...wood, width: 7 });
+  g.moveTo(-42, -36)
+    .quadraticCurveTo(-46, -56, -38, -76)
+    .moveTo(0, 22)
+    .bezierCurveTo(18, 0, 34, 2, 40, -34)
+    .moveTo(22, 58)
+    .bezierCurveTo(-8, 62, -26, 58, -44, 78)
+    .stroke({ ...wood, width: 4 });
+  g.moveTo(40, -34)
+    .lineTo(36, -62)
+    .moveTo(-32, -8)
+    .lineTo(-52, 6)
+    .moveTo(30, -2)
+    .lineTo(52, -8)
+    .stroke({ ...wood, width: 2.6 });
+  plum(g, -40, -42, 13);
+  plum(g, -14, 4, 14);
+  plum(g, 38, -38, 13);
+  plum(g, 24, 60, 14);
+  plum(g, -40, 74, 12);
+  plum(g, 50, -8, 8);
+  // Buds.
+  for (const [x, y] of [
+    [-38, -78],
+    [36, -64],
+    [-53, 7],
+    [8, 32],
+  ] as const) {
+    g.circle(x, y, 4.5).fill(COLORS.cardBack).stroke({ width: 1.4, color: COLORS.cardBackLine });
+  }
+}
+
+export type Cover = ClassId | 'rival' | null;
+
+/** Covers for `mine` and `theirs`; they always differ. */
+export function coversFor(mine: ClassId | null, theirs: ClassId | null): [Cover, Cover] {
+  return [mine, theirs === mine ? 'rival' : theirs];
+}
+
+function drawCover(g: Pen, cls: Cover): void {
   g.roundRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 10).fill(COLORS.cardBackLine);
   g.rect(COVER.x, COVER.y, COVER.w, COVER.h).fill(COLORS.cardBack);
   const right = COVER.x + COVER.w;
@@ -222,22 +276,25 @@ function drawCover(g: Pen, cls: ClassId | null): void {
       goose(g, 42, -34, 0.95);
       goose(g, 2, -24, 0.8);
       break;
-    case null: {
-      const sky = asanoha({ ...COVER, h: COVER.h * 0.62 }, 34);
-      drawPattern(g, sky, COLORS.cardBackHill, 0.35);
+    case 'rival':
+      // A plum branch across the sun.
+      g.rect(COVER.x, COVER.y, COVER.w, COVER.h).fill(COLORS.cardBackSpeck);
+      disc(g, -8, -22, 46, COLORS.cardBackAccent);
+      branch(g);
+      break;
+    case null:
       disc(g, 0, -26, 38, COLORS.cardBackAccent);
       hill(g, -46, 18, 52);
       hill(g, 44, 2, 50);
       hill(g, 2, 48, 66);
       break;
-    }
   }
 }
 
-const covers = new Map<ClassId | null, GraphicsContext>();
+const covers = new Map<Cover, GraphicsContext>();
 
-/** Shared by every cover of the class, so ten cards cost one drawing. */
-export function coverContext(cls: ClassId | null): GraphicsContext {
+/** Shared by every cover of the kind, so ten cards cost one drawing. */
+export function coverContext(cls: Cover): GraphicsContext {
   let c = covers.get(cls);
   if (!c) {
     c = new GraphicsContext();
@@ -318,37 +375,4 @@ export function drawLantern(g: Pen, x: number, state: 'lit' | 'spent' | 'locked'
   g.roundRect(x - 3.5, -12.5, 7, 3, 1)
     .roundRect(x - 3.5, 9.5, 7, 3, 1)
     .fill(state === 'lit' ? COLORS.muted : COLORS.energyEmpty);
-}
-
-/** A colour between two others. */
-function mix(a: number, b: number, t: number): number {
-  const part = (shift: number) => {
-    const [x, y] = [(a >> shift) & 255, (b >> shift) & 255];
-    return Math.round(x + (y - x) * Math.min(1, Math.max(0, t))) << shift;
-  };
-  return part(16) | part(8) | part(0);
-}
-
-/** One petal with a single soft shade, paler towards the lit tip. */
-function drawPetal(g: Pen, p: Petal): void {
-  // Far petals fade into the table; near ones lie just above it.
-  const haze = 0.4 - 0.4 * Math.min(1, p.depth * 3);
-  if (p.depth > 0.15) {
-    const lift = 1.5 + p.depth * 4;
-    g.poly(outline({ ...p, x: p.x + lift * 0.5, y: p.y + lift })).fill({
-      color: COLORS.black,
-      alpha: 0.22,
-    });
-  }
-  const layers = p.size < 7 ? 2 : 6;
-  for (let i = 0; i < layers; i++) {
-    const t = i / layers;
-    const color = mix(COLORS.petal, COLORS.petalLight, t * 0.75);
-    g.poly(outline(p, 1 - t * 0.8)).fill(mix(color, COLORS.table, haze));
-  }
-}
-
-/** Petals on the wind between the two sides. */
-export function drawDrift(g: Pen, x1: number, x2: number, y: number): void {
-  for (const p of drift(x1, x2, y)) drawPetal(g, p);
 }

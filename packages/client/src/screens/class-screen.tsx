@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { className, gameData } from '../game-data.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { PatternBand } from './pattern-band.tsx';
+import { FallingPetals } from './falling-petals.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface Props {
@@ -19,6 +20,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
 
   return (
     <main className="menu classes">
+      <FallingPetals />
       <h1 className="classes__title">Choose your class</h1>
       <div className="classes__panels">
         {gameData.classes.map((c) => {

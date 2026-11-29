@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   arrowControl,
+  CARD_H,
+  CARD_W,
   CENTER_X,
+  HAND_SCALE,
+  HERO_R,
+  RIVAL_HAND_SCALE,
+  Y,
   handArc,
   handSpacing,
   handX,
@@ -38,6 +44,23 @@ describe('board layout', () => {
     expect(handArc(0, 5).rotation).toBeCloseTo(-handArc(4, 5).rotation);
     expect(handArc(2, 5)).toEqual({ dy: 0, rotation: 0 });
     expect(handArc(0, 1)).toEqual({ dy: 0, rotation: 0 });
+  });
+});
+
+describe('the two sides', () => {
+  it('mirror each other, with the hands fully on screen', () => {
+    for (const [a, b] of [
+      [Y.opponentHero, Y.playerHero],
+      [Y.opponentBoard, Y.playerBoard],
+    ] as const) {
+      expect(a + b).toBe(Y.divider * 2);
+    }
+    const { dy, rotation } = handArc(9, 10);
+    const rivalHalf = ((CARD_H + CARD_W * Math.sin(rotation)) / 2) * RIVAL_HAND_SCALE;
+    expect(Y.opponentHand - dy - rivalHalf).toBeGreaterThanOrEqual(0);
+    expect(Y.opponentHand + rivalHalf).toBeLessThan(Y.opponentHero - HERO_R);
+    const half = ((CARD_H + CARD_W * Math.sin(rotation)) / 2) * HAND_SCALE;
+    expect(Y.playerHand + dy + half).toBeLessThanOrEqual(1082);
   });
 });
 

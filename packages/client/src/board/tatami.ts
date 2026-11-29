@@ -12,7 +12,7 @@ export const TILE_W = COLUMN * COLUMNS;
 export const TILE_H = PERIOD * 5;
 
 /** Size of the weave on the table, against the numbers above. */
-export const WEAVE_SCALE = 0.45;
+export const WEAVE_SCALE = 0.24;
 
 /** One seamless tile of woven straw: fine strands, upright cords, and pale ties in groups of four. */
 export function drawTatami(g: Graphics): void {
@@ -67,27 +67,54 @@ export function drawTatami(g: Graphics): void {
 
 const EDGE_W = 26;
 
-/** Dark cloth edges along the left and right side of `area` (the whole screen). */
-export function drawEdges(g: Graphics, area: { x: number; y: number; w: number; h: number }): void {
+/** A strip of dark cloth with its fold and stitches, along one axis. */
+function drawCloth(
+  g: Graphics,
+  strip: { x: number; y: number; w: number; h: number },
+  seams: readonly number[],
+  fold: number,
+): void {
+  const upright = strip.h > strip.w;
+  const from = upright ? strip.y : strip.x;
+  const to = from + Math.max(strip.w, strip.h);
+  const line = (across: number, a: number, b: number) => {
+    if (upright) g.moveTo(across, a).lineTo(across, b);
+    else g.moveTo(a, across).lineTo(b, across);
+  };
+  // A soft shadow on the straw around it.
+  g.rect(strip.x - 4, strip.y - 4, strip.w + 8, strip.h + 8).fill({
+    color: COLORS.black,
+    alpha: 0.18,
+  });
+  g.rect(strip.x, strip.y, strip.w, strip.h).fill(COLORS.tableEdge);
+  line(fold, from, to);
+  g.stroke({ width: 1.5, color: COLORS.black, alpha: 0.35 });
+  for (const seam of seams) for (let p = from; p < to; p += 9) line(seam, p, p + 5);
+  g.stroke({ width: 1.2, color: COLORS.tableStitch });
+}
+
+/**
+ * Cloth along the left and right side of `area` (the whole screen) and across the middle, where two
+ * mats meet at `divider`.
+ */
+export function drawEdges(
+  g: Graphics,
+  area: { x: number; y: number; w: number; h: number },
+  divider: number,
+): void {
   g.clear();
-  for (const side of [0, 1]) {
-    const x = side === 0 ? area.x : area.x + area.w - EDGE_W;
-    const inner = side === 0 ? x + EDGE_W : x;
-    const towards = side === 0 ? 1 : -1;
-    // A soft shadow on the straw, the cloth, its fold, and a line of stitches.
-    g.rect(Math.min(inner, inner + towards * 5), area.y, 5, area.h).fill({
-      color: COLORS.black,
-      alpha: 0.18,
-    });
-    g.rect(x, area.y, EDGE_W, area.h).fill(COLORS.tableEdge);
-    const fold = inner - towards * EDGE_W * 0.55;
-    g.moveTo(fold, area.y)
-      .lineTo(fold, area.y + area.h)
-      .stroke({ width: 1.5, color: COLORS.black, alpha: 0.35 });
-    const seam = inner - towards * 4;
-    for (let y = area.y; y < area.y + area.h; y += 9) g.moveTo(seam, y).lineTo(seam, y + 5);
-    g.stroke({ width: 1.2, color: COLORS.tableStitch });
-  }
+  const half = EDGE_W / 2;
+  const top = divider - half;
+  drawCloth(g, { x: area.x, y: top, w: area.w, h: EDGE_W }, [top + 4, top + EDGE_W - 4], divider);
+  const right = area.x + area.w - EDGE_W;
+  const left = area.x;
+  drawCloth(
+    g,
+    { x: left, y: area.y, w: EDGE_W, h: area.h },
+    [left + EDGE_W - 4],
+    left + EDGE_W * 0.45,
+  );
+  drawCloth(g, { x: right, y: area.y, w: EDGE_W, h: area.h }, [right + 4], right + EDGE_W * 0.55);
 }
 
 /** The mat as one repeated texture; far larger than the design area, so it fills every screen. */
@@ -97,7 +124,7 @@ export function makeTatami(renderer: Renderer, tile: Graphics): TilingSprite {
     target: tile,
     frame: new Rectangle(0, 0, TILE_W, TILE_H),
     // About one texel per pixel at the size it is shown, so the fine strands do not flicker.
-    resolution: Math.ceil(devicePixelRatio) / 2,
+    resolution: Math.ceil(devicePixelRatio) / 4,
     antialias: true,
   });
   tile.destroy();

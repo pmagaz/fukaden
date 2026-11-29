@@ -22,6 +22,7 @@ body,
 }
 
 .menu {
+  isolation: isolate;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -429,6 +430,51 @@ body,
 .menu__level input:focus-visible + .menu__tile {
   outline: 3px solid var(--color-target);
   outline-offset: 2px;
+}
+
+.petals {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.petals__fall {
+  position: absolute;
+  top: 0;
+  animation: petal-fall linear infinite;
+}
+
+.petals__petal {
+  display: block;
+  animation: petal-tumble ease-in-out infinite alternate;
+}
+
+@keyframes petal-fall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+
+  to {
+    transform: translate3d(var(--drift), 108vh, 0);
+  }
+}
+
+@keyframes petal-tumble {
+  from {
+    transform: translateX(calc(var(--sway) * -1)) rotate3d(0.6, 1, 0.3, -50deg);
+  }
+
+  to {
+    transform: translateX(var(--sway)) rotate3d(0.4, 0.7, 1, 130deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petals {
+    display: none;
+  }
 }
 
 .classes {

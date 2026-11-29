@@ -1,7 +1,15 @@
 import type { CardDefinition, ClassId, Entity, Keyword } from '@card-game/engine';
 import { Container, Graphics, Rectangle, type BitmapText, type Text } from 'pixi.js';
-import { coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
-import { CARD_H, CARD_W, HERO_POWER_R, HERO_R, MINION_H, MINION_W } from './board-layout.ts';
+import { type Cover, coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
+import {
+  CARD_H,
+  HAND_SCALE,
+  CARD_W,
+  HERO_POWER_R,
+  HERO_R,
+  MINION_H,
+  MINION_W,
+} from './board-layout.ts';
 import { typeLine } from './card-text.ts';
 import { cardIcons, minionIcons } from './effect-icons.ts';
 import { drawShuriken, IconRow } from './icon-badge.ts';
@@ -50,8 +58,8 @@ export class CardView extends Container {
   readonly entityUid: number;
   readonly #glow = new Graphics();
 
-  /** `cover`: class whose cover shows when there is no face. */
-  constructor(uid: number, card: CardDefinition | null, cover: ClassId | null = null) {
+  /** `cover`: the scene that shows when there is no face. */
+  constructor(uid: number, card: CardDefinition | null, cover: Cover = null) {
     super();
     this.entityUid = uid;
     this.addChild(this.#glow);
@@ -430,20 +438,23 @@ export class EnergyView extends Container {
   }
 }
 
+const DECK_W = CARD_W * HAND_SCALE;
+const DECK_H = CARD_H * HAND_SCALE;
+
 export class DeckView extends Container {
   readonly #count: Text;
   readonly #stack = new Graphics();
   readonly #cover = new Container();
-  #coverClass: ClassId | null | undefined;
+  #shown: Cover | undefined;
 
   constructor() {
     super();
     this.#count = makeStat(30, 18);
-    this.#count.position.set(0, 52);
-    const plate = badge(COLORS.ink, 16);
+    this.#count.position.set(0, DECK_H / 2);
+    const plate = badge(COLORS.ink, 17);
     plate.position.copyFrom(this.#count.position);
     const label = makeText('Deck', { fontSize: 14, fontWeight: 'bold' });
-    label.position.set(0, 82);
+    label.position.set(0, DECK_H / 2 + 31);
     this.addChild(this.#stack, this.#cover, plate, this.#count, label);
   }
 
@@ -451,12 +462,12 @@ export class DeckView extends Container {
     return this.#count.text;
   }
 
-  setClass(cls: ClassId | null): void {
-    if (cls === this.#coverClass) return;
-    this.#coverClass = cls;
+  setCover(cover: Cover): void {
+    if (cover === this.#shown) return;
+    this.#shown = cover;
     this.#cover.removeChildren().forEach((c) => c.destroy());
-    const top = new Graphics(coverContext(cls));
-    top.scale.set(80 / CARD_W, 104 / CARD_H);
+    const top = new Graphics(coverContext(cover));
+    top.scale.set(HAND_SCALE);
     this.#cover.addChild(top);
   }
 
@@ -467,13 +478,13 @@ export class DeckView extends Container {
     const layers = Math.min(4, Math.ceil(count / 8));
     for (let i = layers - 1; i >= 1; i--) {
       this.#stack
-        .roundRect(-40 + i * 3, -52 - i * 3, 80, 104, 8)
+        .roundRect(-DECK_W / 2 + i * 3, -DECK_H / 2 - i * 3, DECK_W, DECK_H, 9)
         .fill(COLORS.cardBack)
         .stroke({ width: 2, color: COLORS.ink });
     }
     if (count === 0)
       this.#stack
-        .roundRect(-40, -52, 80, 104, 8)
+        .roundRect(-DECK_W / 2, -DECK_H / 2, DECK_W, DECK_H, 9)
         .stroke({ width: 2, color: COLORS.health, alpha: 0.6 });
   }
 }

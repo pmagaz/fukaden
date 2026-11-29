@@ -1,4 +1,4 @@
-/** Geometry of the petals drifting between the two sides (no PixiJS). Always the same drift. */
+/** Geometry of cherry petals (no PixiJS). Always the same petals. */
 export interface Petal {
   x: number;
   y: number;
@@ -11,8 +11,6 @@ export interface Petal {
   bend: number;
   /** Which side the light falls on. */
   light: 1 | -1;
-  /** 0 = far, 1 = near. */
-  depth: number;
 }
 
 /** Small seeded random generator, so drawings are the same every time. */
@@ -26,28 +24,48 @@ export function generator(seed: number): () => number {
   };
 }
 
-/** A thin, level drift from x1 to x2 around `y`. */
-export function drift(x1: number, x2: number, y: number, count = 120): Petal[] {
+/** A petal (centred on 0, 0) and how it falls through a screen. */
+export interface FallingPetal {
+  petal: Petal;
+  /** Where it starts, in % of the width. */
+  left: number;
+  opacity: number;
+  /** Time to fall, and to tumble once, in seconds. */
+  seconds: number;
+  tumble: number;
+  /** Negative, so petals are already on their way when the screen opens. */
+  delay: number;
+  /** Sideways travel in % of the width, and swing in pixels. */
+  drift: number;
+  sway: number;
+}
+
+/** Near petals are larger, brighter and faster than far ones. */
+export function fallingPetals(count: number): FallingPetal[] {
   const rnd = generator(41);
   const bell = () => (rnd() + rnd() + rnd()) / 1.5 - 1;
-  const petals: Petal[] = [];
-  for (let i = 0; i < count; i++) {
-    // Evenly along the line with some jitter, so there are no holes and no heaps.
-    const t = (i + 0.5 + (rnd() - 0.5) * 2.6) / count;
-    const depth = rnd() ** 3;
-    petals.push({
-      x: x1 + t * (x2 - x1),
-      y: y + bell() * 13,
-      size: 3 + depth * 14 + rnd() * 2,
-      turn: bell() * (rnd() < 0.35 ? 3 : 0.8),
-      open: 0.3 + rnd() * 0.6,
-      bend: bell() * 0.45,
-      light: rnd() < 0.7 ? -1 : 1,
-      depth,
-    });
-  }
-  // Far ones first, so near ones lie on top.
-  return petals.sort((a, b) => a.depth - b.depth);
+  return Array.from({ length: count }, (_, i) => {
+    const depth = rnd() ** 1.6;
+    const seconds = 19 - depth * 9 + rnd() * 3;
+    return {
+      petal: {
+        x: 0,
+        y: 0,
+        size: 9 + depth * 21 + rnd() * 3,
+        turn: bell() * 3,
+        open: 0.45 + rnd() * 0.5,
+        bend: bell() * 0.45,
+        light: rnd() < 0.7 ? -1 : 1,
+      },
+      left: -8 + ((i + rnd()) / count) * 108,
+      opacity: 0.35 + depth * 0.55,
+      seconds,
+      tumble: 4 + rnd() * 5,
+      delay: -rnd() * seconds,
+      drift: 4 + depth * 8 + bell() * 4,
+      sway: 14 + rnd() * 30,
+    };
+  });
 }
 
 /**

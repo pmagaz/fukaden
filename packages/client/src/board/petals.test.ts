@@ -1,23 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { drift, outline } from './petals.ts';
+import { fallingPetals, outline } from './petals.ts';
 
-describe('petal drift', () => {
-  const petals = drift(200, 1600, 480);
+describe('falling petals', () => {
+  const petals = fallingPetals(24);
 
-  it('is the same every time', () => {
-    expect(drift(200, 1600, 480)).toEqual(petals);
+  it('are the same every time, and no two alike', () => {
+    expect(fallingPetals(24)).toEqual(petals);
+    expect(new Set(petals.map((f) => JSON.stringify(f.petal))).size).toBe(petals.length);
   });
 
-  it('has petals of every size, and no two alike', () => {
-    const sizes = petals.map((p) => p.size);
-    expect(Math.min(...sizes)).toBeLessThan(6);
-    expect(Math.max(...sizes)).toBeGreaterThan(14);
-    expect(new Set(petals.map((p) => `${p.size}/${p.turn}/${p.open}`)).size).toBe(petals.length);
+  it('start spread over the width, already falling', () => {
+    const thirds = petals.map((f) => Math.floor(Math.max(0, f.left) / 34));
+    expect(new Set(thirds)).toEqual(new Set([0, 1, 2]));
+    for (const f of petals) {
+      expect(f.delay).toBeLessThanOrEqual(0);
+      expect(f.seconds).toBeGreaterThan(8);
+    }
   });
 
-  it('stays on a level line, and draws far petals first', () => {
-    for (const p of petals) expect(Math.abs(p.y - 480)).toBeLessThan(16);
-    expect(petals.map((p) => p.depth)).toEqual(petals.map((p) => p.depth).sort((a, b) => a - b));
-    for (const p of petals) expect(outline(p).every(Number.isFinite)).toBe(true);
+  it('fit their drawing', () => {
+    for (const { petal } of petals) {
+      for (const v of outline(petal)) expect(Math.abs(v)).toBeLessThanOrEqual(petal.size * 0.75);
+    }
   });
 });

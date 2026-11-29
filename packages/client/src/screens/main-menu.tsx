@@ -2,6 +2,7 @@ import { useStore } from 'zustand';
 import { settingsStore, type BotLevelSetting } from '../settings/settings-store.ts';
 import type { CardTop } from '../board/patterns.ts';
 import { PatternBand } from './pattern-band.tsx';
+import { FallingPetals } from './falling-petals.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface MainMenuProps {
@@ -24,6 +25,7 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
 
   return (
     <main className="menu">
+      <FallingPetals />
       <h1 className="menu__title">Card Game</h1>
       <fieldset className="menu__difficulty">
         <legend>Opponent</legend>

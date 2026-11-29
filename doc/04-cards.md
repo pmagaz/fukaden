@@ -126,9 +126,9 @@ The card face shows, and nothing else:
 
 On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
 
-Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card.
+Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card; when both sides play the same class the rival gets a cover of its own, so the two never match.
 
-The table is one repeated tatami tile that also fills the sides of the screen (`tatami.ts`); a thin level line of drifting petals divides it (`petals.ts`). Menu buttons and class panels reuse the card tops.
+The table is one repeated tatami tile that also fills the sides of the screen (`tatami.ts`); cloth edges run along both sides and across the middle. Petals fall behind the main menu and the class screen (`petals.ts`, CSS only, off with reduced motion). Menu buttons and class panels reuse the card tops.
 
 ## 7. Balance process
 

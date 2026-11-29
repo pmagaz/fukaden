@@ -19,10 +19,13 @@ import {
   CARD_H,
   CARD_W,
   CENTER_X,
+  HAND_SCALE,
   handArc,
   handX,
   HERO_R,
   MINION_H,
+  RIVAL_HAND_SCALE,
+  rivalHandX,
   MINION_SPACING,
   MINION_W,
   minionX,
@@ -30,7 +33,7 @@ import {
   X,
   Y,
 } from './board-layout.ts';
-import { classOf, drawDrift } from './art.ts';
+import { type Cover, coversFor } from './art.ts';
 import { destroyView, Effects, shake } from './effects.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
@@ -54,7 +57,6 @@ export interface SceneHandlers {
 
 const LANE_W = MINION_SPACING * 7 + 60;
 const LANE_H = MINION_H + 50;
-const OPPONENT_HAND_SCALE = 0.55;
 /** Pointer travel (design units) before a press becomes a drag. */
 const DRAG_THRESHOLD = 14;
 /** Dropping a card above this line counts as "played onto the board". */
@@ -195,7 +197,7 @@ export class BoardScene extends Container implements SceneApi {
   #hits: { source: number; count: number; first: Point } | null = null;
   /** Minions whose last hit was poisonous: they dissolve in green. */
   readonly #poisoned = new Set<number>();
-  readonly #classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
+  readonly #covers: Record<PlayerId, Cover> = { 0: null, 1: null };
   readonly #powerIds: Record<PlayerId, string> = { 0: 'jab', 1: 'jab' };
   readonly #hint = new Container();
   readonly #tooltip = new Container();
@@ -216,9 +218,6 @@ export class BoardScene extends Container implements SceneApi {
     table.eventMode = 'static';
     table.on('pointertap', () => this.#click({ kind: 'cancel' }));
     table.on('rightclick', () => this.#click({ kind: 'cancel' }));
-    const petals = new Graphics();
-    drawDrift(petals, CENTER_X - LANE_W / 2, CENTER_X + LANE_W / 2, Y.divider);
-    petals.eventMode = 'none';
     this.#playerLane.eventMode = 'static';
     this.#playerLane.on('pointertap', () => this.#click({ kind: 'playZone' }));
     this.#playerLane.on('rightclick', () => this.#click({ kind: 'cancel' }));
@@ -236,7 +235,7 @@ export class BoardScene extends Container implements SceneApi {
       [opponent]: this.#makeSide(
         opponent,
         Y.opponentHero,
-        60,
+        DESIGN_HEIGHT - Y.playerHand - 30,
         Y.opponentBoard - 120,
         'Computer',
         COLORS.heroOpponent,
@@ -258,7 +257,6 @@ export class BoardScene extends Container implements SceneApi {
 
     this.#world.addChild(
       table,
-      petals,
       this.#playerLane,
       this.#slots,
       ...Object.values(this.#sides).flatMap((s) => [s.hero, s.heroPower, s.energy, s.deck]),
@@ -441,14 +439,17 @@ export class BoardScene extends Container implements SceneApi {
     this.#hits = null;
     this.#poisoned.clear();
     this.#trapCards.clear();
+    const classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
+    for (const p of view.players) classes[p.id] = p.class;
+    const rival = (1 - this.me) as PlayerId;
+    [this.#covers[this.me], this.#covers[rival]] = coversFor(classes[this.me], classes[rival]);
     for (const p of view.players) {
       for (const t of p.traps) this.#trapCards.set(t.uid, t.cardId);
       this.#powerIds[p.id] = p.heroPowerId;
       const power = gameData.powerDb[p.heroPowerId];
       if (power) this.#sides[p.id].heroPower.setPower(power.name, power.cost);
-      this.#classes[p.id] = p.class;
       this.#sides[p.id].hero.setClass(p.class, className(p.class) ?? '');
-      this.#sides[p.id].deck.setClass(p.class);
+      this.#sides[p.id].deck.setCover(this.#covers[p.id]);
       this.#entities.set(p.hero.uid, p.hero);
       this.#sides[p.id].hero.update(p.hero);
       this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
@@ -563,8 +564,8 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   #addBack(key: number, x: number = X.deck, y: number = Y.opponentBoard - 120): CardView {
-    const back = new CardView(key, null, this.#classes[(1 - this.me) as PlayerId]);
-    back.scale.set(OPPONENT_HAND_SCALE);
+    const back = new CardView(key, null, this.#covers[(1 - this.me) as PlayerId]);
+    back.scale.set(HAND_SCALE);
     const local = this.#opponentHand.toLocal({ x, y }, this.#world);
     back.position.copyFrom(local);
     this.#backViews.set(key, back);
@@ -616,7 +617,7 @@ export class BoardScene extends Container implements SceneApi {
           x: handX(i, n),
           y: Y.playerHand + arc.dy,
           rotation: arc.rotation,
-          scale: 1,
+          scale: HAND_SCALE,
           z: i,
           lifted,
         };
@@ -654,10 +655,11 @@ export class BoardScene extends Container implements SceneApi {
       if (!v) return;
       const arc = handArc(i, n);
       move(v, {
-        x: (handX(i, n) - CENTER_X) * OPPONENT_HAND_SCALE,
-        y: -arc.dy * 0.5,
+        x: rivalHandX(i, n) - CENTER_X,
+        y: -arc.dy,
         rotation: -arc.rotation,
       });
+      move(v.scale as unknown as Container, { x: RIVAL_HAND_SCALE, y: RIVAL_HAND_SCALE });
     });
   }
 
@@ -1129,7 +1131,7 @@ export class BoardScene extends Container implements SceneApi {
       tl.fromTo(
         v.scale,
         { x: 0.05, y: 0.6 },
-        { x: 1, y: 1, duration: this.#d(0.45), ease: 'power2.out' },
+        { x: HAND_SCALE, y: HAND_SCALE, duration: this.#d(0.45), ease: 'power2.out' },
         0,
       );
       this.#layout(this.#d(0.3), tl);
@@ -1235,7 +1237,7 @@ export class BoardScene extends Container implements SceneApi {
       destroyView(back);
       v = new CardView(uid, card);
       v.position.set(start.x, start.y);
-      v.scale.set(0.5);
+      v.scale.set(RIVAL_HAND_SCALE);
       this.#fxLayer.addChild(v);
       tl.to(v, { x: CENTER_X, y: BOARD_CENTER_Y, duration: this.#d(0.3), ease: 'power2.out' });
       tl.to(v.scale, { x: 1.2, y: 1.2, duration: this.#d(0.3), ease: 'power2.out' }, 0);
@@ -1675,7 +1677,7 @@ export class BoardScene extends Container implements SceneApi {
     let v = this.#inFlight;
     this.#inFlight = null;
     if (!v) {
-      v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#classes[player]);
+      v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#covers[player]);
       v.position.set(CENTER_X, BOARD_CENTER_Y);
       this.#fxLayer.addChild(v);
     }
@@ -1710,8 +1712,11 @@ export class BoardScene extends Container implements SceneApi {
     this.#sourceCards.set(trap, cardId);
     this.#hits = null;
     const at = this.#pos(host);
+    const mine =
+      this.#boards[this.me].includes(host) || this.#sideOfHero(host) === this.#sides[this.me];
+    const owner = mine ? this.me : ((1 - this.me) as PlayerId);
     const card = new CardView(trap, this.#card(cardId));
-    const back = new CardView(trap, null, classOf(this.#card(cardId)?.class));
+    const back = new CardView(trap, null, this.#covers[owner]);
     for (const v of [card, back]) {
       v.position.set(at.x, at.y);
       v.scale.set(0.22);

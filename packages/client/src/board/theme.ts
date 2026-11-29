@@ -164,6 +164,15 @@ export function applyTheme(doc: Document): void {
   doc.head.append(meta);
 }
 
+/** A colour between two others. */
+export function mix(a: number, b: number, t: number): number {
+  const part = (shift: number) => {
+    const [x, y] = [(a >> shift) & 255, (b >> shift) & 255];
+    return Math.round(x + (y - x) * Math.min(1, Math.max(0, t))) << shift;
+  };
+  return part(16) | part(8) | part(0);
+}
+
 /** Canvas text is rasterised; render above device resolution so it stays sharp when scaled. */
 export function textResolution(): number {
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;

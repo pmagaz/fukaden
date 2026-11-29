@@ -5,6 +5,10 @@ export const CENTER_X = DESIGN_WIDTH / 2;
 
 export const CARD_W = 150;
 export const CARD_H = 210;
+/** Cards in the player's hand and on both decks are shown at this size. */
+export const HAND_SCALE = 0.9;
+/** The rival's hand shows only covers, so it is smaller. */
+export const RIVAL_HAND_SCALE = 0.7;
 export const MINION_W = 124;
 export const MINION_H = 150;
 /** How far a minion's glow outline reaches beyond its body on every side. */
@@ -14,14 +18,15 @@ export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
 export const HERO_R = 62;
 export const HERO_POWER_R = 44;
 
+/** The two sides mirror each other around the divider, except for the hands. */
 export const Y = {
-  opponentHand: 48,
-  opponentHero: 180,
-  opponentBoard: 362,
-  divider: 480,
-  playerBoard: 598,
-  playerHero: 766,
-  playerHand: 942,
+  opponentHand: 86,
+  opponentHero: 270,
+  opponentBoard: 432,
+  divider: 540,
+  playerBoard: 648,
+  playerHero: 810,
+  playerHand: 972,
 } as const;
 
 export const X = {
@@ -43,18 +48,23 @@ export function slotX(j: number, count: number): number {
 
 /** Overlap grows as the hand fills so 10 cards fit in about 900 units. */
 export function handSpacing(count: number): number {
-  return count <= 1 ? 0 : Math.min(CARD_W + 8, 900 / (count - 1));
+  return count <= 1 ? 0 : Math.min(CARD_W * HAND_SCALE + 8, 900 / (count - 1));
 }
 
 export function handX(i: number, count: number): number {
   return CENTER_X + (i - (count - 1) / 2) * handSpacing(count);
 }
 
+/** Centre x of card `i` in the rival's hand. */
+export function rivalHandX(i: number, count: number): number {
+  return CENTER_X + ((handX(i, count) - CENTER_X) * RIVAL_HAND_SCALE) / HAND_SCALE;
+}
+
 /** Gentle arc: outer cards sit lower and tilt outwards. */
 export function handArc(i: number, count: number): { dy: number; rotation: number } {
   if (count <= 1) return { dy: 0, rotation: 0 };
   const t = (i - (count - 1) / 2) / ((count - 1) / 2); // -1 … 1
-  return { dy: t * t * 14, rotation: t * 0.1 };
+  return { dy: t * t * 8, rotation: t * 0.07 };
 }
 
 /** Sideways distance at which the targeting arrow reaches its full bend. */
