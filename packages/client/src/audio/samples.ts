@@ -1,4 +1,4 @@
-/** Recorded sounds in /assets/sound, by file name; a new file there only needs a row in SAMPLES. */
+/** Recorded sounds in /assets/sound, each named after its event (`cardPlayed` is `card-played`). */
 const URLS = import.meta.glob<string>('../../../../assets/sound/*.{mp3,wav}', {
   eager: true,
   query: '?url',
@@ -24,25 +24,25 @@ const s = (file: string, gain: number, skip = 0): Sample => ({ file, gain, skip 
 export const SAMPLES = {
   // Menus
   intro: s('intro.mp3', 0.35),
-  classChosen: s('mode-selection.mp3', 0.6, 0.25),
+  classChosen: s('class-chosen.mp3', 0.6, 0.25),
   // Cards
-  play: s('playing-card.mp3', 2.2, 0.25),
-  land: s('card-on-deck.wav', 0.8, 0.05),
-  coin: s('coin-pickup.mp3', 0.5),
-  trap: s('ninja-star 2.mp3', 0.8, 0.05),
-  endTurn: s('turn.mp3', 0.6, 0.02),
+  cardPlayed: s('card-played.mp3', 2.2, 0.25),
+  cardLanded: s('card-landed.wav', 0.8, 0.05),
+  coinPlayed: s('coin-played.mp3', 0.5),
+  trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
+  endTurn: s('end-turn.mp3', 0.6, 0.02),
   // Fights
   heroKatana: s('hero-katana.mp3', 0.8),
-  slash: s('sword-slice.mp3', 0.9, 0.15),
-  slashHeavy: s('sword-slice-heavy.mp3', 0.8, 0.29),
-  stab: s('sword-stab.mp3', 0.65, 0.15),
-  clash: s('sword-hit.mp3', 0.35),
-  arrow: s('arrow.mp3', 0.7, 0.12),
-  star: s('ninja-star.mp3', 0.7, 0.03),
-  damage: s('punch.mp3', 0.55, 0.09),
-  damageHeavy: s('impact.mp3', 0.5, 0.03),
-  bloodHero: s('blood.mp3', 1.3, 0.27),
-  bloodMinion: s('blood02.mp3', 0.3, 0.02),
+  bladeHit: s('blade-hit.mp3', 0.9, 0.15),
+  bladeHitHeavy: s('blade-hit-heavy.mp3', 0.8, 0.29),
+  poisonHit: s('poison-hit.mp3', 0.65, 0.15),
+  duel: s('duel.mp3', 0.35),
+  arrowHit: s('arrow-hit.mp3', 0.7, 0.12),
+  starHit: s('star-hit.mp3', 0.7, 0.03),
+  blowHit: s('blow-hit.mp3', 0.55, 0.09),
+  blowHitHeavy: s('blow-hit-heavy.mp3', 0.5, 0.03),
+  bloodHero: s('blood-hero.mp3', 1.3, 0.27),
+  bloodMinion: s('blood-minion.mp3', 0.3, 0.02),
 } as const satisfies Record<string, Sample>;
 
 export type SoundName = keyof typeof SAMPLES;

@@ -170,11 +170,11 @@ const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
-  if (style === 'poison') return 'stab';
-  if (isBlade(style)) return heavy ? 'slashHeavy' : 'slash';
-  if (style.startsWith('arrow')) return 'arrow';
-  if (style === 'thrown_star') return 'star';
-  return heavy ? 'damageHeavy' : 'damage';
+  if (style === 'poison') return 'poisonHit';
+  if (isBlade(style)) return heavy ? 'bladeHitHeavy' : 'bladeHit';
+  if (style.startsWith('arrow')) return 'arrowHit';
+  if (style === 'thrown_star') return 'starHit';
+  return heavy ? 'blowHitHeavy' : 'blowHit';
 }
 
 function mainSound(
@@ -185,13 +185,13 @@ function mainSound(
   switch (event.type) {
     case 'CardPlayed':
       // The player's own minion is already over the board; its only sound is the landing.
-      if (event.cardId === COIN_CARD_ID) return 'coin';
+      if (event.cardId === COIN_CARD_ID) return 'coinPlayed';
       return event.player === me && gameData.db[event.cardId ?? '']?.type === 'minion'
         ? null
-        : 'play';
+        : 'cardPlayed';
     case 'MinionSummoned':
     case 'TrapAttached':
-      return 'land';
+      return 'cardLanded';
     case 'AttackDeclared':
       // A minion's weapon is heard when it hits.
       return scene.isHero(event.attacker) ? 'heroKatana' : null;
@@ -208,11 +208,11 @@ function mainSound(
         event.amount >= HEAVY || event.healthAfter <= 0,
       );
     case 'TrapTriggered':
-      return 'trap';
+      return 'trapTriggered';
     case 'FightStarted':
-      return 'clash';
+      return 'duel';
     case 'ChallengeChanged':
-      return event.challenger === null ? null : 'clash';
+      return event.challenger === null ? null : 'duel';
     default:
       return null;
   }
