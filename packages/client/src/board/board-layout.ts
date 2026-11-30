@@ -16,7 +16,7 @@ export const MINION_GLOW_REACH = 17;
 /** Leaves a clear gap between the glow outlines of neighbours. */
 export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
 /** Fits inside the top of the stone it stands on (the table picture). */
-export const HERO_R = 56;
+export const HERO_R = 52;
 export const HERO_POWER_R = 44;
 
 /**
@@ -26,11 +26,11 @@ export const HERO_POWER_R = 44;
  */
 export const Y = {
   opponentHand: 86,
-  opponentHero: 270,
+  opponentHero: 280,
   opponentBoard: 432,
   divider: 540,
   playerBoard: 648,
-  playerHero: 800,
+  playerHero: 798,
   playerHand: 972,
 } as const;
 
