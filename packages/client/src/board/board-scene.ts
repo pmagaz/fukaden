@@ -256,6 +256,8 @@ export class BoardScene extends Container implements SceneApi {
   readonly #sourceCards = new Map<number, string>();
   /** The attack that is being shown; the attacker waits at its target until the hit. */
   #attack: { attacker: number; defender: number } | null = null;
+  /** Places in the hand of the cards replaced in the mulligan, for their replacements. */
+  #openSlots: number[] = [];
   /** The last attack that an Omamori absorbed, for its sounds. */
   #warded: { uid: number; attacker: number } | null = null;
   /** A hero's strike whose target may still strike back. */
@@ -713,6 +715,7 @@ export class BoardScene extends Container implements SceneApi {
 
     // Own hand.
     this.#hand = view.hand.map((e) => e.uid);
+    this.#openSlots = [];
     if (this.#dropped && !this.#hand.includes(this.#dropped.uid)) {
       // Played while animations were skipped: nothing else will release the gap.
       this.#dropped = null;
@@ -1400,6 +1403,7 @@ export class BoardScene extends Container implements SceneApi {
         ? uids.map((uid) => this.#handViews.get(uid) ?? null)
         : this.#opponentHandKeys.slice(0, count).map((key) => this.#removeBack(key));
     if (player === this.me) {
+      this.#openSlots = uids.map((uid) => this.#hand.indexOf(uid)).filter((i) => i >= 0);
       for (const uid of uids) {
         this.#handViews.delete(uid);
         this.#handCardIds.delete(uid);
@@ -1447,7 +1451,12 @@ export class BoardScene extends Container implements SceneApi {
       this.#handCardIds.set(uid, cardId);
       const v = this.#createHandCard(uid, cardId, deck.x, deck.y);
       v.scale.set(0.5);
-      this.#hand.push(uid);
+      const slot = this.#openSlots.shift();
+      if (slot === undefined) this.#hand.push(uid);
+      else {
+        const stillOpen = this.#openSlots.filter((s) => s < slot).length;
+        this.#hand.splice(slot - stillOpen, 0, uid);
+      }
       const t = this.#handTarget(uid);
       tl.to(
         v,

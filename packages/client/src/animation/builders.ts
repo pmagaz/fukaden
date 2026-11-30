@@ -70,13 +70,30 @@ const PARALLEL: ReadonlySet<EventType> = new Set([
   'ChallengeChanged',
 ]);
 
+/**
+ * The engine draws the replacements before the replaced cards go back (so that none comes straight
+ * back). Shown like that the hand would first grow: here the cards leave before the new ones come.
+ */
+function leaveBeforeDrawing(events: readonly GameEvent[]): GameEvent[] {
+  const list: GameEvent[] = [];
+  for (const e of events) {
+    let at = list.length;
+    if (e.type === 'MulliganDone') {
+      const drawn = (x: GameEvent | undefined) => x?.type === 'CardDrawn' && x.player === e.player;
+      while (list.length - at < e.count && drawn(list[at - 1])) at -= 1;
+    }
+    list.splice(at, 0, e);
+  }
+  return list;
+}
+
 /** Splits an event list into groups; each group plays in parallel, groups play in order. */
 export function groupEvents(events: readonly GameEvent[]): GameEvent[][] {
   const groups: GameEvent[][] = [];
   // A hero's strike (Katana Strike): the minion strikes back after it, not at the same time.
   let strike: { attacker: number; defender: number } | null = null;
   let before: GameEvent | null = null;
-  for (const e of events) {
+  for (const e of leaveBeforeDrawing(events)) {
     if (e.type === 'AttackDeclared') {
       strike =
         before?.type === 'HeroPowerUsed' ? { attacker: e.attacker, defender: e.defender } : null;

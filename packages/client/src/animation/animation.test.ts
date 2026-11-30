@@ -69,6 +69,19 @@ describe('animation builders', () => {
     expect(scene.calls).toEqual(['returnToDeck']);
   });
 
+  it('shows the replaced cards leave before the new ones come', () => {
+    const draw = (seq: number, player: number) => ev(seq, { type: 'CardDrawn', player, uid: seq });
+    const done = (seq: number, player: number, count: number) =>
+      ev(seq, { type: 'MulliganDone', player, count, replacedUids: [] });
+    const order = (events: GameEvent[]) => groupEvents(events).flatMap((g) => g.map((e) => e.seq));
+    expect(order([draw(1, 0), draw(2, 0), done(3, 0, 2)])).toEqual([3, 1, 2]);
+    // Only the replacements of that player move behind it.
+    expect(order([draw(1, 0), draw(2, 1), done(3, 1, 1), draw(4, 0), done(5, 0, 1)])).toEqual([
+      1, 3, 2, 5, 4,
+    ]);
+    expect(order([draw(1, 0), done(2, 0, 0)])).toEqual([1, 2]);
+  });
+
   it('plays the strike-back against a hero strike after the strike', () => {
     const events = [
       ev(1, { type: 'HeroPowerUsed', player: 0, powerId: 'katana_strike', target: 9 }),
