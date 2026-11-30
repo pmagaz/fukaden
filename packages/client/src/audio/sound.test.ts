@@ -166,12 +166,12 @@ describe('sounds', () => {
 
   it('does not repeat a recording while a sound has another', () => {
     for (const random of [() => 0, () => 0.999]) {
-      const first = pickVariant('minionBladeImpactLight', undefined, random);
-      const second = pickVariant('minionBladeImpactLight', first, random);
+      const first = pickVariant('minionBladeImpactHeavy', undefined, random);
+      const second = pickVariant('minionBladeImpactHeavy', first, random);
       expect(new Set([first, second])).toEqual(
-        new Set(['minionBladeImpactLight', 'minionBladeImpactLight2']),
+        new Set(['minionBladeImpactHeavy', 'minionBladeImpactHeavy2']),
       );
-      expect(pickVariant('minionBladeImpactLight', second, random)).toBe(first);
+      expect(pickVariant('minionBladeImpactHeavy', second, random)).toBe(first);
       // A single recording is played again.
       expect(pickVariant('duel', 'duel', random)).toBe('duel');
     }
