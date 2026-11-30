@@ -40,24 +40,24 @@ export interface Focus {
   w: number;
 }
 
-const MINION: Focus = { x: 0.5, y: 0.34, w: 0.8 };
+const MINION: Focus = { x: 0.5, y: 0.34, w: 0.92 };
 const OBJECT: Focus = { x: 0.5, y: 0.65, w: 0.9 };
 
 /** For a minion the face, for a spell or Trap the middle of the object. */
 const FOCUS: Readonly<Record<string, Focus>> = {
-  kunai_runner: { x: 0.52, y: 0.34, w: 0.86 },
-  shadow_initiate: { x: 0.5, y: 0.34, w: 0.72 },
-  smoke_sentinel: { x: 0.5, y: 0.32, w: 0.76 },
-  venomblade: { x: 0.58, y: 0.3, w: 0.76 },
-  trap_master: { x: 0.52, y: 0.32, w: 0.86 },
-  shinobi_elite: { x: 0.52, y: 0.24, w: 0.8 },
+  kunai_runner: { x: 0.52, y: 0.34, w: 0.99 },
+  shadow_initiate: { x: 0.5, y: 0.34, w: 0.83 },
+  smoke_sentinel: { x: 0.5, y: 0.32, w: 0.87 },
+  venomblade: { x: 0.58, y: 0.3, w: 0.87 },
+  trap_master: { x: 0.52, y: 0.32, w: 0.99 },
+  shinobi_elite: { x: 0.52, y: 0.24, w: 0.92 },
   ninja_star: { x: 0.47, y: 0.69, w: 0.86 },
   smoke_bomb: { x: 0.56, y: 0.61, w: 0.86 },
   venom_coat: { x: 0.52, y: 0.4, w: 0.96 },
   caltrops: { x: 0.5, y: 0.62, w: 0.96 },
   feint: { x: 0.48, y: 0.42, w: 0.86 },
-  blade_challenger: { x: 0.5, y: 0.28, w: 0.86 },
-  iron_retainer: { x: 0.5, y: 0.28, w: 0.8 },
+  blade_challenger: { x: 0.5, y: 0.28, w: 0.99 },
+  iron_retainer: { x: 0.5, y: 0.28, w: 0.92 },
   shoulder_throw: { x: 0.53, y: 0.46, w: 0.92 },
 };
 
