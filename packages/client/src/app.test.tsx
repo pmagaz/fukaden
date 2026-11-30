@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
+import { sounds } from './audio/sound.ts';
 import { settingsStore } from './settings/settings-store.ts';
 
 // jsdom has no WebGL; the real canvas is covered by the Playwright smoke test.
@@ -93,6 +94,18 @@ describe('App', () => {
     expect(settingsStore.getState().opponentClass).toBe('random');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+  });
+
+  it('sounds like a card when the mouse comes over a class', () => {
+    const played = vi.spyOn(sounds, 'play');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    const panel = screen.getByRole('button', { name: 'Play Ronin' });
+    fireEvent.pointerEnter(panel, { pointerType: 'mouse' });
+    expect(played.mock.calls).toEqual([['cardPlayed']]);
+    fireEvent.pointerEnter(panel, { pointerType: 'touch' });
+    expect(played).toHaveBeenCalledTimes(1);
+    played.mockRestore();
   });
 
   it('remembers the chosen board', () => {

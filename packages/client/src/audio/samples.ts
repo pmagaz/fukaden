@@ -36,7 +36,7 @@ export const SAMPLES = {
   // Menus
   gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards (`cardPlayed` also for drawing, grabbing a card from the hand, choosing one of the
-  // starting hand, and the rival's cards leaving the hand)
+  // starting hand, pointing at a class, and the rival's cards leaving the hand)
   cardPlayed: s('card-played.mp3', 0.75, 0.25),
   cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),

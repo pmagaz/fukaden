@@ -1,6 +1,7 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import type { CSSProperties } from 'react';
 import { useStore } from 'zustand';
+import { sounds } from '../audio/sound.ts';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
 import { CARD_BACK_IDS, CARD_BACKS } from '../card-backs.ts';
 import { className, gameData } from '../game-data.ts';
@@ -56,6 +57,10 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               type="button"
               className={`class-panel class-panel--${c.id}`}
               aria-label={`Play ${c.name}`}
+              onPointerEnter={(e) => {
+                // A tap is no hover.
+                if (e.pointerType !== 'touch') sounds.play('cardPlayed');
+              }}
               onClick={() => onChoose(c.id)}
             >
               <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
