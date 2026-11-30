@@ -256,6 +256,8 @@ export class BoardScene extends Container implements SceneApi {
   readonly #sourceCards = new Map<number, string>();
   /** The attack that is being shown; the attacker waits at its target until the hit. */
   #attack: { attacker: number; defender: number } | null = null;
+  /** The last attack that an Omamori absorbed, for its sounds. */
+  #warded: { uid: number; attacker: number } | null = null;
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
   /** Blood of minions that a katana killed: it flows when they come apart. */
@@ -2029,6 +2031,10 @@ export class BoardScene extends Container implements SceneApi {
     return style.startsWith('arrow');
   }
 
+  wardedFrom(uid: number): number | null {
+    return this.#warded?.uid === uid ? this.#warded.attacker : null;
+  }
+
   isHero(uid: number): boolean {
     return this.#sideOfHero(uid) !== null;
   }
@@ -2415,11 +2421,14 @@ export class BoardScene extends Container implements SceneApi {
     // A warded hit still shows its weapon, then the charm breaking.
     const a = this.#attack;
     let impact = 0;
+    if (this.#warded?.uid === uid) this.#warded = null;
     if (a?.defender === uid) {
+      this.#warded = { uid, attacker: a.attacker };
       const hit = this.#hit(a.attacker, uid, false, false);
       impact = hit.impact;
       tl.add(hit.tl, 0);
       tl.call(() => this.#releaseAttack(), [], impact);
+      if (hit.launch !== null) tl.addLabel(LAUNCH, hit.launch);
     }
     tl.addLabel(IMPACT, impact);
     tl.call(() => this.#setKeyword(uid, 'omamori', false), [], impact);

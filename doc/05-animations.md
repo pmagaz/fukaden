@@ -36,7 +36,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `AttackDeclared` | No card ever flies into its target. The attacker lifts a little in place with a glint of steel; its weapon does the hit (`DamageDealt`). Ranged minions stay in place and loose an arrow. A hero (Katana Strike) stays in place and draws its blade | 550 ms |
 | `DamageDealt` | Hit effect of the source's `fx` style, then on impact: damage splash with the number pops and fades; health text flashes red | 500 ms |
 | `Healed` | Green splash with the number; health text flashes green | 450 ms |
-| `OmamoriBroken` | The charm breaks: gold ring and fragments | 300 ms |
+| `OmamoriBroken` | The charm breaks: gold ring and fragments. An attack that it absorbs is still heard, as a light hit | 300 ms |
 | `StatsChanged` | Stat numbers pop; buffed values turn green | 300 ms |
 | `KeywordChanged` | Keyword indicator appears or fades | 250 ms |
 | `Frozen` / `Thawed` | Paralyzed: blue tint in / out | 300 ms |

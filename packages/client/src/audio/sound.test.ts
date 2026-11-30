@@ -28,6 +28,7 @@ describe('sounds', () => {
         isHero: () => false,
         flies: () => false,
         bleeds: () => null,
+        wardedFrom: () => null,
       });
     expect(hit('slash_vertical', 3)).toBe('bladeHitHeavy');
     expect(hit('slash_vertical', 1, 0)).toBe('bladeHitHeavy');
@@ -51,6 +52,7 @@ describe('sounds', () => {
       isHero: () => false,
       flies: () => flies,
       bleeds: () => null,
+      wardedFrom: () => null,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
     expect(launchSound(hit, scene('arrow_rain', true))).toBe('arrowLaunched');
@@ -73,6 +75,7 @@ describe('sounds', () => {
       isHero: () => by === 'hero',
       flies: () => false,
       bleeds: () => by,
+      wardedFrom: () => null,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
     expect(soundsFor(hit, scene('hero'))).toEqual(['katanaImpact', 'bloodHero']);
@@ -94,6 +97,41 @@ describe('sounds', () => {
     expect(soundsFor(swing, scene('minion'))).toEqual([]);
     expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'katana_strike' }))).toBeNull();
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'the_coin' }))).toBe('cardPlayed');
+  });
+
+  it('sounds an attack that an Omamori absorbs as a light hit, and no other broken Omamori', () => {
+    const scene = (style: FxStyle, flies = false, attacker: number | null = 5): SoundScene => ({
+      me: 0,
+      hitStyle: () => style,
+      isHero: () => false,
+      flies: () => flies,
+      bleeds: () => 'minion',
+      wardedFrom: () => attacker,
+    });
+    const broken = ev({ type: 'OmamoriBroken', uid: 6 });
+    expect(soundsFor(broken, scene('slash_vertical'))).toEqual(['bladeHit']);
+    expect(soundsFor(broken, scene('thrust'))).toEqual(['impact']);
+    expect(soundsFor(broken, scene('blunt'))).toEqual(['blowHit']);
+    expect(launchSound(broken, scene('blunt'))).toBeNull();
+    expect(soundsFor(broken, scene('arrow', true))).toEqual(['impact']);
+    expect(launchSound(broken, scene('arrow', true))).toBe('arrowLaunched');
+    expect(soundsFor(broken, scene('magic', false, null))).toEqual([]);
+    expect(launchSound(broken, scene('arrow', true, null))).toBeNull();
+  });
+
+  it('lets the impact of a spear be heard before its blood', () => {
+    const scene: SoundScene = {
+      me: 0,
+      hitStyle: () => 'thrust',
+      isHero: () => false,
+      flies: () => false,
+      bleeds: () => 'minion',
+      wardedFrom: () => null,
+    };
+    const hit = ev({ type: 'DamageDealt', source: 5, amount: 2, healthAfter: 1 });
+    expect(soundsFor(hit, scene)).toEqual(['impact', 'bloodMinion']);
+    expect(soundDelay('impact', hit, scene)).toBe(0);
+    expect(soundDelay('bloodMinion', hit, scene)).toBeGreaterThan(0);
   });
 
   it('finds every recording and uses none twice, not even as a copy under another name', () => {

@@ -179,6 +179,8 @@ export interface SoundScene {
   flies: (source: number) => boolean;
   /** Who draws blood with this hit. */
   bleeds: (source: number | null) => 'hero' | 'minion' | null;
+  /** Whose attack the Omamori of this character has just absorbed; null: it was not an attack. */
+  wardedFrom: (uid: number) => number | null;
 }
 
 /** Hits from this much damage on, and kills, sound heavier. */
@@ -211,6 +213,7 @@ function mainSound(
     isHero: () => false,
     flies: () => false,
     bleeds: () => null,
+    wardedFrom: () => null,
   },
 ): SoundName | null {
   switch (event.type) {
@@ -238,6 +241,12 @@ function mainSound(
         scene.hitStyle(event.source),
         event.amount >= HEAVY || event.healthAfter <= 0,
       );
+    case 'OmamoriBroken': {
+      // The attack does no damage but is heard, as a light hit.
+      const attacker = scene.wardedFrom(event.uid);
+      if (attacker === null) return null;
+      return scene.flies(attacker) ? 'impact' : hitSound(scene.hitStyle(attacker), false);
+    }
     case 'TrapTriggered':
       return 'trapTriggered';
     case 'FightStarted':
@@ -266,7 +275,10 @@ const BLOOD_AFTER_IMPACT = 0.12;
 /** How long after the hit a sound of `soundsFor` plays, in seconds. */
 export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
   if (name !== 'bloodHero' && name !== 'bloodMinion') return 0;
-  if (event.type !== 'DamageDealt' || !strikesHard(event.source, scene)) return 0;
+  if (event.type !== 'DamageDealt') return 0;
+  // A spear's short impact would drown in its own blood.
+  if (scene.hitStyle(event.source) === 'thrust') return BLOOD_AFTER_IMPACT;
+  if (!strikesHard(event.source, scene)) return 0;
   if (event.source === null || scene.flies(event.source)) return BLOOD_AFTER_IMPACT;
   // The katana's blood waits for the release; a killed minion bleeds when it comes apart.
   const splits = event.healthAfter <= 0 && !scene.isHero(event.target);
@@ -275,8 +287,9 @@ export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene)
 
 /** The sound of an arrow or star that sets off; its hit sounds when it lands. */
 export function launchSound(event: GameEvent, scene: SoundScene): SoundName | null {
-  if (event.type !== 'DamageDealt' || event.source === null || !scene.flies(event.source)) {
-    return null;
-  }
-  return scene.hitStyle(event.source) === 'thrown_star' ? 'starLaunched' : 'arrowLaunched';
+  let source: number | null = null;
+  if (event.type === 'DamageDealt') source = event.source;
+  else if (event.type === 'OmamoriBroken') source = scene.wardedFrom(event.uid);
+  if (source === null || !scene.flies(source)) return null;
+  return scene.hitStyle(source) === 'thrown_star' ? 'starLaunched' : 'arrowLaunched';
 }
