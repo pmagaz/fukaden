@@ -7,6 +7,7 @@ import { settingsStore } from '../settings/settings-store.ts';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
+import { SoundToggle } from './sound-toggle.tsx';
 
 // PixiJS is most of the bundle; load it only when a game starts so the menu appears fast.
 const BoardStage = lazy(() =>
@@ -69,9 +70,12 @@ function Game({
       <Suspense fallback={<p className="game__loading">Loading…</p>}>
         <BoardStage session={session} />
       </Suspense>
-      <button type="button" className="game__exit" onClick={onExit}>
-        Menu
-      </button>
+      <div className="game__controls">
+        <button type="button" className="game__control" onClick={onExit}>
+          Menu
+        </button>
+        <SoundToggle />
+      </div>
       {animating && (
         <button type="button" className="game__skip" onClick={() => session.skipAnimations()}>
           Skip

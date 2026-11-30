@@ -62,6 +62,18 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 
+  it('silences the sound during a game', () => {
+    settingsStore.setState({ sound: true });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
+    expect(settingsStore.getState().sound).toBe(false);
+    expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').sound).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Sound: off' }));
+    expect(settingsStore.getState().sound).toBe(true);
+  });
+
   it('remembers the chosen difficulty', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('radio', { name: 'Easy' }));

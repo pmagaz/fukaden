@@ -35,6 +35,8 @@ class SoundPlayer {
         this.#ctx = new Ctor();
         this.#master = this.#ctx.createGain();
         this.#master.connect(this.#ctx.destination);
+        // Silences what is already playing, too.
+        settingsStore.subscribe(() => this.#applyVolume());
         this.#ctx.addEventListener('statechange', () => this.#tryIntro());
         this.#load(this.#ctx);
       }
@@ -128,8 +130,13 @@ class SoundPlayer {
     const { sound, volume } = settingsStore.getState();
     const ctx = this.#ctx;
     if (!sound || volume <= 0 || !ctx || !this.#master || ctx.state !== 'running') return null;
-    this.#master.gain.value = volume;
+    this.#applyVolume();
     return ctx;
+  }
+
+  #applyVolume(): void {
+    const { sound, volume } = settingsStore.getState();
+    if (this.#master) this.#master.gain.value = sound ? volume : 0;
   }
 
   #playSample(ctx: AudioContext, name: SoundName, delay = 0): AudioBufferSourceNode | null {
