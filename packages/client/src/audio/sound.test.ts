@@ -1,7 +1,7 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { trackUrl } from './music.ts';
-import { SAMPLES, sampleUrl } from './samples.ts';
+import { pickVariant, SAMPLES, sampleUrl } from './samples.ts';
 import { launchSound, soundDelay, soundsFor, sounds, type SoundScene } from './sound.ts';
 import { TRACKS } from './tracks.ts';
 
@@ -162,6 +162,19 @@ describe('sounds', () => {
     expect(files).not.toContain('sword-attack.mp3');
     expect(files).not.toContain('punch02.mp3');
     expect(SAMPLES.cardOnDeck.file).toBe('card-on-deck.mp3');
+  });
+
+  it('does not repeat a recording while a sound has another', () => {
+    for (const random of [() => 0, () => 0.999]) {
+      const first = pickVariant('minionBladeImpactLight', undefined, random);
+      const second = pickVariant('minionBladeImpactLight', first, random);
+      expect(new Set([first, second])).toEqual(
+        new Set(['minionBladeImpactLight', 'minionBladeImpactLight2']),
+      );
+      expect(pickVariant('minionBladeImpactLight', second, random)).toBe(first);
+      // A single recording is played again.
+      expect(pickVariant('duel', 'duel', random)).toBe('duel');
+    }
   });
 
   it('opens every match with music02.mp3 and finds all tracks', () => {

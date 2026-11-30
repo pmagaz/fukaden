@@ -50,6 +50,7 @@ export const SAMPLES = {
   heroRoninKatanaSwing: s('hero-ronin-katana-swing.mp3', 0.8, 0.14, 0.27),
   heroRoninKatanaImpact: s('hero-ronin-katana-impact.mp3', 0.8, 0.29),
   minionBladeImpactLight: s('minion-blade-impact-light.mp3', 0.9, 0.08),
+  minionBladeImpactLight2: s('minion-blade-impact-light2.mp3', 1.25, 0.58, 0.5),
   minionBladeImpactHeavy: s('minion-blade-impact-heavy.mp3', 0.9, 0.15),
   minionPoisonImpact: s('minion-poison-impact.mp3', 0.65, 0.15),
   /** Two blades meet (a fight); `duel` is the call to one. */
@@ -69,6 +70,21 @@ export const SAMPLES = {
 } as const satisfies Record<string, Sample>;
 
 export type SoundName = keyof typeof SAMPLES;
+
+/** Sounds heard so often that they have more than one recording (the others end in a number). */
+const VARIANTS: Partial<Record<SoundName, readonly SoundName[]>> = {
+  minionBladeImpactLight: ['minionBladeImpactLight', 'minionBladeImpactLight2'],
+};
+
+/** One of the recordings of a sound, never the `last` one again if there is another. */
+export function pickVariant(
+  name: SoundName,
+  last: SoundName | undefined,
+  random = Math.random,
+): SoundName {
+  const others = (VARIANTS[name] ?? [name]).filter((v) => v !== last);
+  return others[Math.floor(random() * others.length)] ?? name;
+}
 
 export const isSoundName = (name: string): name is SoundName => Object.hasOwn(SAMPLES, name);
 

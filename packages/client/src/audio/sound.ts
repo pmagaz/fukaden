@@ -2,7 +2,7 @@ import { KATANA, KATANA_BLOOD, KATANA_KILL_BLOOD, KATANA_WHOLE } from '../board/
 import type { FxStyle, GameEvent, PlayerId } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
-import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
+import { pickVariant, SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 
 /** Never play the same sound more than once per this many seconds (area effects hit many targets). */
 const MIN_GAP = 0.05;
@@ -21,6 +21,8 @@ class SoundPlayer {
   #ctx: AudioContext | null = null;
   #master: GainNode | null = null;
   readonly #last = new Map<SoundName, number>();
+  /** The recording heard last, of the sounds that have several. */
+  readonly #variant = new Map<SoundName, SoundName>();
   readonly #buffers = new Map<string, AudioBuffer>();
   #introWanted = false;
   #introPlayed = false;
@@ -91,7 +93,9 @@ class SoundPlayer {
     if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
     this.#last.set(name, now);
     try {
-      this.#playSample(ctx, name, delay);
+      const variant = pickVariant(name, this.#variant.get(name));
+      this.#variant.set(name, variant);
+      this.#playSample(ctx, variant, delay);
     } catch {
       // A failing sound must never break the game.
     }
