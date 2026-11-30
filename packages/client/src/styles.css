@@ -206,6 +206,46 @@ body,
   outline-offset: -1rem;
 }
 
+.panel-button {
+  position: relative;
+  min-width: 260px;
+  padding: 1.2rem 2.2rem;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 3px var(--color-ink);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.panel-button:hover {
+  transform: translateY(-3px);
+}
+
+.panel-button:active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.panel-button:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.panel-button__picture {
+  position: absolute;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.panel-button__label {
+  position: relative;
+}
+
 .mulligan__cards {
   display: flex;
   gap: 1rem;

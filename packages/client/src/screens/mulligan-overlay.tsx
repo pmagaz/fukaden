@@ -1,8 +1,8 @@
 import type { PlayerView } from '@card-game/engine';
 import { useState } from 'react';
 import { gameData } from '../game-data.ts';
-import { MenuButton } from './menu-button.tsx';
 import { MulliganCard } from './mulligan-card.tsx';
+import { PanelButton } from './panel-button.tsx';
 
 interface Props {
   view: PlayerView;
@@ -50,11 +50,10 @@ export function MulliganOverlay({ view, onConfirm }: Props) {
           );
         })}
       </div>
-      <MenuButton
+      <PanelButton
         label={replace.size ? `Replace ${replace.size} and start` : 'Keep and start'}
         onClick={() => onConfirm([...replace])}
         sound="gameStarted"
-        top={{ cls: 'archer', type: 'minion' }}
       />
     </div>
   );
