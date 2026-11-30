@@ -1,8 +1,9 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { TRACKS, trackUrl } from './music.ts';
+import { trackUrl } from './music.ts';
 import { SAMPLES, sampleUrl } from './samples.ts';
 import { launchSound, soundDelay, soundsFor, sounds, type SoundScene } from './sound.ts';
+import { TRACKS } from './tracks.ts';
 
 const soundFor = (event: GameEvent, scene?: SoundScene) => soundsFor(event, scene)[0] ?? null;
 const ev = (body: Record<string, unknown>) => ({ seq: 1, ...body }) as GameEvent;

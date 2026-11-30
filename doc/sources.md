@@ -60,6 +60,6 @@ Checked on 2026-11-28.
 
 Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. **Source and license of each file: not recorded yet.** Fill this in before any public release (phase 6.6).
 
-The music of the match is `music02.mp3` (always first), `music.mp3` and `music03.mp3`, see `packages/client/src/audio/music.ts`; their source and license are not recorded either.
+The music of the match is `music02.mp3` (first unless the player chose another), `music.mp3` and `music03.mp3`, see `packages/client/src/audio/tracks.ts`; their source and license are not recorded either.
 
 All sounds of the game use these files, each for one sound only; the synthesised sounds are gone.

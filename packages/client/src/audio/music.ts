@@ -1,4 +1,5 @@
 import { settingsStore } from '../settings/settings-store.ts';
+import { TRACKS, type Song } from './tracks.ts';
 
 const URLS = import.meta.glob<string>('../../../../assets/sound/music*.mp3', {
   eager: true,
@@ -6,16 +7,6 @@ const URLS = import.meta.glob<string>('../../../../assets/sound/music*.mp3', {
   import: 'default',
 });
 const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/').at(-1), url]));
-
-/**
- * Music of the match, in playing order: every match starts with the first track. The gains bring
- * the recordings to one level, below the sounds.
- */
-export const TRACKS = [
-  { file: 'music02.mp3', gain: 0.17 },
-  { file: 'music.mp3', gain: 0.17 },
-  { file: 'music03.mp3', gain: 0.24 },
-] as const;
 
 export const trackUrl = (file: string): string | undefined => BY_FILE.get(file);
 
@@ -28,9 +19,13 @@ class MusicPlayer {
   #audio: HTMLAudioElement | null = null;
   #track = 0;
   #failed = 0;
+  #song: Song = 'all';
 
   constructor() {
-    settingsStore.subscribe(() => this.#apply());
+    settingsStore.subscribe(() => {
+      this.#choose(settingsStore.getState().song);
+      this.#apply();
+    });
     if (typeof document === 'undefined') return;
     // Where the browser refused to start without a gesture, the next one starts it.
     for (const type of ['pointerdown', 'keydown']) {
@@ -41,7 +36,24 @@ class MusicPlayer {
   start(): void {
     this.stop();
     this.#failed = 0;
-    this.#open(0);
+    this.#song = settingsStore.getState().song;
+    this.#open(Math.max(0, this.#chosen()));
+  }
+
+  /** Number of the chosen track; -1 for all of them. */
+  #chosen(): number {
+    return TRACKS.findIndex((t) => t.file === this.#song);
+  }
+
+  /** Another song during a match starts at once; `all` plays on from the running one. */
+  #choose(song: Song): void {
+    if (song === this.#song) return;
+    this.#song = song;
+    const track = this.#chosen();
+    if (!this.#audio || track < 0 || track === this.#track) return;
+    this.stop();
+    this.#failed = 0;
+    this.#open(track);
   }
 
   stop(): void {
@@ -74,7 +86,7 @@ class MusicPlayer {
     audio.src = url;
     audio.onended = () => {
       this.#failed = 0;
-      this.#open(this.#track + 1);
+      this.#open(this.#chosen() < 0 ? this.#track + 1 : this.#track);
     };
     audio.onerror = () => {
       this.#failed += 1;

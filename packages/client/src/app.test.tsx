@@ -100,7 +100,8 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     const play = vi.mocked(HTMLMediaElement.prototype.play);
     expect(play).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Music: on' }));
+    const music = screen.getByRole('combobox', { name: 'Music' });
+    fireEvent.change(music, { target: { value: 'off' } });
     expect(settingsStore.getState()).toMatchObject({ sound: true, music: false });
     play.mockClear();
     fireEvent.pointerDown(document.body);
@@ -108,10 +109,15 @@ describe('App', () => {
 
     // The music does not depend on the sound either.
     fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Music: off' }));
+    fireEvent.change(music, { target: { value: 'all' } });
     expect(settingsStore.getState()).toMatchObject({ sound: false, music: true });
     expect(play).toHaveBeenCalled();
-    settingsStore.setState({ sound: true });
+
+    // Another song starts at once.
+    play.mockClear();
+    fireEvent.change(music, { target: { value: 'music03.mp3' } });
+    expect((play.mock.contexts.at(-1) as HTMLAudioElement).src).toContain('music03');
+    settingsStore.setState({ sound: true, song: 'all' });
   });
 
   it('remembers the chosen difficulty', () => {

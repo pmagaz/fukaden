@@ -1,0 +1,14 @@
+/**
+ * Music of the match, in playing order: every match starts with the first track, unless the player
+ * has chosen one. The gains bring the recordings to one level, below the sounds.
+ */
+export const TRACKS = [
+  { file: 'music02.mp3', name: 'Song 1', gain: 0.17 },
+  { file: 'music.mp3', name: 'Song 2', gain: 0.17 },
+  { file: 'music03.mp3', name: 'Song 3', gain: 0.24 },
+] as const;
+
+/** A track, named after its file, that plays over and over, or all of them in turn. */
+export type Song = (typeof TRACKS)[number]['file'] | 'all';
+
+export const SONGS: readonly Song[] = ['all', ...TRACKS.map((t) => t.file)];

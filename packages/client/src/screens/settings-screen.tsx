@@ -1,6 +1,7 @@
 import { sounds } from '../audio/sound.ts';
 import { useStore } from 'zustand';
 import { SPEEDS, settingsStore, type Settings } from '../settings/settings-store.ts';
+import { MusicSelect } from './music-select.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface SettingsScreenProps {
@@ -67,14 +68,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             />
             Sound effects
           </label>
-          <label className="settings__choice">
-            <input
-              type="checkbox"
-              checked={settings.music}
-              onChange={(e) => set({ music: e.target.checked })}
-            />
-            Music
-          </label>
+          <MusicSelect className="game__control settings__music" />
           <label className="settings__slider">
             Volume
             <input
