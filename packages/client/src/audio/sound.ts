@@ -186,6 +186,9 @@ export interface SoundScene {
 /** Hits from this much damage on, and kills, sound heavier. */
 const HEAVY = 3;
 
+const isHeavy = (hit: { amount: number; healthAfter: number }) =>
+  hit.amount >= HEAVY || hit.healthAfter <= 0;
+
 const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
@@ -240,10 +243,7 @@ function mainSound(
         const survives = event.healthAfter > 0 && !scene.isHero(event.target);
         return survives ? 'minionBladeImpactLight' : 'heroRoninKatanaImpact';
       }
-      return hitSound(
-        scene.hitStyle(event.source),
-        event.amount >= HEAVY || event.healthAfter <= 0,
-      );
+      return hitSound(scene.hitStyle(event.source), isHeavy(event));
     case 'OmamoriBroken': {
       // The attack does no damage but is heard, as a light hit.
       const attacker = scene.wardedFrom(event.uid);
@@ -273,17 +273,24 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
     names.push('minionBlowImpact');
   if (event.type === 'DamageDealt' && event.amount > 0) {
     const by = scene?.bleeds(event.source);
-    if (by) names.push(by === 'hero' ? 'heroBlood' : 'minionBlood');
+    if (by === 'hero') names.push('heroBlood');
+    else if (by) names.push(isHeavy(event) ? 'minionBloodHeavy' : 'minionBloodLight');
   }
   return names;
 }
+
+const BLOOD: ReadonlySet<SoundName> = new Set([
+  'heroBlood',
+  'minionBloodLight',
+  'minionBloodHeavy',
+]);
 
 /** These hits strike first; their blood follows at once. */
 const BLOOD_AFTER_IMPACT = 0.12;
 
 /** How long after the hit a sound of `soundsFor` plays, in seconds. */
 export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
-  if (name !== 'heroBlood' && name !== 'minionBlood') return 0;
+  if (!BLOOD.has(name)) return 0;
   if (event.type !== 'DamageDealt') return 0;
   // A spear's short impact would drown in its own blood.
   if (scene.hitStyle(event.source) === 'thrust') return BLOOD_AFTER_IMPACT;

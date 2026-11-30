@@ -64,9 +64,9 @@ describe('sounds', () => {
     expect(launchSound(hit, scene('blunt', false))).toBeNull();
     // Blood comes after the impact.
     const arrow: SoundScene = { ...scene('arrow', true), bleeds: () => 'minion' };
-    expect(soundsFor(hit, arrow)).toEqual(['arrowSpearImpact', 'minionBlood']);
+    expect(soundsFor(hit, arrow)).toEqual(['arrowSpearImpact', 'minionBloodLight']);
     expect(soundDelay('arrowSpearImpact', hit, arrow)).toBe(0);
-    expect(soundDelay('minionBlood', hit, arrow)).toBeGreaterThan(0);
+    expect(soundDelay('minionBloodLight', hit, arrow)).toBeGreaterThan(0);
     expect(SAMPLES.arrowSpearImpact.file).toBe('arrow-spear-impact.mp3');
   });
 
@@ -92,7 +92,16 @@ describe('sounds', () => {
     expect(soundsFor(kill, strike)).toEqual(['heroRoninKatanaImpact', 'heroBlood']);
     const cut = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 4, healthAfter: 1 });
     expect(soundsFor(cut, strike)).toEqual(['minionBladeImpactLight', 'heroBlood']);
-    expect(soundsFor(hit, scene('minion'))).toEqual(['minionBladeImpactLight', 'minionBlood']);
+    expect(soundsFor(hit, scene('minion'))).toEqual(['minionBladeImpactLight', 'minionBloodLight']);
+    for (const heavy of [
+      ev({ type: 'DamageDealt', source: 5, amount: 3, healthAfter: 5 }),
+      ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 0 }),
+    ]) {
+      expect(soundsFor(heavy, scene('minion'))).toEqual([
+        'minionBladeImpactHeavy',
+        'minionBloodHeavy',
+      ]);
+    }
     expect(soundsFor(hit, scene(null))).toEqual(['minionBladeImpactLight']);
     const swing = ev({ type: 'AttackDeclared', attacker: 5, defender: 6 });
     expect(soundsFor(swing, scene('hero'))).toEqual(['heroRoninKatanaSwing']);
@@ -131,10 +140,14 @@ describe('sounds', () => {
       wardedFrom: () => null,
     };
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 2, healthAfter: 1 });
-    expect(soundsFor(hit, scene)).toEqual(['arrowSpearImpact', 'minionBlowImpact', 'minionBlood']);
+    expect(soundsFor(hit, scene)).toEqual([
+      'arrowSpearImpact',
+      'minionBlowImpact',
+      'minionBloodLight',
+    ]);
     expect(soundDelay('minionBlowImpact', hit, scene)).toBe(0);
     expect(soundDelay('arrowSpearImpact', hit, scene)).toBe(0);
-    expect(soundDelay('minionBlood', hit, scene)).toBeGreaterThan(0);
+    expect(soundDelay('minionBloodLight', hit, scene)).toBeGreaterThan(0);
   });
 
   it('finds every recording and uses none twice, not even as a copy under another name', () => {
