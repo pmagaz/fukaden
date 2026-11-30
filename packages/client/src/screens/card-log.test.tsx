@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest';
 import { createInlineBotClient } from '../connection/bot-client.ts';
 import { gameData } from '../game-data.ts';
+import { parseSettings } from '../settings/settings-store.ts';
 import { GameSession } from '../session.ts';
 import { CardLog } from './card-log.tsx';
 
@@ -44,5 +45,13 @@ describe('CardLog', () => {
     expect(names()[0]).toBe(`Opponent played ${TRAP?.name}`);
     fireEvent.blur(trap);
     expect(large()).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide cards played' }));
+    expect(screen.queryAllByRole('listitem')).toEqual([]);
+    expect(
+      parseSettings(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}')).cardLog,
+    ).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Show cards played' }));
+    expect(names()).toHaveLength(2);
   });
 });

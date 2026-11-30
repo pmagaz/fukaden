@@ -6,6 +6,7 @@ import { DESIGN_HEIGHT } from '../board/layout.ts';
 import type { CardBackId } from '../card-backs.ts';
 import { gameData } from '../game-data.ts';
 import type { GameSession } from '../session.ts';
+import { settingsStore } from '../settings/settings-store.ts';
 import { playedCards, type PlayedCard } from '../store/played-cards.ts';
 import { cardBackStyle } from './card-back-style.ts';
 import { CardPicture, useCardImage } from './card-picture.tsx';
@@ -56,6 +57,7 @@ export function CardLog({ session }: { session: GameSession }) {
     const view = s.shownView;
     return view ? view.players[view.viewer === 0 ? 1 : 0].deckCount : 0;
   });
+  const open = useStore(settingsStore, (s) => s.cardLog);
   const list = useRef<HTMLOListElement>(null);
   const height = useRef(0);
   const mouse = useRef<{ x: number; y: number } | null>(null);
@@ -77,7 +79,7 @@ export function CardLog({ session }: { session: GameSession }) {
     height.current = el.scrollHeight;
     if (el.scrollTop > 0 && grown > 0) el.scrollTop += grown;
     follow();
-  }, [cards.length]);
+  }, [cards.length, open]);
 
   // As high as both decks together, on the other side of the board.
   const { top, bottom } = deckSpan(rivalDeck);
@@ -87,39 +89,61 @@ export function CardLog({ session }: { session: GameSession }) {
     '--height': bottom - top,
     '--gap': (bottom - top - VISIBLE * MINI_H) / (VISIBLE + 1),
   } as CSSProperties;
-  const large = pointed && cards.find((c) => c.seq === pointed.seq);
+  const large = open && pointed && cards.find((c) => c.seq === pointed.seq);
 
   return (
-    <aside className="card-log" aria-label="Cards played" style={frame}>
-      <ol
-        ref={list}
-        className="card-log__list"
-        onScroll={follow}
-        onPointerLeave={() => {
+    <aside
+      className={`card-log${open ? '' : ' card-log--hidden'}`}
+      aria-label="Cards played"
+      style={frame}
+    >
+      <button
+        type="button"
+        className="card-log__toggle"
+        aria-label={open ? 'Hide cards played' : 'Show cards played'}
+        aria-expanded={open}
+        title={open ? 'Hide cards played' : 'Show cards played'}
+        onClick={() => {
           mouse.current = null;
           setPointed(null);
+          settingsStore.setState({ cardLog: !open });
         }}
       >
-        {cards.map((c) => (
-          <li
-            key={c.seq}
-            data-seq={c.seq}
-            className={`card-log__card card-log__card--${c.player === session.localPlayer ? 'mine' : 'rival'}`}
-            tabIndex={0}
-            aria-label={label(c, session.localPlayer)}
-            onPointerMove={(e) => {
-              // Not while something is dragged across the list.
-              if (e.buttons !== 0) return;
-              mouse.current = { x: e.clientX, y: e.clientY };
-              if (pointed?.seq !== c.seq) setPointed(pointAt(c.seq, e.currentTarget));
-            }}
-            onFocus={(e) => setPointed(pointAt(c.seq, e.currentTarget))}
-            onBlur={() => setPointed(null)}
-          >
-            <Picture played={c} backs={session.cardBacks} />
-          </li>
-        ))}
-      </ol>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={open ? 'M4.5 4.5l7 7m0-7l-7 7' : 'M6 3.5l4.5 4.5L6 12.5'} />
+        </svg>
+      </button>
+      {open && (
+        <ol
+          ref={list}
+          className="card-log__list"
+          onScroll={follow}
+          onPointerLeave={() => {
+            mouse.current = null;
+            setPointed(null);
+          }}
+        >
+          {cards.map((c) => (
+            <li
+              key={c.seq}
+              data-seq={c.seq}
+              className={`card-log__card card-log__card--${c.player === session.localPlayer ? 'mine' : 'rival'}`}
+              tabIndex={0}
+              aria-label={label(c, session.localPlayer)}
+              onPointerMove={(e) => {
+                // Not while something is dragged across the list.
+                if (e.buttons !== 0) return;
+                mouse.current = { x: e.clientX, y: e.clientY };
+                if (pointed?.seq !== c.seq) setPointed(pointAt(c.seq, e.currentTarget));
+              }}
+              onFocus={(e) => setPointed(pointAt(c.seq, e.currentTarget))}
+              onBlur={() => setPointed(null)}
+            >
+              <Picture played={c} backs={session.cardBacks} />
+            </li>
+          ))}
+        </ol>
+      )}
       {pointed && large && (
         <div
           className="card-log__large"

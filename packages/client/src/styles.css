@@ -365,6 +365,54 @@ body,
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
+.card-log--hidden {
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* A circle on the top right corner; alone at the left when the list is hidden. */
+.card-log__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.2rem;
+  translate: 50% -50%;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--color-panel);
+  color: var(--color-text);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.card-log--hidden .card-log__toggle {
+  right: auto;
+  left: 0;
+  translate: 0 -50%;
+}
+
+.card-log__toggle:hover {
+  background: var(--color-button);
+}
+
+.card-log__toggle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.card-log__toggle path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .card-log__list {
   display: flex;
   flex-direction: column;

@@ -63,7 +63,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Hover a hand card | Card scales up and rises fully into view; neighbours spread apart |
 | Keep and start | The button is pressed in, the starting hand closes at once, and the board plays the replaced cards going back to the deck and the first turn |
 | Hover an icon, rules text or Trap | A tooltip beside the card explains it (texts in `board/card-terms.ts`). An icon explains itself, the rules text explains every keyword in it; your own Trap shows its card, the rival's stays hidden. Also in the mulligan, for the hero powers and on keyboard focus (mulligan). Hidden while dragging |
-| Cards played | List of miniatures at the left of the board, newest first, five visible and the older ones by scrolling, exactly as high as the two decks together; blue edge = yours, red edge = the rival's. A card enters it when its animation has played. Hover or keyboard focus shows it large. The rival's Trap shows its back until it triggers |
+| Cards played | List of miniatures at the left of the board, newest first, five visible and the older ones by scrolling, exactly as high as the two decks together; blue edge = yours, red edge = the rival's. A card enters it when its animation has played. Hover or keyboard focus shows it large. The × on its corner hides the list, an arrow brings it back (remembered). The rival's Trap shows its back until it triggers |
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |
 | Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds |

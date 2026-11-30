@@ -18,6 +18,8 @@ export interface Settings {
   opponentClass: ClassId | 'random';
   board: BoardId;
   cardBack: CardBackId;
+  /** The list of cards played is shown beside the board. */
+  cardLog: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   opponentClass: 'random',
   board: 'forest',
   cardBack: 'three-paths',
+  cardLog: true,
 };
 
 const KEY = 'card-game.settings.v1';
@@ -62,6 +65,7 @@ export function parseSettings(raw: unknown): Settings {
   if (board) s.board = board;
   const cardBack = CARD_BACK_IDS.find((b) => b === r['cardBack']);
   if (cardBack) s.cardBack = cardBack;
+  if (typeof r['cardLog'] === 'boolean') s.cardLog = r['cardLog'];
   return s;
 }
 
