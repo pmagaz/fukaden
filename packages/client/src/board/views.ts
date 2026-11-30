@@ -81,7 +81,7 @@ export function statColor(current: number, base: number, damaged = false): numbe
 // ---------------------------------------------------------------------------
 
 /** How far a card in the hand's grip leans, per unit of its bend. */
-const LEAN = 12;
+const LEAN = 10;
 
 /** A card face (abstract, text only) or a card back. */
 export class CardView extends Container {

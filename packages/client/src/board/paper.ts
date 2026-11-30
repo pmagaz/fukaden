@@ -4,7 +4,7 @@
  */
 
 /** Bend of the trailing side at full speed, in radians per unit of length. */
-const MAX_BEND = 0.0095;
+const MAX_BEND = 0.0115;
 /** The leading side gives way less. */
 const LEADING = 0.45;
 /** Speed (units per second) at which about three quarters of the full bend is reached. */

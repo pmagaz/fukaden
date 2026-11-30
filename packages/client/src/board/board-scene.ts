@@ -974,14 +974,15 @@ export class BoardScene extends Container implements SceneApi {
     const count = this.#boards[this.me].length;
     for (const position of h?.positions ?? []) {
       if (this.#drag) break;
-      const slot = new Graphics()
-        .roundRect(-22, -MINION_H / 2, 44, MINION_H, 12)
-        .fill({ color: COLORS.target, alpha: 0.25 })
-        .stroke({ width: 3, color: COLORS.target });
+      // Nothing is drawn: a click on the board puts the minion in the nearest slot.
+      const slot = new Container();
       slot.position.set(slotX(position, count), Y.playerBoard);
       slot.eventMode = 'static';
       slot.cursor = 'pointer';
-      slot.hitArea = new Rectangle(-MINION_SPACING / 2, -MINION_H / 2, MINION_SPACING, MINION_H);
+      // The outer slots reach to the ends of the board.
+      const left = position === 0 ? CENTER_X - LANE_W / 2 - slot.x : -MINION_SPACING / 2;
+      const right = position === count ? CENTER_X + LANE_W / 2 - slot.x : MINION_SPACING / 2;
+      slot.hitArea = new Rectangle(left, -LANE_H / 2, right - left, LANE_H);
       slot.on('pointertap', (e: FederatedPointerEvent) => {
         e.stopPropagation();
         this.#click({ kind: 'slot', position });
