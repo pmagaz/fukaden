@@ -28,6 +28,7 @@ function SceneHost({ session }: { session: GameSession }) {
     cardPainter.setState({ paint: makeCardPainter(app.renderer) });
     const scene = new BoardScene(gameData.db, session.localPlayer, {
       onClick: (click) => session.click(click),
+      onCardGrabbed: () => sounds.play('cardPlayed'),
       onEndTurn: () => {
         sounds.play('endTurn');
         void session.endTurn();

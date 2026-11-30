@@ -79,6 +79,8 @@ import { cutPieces, shatterPieces, woundOf, type Wound } from './wounds.ts';
 export interface SceneHandlers {
   onClick: (click: Click) => void;
   onEndTurn: () => void;
+  /** A card is dragged out of the hand. */
+  onCardGrabbed: () => void;
 }
 
 const LANE_W = MINION_SPACING * 7 + 60;
@@ -1098,6 +1100,7 @@ export class BoardScene extends Container implements SceneApi {
     if (d && !d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > DRAG_THRESHOLD) {
       d.moved = true;
       this.#hovered = null;
+      if (d.kind === 'card') this.#handlers.onCardGrabbed();
       if (d.kind === 'power') {
         // Already chosen on the press.
       } else if (d.kind === 'attack') {
