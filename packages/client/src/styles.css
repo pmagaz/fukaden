@@ -738,8 +738,10 @@ body,
 
 .class-panel__art {
   width: 100%;
-  /* Leaves room for the buttons below the panels. */
-  height: clamp(4rem, 60vh - 22rem, 13rem);
+  /* Contains the portrait's negative margin. */
+  display: flow-root;
+  /* Leaves room for the buttons below the panels; never taller than the portrait. */
+  height: clamp(4rem, 60vh - 22rem, min(13rem, 26vw));
   overflow: hidden;
   border: 2px solid var(--color-ink);
   border-radius: 0.5rem;
@@ -747,10 +749,8 @@ body,
 
 .class-panel__art img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 33%;
+  max-width: none;
+  height: auto;
 }
 
 .class-panel__name {

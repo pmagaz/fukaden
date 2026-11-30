@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
 import { CARD_BACK_IDS, CARD_BACKS } from '../card-backs.ts';
 import { className, gameData } from '../game-data.ts';
-import { heroArtUrl, PANEL_FRAME, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
+import { heroArtUrl, panelPlace, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { cardBackStyle } from './card-back-style.ts';
 import { PatternBand } from './pattern-band.tsx';
@@ -29,14 +29,10 @@ function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
   };
 }
 
-function frameStyle(cls: ClassId): CSSProperties | undefined {
-  const frame = PANEL_FRAME[cls];
-  if (!frame) return undefined;
-  return {
-    objectPosition: '50% 20%',
-    transform: `scale(${frame.zoom})`,
-    transformOrigin: `${frame.x} ${frame.y}`,
-  };
+function frameStyle(cls: ClassId): CSSProperties {
+  const { width, left, top } = panelPlace(cls);
+  // Margins in percent are of the frame's width, also at the top.
+  return { width: `${width * 100}%`, marginLeft: `${left * 100}%`, marginTop: `${top * 100}%` };
 }
 
 /** Class selection before each game (13-classes.md §11.7). */

@@ -42,11 +42,30 @@ export const HERO_CROP: Record<ClassId, Crop> = {
   archer: { x: 0.47, y: 0.5, r: 0.36 },
 };
 
-/** How the class screen frames a portrait whose head is smaller than in the others. */
-export const PANEL_FRAME: Partial<Record<ClassId, { zoom: number; x: string; y: string }>> = {
-  // From the top of the hair; the face in the middle.
-  archer: { zoom: 1.3, x: '42%', y: '14%' },
+/** How the class screen frames a portrait, as fractions of the picture's width. */
+interface PanelFrame {
+  /** Top of the head: hood, hair or topknot, without loose strands. */
+  headTop: number;
+  zoom: number;
+  /** The point that stays in place when zoomed. */
+  x: number;
+}
+
+export const PANEL_FRAME: Record<ClassId, PanelFrame> = {
+  ninja: { headTop: 0.137, zoom: 1, x: 0.5 },
+  ronin: { headTop: 0.091, zoom: 1, x: 0.5 },
+  // The head is smaller than in the others.
+  archer: { headTop: 0.158, zoom: 1.3, x: 0.42 },
 };
+
+/** Space above every head on the class screen, as a fraction of the frame's width. */
+const HEAD_SPACE = 0.038;
+
+/** Place of a portrait in its frame, as fractions of the frame's width. */
+export function panelPlace(cls: ClassId): { width: number; left: number; top: number } {
+  const { headTop, zoom, x } = PANEL_FRAME[cls];
+  return { width: zoom, left: x * (1 - zoom), top: HEAD_SPACE - headTop * zoom };
+}
 
 /** The part of a hero power's picture shown on the board and the class screen. */
 export const POWER_CROP: Record<ClassId, Crop> = {
