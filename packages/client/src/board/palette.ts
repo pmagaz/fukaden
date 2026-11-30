@@ -31,9 +31,6 @@ export const PALETTE = {
   ice: 0x7cc7ff,
   mist: 0x9fb0cc,
 
-  // The purple of the End Turn picture.
-  purple: 0x212240,
-
   // Red, dark to light: the accent.
   redDeep: 0x8c2430,
   redDark: 0xa8322d,
@@ -69,6 +66,8 @@ export const PALETTE = {
   gold: 0xffd75e,
   goldPale: 0xffe9a8,
   goldDark: 0xa87a12,
+  // The gold of the End Turn picture.
+  goldLeaf: 0xcdb573,
   green: 0x7ee787,
   poison: 0x6fd24a,
   poisonDark: 0x3f7d2c,
