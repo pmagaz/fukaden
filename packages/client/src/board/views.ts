@@ -8,6 +8,8 @@ import {
   Matrix,
   Rectangle,
   type BitmapText,
+  type DestroyOptions,
+  type Renderer,
   type Text,
   type Texture,
 } from 'pixi.js';
@@ -20,6 +22,8 @@ import {
   powerClass,
   type Crop,
 } from '../hero-art.ts';
+import { BentCard } from './bent-card.ts';
+import { Paper } from './paper.ts';
 import { cardBackContext } from './card-back.ts';
 import { drawCrest, drawLantern, drawSheet } from './art.ts';
 import {
@@ -76,9 +80,19 @@ export function statColor(current: number, base: number, damaged = false): numbe
 // Hand card
 // ---------------------------------------------------------------------------
 
+/** How far a card in the hand's grip leans, per unit of its bend. */
+const LEAN = 12;
+
 /** A card face (abstract, text only) or a card back. */
 export class CardView extends Container {
   readonly entityUid: number;
+  /** Everything that is drawn; out of the scene while the card is bent. */
+  readonly #flat = new Container();
+  #bent: BentCard | null = null;
+  readonly #paper = new Paper();
+  #lift = 0;
+  #shownGlow: Glow = 'none';
+  #last = { x: 0, y: 0 };
   readonly #glow = new Graphics();
   #icons: IconRow | null = null;
   #rules: Text | null = null;
@@ -88,9 +102,10 @@ export class CardView extends Container {
   constructor(uid: number, card: CardDefinition | null, back: CardBackId = CARD_BACK_IDS[0]) {
     super();
     this.entityUid = uid;
-    this.addChild(this.#glow);
+    this.addChild(this.#flat);
+    this.#flat.addChild(this.#glow);
     if (card) this.#buildFace(card);
-    else this.addChild(new Graphics(cardBackContext(back)));
+    else this.#flat.addChild(new Graphics(cardBackContext(back)));
     this.setLifted(false);
   }
 
@@ -118,6 +133,53 @@ export class CardView extends Container {
     drawGlow(this.#glow, glow, (g) =>
       g.roundRect(-CARD_W / 2 - 4, -CARD_H / 2 - 4, CARD_W + 8, CARD_H + 8, 14),
     );
+    if (glow !== this.#shownGlow) this.#bent?.paint();
+    this.#shownGlow = glow;
+  }
+
+  /** From now on the card bends as it moves (`carry` on every frame). */
+  startBending(renderer: Renderer): void {
+    if (this.#bent) return;
+    const { a, b } = this.worldTransform;
+    // As sharp as the card itself, at the size it is seen.
+    const resolution = Math.min(4, Math.max(1, renderer.resolution * Math.hypot(a, b) * 1.15));
+    this.removeChild(this.#flat);
+    this.#bent = new BentCard(this.#flat, renderer, resolution);
+    this.addChild(this.#bent);
+    this.#last = { x: this.x, y: this.y };
+  }
+
+  /** One frame. False when the card was put down and has come to rest: it is flat again. */
+  carry(dt: number, held: boolean): boolean {
+    const bent = this.#bent;
+    if (!bent) return false;
+    if (dt <= 0) return true;
+    const [vx, vy] = [(this.x - this.#last.x) / dt, (this.y - this.#last.y) / dt];
+    this.#last = { x: this.x, y: this.y };
+    // The speed as the turned card feels it.
+    const [cos, sin] = [Math.cos(this.rotation), Math.sin(this.rotation)];
+    this.#paper.step(dt, vx * cos + vy * sin, vy * cos - vx * sin);
+    // It leans with the swing, and straightens up when the hand stops.
+    if (held) this.rotation += (-this.#paper.x * LEAN - this.rotation) * Math.min(1, dt * 14);
+    this.#lift += ((held ? 1 : 0) - this.#lift) * Math.min(1, dt * 12);
+    if (!held && this.#paper.resting && this.#lift < 0.02) {
+      this.#flatten();
+      return false;
+    }
+    bent.bend(this.#paper, this.#lift);
+    return true;
+  }
+
+  #flatten(): void {
+    if (!this.#bent) return;
+    this.#bent.destroy();
+    this.#bent = null;
+    this.addChildAt(this.#flat, 0);
+  }
+
+  override destroy(options?: DestroyOptions): void {
+    this.#flatten();
+    super.destroy(options);
   }
 
   #buildFace(card: CardDefinition): void {
@@ -129,7 +191,7 @@ export class CardView extends Container {
       top: cardTop(card),
     });
     sheet.roundRect(-CARD_W / 2 + 12, -8, CARD_W - 24, 2, 1).fill({ color, alpha: 0.7 });
-    this.addChild(sheet);
+    this.#flat.addChild(sheet);
     const name = makeText(card.name, { fontSize: 16, fontWeight: 'bold', fill: COLORS.ink });
     if (name.width > CARD_W - 14) name.scale.set((CARD_W - 14) / name.width);
     name.position.set(0, -42);
@@ -142,12 +204,12 @@ export class CardView extends Container {
     const size = card.text.length > 95 ? 11 : card.text.length > 60 ? 12 : 14;
     const rules = makeRulesText(card.text, CARD_W - 20, size, COLORS.ink);
     rules.position.set(0, card.type === 'minion' ? 34 : 46);
-    this.addChild(name, type, rules);
+    this.#flat.addChild(name, type, rules);
 
     const icons = new IconRow(CARD_W - 44);
     icons.set(cardIcons(card), card.spellDamage);
     icons.position.set(18, -CARD_H / 2 + 2);
-    this.addChild(icons);
+    this.#flat.addChild(icons);
     this.#icons = icons;
     this.#rules = rules;
     this.#terms = termsInText(card.text);
@@ -156,7 +218,7 @@ export class CardView extends Container {
     cost.position.set(-CARD_W / 2 + STAT_INSET, -CARD_H / 2 + STAT_INSET);
     const costText = makeStat(card.cost);
     costText.position.copyFrom(cost.position);
-    this.addChild(cost, costText);
+    this.#flat.addChild(cost, costText);
 
     if (card.type === 'minion') {
       const atk = badge(COLORS.attack, STAT_R);
@@ -167,7 +229,7 @@ export class CardView extends Container {
       atkText.position.copyFrom(atk.position);
       const hpText = makeStat(card.health ?? 0);
       hpText.position.copyFrom(hp.position);
-      this.addChild(atk, hp, atkText, hpText);
+      this.#flat.addChild(atk, hp, atkText, hpText);
     }
   }
 }

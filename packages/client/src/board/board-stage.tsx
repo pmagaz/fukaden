@@ -39,6 +39,7 @@ function SceneHost({ session }: { session: GameSession }) {
         void session.endTurn();
       },
     });
+    scene.renderer = app.renderer;
     // Behind the scene: the painted table, or the straw mat if the picture cannot be loaded.
     const ground = new Container();
     ground.eventMode = 'none';

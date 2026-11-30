@@ -16,6 +16,7 @@ import {
   Rectangle,
   type DestroyOptions,
   type FederatedPointerEvent,
+  type Renderer,
 } from 'pixi.js';
 import { IMPACT, LAUNCH, type SceneApi, type Timeline } from '../animation/scene-api.ts';
 import { className, gameData } from '../game-data.ts';
@@ -215,6 +216,9 @@ export class BoardScene extends Container implements SceneApi {
   readonly #entities = new Map<number, Entity>();
   readonly #minions = new Map<number, MinionView>();
   readonly #handViews = new Map<number, CardView>();
+  readonly #bending = new Set<CardView>();
+  /** Needed to bend cards; without it they stay flat. */
+  renderer: Renderer | null = null;
   readonly #backViews = new Map<number, CardView>();
   /** A card in flight between `playCard` and `summon`/`castSpell`. */
   #inFlight: CardView | null = null;
@@ -285,6 +289,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#db = db;
     this.me = me;
     this.#handlers = handlers;
+    gsap.ticker.add(this.#bend);
     this.#backs = me === 0 ? { 0: backs[0], 1: backs[1] } : { 0: backs[1], 1: backs[0] };
     const opponent = (1 - me) as PlayerId;
 
@@ -620,6 +625,7 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   override destroy(options?: DestroyOptions): void {
+    gsap.ticker.remove(this.#bend);
     this.#endTurnPulse?.kill();
     this.#endTurnPulse = null;
     super.destroy(options);
@@ -1102,7 +1108,10 @@ export class BoardScene extends Container implements SceneApi {
     if (d && !d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > DRAG_THRESHOLD) {
       d.moved = true;
       this.#hovered = null;
-      if (d.kind === 'card') this.#handlers.onCardGrabbed();
+      if (d.kind === 'card') {
+        this.#handlers.onCardGrabbed();
+        this.#startBending(d.view);
+      }
       if (d.kind === 'power') {
         // Already chosen on the press.
       } else if (d.kind === 'attack') {
@@ -1124,8 +1133,10 @@ export class BoardScene extends Container implements SceneApi {
           overwrite: 'auto',
         });
       } else {
+        // A card that bends leans by itself.
         const tilt = Math.max(-0.35, Math.min(0.35, (p.x - d.view.x) * 0.01));
-        gsap.to(d.view, { x: p.x, y: p.y, rotation: tilt, duration: 0.08, overwrite: 'auto' });
+        const lean = this.#bending.has(d.view) ? {} : { rotation: tilt };
+        gsap.to(d.view, { x: p.x, y: p.y, ...lean, duration: 0.08, overwrite: 'auto' });
         d.view.zIndex = 200;
       }
       const gap = d.isMinion && this.#overLane(p) ? this.#slotAt(p.x) : null;
@@ -1138,6 +1149,20 @@ export class BoardScene extends Container implements SceneApi {
     if (this.#selection && this.#updateDoomed()) this.#applyGlows();
     this.#drawArrow();
   }
+
+  #startBending(view: CardView): void {
+    if (this.reducedMotion || !this.renderer) return;
+    view.startBending(this.renderer);
+    this.#bending.add(view);
+  }
+
+  /** Cards in the hand's grip, and those let go that still swing. */
+  readonly #bend = (_time: number, deltaMs: number): void => {
+    for (const v of this.#bending) {
+      const held = this.#drag?.kind === 'card' && this.#drag.view === v;
+      if (v.destroyed || !v.carry(deltaMs / 1000, held)) this.#bending.delete(v);
+    }
+  };
 
   /** Keeps a dropped card in place; if no CardPlayed arrives (rejected play), it returns to hand. */
   #holdDropped(uid: number, gap: number | null): void {
