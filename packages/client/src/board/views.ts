@@ -560,12 +560,12 @@ export class HeroView extends Container {
       .fill(color)
       .stroke({ width: 2, color: COLORS.laneEdge });
     this.#color = color;
-    this.#crest.position.set(0, -24);
-    this.#crest.scale.set(0.8);
-    this.#name = makeText('', { fontSize: 20, fontWeight: 'bold' });
-    this.#owner = makeText(label, { fontSize: 12, fill: COLORS.muted });
-    this.#owner.position.set(0, 35);
-    this.#name.position.set(0, 14);
+    this.#crest.position.set(0, -28);
+    this.#crest.scale.set(0.92);
+    this.#name = makeText('', { fontSize: 23, fontWeight: 'bold' });
+    this.#owner = makeText(label, { fontSize: 14, fill: COLORS.muted });
+    this.#owner.position.set(0, 40);
+    this.#name.position.set(0, 16);
     this.#trap.position.set(-HERO_R * 0.8, HERO_R * 0.45);
     const hp = badge(COLORS.health, 18);
     hp.position.set(HERO_R * 1.02, HERO_R * 0.55);
@@ -621,8 +621,8 @@ export class HeroView extends Container {
       .circle(0, 0, HERO_R)
       .stroke({ width: 4, color: COLORS.white });
     this.#crest.visible = false;
-    this.#name.position.y = 20;
-    this.#owner.position.y = 37;
+    this.#name.position.y = 23;
+    this.#owner.position.y = 43;
   }
 
   setTrap(mark: TrapMark): void {

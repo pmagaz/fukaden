@@ -16,7 +16,7 @@ export const MINION_GLOW_REACH = 17;
 /** Leaves a clear gap between the glow outlines of neighbours. */
 export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
 /** Fits inside the top of the stone it stands on (the table picture). */
-export const HERO_R = 52;
+export const HERO_R = 60;
 export const HERO_POWER_R = 44;
 
 /**
@@ -26,11 +26,11 @@ export const HERO_POWER_R = 44;
  */
 export const Y = {
   opponentHand: 86,
-  opponentHero: 280,
-  opponentBoard: 432,
+  opponentHero: 281,
+  opponentBoard: 436,
   divider: 540,
-  playerBoard: 648,
-  playerHero: 798,
+  playerBoard: 644,
+  playerHero: 799,
   playerHand: 972,
 } as const;
 
@@ -42,7 +42,7 @@ export const X = {
 } as const;
 
 /** Centres of the two decks. */
-export const DECK_Y = { opponent: Y.opponentBoard - 120, player: Y.playerBoard + 120 } as const;
+export const DECK_Y = { opponent: 312, player: 768 } as const;
 /** Each card of the pile below the top one stands out by this much. */
 export const DECK_STEP = 3;
 

@@ -723,8 +723,7 @@ export class BoardScene extends Container implements SceneApi {
     }
     for (const e of view.hand) this.#handCardIds.set(e.uid, e.cardId);
     for (const e of view.hand)
-      if (!this.#handViews.has(e.uid))
-        this.#createHandCard(e.uid, e.cardId, X.deck, Y.playerBoard + 120);
+      if (!this.#handViews.has(e.uid)) this.#createHandCard(e.uid, e.cardId, X.deck, DECK_Y.player);
 
     // Opponent hand: keep known keys, then pad or trim to the real count.
     const count = view.players[1 - this.me]?.handCount ?? 0;
@@ -790,7 +789,7 @@ export class BoardScene extends Container implements SceneApi {
     return v;
   }
 
-  #addBack(key: number, x: number = X.deck, y: number = Y.opponentBoard - 120): CardView {
+  #addBack(key: number, x: number = X.deck, y: number = DECK_Y.opponent): CardView {
     const back = new CardView(key, null, this.#backs[(1 - this.me) as PlayerId]);
     back.scale.set(HAND_SCALE);
     const local = this.#opponentHand.toLocal({ x, y }, this.#world);

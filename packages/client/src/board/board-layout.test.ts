@@ -61,9 +61,10 @@ describe('the two sides', () => {
 
   it('keep the heroes clear of the cards around them', () => {
     const minion = MINION_H / 2;
-    expect(Y.opponentHero + HERO_R).toBeLessThan(Y.opponentBoard - minion - MINION_GLOW_REACH);
-    expect(Y.playerHero - HERO_R).toBeGreaterThan(Y.playerBoard + minion + MINION_GLOW_REACH);
-    expect(Y.playerHero + HERO_R).toBeLessThan(Y.playerHand - (CARD_H / 2) * HAND_SCALE);
+    const hero = HERO_R + 2; // with its outline
+    expect(Y.opponentHero + hero).toBeLessThan(Y.opponentBoard - minion - MINION_GLOW_REACH);
+    expect(Y.playerHero - hero).toBeGreaterThan(Y.playerBoard + minion + MINION_GLOW_REACH);
+    expect(Y.playerHero + hero).toBeLessThan(Y.playerHand - (CARD_H / 2) * HAND_SCALE);
   });
 });
 

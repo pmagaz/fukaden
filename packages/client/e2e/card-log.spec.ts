@@ -80,13 +80,11 @@ test('the cards played are listed, scroll and are shown large', async ({ page })
   expect(now?.x).toBe(first?.x);
   expect(now?.y).toBeGreaterThanOrEqual(0);
 
-  if (process.env['SHOT']) await page.screenshot({ path: process.env['SHOT'] });
   await page.mouse.move(640, 10);
   await expect(large).toBeHidden();
 
   await log.getByRole('button', { name: 'Hide cards played' }).click();
   await expect(cards).toHaveCount(0);
-  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}.hidden.png` });
   await log.getByRole('button', { name: 'Show cards played' }).click();
   await expect(cards).toHaveCount(seqs.length);
 });
