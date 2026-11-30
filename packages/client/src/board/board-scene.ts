@@ -110,8 +110,9 @@ const BLOOD_IN_CUT = (CUT_TIME * Effects.STROKE) / 2;
 const BLOOD_IN_BLOW = 0.04;
 /** An arrow or star strikes first; its blood follows at once. */
 const BLOOD_AFTER_IMPACT = 0.06;
-/** Down to the left, like a /. */
-const KATANA_ANGLE = (Math.PI * 3) / 4;
+/** The way the katana goes down: 1 = to the right, like a \; -1 = to the left, like a /. */
+const KATANA_SIDE: 1 | -1 = 1;
+const KATANA_ANGLE = KATANA_SIDE > 0 ? Math.PI / 4 : (Math.PI * 3) / 4;
 const KATANA_LENGTH = 330;
 /** How dark the board gets while the blade is drawn. */
 const KATANA_DIM = 0.38;
@@ -1886,7 +1887,7 @@ export class BoardScene extends Container implements SceneApi {
           hold = this.reducedMotion ? 0 : KATANA.hold;
           cut = { angle: KATANA_ANGLE, length: KATANA_LENGTH };
           const times = { stroke: impact, hold, fade: this.#d(KATANA.fade) };
-          tl.add(fx.katana(to.x, to.y, KATANA_ANGLE, KATANA_LENGTH, times), 0);
+          tl.add(fx.katana(to.x, to.y, KATANA_ANGLE, KATANA_LENGTH, times, KATANA_SIDE), 0);
           break;
         }
         // Slash: one big cut, then smaller ones flick to the neighbours.
@@ -2005,7 +2006,7 @@ export class BoardScene extends Container implements SceneApi {
       const push = heavy ? 16 : 9;
       const horizontal = style === 'slash_horizontal' || style === 'thrown_star';
       // A katana pushes along its cut.
-      const nx = katana ? -push * 0.7 : horizontal ? dir * push : 0;
+      const nx = katana ? KATANA_SIDE * push * 0.7 : horizontal ? dir * push : 0;
       const ny = katana
         ? push * 0.7
         : horizontal
@@ -2075,9 +2076,12 @@ export class BoardScene extends Container implements SceneApi {
     if (!by) return null;
     const from = this.#pos(source);
     if (by === 'hero') {
-      // A katana's blood flies to the right, the way its curved cut bulges.
+      // A katana's blood flies the way its curved cut bulges, against its side.
       return {
-        drops: makeSpray(level, cut ? 1 : bloodSide(p.x - from.x, Math.random)),
+        drops: makeSpray(
+          level,
+          cut ? (-KATANA_SIDE as 1 | -1) : bloodSide(p.x - from.x, Math.random),
+        ),
         time: 0.6,
       };
     }

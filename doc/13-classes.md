@@ -276,7 +276,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | --- | --- | --- | --- |
 | Sword cut — horizontal | No projectile; fast swing from the attacker | Bright **horizontal** slash line across the target; target recoils sideways | Ronin minion attacks |
 | Sword cut — vertical | Same, overhead swing | **Vertical** slash line top to bottom; short hit-stop; target is pushed down | Heavy/finishing blows: Kensei, Masterless Samurai, Victory finishers |
-| Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper right to the lower left** (/), a moment of stillness, then it turns red: blood, number and recoil. See *Kills* below | Katana Strike |
+| Sword cut — diagonal (hero) | The hero stays in place: a glint on the portrait, the board darkens | One long curved cut from the **upper left to the lower right** (\\), a moment of stillness, then it turns red: blood, number and recoil. See *Kills* below | Katana Strike |
 | Sword cut — diagonal + spread | One big diagonal cut | Diagonal slash on the target, smaller cuts flick to its neighbours | Slash |
 | Double cut | Two swings, down then up | A vertical cut down, then a reversed cut up, each with its own damage number | Swallow Cut |
 | Sword clash | Both minions stay in place | Crossing **X** of sparks where the blades meet, then each side's damage | Duel |
@@ -320,7 +320,7 @@ A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a
 | Caltrops | Spikes burst from the floor under the attacker |
 | Feint (`AttackRedirected`) | The attacker is wrapped in smoke and its blow goes to the new target |
 | Shoulder Throw | Attacker is grabbed and thrown back into its owner's hand |
-| Katana Strike | Diagonal cut from the upper right to the lower left (like a /); the hero does not move; then the minion strikes back from its place with its own hit style |
+| Katana Strike | Diagonal cut from the upper left to the lower right (like a \\); the hero does not move; then the minion strikes back from its place with its own hit style |
 | Duel (`FightStarted`) | Both stay in place; their blades clash between them |
 | Challenge (`ChallengeChanged`) | Red spark from challenger to the enemy, "Challenged!", war banner badge |
 | `VictoryTriggered` | Short banner/glow on the winner |

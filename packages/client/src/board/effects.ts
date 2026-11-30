@@ -208,7 +208,8 @@ export class Effects extends Container {
 
   /**
    * The cut of a katana: a long curved stroke, drawn in `stroke`. It stays white for `hold`, then
-   * turns red and drains away along its length in `fade`.
+   * turns red and drains away along its length in `fade`. It bulges down, to the left when it goes
+   * to the right (`side` 1) and the other way round.
    */
   katana(
     x: number,
@@ -216,9 +217,10 @@ export class Effects extends Container {
     angle: number,
     length: number,
     { stroke, hold, fade }: { stroke: number; hold: number; fade: number },
+    side: 1 | -1,
   ): gsap.core.Timeline {
     const half = length / 2;
-    const bow = length * 0.1;
+    const bow = -side * length * 0.1;
     const crescent = (g: Graphics, belly: number) =>
       g
         .moveTo(-half, 0)
@@ -229,10 +231,10 @@ export class Effects extends Container {
     crescent(g, length * 0.05).fill({ color: COLORS.white, alpha: 0.35 });
     crescent(g, length * 0.022).fill(COLORS.white);
     g.rotation = angle;
-    // Keeps the end at `side` of the stroke in place while it is scaled.
-    const anchor = (side: 1 | -1) => {
-      g.pivot.set(side * half, -bow / 2);
-      g.position.set(x + Math.cos(angle) * side * half, y + Math.sin(angle) * side * half);
+    // Keeps the `end` of the stroke in place while it is scaled.
+    const anchor = (end: 1 | -1) => {
+      g.pivot.set(end * half, -bow / 2);
+      g.position.set(x + Math.cos(angle) * end * half, y + Math.sin(angle) * end * half);
     };
     anchor(-1);
     g.scale.set(0.02, 1);
