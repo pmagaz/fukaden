@@ -4,7 +4,7 @@
  * the weapon, and the moment: swing or launch, impact, blood.
  */
 const URLS = import.meta.glob<string>(
-  ['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3', '!**/arrrow-cloth.mp3'],
+  ['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3', '!**/archer-arrow-cloth.mp3'],
   { eager: true, query: '?url', import: 'default' },
 );
 const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/').at(-1), url]));
@@ -60,9 +60,9 @@ export const SAMPLES = {
   ninjaStarLaunch: s('ninja-star-launch.mp3', 0.5, 0.13),
   /**
    * An arrow or a thrown star lands, or a spear goes in. The first hit of the long, quiet
-   * `arrrow-cloth.mp3`, which is why it is turned up this much.
+   * `archer-arrow-cloth.mp3`, which is why it is turned up this much.
    */
-  arrowSpearImpact: s('arrow-spear-impact.mp3', 8, 0.24, 0.24),
+  archerArrowImpact: s('archer-arrow-impact.mp3', 8, 0.24, 0.24),
   minionBlowImpact: s('minion-blow-impact.mp3', 0.55, 0.09),
   heroBlood: s('hero-blood.mp3', 1.3, 0.27),
   minionBloodLight: s('minion-blood-light.mp3', 1.3, 0.02),

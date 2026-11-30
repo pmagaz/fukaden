@@ -199,7 +199,7 @@ const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
   if (style === 'poison') return 'minionPoisonImpact';
   // A spear goes in as an arrow does; it must not ring like a sword.
-  if (style === 'thrust') return 'arrowSpearImpact';
+  if (style === 'thrust') return 'archerArrowImpact';
   if (isBlade(style)) return heavy ? 'minionBladeImpactHeavy' : 'minionBladeImpactLight';
   // A thrown-star minion that attacks has its blade in hand.
   if (style === 'thrown_star') return 'minionBladeImpactLight';
@@ -242,7 +242,7 @@ function mainSound(
       return scene.isHero(event.attacker) ? 'heroRoninKatanaSwing' : null;
     case 'DamageDealt':
       if (strikesHard(event.source, scene)) {
-        if (event.source !== null && scene.flies(event.source)) return 'arrowSpearImpact';
+        if (event.source !== null && scene.flies(event.source)) return 'archerArrowImpact';
         // A minion that survives the katana is only cut.
         const survives = event.healthAfter > 0 && !scene.isHero(event.target);
         return survives ? 'minionBladeImpactLight' : 'heroRoninKatanaImpact';
@@ -252,7 +252,9 @@ function mainSound(
       // The attack does no damage but is heard, as a light hit.
       const attacker = scene.wardedFrom(event.uid);
       if (attacker === null) return null;
-      return scene.flies(attacker) ? 'arrowSpearImpact' : hitSound(scene.hitStyle(attacker), false);
+      return scene.flies(attacker)
+        ? 'archerArrowImpact'
+        : hitSound(scene.hitStyle(attacker), false);
     }
     case 'TrapTriggered':
       return 'trapTriggered';
