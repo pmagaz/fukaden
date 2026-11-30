@@ -1,8 +1,10 @@
 import { launchSound, soundDelay, soundsFor, sounds } from '../audio/sound.ts';
+import { CLASS_IDS } from '@card-game/engine';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { BOARDS } from '../boards.ts';
+import { matchArtUrls } from '../card-art.ts';
 import { rivalCardBack } from '../card-backs.ts';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
@@ -17,6 +19,7 @@ import { Y } from './board-layout.ts';
 import { fitDesignArea } from './layout.ts';
 import { loadTable, makeTable } from './table.ts';
 import { drawEdges, makeTatami } from './tatami.ts';
+import { preloadArt } from './views.ts';
 import { COLORS } from './theme.ts';
 
 extend({ Container, Graphics });
@@ -27,7 +30,6 @@ function SceneHost({ session }: { session: GameSession }) {
   useEffect(() => {
     if (!isInitialised) return;
     const root = new Container();
-    cardPainter.setState({ paint: makeCardPainter(app.renderer) });
     // Chosen before the match, as the board is.
     const { cardBack } = settingsStore.getState();
     const backs = [cardBack, rivalCardBack(cardBack)] as const;
@@ -45,6 +47,12 @@ function SceneHost({ session }: { session: GameSession }) {
     ground.eventMode = 'none';
     let matTexture: Texture | null = null;
     let closed = false;
+    const { view: start } = session.store.getState();
+    const classes = start?.players.map((p) => p.class) ?? CLASS_IDS;
+    // Its pictures of cards are kept, so the art must be there first.
+    void preloadArt(matchArtUrls(classes)).then(() => {
+      if (!closed) cardPainter.setState({ paint: makeCardPainter(app.renderer) });
+    });
     const edges = new Graphics();
     edges.eventMode = 'none';
     root.addChild(ground, scene);

@@ -3,8 +3,8 @@ import { gameData } from './game-data.ts';
 
 // Must not import PixiJS: the screens use it before the board is loaded.
 
-// Made by `pnpm images heroes` and `pnpm images powers`; both are named after the class.
-const URLS = import.meta.glob<string>('../../../assets/webp/{heroes,powers}/*.webp', {
+// Made by `pnpm images heroes`; every class has a folder.
+const URLS = import.meta.glob<string>('../../../assets/webp/heroes/*/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -15,12 +15,12 @@ const BY_FILE = new Map(
 
 /** The class portrait; null in classless mode. */
 export function heroArtUrl(cls: ClassId | null): string | null {
-  return cls === null ? null : (BY_FILE.get(`heroes/${cls}.webp`) ?? null);
+  return cls === null ? null : (BY_FILE.get(`${cls}/portrait.webp`) ?? null);
 }
 
 /** The picture of a class's hero power. */
 export function powerArtUrl(cls: ClassId | null): string | null {
-  return cls === null ? null : (BY_FILE.get(`powers/${cls}.webp`) ?? null);
+  return cls === null ? null : (BY_FILE.get(`${cls}/power.webp`) ?? null);
 }
 
 /** The class a hero power belongs to; null for the classless one. */

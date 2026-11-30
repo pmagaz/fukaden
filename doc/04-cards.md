@@ -112,7 +112,7 @@ Spirit curve: 8 cards at cost 1, 10 at cost 2, 6 at cost 3, 4 at cost 4, 2 at co
 
 Both the player and the computer use this deck in iteration 1. Mirror matches make balance problems easy to spot.
 
-## 6. Card view (abstract, text only)
+## 6. Card view
 
 The card face shows, and nothing else:
 - A background colour per class (neutral blue, Ninja purple, Ronin red, Archer green), with a shade per card type
@@ -122,11 +122,14 @@ The card face shows, and nothing else:
 - Rules text (centre, wraps, keywords in bold)
 - Attack (bottom-left) and health (bottom-right) for minions
 - A band on top in the class colour. Its pattern is unique to each class and type, and its lower edge shows the type: straight = minion, scalloped = spell, saw-toothed = Trap
+- With a picture (`card-art.ts`): the picture instead of the pattern, with the name on it and a rim in the class colour; its lower edge shows the type in the same way. On the board the picture fills the whole minion. Cards without a picture keep the patterned band
 - Icon badges on the top edge for keywords, Kiai, Last Breath and turn triggers (owner request)
 
 On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
 
 Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card backs are pictures (`assets/images/card-backs`, made into `assets/webp/card-backs` by `pnpm images card-backs`; listed in `card-backs.ts`); the player chooses one on the class screen, the computer gets a random other one, and a back never depends on the card.
+
+Pictures are grouped by owner: `assets/images/heroes/<class>/` holds `portrait`, `power` and the folders `minions`, `spells` and `traps`; `assets/images/neutral/` holds the neutral cards' `minions` and `spells`; `boards` and `card-backs` stand beside them. A card's file has the card's name (`Kunai Runner` = `kunai-runner.jpeg`; test enforced). `pnpm images heroes/ninja` makes the WebP copies of a folder and everything in it. Add an entry to `FOCUS` in `card-art.ts` if the default crop does not suit a picture.
 
 The table is a painted board (`assets/images/boards`, made into `assets/webp/boards` by `pnpm images boards`; listed in `boards.ts`), chosen on the class screen and placed so its row of stones lies on the divider (`table-layout.ts`); mirrored copies fill screens that are not 16:9 (`table.ts`). If it cannot be loaded, the tatami tile is drawn instead (`tatami.ts`). Petals fall behind the main menu and the class screen (`petals.ts`, CSS only, off with reduced motion). Menu buttons and class panels reuse the card tops.
 

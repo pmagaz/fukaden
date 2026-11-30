@@ -1,9 +1,7 @@
 import type { CardDefinition, ClassId, Entity, Keyword } from '@card-game/engine';
 import {
   Assets,
-  Color,
   Container,
-  FillGradient,
   Graphics,
   Matrix,
   Rectangle,
@@ -13,6 +11,7 @@ import {
   type Text,
   type Texture,
 } from 'pixi.js';
+import { cardArtCrop, cardArtUrl } from '../card-art.ts';
 import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import {
   HERO_CROP,
@@ -25,7 +24,7 @@ import {
 import { BentCard } from './bent-card.ts';
 import { Paper } from './paper.ts';
 import { cardBackContext } from './card-back.ts';
-import { drawCrest, drawLantern, drawSheet } from './art.ts';
+import { drawCrest, drawLantern, drawPictureSheet, drawSheet, nameShade } from './art.ts';
 import {
   CARD_H,
   HAND_SCALE,
@@ -65,6 +64,33 @@ function badge(rim: number, radius: number): Graphics {
   return new Graphics().circle(0, 0, radius).fill(COLORS.paper).stroke({ width: 2.5, color: rim });
 }
 
+/**
+ * Calls `draw` with the picture: at once if it is loaded, otherwise when it is, unless the view has
+ * moved on by then.
+ */
+function loadArt(url: string, wanted: () => boolean, draw: (texture: Texture) => void): void {
+  if (Assets.cache.has(url)) {
+    draw(Assets.get<Texture>(url));
+    return;
+  }
+  Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } }).then(
+    (texture) => {
+      if (wanted()) draw(texture);
+    },
+    (error: unknown) => console.error('picture failed to load', error),
+  );
+}
+
+/** Loads pictures ahead, so that they are there when a card is first drawn. */
+export async function preloadArt(urls: readonly string[]): Promise<void> {
+  await Promise.allSettled(
+    urls.map((src) => Assets.load<Texture>({ src, data: { autoGenerateMipmaps: true } })),
+  );
+}
+
+/** A name on a picture. */
+const NAME_ON_PICTURE = { color: COLORS.ink, width: 3, join: 'round' } as const;
+
 /** Distance of a stat badge from the edges of its card or minion. */
 const STAT_R = 13;
 const STAT_INSET = 19;
@@ -83,7 +109,10 @@ export function statColor(current: number, base: number, damaged = false): numbe
 /** How far a card in the hand's grip leans, per unit of its bend. */
 const LEAN = 10;
 
-/** A card face (abstract, text only) or a card back. */
+/** Height of the picture on a card that has one. */
+const PICTURE_H = 108;
+
+/** A card face or a card back. */
 export class CardView extends Container {
   readonly entityUid: number;
   /** Everything that is drawn; out of the scene while the card is bent. */
@@ -185,25 +214,42 @@ export class CardView extends Container {
   #buildFace(card: CardDefinition): void {
     const sheet = new Graphics();
     const color = frameColor(card);
-    drawSheet(sheet, CARD_W, CARD_H, 12, 42, {
-      paper: paperColor(card),
-      color,
-      top: cardTop(card),
-    });
-    sheet.roundRect(-CARD_W / 2 + 12, -8, CARD_W - 24, 2, 1).fill({ color, alpha: 0.7 });
+    const look = { paper: paperColor(card), color, top: cardTop(card) };
+    const url = cardArtUrl(card);
+    drawSheet(sheet, CARD_W, CARD_H, 12, url ? PICTURE_H : 42, look);
+    if (!url) sheet.roundRect(-CARD_W / 2 + 12, -8, CARD_W - 24, 2, 1).fill({ color, alpha: 0.7 });
     this.#flat.addChild(sheet);
-    const name = makeText(card.name, { fontSize: 16, fontWeight: 'bold', fill: COLORS.ink });
+    if (url) {
+      loadArt(
+        url,
+        () => !sheet.destroyed,
+        (texture) => {
+          const crop = cardArtCrop(card, { w: CARD_W, h: PICTURE_H }, texture);
+          drawPictureSheet(sheet.clear(), CARD_W, CARD_H, 12, PICTURE_H, look, { texture, crop });
+          this.#bent?.paint();
+        },
+      );
+    }
+    const name = makeText(card.name, {
+      fontSize: 16,
+      fontWeight: 'bold',
+      fill: url ? COLORS.text : COLORS.ink,
+      ...(url ? { stroke: NAME_ON_PICTURE } : {}),
+    });
     if (name.width > CARD_W - 14) name.scale.set((CARD_W - 14) / name.width);
-    name.position.set(0, -42);
+    name.position.set(0, url ? -11 : -42);
     const type = makeText(typeLine(card), {
-      fontSize: 12,
+      fontSize: url ? 11 : 12,
       fill: COLORS.inkMuted,
     });
-    type.position.set(0, -20);
+    type.position.set(0, url ? 17 : -20);
     // Long texts shrink; minions also need room for the stat badges.
-    const size = card.text.length > 95 ? 11 : card.text.length > 60 ? 12 : 14;
-    const rules = makeRulesText(card.text, CARD_W - 20, size, COLORS.ink);
-    rules.position.set(0, card.type === 'minion' ? 34 : 46);
+    const long = card.text.length > 60;
+    const size = card.text.length > 95 ? 11 : long ? 12 : 14;
+    const sizeBelowPicture = long ? 11 : 12;
+    const rules = makeRulesText(card.text, CARD_W - 20, url ? sizeBelowPicture : size, COLORS.ink);
+    if (url) rules.position.set(0, card.type === 'minion' ? 52 : 61);
+    else rules.position.set(0, card.type === 'minion' ? 34 : 46);
     this.#flat.addChild(name, type, rules);
 
     const icons = new IconRow(CARD_W - 44);
@@ -318,11 +364,8 @@ export class MinionView extends Container {
     super();
     this.entityUid = entity.uid;
     this.#card = card;
-    drawSheet(this.#body, MINION_W, MINION_H, 22, 34, {
-      paper: paperColor(card),
-      color: frameColor(card),
-      top: cardTop(card),
-    });
+    const look = { paper: paperColor(card), color: frameColor(card), top: cardTop(card) };
+    drawSheet(this.#body, MINION_W, MINION_H, 22, 34, look);
     this.#name = makeText(card.name, {
       fontSize: 16,
       fontWeight: 'bold',
@@ -332,9 +375,17 @@ export class MinionView extends Container {
       align: 'center',
     });
     this.#name.position.set(0, -18);
+    this.#trap.position.set(0, 30);
+    const url = cardArtUrl(card);
+    if (url) {
+      loadArt(
+        url,
+        () => !this.destroyed,
+        (texture) => this.#drawPicture(look, texture),
+      );
+    }
     this.#icons.position.set(0, -MINION_H / 2);
     this.#icons.scale.set(1.3);
-    this.#trap.position.set(0, 30);
     const atk = badge(COLORS.attack, STAT_R + 1);
     atk.position.set(-MINION_W / 2 + STAT_INSET, MINION_H / 2 - STAT_INSET);
     const hp = badge(COLORS.health, STAT_R + 1);
@@ -360,6 +411,20 @@ export class MinionView extends Container {
     );
     this.hitArea = new Rectangle(-MINION_W / 2, -MINION_H / 2, MINION_W, MINION_H);
     this.update(entity);
+  }
+
+  #drawPicture(look: Parameters<typeof drawSheet>[5], texture: Texture): void {
+    const box = { w: MINION_W, h: MINION_H };
+    const crop = cardArtCrop(this.#card, box, texture);
+    drawPictureSheet(this.#body.clear(), box.w, box.h, 22, box.h, look, { texture, crop });
+    // The name below the face, on one line; the Trap between the two stats.
+    const name = this.#name;
+    name.style.wordWrap = false;
+    name.style.fill = COLORS.text;
+    name.style.stroke = NAME_ON_PICTURE;
+    name.scale.set(Math.min(1, (MINION_W - 14) / name.width));
+    name.position.set(0, 25);
+    this.#trap.position.set(0, 56);
   }
 
   update(e: Entity): void {
@@ -457,16 +522,6 @@ export class MinionView extends Container {
 // Hero, hero power, spirit, deck, buttons
 // ---------------------------------------------------------------------------
 
-/** Calls `draw` with the picture, unless the view has moved on by the time it is loaded. */
-function loadArt(url: string, wanted: () => boolean, draw: (texture: Texture) => void): void {
-  Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } }).then(
-    (texture) => {
-      if (wanted()) draw(texture);
-    },
-    (error: unknown) => console.error('picture failed to load', error),
-  );
-}
-
 /** Fills a circle around the origin with part of a picture. */
 function drawArt(g: Graphics, texture: Texture, crop: Crop, radius: number): void {
   const scale = radius / (crop.r * texture.width);
@@ -551,23 +606,11 @@ export class HeroView extends Container {
   }
 
   #drawPortrait(cls: ClassId, texture: Texture): void {
-    // Darker towards the bottom, where the name is.
-    const ink = new Color(COLORS.ink);
-    const shade = new FillGradient({
-      type: 'linear',
-      start: { x: 0, y: 0 },
-      end: { x: 0, y: 1 },
-      colorStops: [
-        { offset: 0.5, color: ink.setAlpha(0).toRgbaString() },
-        { offset: 0.74, color: ink.setAlpha(0.8).toRgbaString() },
-        { offset: 1, color: ink.setAlpha(0.95).toRgbaString() },
-      ],
-      textureSpace: 'local',
-    });
     drawArt(this.#portrait, texture, HERO_CROP[cls], HERO_R);
     this.#portrait
       .circle(0, 0, HERO_R)
-      .fill(shade)
+      // Darker towards the bottom, where the name is.
+      .fill(nameShade(0.5, 0.74))
       .circle(0, 0, HERO_R)
       .stroke({ width: 4, color: COLORS.white });
     this.#crest.visible = false;

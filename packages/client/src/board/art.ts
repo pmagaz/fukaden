@@ -1,5 +1,12 @@
 import type { ClassId } from '@card-game/engine';
-import type { Graphics, GraphicsContext } from 'pixi.js';
+import {
+  Color,
+  FillGradient,
+  Matrix,
+  type Graphics,
+  type GraphicsContext,
+  type Texture,
+} from 'pixi.js';
 import { topEdge, topPattern, type CardTop, type Pattern } from './patterns.ts';
 import { COLORS } from './theme.ts';
 
@@ -54,6 +61,77 @@ export function drawSheet(
   const inset = r * 0.35;
   const box = { x: x + inset, y: y + inset, w: w - inset * 2, h: band - inset * 2 };
   drawPattern(g, topPattern(look.top, box), COLORS.paper, 0.3);
+  g.roundRect(x, y, w, h, r).stroke({ width: 2, color: COLORS.ink });
+}
+
+/** Fades to ink towards the bottom, under a name. `stops`: where it starts, and half-way. */
+export function nameShade(start: number, middle: number): FillGradient {
+  const ink = new Color(COLORS.ink);
+  return new FillGradient({
+    type: 'linear',
+    start: { x: 0, y: 0 },
+    end: { x: 0, y: 1 },
+    colorStops: [
+      { offset: start, color: ink.setAlpha(0).toRgbaString() },
+      { offset: middle, color: ink.setAlpha(0.8).toRgbaString() },
+      { offset: 1, color: ink.setAlpha(0.95).toRgbaString() },
+    ],
+    textureSpace: 'local',
+  });
+}
+
+export interface SheetPicture {
+  texture: Texture;
+  /** The part of the picture that fills the space, as fractions of its width. */
+  crop: { x: number; y: number; w: number };
+}
+
+/**
+ * A sheet of paper with a picture on its upper part, `band` high, or all over it. The picture's
+ * lower edge has the shape of the card's type; the rim has the colour of its class.
+ */
+export function drawPictureSheet(
+  g: Pen,
+  w: number,
+  h: number,
+  r: number,
+  band: number,
+  look: { paper: number; color: number; top: CardTop },
+  { texture, crop }: SheetPicture,
+): void {
+  const [x, y] = [-w / 2, -h / 2];
+  const scale = w / (crop.w * texture.width);
+  const matrix = new Matrix()
+    .scale(scale, scale)
+    .translate(x - crop.x * texture.width * scale, y - crop.y * texture.width * scale);
+  const fill = { texture, matrix, textureSpace: 'global' } as const;
+  if (band >= h) {
+    g.roundRect(x, y, w, h, r).fill(fill);
+    g.roundRect(x, y, w, h, r).fill(nameShade(0.45, 0.72));
+  } else {
+    const edge = topEdge(look.top.type, { x, y, w, h: band });
+    const outline = () => {
+      g.moveTo(x, y + r)
+        .quadraticCurveTo(x, y, x + r, y)
+        .lineTo(x + w - r, y)
+        .quadraticCurveTo(x + w, y, x + w, y + r);
+      for (let i = edge.length - 2; i >= 0; i -= 2) g.lineTo(edge[i] ?? 0, edge[i + 1] ?? 0);
+      g.closePath();
+    };
+    g.roundRect(x, y, w, h, r).fill(look.paper);
+    outline();
+    g.fill(fill);
+    outline();
+    g.fill(nameShade(0.62, 0.84));
+    g.moveTo(edge[0] ?? 0, edge[1] ?? 0);
+    for (let i = 2; i < edge.length; i += 2) g.lineTo(edge[i] ?? 0, edge[i + 1] ?? 0);
+    g.stroke({ width: 4, color: look.color, join: 'round' });
+  }
+  const rim = 4;
+  g.roundRect(x + rim / 2, y + rim / 2, w - rim, h - rim, r - rim / 2).stroke({
+    width: rim,
+    color: look.color,
+  });
   g.roundRect(x, y, w, h, r).stroke({ width: 2, color: COLORS.ink });
 }
 
