@@ -166,12 +166,17 @@ export class CardView extends Container {
     this.#shownGlow = glow;
   }
 
-  /** From now on the card bends as it moves (`carry` on every frame). */
-  startBending(renderer: Renderer): void {
+  /**
+   * From now on the card bends as it moves (`carry` on every frame). `scale`: the size it is seen
+   * at on the screen, at its largest; the card's own by default.
+   */
+  startBending(
+    renderer: Renderer,
+    scale = Math.hypot(this.worldTransform.a, this.worldTransform.b),
+  ): void {
     if (this.#bent) return;
-    const { a, b } = this.worldTransform;
-    // As sharp as the card itself, at the size it is seen.
-    const resolution = Math.min(4, Math.max(1, renderer.resolution * Math.hypot(a, b) * 1.15));
+    // As sharp as the card itself.
+    const resolution = Math.min(4, Math.max(1, renderer.resolution * scale * 1.15));
     this.removeChild(this.#flat);
     this.#bent = new BentCard(this.#flat, renderer, resolution);
     this.addChild(this.#bent);

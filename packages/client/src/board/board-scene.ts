@@ -217,6 +217,8 @@ export class BoardScene extends Container implements SceneApi {
   readonly #minions = new Map<number, MinionView>();
   readonly #handViews = new Map<number, CardView>();
   readonly #bending = new Set<CardView>();
+  /** The rival's card on its way from the hand to the middle: in the rival's grip. */
+  #rivalCarries: CardView | null = null;
   /** Needed to bend cards; without it they stay flat. */
   renderer: Renderer | null = null;
   readonly #backViews = new Map<number, CardView>();
@@ -1151,16 +1153,17 @@ export class BoardScene extends Container implements SceneApi {
     this.#drawArrow();
   }
 
-  #startBending(view: CardView): void {
+  #startBending(view: CardView, scale?: number): void {
     if (this.reducedMotion || !this.renderer) return;
-    view.startBending(this.renderer);
+    view.startBending(this.renderer, scale);
     this.#bending.add(view);
   }
 
-  /** Cards in the hand's grip, and those let go that still swing. */
+  /** Cards in a player's grip, and those let go that still swing. */
   readonly #bend = (_time: number, deltaMs: number): void => {
     for (const v of this.#bending) {
-      const held = this.#drag?.kind === 'card' && this.#drag.view === v;
+      const dragged = this.#drag?.kind === 'card' && this.#drag.view === v;
+      const held = dragged || this.#rivalCarries === v;
       if (v.destroyed || !v.carry(deltaMs / 1000, held)) this.#bending.delete(v);
     }
   };
@@ -1558,13 +1561,17 @@ export class BoardScene extends Container implements SceneApi {
       const key = this.#opponentHandKeys.includes(uid)
         ? uid
         : (this.#opponentHandKeys.at(-1) ?? null);
-      const back = key === null ? null : this.#removeBack(key);
+      const back = key === null ? null : this.#backViews.get(key);
+      // Read while it is still in the hand.
       const start = back ? this.#world.toLocal(back.getGlobalPosition()) : { x: CENTER_X, y: 0 };
-      destroyView(back);
-      v = new CardView(uid, card);
+      if (key !== null) destroyView(this.#removeBack(key));
+      v = new CardView(uid, card, this.#backs[player]);
       v.position.set(start.x, start.y);
       v.scale.set(RIVAL_HAND_SCALE);
       this.#fxLayer.addChild(v);
+      const { a, b } = this.#world.worldTransform;
+      this.#startBending(v, Math.hypot(a, b) * 1.3);
+      this.#rivalCarries = v;
       tl.to(v, { x: CENTER_X, y: BOARD_CENTER_Y, duration: this.#d(0.3), ease: 'power2.out' });
       tl.to(v.scale, { x: 1.2, y: 1.2, duration: this.#d(0.3), ease: 'power2.out' }, 0);
       tl.to({}, { duration: this.#d(0.3) });
@@ -1597,6 +1604,8 @@ export class BoardScene extends Container implements SceneApi {
     if (!v) return tl;
     const target = this.#minionTarget(player, uid);
     const played = this.#pendingMinionCards.get(uid);
+    // Let go: it swings flat and settles as it goes into its slot.
+    if (played && played === this.#rivalCarries) this.#rivalCarries = null;
     this.#pendingMinionCards.delete(uid);
     this.#layout(this.#d(0.2), tl);
     // Touchdown: the tap, dust and shake all happen here.
@@ -1649,6 +1658,7 @@ export class BoardScene extends Container implements SceneApi {
     const tl = gsap.timeline();
     let v = this.#inFlight;
     this.#inFlight = null;
+    this.#rivalCarries = null;
     if (!v) {
       v = new CardView(uid, this.#card(cardId));
       v.position.set(CENTER_X, BOARD_CENTER_Y);
@@ -2169,6 +2179,7 @@ export class BoardScene extends Container implements SceneApi {
     const to = this.#pos(host);
     let v = this.#inFlight;
     this.#inFlight = null;
+    this.#rivalCarries = null;
     if (!v) {
       v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#backs[player]);
       v.position.set(CENTER_X, BOARD_CENTER_Y);

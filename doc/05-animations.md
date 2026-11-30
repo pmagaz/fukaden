@@ -66,7 +66,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |
 | Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds |
-| Drag a card | Card follows the pointer and bends softly like a sheet of paper, lagging behind the hand and swinging flat when it stops (`paper.ts`, `bent-card.ts`; with reduced motion it only tilts); board shows an insertion gap for minions |
+| Drag a card | Card follows the pointer and bends softly like a sheet of paper, lagging behind the hand and swinging flat when it stops (`paper.ts`, `bent-card.ts`; with reduced motion it only tilts). The rival's card bends the same way from its hand to the table; board shows an insertion gap for minions |
 | Invalid drop | Card springs back to the hand (elastic ease) |
 | Targeting | Arrow from source to pointer, straight ahead and curving gradually towards the sides, redrawn each frame; valid targets highlight; invalid targets dim |
 | Lethal aim | Targets that the chosen attack, spell or power would kill tremble, glow red and show a skull; the arrow turns red. Anything else that would die with the target under the pointer (the attacker, neighbours) is marked too |
