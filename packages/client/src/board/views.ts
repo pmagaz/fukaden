@@ -95,6 +95,9 @@ export async function preloadArt(urls: readonly string[]): Promise<void> {
 /** A name on a picture. */
 const NAME_ON_PICTURE = { color: COLORS.ink, width: 3, join: 'round' } as const;
 
+/** Size of the icon badges on a minion, compared with those on a card. */
+const MINION_ICON_SCALE = 1.04;
+
 /** Distance of a stat badge from the edges of its card or minion. */
 const STAT_R = 13;
 const STAT_INSET = 19;
@@ -363,7 +366,7 @@ export class MinionView extends Container {
   readonly #name: Text;
   readonly #attack: Text;
   readonly #health: Text;
-  readonly #icons = new IconRow(MINION_W / 1.3);
+  readonly #icons = new IconRow(MINION_W / MINION_ICON_SCALE);
   readonly #trap = new TrapToken();
   readonly #skull = skullBadge();
   readonly #card: CardDefinition;
@@ -394,7 +397,7 @@ export class MinionView extends Container {
       );
     }
     this.#icons.position.set(0, -MINION_H / 2);
-    this.#icons.scale.set(1.3);
+    this.#icons.scale.set(MINION_ICON_SCALE);
     const atk = badge(COLORS.attack, STAT_R + 1);
     atk.position.set(-MINION_W / 2 + STAT_INSET, MINION_H / 2 - STAT_INSET);
     const hp = badge(COLORS.health, STAT_R + 1);
