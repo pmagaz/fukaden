@@ -89,12 +89,13 @@
         {
           "name": "Smoke Sentinel",
           "file": "art/cards/smoke_sentinel.webp",
-          "subject": "A broad-shouldered ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, standing guard inside a ring of swirling violet smoke, arms crossed, a ninjato on his back."
+          "subject": "A broad-shouldered ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, a ninjato on his back, in a low guarding stance. In the moment of action: his right arm is swinging forward and has just smashed a small black smoke bomb on the ground in front of him, and his left hand is raised before his chest in a ninja hand sign, two fingers pointing up. A thick wall of violet smoke bursts up from the ground and billows toward the right, rising around him like a protective barrier, half hiding his legs and body; his eyes watch the enemy to the right through the smoke. Arms not crossed, not standing idle."
         },
         {
           "name": "Venomblade",
           "file": "art/cards/venomblade.webp",
-          "subject": "A kunoichi wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, stepping out of shadow with a slim blade dripping poison, violet smoke curling from the blade."
+          "subject": "A kunoichi wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, stepping out of shadow. Both hands are busy: her right hand holds a slim blade angled forward toward the right, and her left hand tips a small dark clay vial over it, pouring a thin stream of glowing green poison onto the steel near the tip. The poison runs down the blade and drips from the edge, and sickly green toxic smoke curls up from the blade and the vial. Her eyes are fixed to the right, toward the enemy. The smoke is green, not violet, not grey; hands not idle, not hidden, not empty.",
+          "accent": "sickly poison green"
         },
         {
           "name": "Trap Master",
@@ -160,12 +161,12 @@
         {
           "name": "Sword Pupil",
           "file": "art/cards/sword_pupil.webp",
-          "subject": "A teenage sword student in a plain training gi holding a wooden practice sword in a careful guard stance, a crimson headband."
+          "subject": "A teenage sword student in a plain training gi and a crimson headband, standing in a careful guard stance, gripping a long wooden practice sword firmly with both hands at chest height. The sword is held upright and slightly angled forward to the right, the full length of the blade clearly visible, its tip rising up to the height of the top of his head, not higher and not lower. Both hands on the handle, the whole sword inside the frame. No sword missing, no sword lowered or pointing down, no blade cut off by the frame."
         },
         {
           "name": "Ronin Duelist",
           "file": "art/cards/ronin_duelist.webp",
-          "subject": "A seasoned lone ronin in his mid-thirties with a lean, hardened face and light stubble, in a worn haori, hand on the katana hilt in a quick-draw stance, eyes narrowed, a crimson cord on the scabbard."
+          "subject": "A seasoned lone ronin in his mid-thirties with a lean, hardened face and light stubble, in a worn haori, a crimson cord on the empty scabbard at his hip. His katana is fully drawn and held in both hands in a forward guard, arms extended, the blade level and pointing straight to the right at an unseen enemy off-frame, the tip aimed at the enemy's throat, the cutting edge facing down. The blade runs horizontally across the image toward the right edge, the tip inside the frame. He looks along the blade at the enemy, eyes narrowed, challenging. Sword not sheathed, not pointing up, down or at the viewer."
         },
         {
           "name": "Iron Retainer",
@@ -190,7 +191,7 @@
         {
           "name": "Kensei",
           "file": "art/cards/kensei.webp",
-          "subject": "A grey-haired sword saint in simple robes, eyes closed, calmly sheathing his katana as a single crimson petal drifts past."
+          "subject": "A distinguished grey-haired sword saint, a revered master of high rank, his grey hair neatly combed back and tied, a well-groomed short grey beard. He wears fine, immaculate clothing: a dark charcoal silk haori jacket with a small embroidered family crest on the chest, over a deep indigo kimono and pleated grey hakama, all clean and well kept. His katana is a master's blade with a dark lacquered scabbard and a silk-wrapped hilt. He is crouched low in a coiled draw stance, knees bent, weight forward, body tense like a drawn bowstring. His right hand grips the katana's hilt and the first hand-width of steel has just left the scabbard; his left hand holds the scabbard at his hip. Eyes wide open, piercing and intense, fixed on an enemy off-frame to the right, brows lowered, jaw set, one instant before a lightning-fast strike. A single crimson petal drifts past the blade. Not relaxed, not calm, eyes not closed, no smile, no resting pose. Not poor, no rags, no torn, patched, faded or dirty clothes, no messy hair, no beggar or wanderer look."
         }
       ]
     },
@@ -243,7 +244,7 @@
         {
           "name": "Spotter",
           "file": "art/cards/spotter.webp",
-          "subject": "A lookout on a wooden watchtower platform shading his eyes with one hand, a signal horn with a green cord at his hip."
+          "subject": "A lean, alert hunter-scout in his late twenties crouched low on a mossy rock at the edge of a forest, dressed for the hunt: a short dark-green hooded hunting jacket, a fur half-cape over one shoulder, leather bracers and leg wraps, a short bow in his left hand and a quiver of arrows on his back. He shades his eyes with his right hand, scanning to the right, sharp predatory eyes locked on distant prey, still and focused. A small signal horn with a green cord hangs at his hip. Not a villager, not a farmer, no straw hat, no plain peasant clothes, no watchtower."
         },
         {
           "name": "Longbowman",
@@ -516,6 +517,27 @@
         "name": "Silver Grass Field",
         "file": "art/boards/silver-grass-field.webp",
         "scene": "The playing surface is a wide clearing of flattened, packed earth in the middle of a field of silver pampas grass, with faint wind patterns pressed into the soil; the dividing line is a narrow footpath of worn flat stones crossing from left to right. The two hero platforms are round, weathered flat stones half-sunk into the earth. Around it: tall silver-white pampas grass plumes bending in the wind along the left, right and far top edges, two bare twisted black trees reaching in from the far corners, low rolling hills just visible beyond the grass along the far top edge, and in the far top-left corner a small still pond reflecting a large pale full moon with a soft warm glow. Red is used only in a few small touches: a faint warm rim on the moon's reflection and a handful of red spider lilies near the near corners. Overall cool silver, indigo and warm ochre tones."
+      }
+    ]
+  },
+  "endTurnButton": {
+    "note": "Background texture for the End Turn button, matching the card back. The game draws the label (\"END TURN\" / \"ENEMY TURN\") on top in code, so the centre stays plain. Make both states with the same prompt layout.",
+    "size": {
+      "width": 1024,
+      "height": 384
+    },
+    "template": "Background texture for a wide rounded-rectangle button in a dark feudal Japan card game, matching the game's card back. Perfectly symmetrical flat front view, no perspective, no scene, no characters. Hand-painted with bold ink outlines of slightly varying weight, painterly finish and subtle film grain, matching a 1990s hand-drawn Japanese anime film style. Deep indigo lacquer surface with a subtle washi paper texture and a faint overlapping-wave pattern in darker indigo; a double border of fine muted gold-leaf lines about 6% in from every edge, with small ornamented gold corners; a thin crimson line just inside the gold border is the only other colour. The whole central area, about 70% of the width and 60% of the height, stays plain and calm with no ornaments, so a text label can sit on top. The shape fills the frame edge to edge with softly rounded corners; the outer edge stays plain and dark so it can be masked. Image size: 1024 pixels wide by 384 pixels tall (width 1024, height 384), landscape orientation, 8:3 aspect ratio. No text, no letters, no readable characters, no logos, no watermark. State: {{STATE}} Avoid: {{AVOID}}.",
+    "avoid": "photorealistic, 3D render, CGI, bevel, glossy plastic look, drop shadow, perspective, tilt, scene, landscape, people, faces, emblem in the centre, ornaments in the centre, asymmetry, text, letters, readable characters, logo, watermark, bright saturated colors, neon, cluttered details",
+    "options": [
+      {
+        "name": "End Turn — active",
+        "file": "art/ui/end-turn-active.webp",
+        "state": "Active, your turn: the gold border and corners glow softly warm, as if lit by a lantern, a faint warm sheen on the indigo near the centre, the crimson line clearly visible."
+      },
+      {
+        "name": "End Turn — waiting",
+        "file": "art/ui/end-turn-waiting.webp",
+        "state": "Waiting, enemy turn: the same design dimmed and cooler, the gold dull and slightly greyed, the indigo darker and flatter, no glow, the crimson line faded."
       }
     ]
   }

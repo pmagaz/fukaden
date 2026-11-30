@@ -33,7 +33,7 @@ const total = src.groups.reduce((n, g) => n + g.cards.length, 0);
 const out = [
   '# 16 — Card prompts (full, ready to copy)',
   '',
-  '> **Generated file — do not edit by hand.** Source: `doc/art/card-prompts.json` (common text written once in `template`, `board.template` and `cardBack.template`). After editing it, run `node doc/tools/render-card-prompts.mjs`.',
+  '> **Generated file — do not edit by hand.** Source: `doc/art/card-prompts.json` (common text written once in `template`, `board.template`, `cardBack.template` and `endTurnButton.template`). After editing it, run `node doc/tools/render-card-prompts.mjs`.',
   '',
   `Copy the block for a card, paste it into the image tool, set the output size to **width ${width}, height ${height}**, and save the image under the file name shown below the block.`,
   '',
@@ -45,10 +45,10 @@ const out = [
     (g) => `- **[${g.title}](#${slug(g.title)})** (${g.cards.length}): ` + g.cards.map((c) => `[${c.name}](#${slug(c.name)})`).join(', '),
   ),
 ];
-for (const [key, title] of [['board', 'Game boards'], ['cardBack', 'Card backs']]) {
+for (const [key, title] of [['board', 'Game boards'], ['cardBack', 'Card backs'], ['endTurnButton', 'End turn button']]) {
   if (src[key]) out.push(`- **[${title}](#${slug(title)})** (${src[key].options.length} option${src[key].options.length === 1 ? "" : "s"}): ` + src[key].options.map((o) => `[${o.name}](#${slug(o.name)})`).join(', '));
 }
-out.push('', `Total: ${total} card prompts, ${src.board?.options.length ?? 0} board and ${back?.options.length ?? 0} card back options.`, '');
+out.push('', `Total: ${total} card prompts, ${src.board?.options.length ?? 0} board, ${back?.options.length ?? 0} card back and ${src.endTurnButton?.options.length ?? 0} End Turn button options.`, '');
 for (const g of src.groups) {
   out.push(`## ${g.title}`, '');
   for (const c of g.cards) {
@@ -58,6 +58,7 @@ for (const g of src.groups) {
 const extras = [
   ['board', 'Game boards'],
   ['cardBack', 'Card backs'],
+  ['endTurnButton', 'End turn button'],
 ].filter(([key]) => src[key]);
 const optionVars = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toUpperCase(), v]));
 for (const [key, title] of extras) {
@@ -68,4 +69,4 @@ for (const [key, title] of extras) {
   }
 }
 writeFileSync(join(docDir, '16-card-prompts.md'), out.join('\n'));
-console.log(`Rendered ${total} card prompts, ${src.board?.options.length ?? 0} boards and ${back?.options.length ?? 0} card backs into doc/16-card-prompts.md`);
+console.log(`Rendered ${total} card prompts, ${src.board?.options.length ?? 0} boards, ${back?.options.length ?? 0} card backs and ${src.endTurnButton?.options.length ?? 0} End Turn buttons into doc/16-card-prompts.md`);

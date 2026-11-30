@@ -61,6 +61,7 @@ The exact prompt text lives in **`doc/art/card-prompts.json`**, and the common p
 | `groups[].cards[]` | One entry per card: name, image file, accent colour, subject |
 | `board` | Game board background: its own template (seen from above at a steep angle, 3840 × 2160 px, 16:9) with the layout zones below, and one entry per board |
 | `cardBack` | Card back: its own template (flat, symmetrical, 1500 × 2100 px, 5:7 like the in-game card) and 4 design options |
+| `endTurnButton` | End Turn button background: its own template (flat, symmetrical, same indigo, gold and crimson as the card back, plain centre for the label drawn in code, 1024 × 384 px, 8:3) with 2 states: active and waiting |
 
 **To change prompts:**
 1. Edit `doc/art/card-prompts.json`. Change the style for all cards in `template`; change one card in its entry.
