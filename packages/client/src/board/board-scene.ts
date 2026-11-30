@@ -87,6 +87,11 @@ export interface SceneHandlers {
 
 const LANE_W = MINION_SPACING * 7 + 60;
 const LANE_H = MINION_H + 50;
+/**
+ * How far the pointer, which holds a card by its middle, may be past the divider for a minion to be
+ * dropped on the own side: about four fifths of the card are then across.
+ */
+const DROP_PAST_LINE = 80;
 /** Pointer travel (design units) before a press becomes a drag. */
 const DRAG_THRESHOLD = 14;
 /** Dropping a card above this line counts as "played onto the board". */
@@ -1268,7 +1273,9 @@ export class BoardScene extends Container implements SceneApi {
 
   #overLane(p: { x: number; y: number }): boolean {
     return (
-      Math.abs(p.y - Y.playerBoard) < LANE_H / 2 + 40 && Math.abs(p.x - CENTER_X) < LANE_W / 2 + 40
+      p.y > Y.divider - DROP_PAST_LINE &&
+      p.y < Y.playerBoard + LANE_H / 2 + 40 &&
+      Math.abs(p.x - CENTER_X) < LANE_W / 2 + 40
     );
   }
 
