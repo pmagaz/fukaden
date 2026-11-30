@@ -92,7 +92,8 @@ describe('sounds', () => {
     // The katana's own impact is for kills and for heroes; a minion that survives is only cut.
     expect(soundsFor(kill, strike)).toEqual(['heroRoninKatanaImpact', 'heroBlood']);
     const cut = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 4, healthAfter: 1 });
-    expect(soundsFor(cut, strike)).toEqual(['minionBladeImpactLight', 'heroBlood']);
+    expect(soundsFor(cut, strike)).toEqual(['minionBladeImpactLight', 'minionBloodLight']);
+    expect(soundDelay('minionBloodLight', cut, strike)).toBe(soundDelay('heroBlood', cut, strike));
     expect(soundsFor(hit, scene('minion'))).toEqual(['minionBladeImpactLight', 'minionBloodLight']);
     for (const heavy of [
       ev({ type: 'DamageDealt', source: 5, amount: 3, healthAfter: 5 }),

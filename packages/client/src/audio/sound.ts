@@ -243,7 +243,9 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
     names.push('minionBlowImpact');
   if (event.type === 'DamageDealt' && event.amount > 0) {
     const by = scene?.bleeds(event.source);
-    if (by === 'hero') names.push('heroBlood');
+    // A minion that survives a hero's hit bleeds little.
+    const survives = scene && event.healthAfter > 0 && !scene.isHero(event.target);
+    if (by === 'hero') names.push(survives ? 'minionBloodLight' : 'heroBlood');
     else if (by) names.push(isHeavy(event) ? 'minionBloodHeavy' : 'minionBloodLight');
   }
   return names;

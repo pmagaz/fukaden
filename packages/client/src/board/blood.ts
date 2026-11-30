@@ -56,6 +56,8 @@ export function bloodSide(dx: number, random: () => number): 1 | -1 {
 }
 
 const LOOK = {
+  /** Half of a light hit: a minion that survives a hero's. */
+  scratch: { drops: 9, reach: 42, radius: [0.6, 1.4], jets: 2, spread: 0.4, sweep: 0.05 },
   /** A few thin jets. */
   light: { drops: 18, reach: 62, radius: [0.7, 1.9], jets: 3, spread: 0.5, sweep: 0.05 },
   /** A fan that swings round while it sprays. */
@@ -65,7 +67,7 @@ const LOOK = {
 } as const;
 
 export function makeSpray(
-  level: BloodLevel,
+  level: BloodLevel | 'scratch',
   side: 1 | -1,
   random: () => number = Math.random,
 ): Spray {

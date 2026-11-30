@@ -2069,7 +2069,7 @@ export class BoardScene extends Container implements SceneApi {
   #bloodOf(
     source: number,
     p: Point,
-    level: BloodLevel,
+    level: BloodLevel | 'scratch',
     cut: Cut | null,
   ): { drops: Spray; time: number } | null {
     const by = this.bleeds(source);
@@ -2086,7 +2086,8 @@ export class BoardScene extends Container implements SceneApi {
       };
     }
     const away = Math.atan2(p.y - from.y, p.x - from.x);
-    return { drops: makeFleck(level, away, cut), time: 0.45 };
+    const fleck = level === 'scratch' ? 'light' : level;
+    return { drops: makeFleck(fleck, away, cut), time: 0.45 };
   }
 
   damage(source: number | null, target: number, amount: number, healthAfter: number): Timeline {
@@ -2154,7 +2155,13 @@ export class BoardScene extends Container implements SceneApi {
     const sharp = source !== null && this.flies(source);
     if (!sharp) tl.add(this.#fxLayer.splash(p.x, p.y, COLORS.splash, 50, this.#d(0.5)), impact);
     if (source !== null && amount > 0) {
-      const spray = this.#bloodOf(source, p, bloodLevel(amount, healthAfter <= 0), cut);
+      // A minion that survives a hero's hit bleeds little, however hard it was.
+      const survives = healthAfter > 0 && this.#minions.has(target);
+      const level =
+        survives && this.bleeds(source) === 'hero'
+          ? 'scratch'
+          : bloodLevel(amount, healthAfter <= 0);
+      const spray = this.#bloodOf(source, p, level, cut);
       const flies = travel > 0 && !cut;
       const delay = katana
         ? KATANA_BLOOD

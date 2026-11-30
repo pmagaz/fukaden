@@ -53,6 +53,14 @@ describe('blood', () => {
     }
   });
 
+  it('is little when a minion survives a hero', () => {
+    const drops = (level: 'scratch' | 'light') => makeSpray(level, 1, generator(4)).drops;
+    expect(drops('scratch').length).toBeLessThanOrEqual(drops('light').length / 2);
+    const reach = (level: 'scratch' | 'light') => Math.max(...drops(level).map((d) => d.reach));
+    expect(reach('scratch')).toBeLessThan(reach('light'));
+    expect(sprayAt(makeSpray('scratch', 1), 1)).toEqual([]);
+  });
+
   it('is much less for minions, along the cut or away from the blow', () => {
     const rnd = generator(7);
     for (const level of LEVELS) {
