@@ -253,7 +253,7 @@ function mainSound(
     case 'TrapTriggered':
       return 'trapTriggered';
     case 'FightStarted':
-      return 'duel';
+      return 'bladeClash';
     case 'ChallengeChanged':
       return event.challenger === null ? null : 'duel';
     default:

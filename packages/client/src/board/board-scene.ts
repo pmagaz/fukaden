@@ -111,6 +111,7 @@ const KATANA_LENGTH = 330;
 /** How dark the board gets while the blade is drawn. */
 const KATANA_DIM = 0.38;
 /** Hits that draw no blood. */
+const BLADE_SPELLS: ReadonlySet<FxStyle> = new Set(['slash_diagonal', 'double_cut']);
 const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
 
 interface Point {
@@ -2060,6 +2061,8 @@ export class BoardScene extends Container implements SceneApi {
     if (this.#sideOfHero(source)) return 'hero';
     // Arrows and stars draw blood whoever sends them, spells too.
     if (this.flies(source)) return 'minion';
+    // So do the blades of spells (Slash, Swallow Cut).
+    if (BLADE_SPELLS.has(this.hitStyle(source))) return 'minion';
     return this.#minions.has(source) && !BLOODLESS.has(this.hitStyle(source)) ? 'minion' : null;
   }
 

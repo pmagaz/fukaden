@@ -48,7 +48,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `AttackRedirected` | Smoke after-image; the attacker veers to the new target | 350 ms |
 | `AttackCancelled` | "Cancelled"; the attacker goes home | 400 ms |
 | `MinionReturnedToHand` | Thrown in an arc to its owner's hand | 650 ms |
-| `FightStarted` | Both minions stay in place and lift; their blades clash between them | 600 ms |
+| `FightStarted` | Both minions stay in place and lift; their blades clash between them, and are heard | 600 ms |
 | `ChallengeChanged` | A red spark flies from the challenger, "Challenged!"; a war banner badge stays on the minion | 900 ms |
 | `VictoryTriggered` | "Victory!" and a glow on the winner | 600 ms |
 | `ReloadChanged` | Reload icon appears, or "Ready" | 300 ms |

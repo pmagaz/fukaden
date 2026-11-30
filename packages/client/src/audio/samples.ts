@@ -52,6 +52,8 @@ export const SAMPLES = {
   minionBladeImpactLight: s('minion-blade-impact-light.mp3', 0.9, 0.08),
   minionBladeImpactHeavy: s('minion-blade-impact-heavy.mp3', 0.9, 0.15),
   minionPoisonImpact: s('minion-poison-impact.mp3', 0.65, 0.15),
+  /** Two blades meet (a fight); `duel` is the call to one. */
+  bladeClash: s('blade-clash.mp3', 0.65, 0.02),
   duel: s('duel.mp3', 0.35),
   archerArrowLaunch: s('archer-arrow-launch.mp3', 0.7, 0.12),
   ninjaStarLaunch: s('ninja-star-launch.mp3', 0.5, 0.13),

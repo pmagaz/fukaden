@@ -44,7 +44,8 @@ describe('sounds', () => {
     expect(hit('thrown_star')).toBe('minionBladeImpactLight');
     expect(hit('blunt')).toBe('minionBlowImpact');
     expect(soundFor(ev({ type: 'TrapTriggered' }))).toBe('trapTriggered');
-    expect(soundFor(ev({ type: 'FightStarted' }))).toBe('duel');
+    expect(soundFor(ev({ type: 'FightStarted' }))).toBe('bladeClash');
+    expect(soundFor(ev({ type: 'ChallengeChanged', uid: 5, challenger: 6 }))).toBe('duel');
   });
 
   it('sounds an arrow or star twice: when it sets off and when it lands', () => {
