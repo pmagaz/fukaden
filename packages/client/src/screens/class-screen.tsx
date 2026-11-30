@@ -60,7 +60,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               data-sound="playVsComputer"
               onPointerEnter={(e) => {
                 // A tap is no hover.
-                if (e.pointerType !== 'touch') sounds.beep();
+                if (e.pointerType !== 'touch') sounds.play('choose');
               }}
               onClick={() => onChoose(c.id)}
             >

@@ -10,10 +10,6 @@ const MIN_GAP = 0.05;
 const FADE_IN = 0.01;
 const FADE_OUT = 0.05;
 
-/** The beep, in hertz and seconds: a short tone that falls. */
-const BEEP = { from: 1200, to: 900, peak: 0.16, attack: 0.005, decay: 0.04 };
-const SILENT = 0.0001;
-
 /**
  * Plays the recordings (samples.ts) at the volume from settings. Browsers
  * block audio before the first user gesture; until then, and when sound is off, calls do nothing.
@@ -90,31 +86,6 @@ class SoundPlayer {
       const variant = pickVariant(name, this.#variant.get(name));
       this.#variant.set(name, variant);
       this.#playSample(ctx, variant, delay);
-    } catch {
-      // A failing sound must never break the game.
-    }
-  }
-
-  /** The only sound without a recording. */
-  beep(): void {
-    const ctx = this.#ready();
-    if (!ctx || !this.#master) return;
-    try {
-      const now = ctx.currentTime + 0.005;
-      const end = now + BEEP.attack + BEEP.decay;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(SILENT, now);
-      gain.gain.exponentialRampToValueAtTime(BEEP.peak, now + BEEP.attack);
-      gain.gain.exponentialRampToValueAtTime(SILENT, end);
-      gain.connect(this.#master);
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(BEEP.from, now);
-      osc.frequency.exponentialRampToValueAtTime(BEEP.to, end);
-      osc.connect(gain);
-      osc.onended = () => gain.disconnect();
-      osc.start(now);
-      osc.stop(end + FADE_OUT);
     } catch {
       // A failing sound must never break the game.
     }

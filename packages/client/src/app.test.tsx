@@ -95,13 +95,13 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 
-  it('beeps when the mouse comes over a class', () => {
-    const played = vi.spyOn(sounds, 'beep');
+  it('sounds when the mouse comes over a class', () => {
+    const played = vi.spyOn(sounds, 'play');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
     const panel = screen.getByRole('button', { name: 'Play Ronin' });
     fireEvent.pointerEnter(panel, { pointerType: 'mouse' });
-    expect(played).toHaveBeenCalledTimes(1);
+    expect(played.mock.calls).toEqual([['choose']]);
     fireEvent.pointerEnter(panel, { pointerType: 'touch' });
     expect(played).toHaveBeenCalledTimes(1);
     played.mockRestore();
