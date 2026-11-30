@@ -229,7 +229,10 @@ function mainSound(
       return scene.isHero(event.attacker) ? 'heroKatana' : null;
     case 'DamageDealt':
       if (strikesHard(event.source, scene)) {
-        return event.source !== null && scene.flies(event.source) ? 'impact' : 'katanaImpact';
+        if (event.source !== null && scene.flies(event.source)) return 'impact';
+        // A minion that survives the katana is only cut.
+        const survives = event.healthAfter > 0 && !scene.isHero(event.target);
+        return survives ? 'bladeHit' : 'katanaImpact';
       }
       return hitSound(
         scene.hitStyle(event.source),
