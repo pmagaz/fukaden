@@ -42,7 +42,9 @@ export const COLORS = {
   /** The same two on dark grounds (heroes). */
   damagedOnDark: P.coral,
 
-  playable: P.sky,
+  playable: P.purple,
+  /** Cards of the player in the list of cards played. */
+  mine: P.sky,
   target: P.gold,
   selected: P.paper,
   lethal: P.redBright,

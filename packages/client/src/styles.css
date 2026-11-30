@@ -444,7 +444,7 @@ body,
 
 /* Whose card it is. */
 .card-log__card--mine {
-  box-shadow: 0 0 0 2px var(--color-playable);
+  box-shadow: 0 0 0 2px var(--color-mine);
 }
 
 .card-log__card--rival {
