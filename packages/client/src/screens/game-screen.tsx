@@ -16,7 +16,7 @@ const BoardStage = lazy(() =>
 );
 
 /** From the starting hand to the music: leaves room for the sound of the chosen class. */
-const MUSIC_DELAY_MS = 1500;
+const MUSIC_DELAY_MS = 1000;
 
 /** e2e builds accept `?seed=N` so Playwright tests can replay a known game. */
 function testSeed(): { seed: number } | Record<string, never> {

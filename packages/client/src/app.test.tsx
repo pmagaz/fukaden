@@ -22,7 +22,7 @@ const play = vi.mocked(HTMLMediaElement.prototype.play);
 const lastPlayed = () => (play.mock.contexts.at(-1) as HTMLAudioElement | undefined)?.src;
 
 describe('App', () => {
-  it('plays Song 1 in the menus, and Song 3 a second and a half into the starting hand', () => {
+  it('plays Song 1 in the menus, and Song 3 a second into the starting hand', () => {
     settingsStore.setState({ sound: true, music: true, song: 'all' });
     play.mockClear();
     render(<App />);
@@ -37,7 +37,7 @@ describe('App', () => {
     expect(ninja.dataset['sound']).toBe('percussion');
     play.mockClear();
     fireEvent.click(ninja);
-    vi.advanceTimersByTime(1499);
+    vi.advanceTimersByTime(999);
     expect(play).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(lastPlayed()).toContain('music03');
@@ -157,7 +157,7 @@ describe('App', () => {
     play.mockClear();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
-    vi.advanceTimersByTime(1500);
+    vi.advanceTimersByTime(1000);
     expect(play).toHaveBeenCalled();
     const music = screen.getByRole('combobox', { name: 'Music' });
     fireEvent.change(music, { target: { value: 'off' } });
