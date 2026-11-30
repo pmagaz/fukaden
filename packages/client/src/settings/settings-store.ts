@@ -1,5 +1,6 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { createStore } from 'zustand/vanilla';
+import { BOARD_IDS, type BoardId } from '../boards.ts';
 
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
@@ -14,6 +15,7 @@ export interface Settings {
   difficulty: BotLevelSetting;
   /** Class of the computer; `random` picks one each game. */
   opponentClass: ClassId | 'random';
+  board: BoardId;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   difficulty: 'normal',
   opponentClass: 'random',
+  board: 'forest',
 };
 
 const KEY = 'card-game.settings.v1';
@@ -52,6 +55,8 @@ export function parseSettings(raw: unknown): Settings {
   if (opponent === 'random') s.opponentClass = opponent;
   const known = CLASS_IDS.find((c) => c === opponent);
   if (known) s.opponentClass = known;
+  const board = BOARD_IDS.find((b) => b === r['board']);
+  if (board) s.board = board;
   return s;
 }
 

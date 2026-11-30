@@ -333,7 +333,7 @@ A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a
 
 ### 11.7 Client
 
-- Class selection screen before each game: three class panels with hero power and style line.
+- Class selection screen before each game: three class panels with hero power and style line. The computer's class and the board are chosen below the panels and remembered.
 - Hero shows the class name; hero power button shows the class power with its own targeting (Vanish: friendly character; Katana Strike: enemy character with Guard rules; Long Shot: no target).
 - Trap token on trapped characters (face-down for the opponent), reload indicator, Duel targeting after dropping a Duel minion.
 

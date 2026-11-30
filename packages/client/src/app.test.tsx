@@ -50,6 +50,16 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 
+  it('remembers the chosen board', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
+    expect(settingsStore.getState().board).toBe('night');
+    expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').board).toBe('night');
+    fireEvent.click(screen.getByRole('radio', { name: 'Forest' }));
+    expect(settingsStore.getState().board).toBe('forest');
+  });
+
   it('changes and keeps settings', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

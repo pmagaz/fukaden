@@ -2,6 +2,7 @@ import { launchSound, soundDelay, soundsFor, sounds } from '../audio/sound.ts';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
+import { BOARDS } from '../boards.ts';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
 import { forecastDeaths } from '../input/forecast.ts';
@@ -62,9 +63,11 @@ function SceneHost({ session }: { session: GameSession }) {
     fit();
     app.renderer.on('resize', fit);
 
-    loadTable().then(
+    // Chosen before the match.
+    const board = BOARDS[settingsStore.getState().board];
+    loadTable(board).then(
       (texture) => {
-        if (!closed) ground.addChild(makeTable(texture));
+        if (!closed) ground.addChild(makeTable(texture, board));
       },
       (error: unknown) => {
         console.error('table picture failed to load', error);

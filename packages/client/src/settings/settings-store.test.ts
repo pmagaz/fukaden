@@ -18,12 +18,18 @@ function memoryStorage(): Storage {
 describe('settings', () => {
   it('round-trips through storage', () => {
     const storage = memoryStorage();
-    saveSettings({ ...DEFAULT_SETTINGS, speed: 2, reducedMotion: true }, storage);
-    expect(loadSettings(storage)).toMatchObject({ speed: 2, reducedMotion: true });
+    saveSettings({ ...DEFAULT_SETTINGS, speed: 2, reducedMotion: true, board: 'night' }, storage);
+    expect(loadSettings(storage)).toMatchObject({
+      speed: 2,
+      reducedMotion: true,
+      board: 'night',
+    });
   });
 
   it('falls back to defaults on bad data or broken storage', () => {
-    expect(parseSettings({ speed: 7, volume: 3, difficulty: 'hard' })).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings({ speed: 7, volume: 3, difficulty: 'hard', board: 'moon' })).toEqual(
+      DEFAULT_SETTINGS,
+    );
     expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
     const broken = memoryStorage();
     broken.getItem = () => {
