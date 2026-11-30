@@ -66,7 +66,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | Cards played | List of miniatures at the left of the board, newest first, five visible and the older ones by scrolling, exactly as high as the two decks together; blue edge = yours, red edge = the rival's. A card enters it when its animation has played. Hover or keyboard focus shows it large. The × on its corner hides the list, an arrow brings it back (remembered). The rival's Trap shows its back until it triggers |
 | Playable cards | Glow outline (from `getLegalActions`) |
 | Nothing left to do | No card, attack or hero power can be used: the End Turn button glows and pulses |
-| Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds. On the player's own turn the End Turn sound plays at 5, 3 and 1 seconds left |
+| Turn clock | Bar and seconds under the End Turn button; red for the last 10 seconds. On the player's own turn the End Turn sound plays on each of the last 5 seconds. Nothing stops while the page is hidden (another tab or desktop): music, clock, animations and sounds go on |
 | Drag a card | Card follows the pointer and bends softly like a sheet of paper, lagging behind the hand and swinging flat when it stops (`paper.ts`, `bent-card.ts`; with reduced motion it only tilts). The rival's card bends the same way from its hand to the table; board shows an insertion gap for minions |
 | Invalid drop | Card springs back to the hand (elastic ease) |
 | Targeting | Arrow from source to pointer, straight ahead and curving gradually towards the sides, redrawn each frame; valid targets highlight; invalid targets dim |

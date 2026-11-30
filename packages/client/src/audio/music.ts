@@ -32,7 +32,6 @@ class MusicPlayer {
   constructor() {
     settingsStore.subscribe(() => this.#apply());
     if (typeof document === 'undefined') return;
-    document.addEventListener('visibilitychange', () => this.#apply());
     // Where the browser refused to start without a gesture, the next one starts it.
     for (const type of ['pointerdown', 'keydown']) {
       document.addEventListener(type, () => this.#apply());
@@ -86,12 +85,12 @@ class MusicPlayer {
     this.#apply();
   }
 
-  /** Plays or pauses the open track, as the settings and the tab ask for. */
+  /** Plays or pauses the open track, as the settings ask for. */
   #apply(): void {
     const audio = this.#audio;
     if (!audio) return;
     const { music: on, volume } = settingsStore.getState();
-    if (!on || volume <= 0 || document.hidden) {
+    if (!on || volume <= 0) {
       if (!audio.paused) audio.pause();
       return;
     }

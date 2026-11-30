@@ -29,7 +29,7 @@ describe('TurnTimer', () => {
 });
 
 describe('warnsOfEnd', () => {
-  it('announces the end three times in the last 5 seconds', () => {
+  it('announces the end on each of the last 5 seconds', () => {
     const timer = new TurnTimer(30);
     timer.setTurn(1);
     let before = timer.secondsLeft;
@@ -40,7 +40,7 @@ describe('warnsOfEnd', () => {
       if (warnsOfEnd(before, now)) heard.push(now);
       before = now;
     }
-    expect(heard).toEqual([5, 3, 1]);
+    expect(heard).toEqual([5, 4, 3, 2, 1]);
     expect(warnsOfEnd(1, null)).toBe(false);
   });
 });

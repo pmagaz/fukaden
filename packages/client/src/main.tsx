@@ -2,6 +2,7 @@ import { isSoundName } from './audio/samples.ts';
 import { sounds } from './audio/sound.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { animateWhenHidden } from './animation/background.ts';
 import { App } from './app.tsx';
 import { applyTheme } from './board/theme.ts';
 import './styles.css';
@@ -23,6 +24,7 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 applyTheme(document);
+animateWhenHidden(document);
 
 createRoot(root).render(
   <StrictMode>

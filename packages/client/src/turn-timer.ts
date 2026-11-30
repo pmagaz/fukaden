@@ -1,9 +1,9 @@
-/** Seconds left at which the end of the turn is announced. */
-const WARNINGS: ReadonlySet<number> = new Set([5, 3, 1]);
+/** The end of the turn is announced on each of its last seconds. */
+const WARNINGS = 5;
 
 /** Is the end of the turn announced when the clock goes from `before` to `now`? */
 export function warnsOfEnd(before: number | null, now: number | null): boolean {
-  return now !== null && now !== before && WARNINGS.has(now);
+  return now !== null && now !== before && now > 0 && now <= WARNINGS;
 }
 
 /** Counts a turn down. Only time that `tick` is told about counts, so the caller decides on pauses. */
