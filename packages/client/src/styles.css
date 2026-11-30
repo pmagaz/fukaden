@@ -627,6 +627,33 @@ body,
   background: var(--color-paper);
 }
 
+/* One row on narrow screens too. */
+@media (max-width: 1150px) {
+  .classes__options {
+    column-gap: 1.25rem;
+  }
+
+  .classes .menu__tile {
+    min-width: 6.5rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Dark pictures must be seen before they are chosen. */
+.menu__level input:not(:checked) + .menu__tile--board,
+.menu__level input:not(:checked) + .menu__tile--card-back {
+  opacity: 0.85;
+}
+
+.classes .menu__tile--card-back {
+  box-sizing: border-box;
+  height: 4.2rem;
+  min-width: 0;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border-radius: 0.35rem;
+}
+
 .classes__footer {
   display: flex;
   flex-wrap: wrap;
@@ -706,6 +733,12 @@ body,
     min-width: 5rem;
     padding: 1.2rem 0.6rem 0.2rem;
     font-size: 0.85rem;
+  }
+
+  .classes .menu__tile--card-back {
+    height: 2.7rem;
+    min-width: 0;
+    padding: 0;
   }
 
   .classes .menu__button {

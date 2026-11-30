@@ -60,6 +60,15 @@ describe('App', () => {
     expect(settingsStore.getState().board).toBe('forest');
   });
 
+  it('remembers the chosen card back', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Ink Circle' }));
+    expect(settingsStore.getState().cardBack).toBe('ink-circle');
+    fireEvent.click(screen.getByRole('radio', { name: 'Three Paths' }));
+    expect(settingsStore.getState().cardBack).toBe('three-paths');
+  });
+
   it('changes and keeps settings', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

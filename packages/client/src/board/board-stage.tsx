@@ -3,6 +3,7 @@ import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { BOARDS } from '../boards.ts';
+import { rivalCardBack } from '../card-backs.ts';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
 import { forecastDeaths } from '../input/forecast.ts';
@@ -27,7 +28,10 @@ function SceneHost({ session }: { session: GameSession }) {
     if (!isInitialised) return;
     const root = new Container();
     cardPainter.setState({ paint: makeCardPainter(app.renderer) });
-    const scene = new BoardScene(gameData.db, session.localPlayer, {
+    // Chosen before the match, as the board is.
+    const { cardBack } = settingsStore.getState();
+    const backs = [cardBack, rivalCardBack(cardBack)] as const;
+    const scene = new BoardScene(gameData.db, session.localPlayer, backs, {
       onClick: (click) => session.click(click),
       onCardGrabbed: () => sounds.play('cardPlayed'),
       onEndTurn: () => {

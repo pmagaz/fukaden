@@ -2,6 +2,7 @@ import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import type { CSSProperties } from 'react';
 import { useStore } from 'zustand';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
+import { CARD_BACK_IDS, CARD_BACKS, cropHeight, type CardBackId } from '../card-backs.ts';
 import { className, gameData } from '../game-data.ts';
 import { heroArtUrl, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
@@ -27,10 +28,22 @@ function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
   };
 }
 
+/** A card back in an element of a card's shape. */
+function cardBackStyle(id: CardBackId): CSSProperties {
+  const { url, crop } = CARD_BACKS[id];
+  const at = (centre: number, size: number) => `${((centre - size / 2) / (1 - size)) * 100}%`;
+  return {
+    backgroundImage: `url("${url}")`,
+    backgroundSize: `${100 / crop.w}% auto`,
+    backgroundPosition: `${at(crop.x, crop.w)} ${at(crop.y, cropHeight(crop.w))}`,
+  };
+}
+
 /** Class selection before each game (13-classes.md §11.7). */
 export function ClassScreen({ onChoose, onBack }: Props) {
   const opponentClass = useStore(settingsStore, (s) => s.opponentClass);
   const board = useStore(settingsStore, (s) => s.board);
+  const cardBack = useStore(settingsStore, (s) => s.cardBack);
 
   return (
     <main className="menu classes">
@@ -113,6 +126,22 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               >
                 <span className="menu__label">{BOARDS[id].name}</span>
               </span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="menu__difficulty">
+          <legend>Card back</legend>
+          {CARD_BACK_IDS.map((id) => (
+            <label key={id} className="menu__level" title={CARD_BACKS[id].name}>
+              <input
+                type="radio"
+                name="card-back"
+                value={id}
+                aria-label={CARD_BACKS[id].name}
+                checked={cardBack === id}
+                onChange={() => settingsStore.setState({ cardBack: id })}
+              />
+              <span className="menu__tile menu__tile--card-back" style={cardBackStyle(id)} />
             </label>
           ))}
         </fieldset>

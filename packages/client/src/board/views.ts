@@ -11,6 +11,7 @@ import {
   type Text,
   type Texture,
 } from 'pixi.js';
+import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import {
   HERO_CROP,
   heroArtUrl,
@@ -19,7 +20,8 @@ import {
   powerClass,
   type Crop,
 } from '../hero-art.ts';
-import { type Cover, coverContext, drawCrest, drawLantern, drawSheet } from './art.ts';
+import { cardBackContext } from './card-back.ts';
+import { drawCrest, drawLantern, drawSheet } from './art.ts';
 import {
   CARD_H,
   HAND_SCALE,
@@ -82,13 +84,13 @@ export class CardView extends Container {
   #rules: Text | null = null;
   #terms: TermId[] = [];
 
-  /** `cover`: the scene that shows when there is no face. */
-  constructor(uid: number, card: CardDefinition | null, cover: Cover = null) {
+  /** `back`: what shows when there is no face. */
+  constructor(uid: number, card: CardDefinition | null, back: CardBackId = CARD_BACK_IDS[0]) {
     super();
     this.entityUid = uid;
     this.addChild(this.#glow);
     if (card) this.#buildFace(card);
-    else this.addChild(new Graphics(coverContext(cover)));
+    else this.addChild(new Graphics(cardBackContext(back)));
     this.setLifted(false);
   }
 
@@ -629,8 +631,8 @@ const DECK_H = CARD_H * HAND_SCALE;
 export class DeckView extends Container {
   readonly #count: Text;
   readonly #stack = new Graphics();
-  readonly #cover = new Container();
-  #shown: Cover | undefined;
+  readonly #back = new Container();
+  #shown: CardBackId | null = null;
 
   constructor() {
     super();
@@ -644,24 +646,24 @@ export class DeckView extends Container {
       stroke: LABEL_OUTLINE,
     });
     label.position.set(0, DECK_H / 2 + 31);
-    this.addChild(this.#stack, this.#cover, plate, this.#count, label);
+    this.addChild(this.#stack, this.#back, plate, this.#count, label);
   }
 
   get countText(): string {
     return this.#count.text;
   }
 
-  setCover(cover: Cover): void {
-    if (cover === this.#shown) return;
-    this.#shown = cover;
-    this.#cover.removeChildren().forEach((c) => c.destroy());
-    const top = new Graphics(coverContext(cover));
+  setBack(back: CardBackId): void {
+    if (back === this.#shown) return;
+    this.#shown = back;
+    this.#back.removeChildren().forEach((c) => c.destroy());
+    const top = new Graphics(cardBackContext(back));
     top.scale.set(HAND_SCALE);
-    this.#cover.addChild(top);
+    this.#back.addChild(top);
   }
 
   update(count: number): void {
-    this.#cover.visible = count > 0;
+    this.#back.visible = count > 0;
     this.#count.text = String(count);
     this.#stack.clear();
     const layers = Math.min(4, Math.ceil(count / 8));

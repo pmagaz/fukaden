@@ -1,8 +1,8 @@
+import type { CardBackId } from '../card-backs.ts';
 import {
   TURN_SECONDS,
   type CardDb,
   type CardDefinition,
-  type ClassId,
   type Entity,
   type FxStyle,
   type Keyword,
@@ -46,7 +46,6 @@ import {
   X,
   Y,
 } from './board-layout.ts';
-import { type Cover, coversFor } from './art.ts';
 import {
   bloodLevel,
   bloodSide,
@@ -260,7 +259,7 @@ export class BoardScene extends Container implements SceneApi {
   #hits: { source: number; count: number; first: Point } | null = null;
   /** Minions whose last hit was poisonous: they dissolve in green. */
   readonly #poisoned = new Set<number>();
-  readonly #covers: Record<PlayerId, Cover> = { 0: null, 1: null };
+  readonly #backs: Record<PlayerId, CardBackId>;
   readonly #powerIds: Record<PlayerId, string> = { 0: 'jab', 1: 'jab' };
   readonly #hint = new Container();
   /** Hero power tooltip. */
@@ -275,11 +274,18 @@ export class BoardScene extends Container implements SceneApi {
   /** A drag already handled this press; ignore the tap that follows the pointerup. */
   #suppressTap = false;
 
-  constructor(db: CardDb, me: PlayerId, handlers: SceneHandlers) {
+  /** `backs`: the player's card back, and the rival's. */
+  constructor(
+    db: CardDb,
+    me: PlayerId,
+    backs: readonly [CardBackId, CardBackId],
+    handlers: SceneHandlers,
+  ) {
     super();
     this.#db = db;
     this.me = me;
     this.#handlers = handlers;
+    this.#backs = me === 0 ? { 0: backs[0], 1: backs[1] } : { 0: backs[1], 1: backs[0] };
     const opponent = (1 - me) as PlayerId;
 
     // Invisible: the mat is drawn behind the scene (tatami.ts) and also covers the sides.
@@ -654,17 +660,13 @@ export class BoardScene extends Container implements SceneApi {
     this.#lateBlood.clear();
     this.#lighten();
     this.#trapCards.clear();
-    const classes: Record<PlayerId, ClassId | null> = { 0: null, 1: null };
-    for (const p of view.players) classes[p.id] = p.class;
-    const rival = (1 - this.me) as PlayerId;
-    [this.#covers[this.me], this.#covers[rival]] = coversFor(classes[this.me], classes[rival]);
     for (const p of view.players) {
       for (const t of p.traps) this.#trapCards.set(t.uid, t.cardId);
       this.#powerIds[p.id] = p.heroPowerId;
       const power = gameData.powerDb[p.heroPowerId];
       if (power) this.#sides[p.id].heroPower.setPower(power.id, power.name, power.cost);
       this.#sides[p.id].hero.setClass(p.class, className(p.class) ?? '');
-      this.#sides[p.id].deck.setCover(this.#covers[p.id]);
+      this.#sides[p.id].deck.setBack(this.#backs[p.id]);
       this.#entities.set(p.hero.uid, p.hero);
       this.#sides[p.id].hero.update(p.hero);
       this.#sides[p.id].hero.setTrap(this.#trapMark(p.hero));
@@ -780,7 +782,7 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   #addBack(key: number, x: number = X.deck, y: number = Y.opponentBoard - 120): CardView {
-    const back = new CardView(key, null, this.#covers[(1 - this.me) as PlayerId]);
+    const back = new CardView(key, null, this.#backs[(1 - this.me) as PlayerId]);
     back.scale.set(HAND_SCALE);
     const local = this.#opponentHand.toLocal({ x, y }, this.#world);
     back.position.copyFrom(local);
@@ -2141,7 +2143,7 @@ export class BoardScene extends Container implements SceneApi {
     let v = this.#inFlight;
     this.#inFlight = null;
     if (!v) {
-      v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#covers[player]);
+      v = new CardView(trap, player === this.me ? this.#card(cardId) : null, this.#backs[player]);
       v.position.set(CENTER_X, BOARD_CENTER_Y);
       this.#fxLayer.addChild(v);
     }
@@ -2180,7 +2182,7 @@ export class BoardScene extends Container implements SceneApi {
       this.#boards[this.me].includes(host) || this.#sideOfHero(host) === this.#sides[this.me];
     const owner = mine ? this.me : ((1 - this.me) as PlayerId);
     const card = new CardView(trap, this.#card(cardId));
-    const back = new CardView(trap, null, this.#covers[owner]);
+    const back = new CardView(trap, null, this.#backs[owner]);
     for (const v of [card, back]) {
       v.position.set(at.x, at.y);
       v.scale.set(0.22);

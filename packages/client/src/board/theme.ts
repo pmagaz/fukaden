@@ -32,11 +32,7 @@ export const COLORS = {
   white: P.white,
   black: P.black,
 
-  cardBack: P.paper,
-  cardBackHill: P.navy,
-  cardBackLine: P.ink,
-  cardBackAccent: P.red,
-  cardBackSpeck: P.sky,
+  cardBack: P.navy,
 
   attack: P.slate,
   health: P.red,

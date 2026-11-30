@@ -126,7 +126,7 @@ The card face shows, and nothing else:
 
 On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
 
-Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card; when both sides play the same class the rival gets a cover of its own, so the two never match.
+Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card backs are pictures (`assets/images/card-backs`, made into `assets/webp/card-backs` by `pnpm images card-backs`; listed in `card-backs.ts`); the player chooses one on the class screen, the computer gets a random other one, and a back never depends on the card.
 
 The table is a painted board (`assets/images/boards`, made into `assets/webp/boards` by `pnpm images boards`; listed in `boards.ts`), chosen on the class screen and placed so its row of stones lies on the divider (`table-layout.ts`); mirrored copies fill screens that are not 16:9 (`table.ts`). If it cannot be loaded, the tatami tile is drawn instead (`tatami.ts`). Petals fall behind the main menu and the class screen (`petals.ts`, CSS only, off with reduced motion). Menu buttons and class panels reuse the card tops.
 

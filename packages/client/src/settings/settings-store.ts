@@ -1,5 +1,6 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { createStore } from 'zustand/vanilla';
+import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import { BOARD_IDS, type BoardId } from '../boards.ts';
 
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
@@ -16,6 +17,7 @@ export interface Settings {
   /** Class of the computer; `random` picks one each game. */
   opponentClass: ClassId | 'random';
   board: BoardId;
+  cardBack: CardBackId;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'normal',
   opponentClass: 'random',
   board: 'forest',
+  cardBack: 'three-paths',
 };
 
 const KEY = 'card-game.settings.v1';
@@ -57,6 +60,8 @@ export function parseSettings(raw: unknown): Settings {
   if (known) s.opponentClass = known;
   const board = BOARD_IDS.find((b) => b === r['board']);
   if (board) s.board = board;
+  const cardBack = CARD_BACK_IDS.find((b) => b === r['cardBack']);
+  if (cardBack) s.cardBack = cardBack;
   return s;
 }
 

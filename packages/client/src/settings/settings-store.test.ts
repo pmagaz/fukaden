@@ -27,9 +27,9 @@ describe('settings', () => {
   });
 
   it('falls back to defaults on bad data or broken storage', () => {
-    expect(parseSettings({ speed: 7, volume: 3, difficulty: 'hard', board: 'moon' })).toEqual(
-      DEFAULT_SETTINGS,
-    );
+    expect(
+      parseSettings({ speed: 7, volume: 3, difficulty: 'hard', board: 'moon', cardBack: 'plain' }),
+    ).toEqual(DEFAULT_SETTINGS);
     expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
     const broken = memoryStorage();
     broken.getItem = () => {
