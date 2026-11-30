@@ -21,7 +21,7 @@ Values marked *(tunable)* may change after play-testing; keep them in one consta
 | Hero power uses per turn | 1 |
 | Max active Traps per player | 3 *(tunable)* |
 | Max Traps per character | 1 |
-| Time per turn | 30 seconds; then the turn ends by itself. The clock stands still during animations *(tunable)* |
+| Time per turn | 60 seconds; then the turn ends by itself. The clock stands still during animations *(tunable)* |
 | Draw game | At the start of turn 90 |
 
 ## 2. Entities
@@ -231,7 +231,7 @@ The computer opponent sees only its own player view (see `06-ai-opponent.md`).
 Add new questions here instead of guessing. Format: `- [ ] Q-n: question — raised by, date`.
 
 - [ ] Q-1: Should The Coin be able to raise current spirit above 10? (Current rule: capped at 10.)
-- [x] Q-2: Turn timer length for iteration 2. — 30 seconds, also in iteration 1 (owner, 2026-11-29).
+- [x] Q-2: Turn timer length for iteration 2. — 60 seconds (30 until 2026-11-30), also in iteration 1 (owner, 2026-11-30).
 - [ ] Q-3: Uid order for heroes is not specified. Implemented: heroes are uids 0 and 1, then seat 0's deck, then seat 1's deck. Each deck list is shuffled *before* uids are assigned, otherwise a uid would reveal which card it is (§13). Confirm. — phase 2, 2026-11-28
 - [ ] Q-4: Martyr says "Summon a 1/1 Recruit", but Recruit is 1/2 in `04-cards.md`. Implemented: summons the existing `recruit` card (1/2). Should the text change, the summon be a separate 1/1 token, or Recruit become 1/1? — phase 2, 2026-11-28
 - [ ] Q-5: Who may concede and when? Implemented: either player, at any time before the game is over (including the mulligan). — phase 2, 2026-11-28

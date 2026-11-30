@@ -25,7 +25,7 @@ export const JAB: HeroPowerDefinition = {
   fx: 'magic',
 };
 /** Time for one turn, in seconds. Kept by whoever runs the game; the engine has no clock. */
-export const TURN_SECONDS = 30;
+export const TURN_SECONDS = 60;
 /** The game is a draw at the start of this turn. */
 export const DRAW_TURN = 90;
 /** Attacks per turn without and with Twin Strike. */

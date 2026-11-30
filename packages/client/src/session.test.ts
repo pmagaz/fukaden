@@ -73,7 +73,7 @@ describe('GameSession', () => {
     expect(s.store.getState().view?.phase).toBe('over');
   });
 
-  it('ends the turn of the player when its 30 seconds are over', async () => {
+  it('ends the turn of the player when its 60 seconds are over', async () => {
     const s = session();
     await s.mulligan([]);
     for (let i = 0; i < 50; i++) {
@@ -82,13 +82,13 @@ describe('GameSession', () => {
     }
     const turn = s.store.getState().view?.turn;
     s.tickTurn(0);
-    expect(s.store.getState().secondsLeft).toBe(30);
+    expect(s.store.getState().secondsLeft).toBe(60);
     // Animations stop the clock.
     s.store.setState({ animating: true });
     s.tickTurn(60);
-    expect(s.store.getState().secondsLeft).toBe(30);
+    expect(s.store.getState().secondsLeft).toBe(60);
     s.store.setState({ animating: false });
-    s.tickTurn(29);
+    s.tickTurn(59);
     expect(s.store.getState().secondsLeft).toBe(1);
     expect(s.store.getState().view?.turn).toBe(turn);
     s.tickTurn(2);
