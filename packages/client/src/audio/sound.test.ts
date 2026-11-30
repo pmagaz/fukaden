@@ -108,6 +108,7 @@ describe('sounds', () => {
     expect(soundsFor(swing, scene('hero'))).toEqual(['heroRoninKatanaSwing']);
     expect(soundsFor(swing, scene('minion'))).toEqual([]);
     expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'katana_strike' }))).toBeNull();
+    expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'vanish' }))).toBe('heroNinjaVanish');
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'the_coin' }))).toBe('cardPlayed');
   });
 

@@ -49,6 +49,7 @@ export const SAMPLES = {
   // `heroRoninKatanaImpact` takes over, or `minionBladeImpactLight` if the minion survives.
   heroRoninKatanaSwing: s('hero-ronin-katana-swing.mp3', 0.8, 0.14, 0.27),
   heroRoninKatanaImpact: s('hero-ronin-katana-impact.mp3', 0.8, 0.29),
+  heroNinjaVanish: s('hero-ninja-vanish.mp3', 0.9, 0.05),
   minionBladeImpactLight: s('minion-blade-impact-light.mp3', 0.9, 0.08),
   minionBladeImpactHeavy: s('minion-blade-impact-heavy.mp3', 0.9, 0.15),
   minionBladeImpactHeavy2: s('minion-blade-impact-heavy2.mp3', 0.58, 0.15),

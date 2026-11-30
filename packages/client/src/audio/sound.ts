@@ -256,6 +256,9 @@ function mainSound(
         ? 'archerArrowImpact'
         : hitSound(scene.hitStyle(attacker), false);
     }
+    case 'HeroPowerUsed':
+      // The others are heard by their hits.
+      return event.powerId === 'vanish' ? 'heroNinjaVanish' : null;
     case 'TrapTriggered':
       return 'trapTriggered';
     case 'FightStarted':
