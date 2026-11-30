@@ -232,6 +232,8 @@ export class BoardScene extends Container implements SceneApi {
   #highlights: Highlights | null = null;
   #selection: Selection = null;
   #locked = true;
+  /** Animating: all that can be done is to attack. */
+  #busy = false;
   /** Looping pulse on Guard minions that block an attack (phase 4.8). */
   readonly #guardPulses = new Map<number, gsap.core.Tween>();
   #forecast: Forecast = new Map();
@@ -339,7 +341,7 @@ export class BoardScene extends Container implements SceneApi {
     this.#clock.position.set(X.endTurn, Y.divider + 56);
     this.#clock.visible = false;
     this.#endTurn.on('pointertap', () => {
-      if (!this.#locked) this.#handlers.onEndTurn();
+      if (!this.#locked && !this.#busy) this.#handlers.onEndTurn();
     });
 
     this.#opponentHand.position.set(CENTER_X, Y.opponentHand);
@@ -605,7 +607,8 @@ export class BoardScene extends Container implements SceneApi {
   }
 
   #updateEndTurn(): void {
-    this.#endTurn.update(this.#myTurn ? 'End Turn' : 'Enemy Turn', this.#myTurn && !this.#locked);
+    const free = this.#myTurn && !this.#locked && !this.#busy;
+    this.#endTurn.update(this.#myTurn ? 'End Turn' : 'Enemy Turn', free);
   }
 
   /** Time left in the running turn. */
@@ -639,14 +642,16 @@ export class BoardScene extends Container implements SceneApi {
     super.destroy(options);
   }
 
-  /** Locks input (queue playing or not our turn) and updates highlights. */
+  /** Locks input (not our turn) or, while `busy`, all but attacks; updates highlights. */
   setInteraction(
     locked: boolean,
+    busy: boolean,
     h: Highlights | null,
     selection: Selection,
     forecast: Forecast = new Map(),
   ): void {
     this.#locked = locked;
+    this.#busy = busy;
     this.#forecast = locked ? new Map() : forecast;
     this.#updateEndTurn();
     this.#highlights = locked ? null : h;
@@ -1004,7 +1009,8 @@ export class BoardScene extends Container implements SceneApi {
           !this.#drag.targeted &&
           this.#pointer.y < PLAY_LINE_Y),
     );
-    this.#layout(0.15);
+    // Aiming the next attack must not pull at minions that are still being animated.
+    if (!(this.#busy && sel?.kind === 'attacker')) this.#layout(0.15);
   }
 
   #setHovered(uid: number | null): void {
@@ -1063,7 +1069,7 @@ export class BoardScene extends Container implements SceneApi {
 
   /** The hero power works by click and then target, and by dragging from it to the target. */
   #onPowerDown(e: FederatedPointerEvent): void {
-    if (this.#locked || e.button === 2) return;
+    if (this.#locked || this.#busy || e.button === 2) return;
     const p = this.#local(e);
     this.#pointer = p;
     const selected = this.#selection?.kind === 'heroPower';
@@ -1185,7 +1191,7 @@ export class BoardScene extends Container implements SceneApi {
       // …or the card waits on the board for its target (Duel, Kiai).
       const sel = this.#selection;
       const aiming = sel?.kind === 'card' && sel.uid === uid && sel.position !== undefined;
-      if (this.#locked || aiming) {
+      if (this.#locked || this.#busy || aiming) {
         setTimeout(release, aiming ? 50 : 300);
         return;
       }

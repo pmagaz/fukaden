@@ -55,7 +55,7 @@ card-game/
 
 1. The client never changes game state. It only sends intents and renders what it receives.
 2. The engine resolves an action **instantly** and returns all events it produced, in order.
-3. The animation queue plays those events; input is locked while it plays.
+3. The animation queue plays those events; input is locked while it plays, except for attacks.
 4. The board renders from the **player view** (never from the full state), so hidden information never reaches the screen.
 5. Every game is fully described by: seed + deck lists + ordered action list. Store this as the game log.
 

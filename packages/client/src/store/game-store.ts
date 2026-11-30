@@ -11,7 +11,7 @@ export interface GameStoreState {
   view: PlayerView | null;
   /** The view the board currently shows; lags `view` while animations play. */
   shownView: PlayerView | null;
-  /** The animation queue is playing; player input is locked. */
+  /** The animation queue is playing; the player can only attack (usable-actions.ts). */
   animating: boolean;
   legal: Action[];
   selection: Selection;

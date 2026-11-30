@@ -13,6 +13,7 @@ import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
 import { gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
+import { usableActions } from './input/usable-actions.ts';
 import { settingsStore } from './settings/settings-store.ts';
 import { createGameStore, type GameStore } from './store/game-store.ts';
 import { lastSeq } from './store/played-cards.ts';
@@ -107,7 +108,7 @@ export class GameSession {
     if (turnSeconds > 0) this.#startClock(turnSeconds);
   }
 
-  /** The time of a turn runs while the board is not animating (nobody can act during animations). */
+  /** The time of a turn runs while the board is not animating (all that can be done during animations is to attack). */
   #startClock(seconds: number): void {
     const timer = new TurnTimer(seconds);
     this.#timer = timer;
@@ -162,9 +163,10 @@ export class GameSession {
   }
 
   click(click: Click): void {
-    if (this.store.getState().animating && click.kind !== 'cancel') return;
-    const { legal, selection } = this.store.getState();
-    const result = resolveClick(legal, selection, click);
+    const state = this.store.getState();
+    const usable = usableActions(state, this.localPlayer);
+    if (!usable && click.kind !== 'cancel') return;
+    const result = resolveClick(usable ?? [], state.selection, click);
     this.store.setState({ selection: result.selection });
     if (result.action) void this.send(result.action);
   }

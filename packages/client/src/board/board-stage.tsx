@@ -9,6 +9,7 @@ import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
 import { forecastDeaths } from '../input/forecast.ts';
 import { computeHighlights, type Selection } from '../input/selection.ts';
+import { usableActions } from '../input/usable-actions.ts';
 import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
 import { warnsOfEnd } from '../turn-timer.ts';
@@ -131,21 +132,20 @@ function SceneHost({ session }: { session: GameSession }) {
     let clock: number | null = null;
 
     const sync = () => {
-      const {
-        shownView: view,
-        legal,
-        selection,
-        animating,
-        secondsLeft,
-      } = session.store.getState();
+      const state = session.store.getState();
+      const { shownView: view, selection, animating, secondsLeft } = state;
+      const usable = usableActions(state, session.localPlayer);
       const myTurn =
         !!view && view.phase === 'playing' && view.activePlayer === session.localPlayer;
-      const locked = animating || !myTurn;
-      if (forecastFor[0] !== selection || forecastFor[1] !== view) {
-        forecastFor = [selection, view];
-        forecast = !locked && view ? forecastDeaths(view, legal, selection) : new Map();
+      const locked = !usable || !myTurn;
+      // An attack during the animations meets the board as it will be after them.
+      const ahead = state.view;
+      if (forecastFor[0] !== selection || forecastFor[1] !== ahead) {
+        forecastFor = [selection, ahead];
+        forecast = !locked && ahead ? forecastDeaths(ahead, usable, selection) : new Map();
       }
-      scene.setInteraction(locked, computeHighlights(legal, selection), selection, forecast);
+      const highlights = computeHighlights(usable ?? [], selection);
+      scene.setInteraction(locked, animating, highlights, selection, forecast);
       scene.setClock(secondsLeft);
       if (myTurn && warnsOfEnd(clock, secondsLeft)) sounds.play('endTurn');
       clock = secondsLeft;
