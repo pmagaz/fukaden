@@ -57,7 +57,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               type="button"
               className={`class-panel class-panel--${c.id}`}
               aria-label={`Play ${c.name}`}
-              data-sound="percussion"
+              data-sound="gong"
               onPointerEnter={(e) => {
                 // A tap is no hover.
                 if (e.pointerType !== 'touch') sounds.play('choose');
@@ -156,7 +156,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
         <MenuButton
           label="Practice without a class"
           onClick={() => onChoose(null)}
-          sound="percussion"
+          sound="gong"
           top={{ cls: null, type: 'spell' }}
         />
       </div>

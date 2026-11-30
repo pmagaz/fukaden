@@ -37,8 +37,9 @@ export const SAMPLES = {
   /** The mouse comes over a class. */
   choose: s('choose.mp3', 0.35, 1.07, 0.42),
   /** A class is chosen. */
+  gong: s('gong.mp3', 1.6, 0.08),
+  /** The starting hand is confirmed. */
   percussion: s('percussion.mp3', 0.6, 0.2),
-  gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards (`cardPlayed` also for drawing, grabbing a card from the hand, choosing one of the
   // starting hand, and the rival's cards leaving the hand)
   cardPlayed: s('card-played.mp3', 0.75, 0.25),
