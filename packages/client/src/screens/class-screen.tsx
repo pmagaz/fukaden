@@ -59,7 +59,7 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               aria-label={`Play ${c.name}`}
               onPointerEnter={(e) => {
                 // A tap is no hover.
-                if (e.pointerType !== 'touch') sounds.play('cardPlayed');
+                if (e.pointerType !== 'touch') sounds.beep();
               }}
               onClick={() => onChoose(c.id)}
             >

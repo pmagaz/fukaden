@@ -27,7 +27,7 @@ const s = (file: string, gain: number, skip = 0, length: number | null = null): 
 });
 
 /**
- * Every sound of the game. No recording is used twice (test enforced), so moments without one of
+ * Every sound of the game but the beep (sound.ts). No recording is used twice (test enforced), so moments without one of
  * their own are silent. Not used: `sword-attack.mp3` (copy of `hero-ronin-katana-swing.mp3`),
  * `punch02.mp3` (copy of `card-on-deck.mp3`), and, dropped by the owner, `card-on-deck.wav`,
  * `intro.mp3`, `play-vs-computer.mp3` and `class-chosen.mp3`.
@@ -36,7 +36,7 @@ export const SAMPLES = {
   // Menus
   gameStarted: s('game-started.mp3', 1.6, 0.08),
   // Cards (`cardPlayed` also for drawing, grabbing a card from the hand, choosing one of the
-  // starting hand, pointing at a class, and the rival's cards leaving the hand)
+  // starting hand, and the rival's cards leaving the hand)
   cardPlayed: s('card-played.mp3', 0.75, 0.25),
   cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
