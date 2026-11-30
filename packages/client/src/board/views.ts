@@ -4,13 +4,15 @@ import {
   Container,
   Graphics,
   Matrix,
+  NineSliceSprite,
   Rectangle,
   type BitmapText,
   type DestroyOptions,
   type Renderer,
   type Text,
-  type Texture,
+  Texture,
 } from 'pixi.js';
+import { BUTTON_ART } from '../button-art.ts';
 import { cardArtCrop, cardArtUrl } from '../card-art.ts';
 import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import {
@@ -792,12 +794,18 @@ export class DeckView extends Container {
   }
 }
 
+const BUTTON_R = 10;
+/** How much of the picture is left on a button that cannot be pressed. */
+const BUTTON_OFF = 0.45;
+
 export class ButtonView extends Container {
   readonly #glow = new Graphics();
+  #picture: NineSliceSprite | null = null;
   readonly #body = new Graphics();
   readonly #label: Text;
   readonly #w: number;
   readonly #h: number;
+  #enabled = false;
 
   constructor(label: string, w: number, h: number) {
     super();
@@ -810,6 +818,50 @@ export class ButtonView extends Container {
     this.#glow.visible = false;
     this.addChild(this.#glow, this.#body, this.#label);
     this.hitArea = new Rectangle(-w / 2, -h / 2, w, h);
+    loadArt(
+      BUTTON_ART.url,
+      () => !this.destroyed,
+      (texture) => this.#drawPicture(texture),
+    );
+  }
+
+  /** The button is much wider than its picture: the corners keep their shape, the rest is squeezed. */
+  #drawPicture(texture: Texture): void {
+    const { panel, corner } = BUTTON_ART;
+    const frame = new Rectangle(
+      panel.x * texture.width,
+      panel.y * texture.height,
+      panel.w * texture.width,
+      panel.h * texture.height,
+    );
+    const slice = corner * texture.width;
+    const scale = this.#w / frame.width;
+    const picture = new NineSliceSprite({
+      texture: new Texture({ source: texture.source, frame }),
+      leftWidth: slice,
+      rightWidth: slice,
+      topHeight: slice,
+      bottomHeight: slice,
+      width: this.#w / scale,
+      height: this.#h / scale,
+    });
+    picture.scale.set(scale);
+    picture.position.set(-this.#w / 2, -this.#h / 2);
+    // The picture's corners are white outside the panel.
+    const mask = new Graphics()
+      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, BUTTON_R)
+      .fill(COLORS.ink);
+    picture.mask = mask;
+    this.addChildAt(picture, this.getChildIndex(this.#label));
+    this.addChildAt(mask, this.getChildIndex(this.#label));
+    this.#label.style.stroke = NAME_ON_PICTURE;
+    this.#picture = picture;
+    this.#dim();
+  }
+
+  /** Whatever is behind the picture shows through it: the dark body of a disabled button. */
+  #dim(): void {
+    if (this.#picture) this.#picture.alpha = this.#enabled ? 1 : BUTTON_OFF;
   }
 
   /** A glow around the button; the caller may pulse it. */
@@ -822,11 +874,13 @@ export class ButtonView extends Container {
     this.#label.style.fill = enabled ? COLORS.buttonText : COLORS.muted;
     this.#body
       .clear()
-      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, 10)
+      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, BUTTON_R)
       .fill(enabled ? COLORS.button : COLORS.buttonDisabled)
       .stroke({ width: 2, color: COLORS.buttonEdge, alpha: enabled ? 1 : 0.35 });
     this.eventMode = enabled ? 'static' : 'none';
     this.cursor = enabled ? 'pointer' : 'default';
+    this.#enabled = enabled;
+    this.#dim();
   }
 }
 

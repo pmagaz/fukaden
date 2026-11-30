@@ -10,7 +10,9 @@ import { dirname, join, parse, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The folders of assets/images that the game uses. */
-const FOLDERS = ['heroes', 'neutral', 'boards', 'card-backs'];
+const FOLDERS = ['heroes', 'neutral', 'boards', 'card-backs', 'table'];
+/** Pictures the game does not show. */
+const UNUSED = new Set(['table/forest']);
 const WIDTH = 768;
 /** Pictures that fill the screen. */
 const WIDE = { boards: 2560 };
@@ -68,6 +70,7 @@ function convertFolder(name) {
     const source = join(from, file);
     const target = join(assets, 'webp', name, dirname(file), `${parse(file).name}.webp`);
     const picture = relative(join(assets, 'images'), source).replace(/\.\w+$/, '');
+    if (UNUSED.has(picture)) continue;
     const shown = cardOf(picture);
     if (!force && isDone(source, target)) {
       skipped++;
