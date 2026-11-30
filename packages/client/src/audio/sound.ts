@@ -222,6 +222,9 @@ function mainSound(
       // grabbed, and is heard again when it lands.
       if (event.player !== scene.me) return 'cardPlayed';
       return gameData.db[event.cardId ?? '']?.type === 'minion' ? null : 'cardPlayed';
+    case 'TurnStarted':
+      // With the banner. The rival's turn was heard when the player pressed the button.
+      return event.player === scene.me ? 'endTurn' : null;
     case 'CardDrawn':
       return 'cardPlayed';
     case 'MinionSummoned':

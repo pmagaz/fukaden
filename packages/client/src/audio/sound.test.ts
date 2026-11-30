@@ -16,7 +16,8 @@ describe('sounds', () => {
     expect(soundFor(ev({ type: 'CardDrawn', player: 0, cardId: 'raider' }))).toBe('cardPlayed');
     expect(soundFor(ev({ type: 'CardDrawn', player: 1, cardId: null }))).toBe('cardPlayed');
     expect(soundFor(ev({ type: 'CardGenerated', player: 0, cardId: 'the_coin' }))).toBeNull();
-    expect(soundFor(ev({ type: 'TurnStarted', player: 0 }))).toBeNull();
+    expect(soundFor(ev({ type: 'TurnStarted', player: 0 }))).toBe('endTurn');
+    expect(soundFor(ev({ type: 'TurnStarted', player: 1 }))).toBeNull();
     expect(soundFor(ev({ type: 'GameOver', result: 'win', winner: 0 }))).toBeNull();
   });
 
