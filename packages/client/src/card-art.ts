@@ -56,6 +56,8 @@ const FOCUS: Readonly<Record<string, Focus>> = {
   venom_coat: { x: 0.52, y: 0.4, w: 0.96 },
   caltrops: { x: 0.5, y: 0.62, w: 0.96 },
   feint: { x: 0.48, y: 0.42, w: 0.86 },
+  blade_challenger: { x: 0.5, y: 0.28, w: 0.86 },
+  iron_retainer: { x: 0.5, y: 0.28, w: 0.8 },
   shoulder_throw: { x: 0.53, y: 0.46, w: 0.92 },
 };
 

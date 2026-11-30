@@ -5,8 +5,8 @@
 //        add --force                  also what is already converted
 // Needs cwebp (macOS: brew install webp).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, parse } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { dirname, join, parse, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The folders of assets/images that the game uses. */
@@ -34,6 +34,28 @@ const kb = (path) => `${Math.round(statSync(path).size / 1024)} kB`;
 const isDone = (source, target) =>
   existsSync(target) && statSync(target).mtimeMs >= statSync(source).mtimeMs;
 
+/** Where the game looks for each card's picture (packages/client/src/card-art.ts). */
+const cardsByPicture = new Map(
+  JSON.parse(readFileSync(new URL('../packages/cards/cards.json', import.meta.url), 'utf8')).map(
+    (card) => {
+      const owner = card.class && card.class !== 'neutral' ? `heroes/${card.class}` : 'neutral';
+      const name = card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return [`${owner}/${card.type}s/${name}`, card.name];
+    },
+  ),
+);
+
+/** Says which card shows a picture, or that none does. */
+function cardOf(picture) {
+  if (!/^(heroes\/[^/]+|neutral)\//.test(picture)) return '';
+  if (/^heroes\/[^/]+\/(portrait|power)$/.test(picture)) return '';
+  const card = cardsByPicture.get(picture);
+  if (card) return `, shown on ${card}`;
+  unknown.push(picture);
+  return '';
+}
+
+const unknown = [];
 let converted = 0;
 let skipped = 0;
 
@@ -45,6 +67,8 @@ function convertFolder(name) {
     if (!/\.jpe?g$/i.test(file)) continue;
     const source = join(from, file);
     const target = join(assets, 'webp', name, dirname(file), `${parse(file).name}.webp`);
+    const picture = relative(join(assets, 'images'), source).replace(/\.\w+$/, '');
+    const shown = cardOf(picture);
     if (!force && isDone(source, target)) {
       skipped++;
       continue;
@@ -62,9 +86,14 @@ function convertFolder(name) {
       fail(`${file}: ${error?.message ?? stderr}`);
     }
     converted++;
-    console.log(`${name}/${file} (${kb(source)}) -> ${parse(target).base} (${kb(target)})`);
+    console.log(`${name}/${file} (${kb(source)}) -> ${parse(target).base} (${kb(target)})${shown}`);
   }
 }
 
 for (const name of folder === undefined ? FOLDERS : [folder]) convertFolder(name);
 console.log(`${converted} converted, ${skipped} already up to date`);
+if (unknown.length > 0) {
+  console.error('\nNo card has these pictures. A file needs the name printed on the card:');
+  for (const picture of unknown) console.error(`  ${picture}`);
+  process.exitCode = 1;
+}
