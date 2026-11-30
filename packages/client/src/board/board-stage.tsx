@@ -11,6 +11,7 @@ import { forecastDeaths } from '../input/forecast.ts';
 import { computeHighlights, type Selection } from '../input/selection.ts';
 import type { GameSession } from '../session.ts';
 import { prefersReducedMotion, settingsStore } from '../settings/settings-store.ts';
+import { warnsOfEnd } from '../turn-timer.ts';
 import { BoardScene } from './board-scene.ts';
 import { cardPainter } from './card-images.ts';
 import { makeCardPainter } from './card-painter.ts';
@@ -127,6 +128,8 @@ function SceneHost({ session }: { session: GameSession }) {
     let forecast: ReturnType<typeof forecastDeaths> = new Map();
     let forecastFor: [Selection, unknown] = [null, null];
 
+    let clock: number | null = null;
+
     const sync = () => {
       const {
         shownView: view,
@@ -144,6 +147,8 @@ function SceneHost({ session }: { session: GameSession }) {
       }
       scene.setInteraction(locked, computeHighlights(legal, selection), selection, forecast);
       scene.setClock(secondsLeft);
+      if (myTurn && warnsOfEnd(clock, secondsLeft)) sounds.play('endTurn');
+      clock = secondsLeft;
       scene.setOpponentThinking(!animating && !!view && view.phase === 'playing' && !myTurn);
     };
     sync();

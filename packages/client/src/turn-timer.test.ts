@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TurnTimer } from './turn-timer.ts';
+import { TurnTimer, warnsOfEnd } from './turn-timer.ts';
 
 describe('TurnTimer', () => {
   it('counts a turn down and runs out once', () => {
@@ -25,5 +25,22 @@ describe('TurnTimer', () => {
     expect(t.secondsLeft).toBe(30);
     t.setTurn(null);
     expect(t.secondsLeft).toBeNull();
+  });
+});
+
+describe('warnsOfEnd', () => {
+  it('announces the end three times in the last 5 seconds', () => {
+    const timer = new TurnTimer(30);
+    timer.setTurn(1);
+    let before = timer.secondsLeft;
+    const heard: (number | null)[] = [];
+    for (let i = 0; i < 150; i++) {
+      timer.tick(0.2);
+      const now = timer.secondsLeft;
+      if (warnsOfEnd(before, now)) heard.push(now);
+      before = now;
+    }
+    expect(heard).toEqual([5, 3, 1]);
+    expect(warnsOfEnd(1, null)).toBe(false);
   });
 });
