@@ -6,6 +6,7 @@ import {
   CENTER_X,
   HAND_SCALE,
   HERO_R,
+  MINION_H,
   RIVAL_HAND_SCALE,
   Y,
   handArc,
@@ -49,18 +50,20 @@ describe('board layout', () => {
 
 describe('the two sides', () => {
   it('mirror each other, with the hands fully on screen', () => {
-    for (const [a, b] of [
-      [Y.opponentHero, Y.playerHero],
-      [Y.opponentBoard, Y.playerBoard],
-    ] as const) {
-      expect(a + b).toBe(Y.divider * 2);
-    }
+    expect(Y.opponentBoard + Y.playerBoard).toBe(Y.divider * 2);
     const { dy, rotation } = handArc(9, 10);
     const rivalHalf = ((CARD_H + CARD_W * Math.sin(rotation)) / 2) * RIVAL_HAND_SCALE;
     expect(Y.opponentHand - dy - rivalHalf).toBeGreaterThanOrEqual(0);
     expect(Y.opponentHand + rivalHalf).toBeLessThan(Y.opponentHero - HERO_R);
     const half = ((CARD_H + CARD_W * Math.sin(rotation)) / 2) * HAND_SCALE;
     expect(Y.playerHand + dy + half).toBeLessThanOrEqual(1082);
+  });
+
+  it('keep the heroes clear of the cards around them', () => {
+    const minion = MINION_H / 2;
+    expect(Y.opponentHero + HERO_R).toBeLessThan(Y.opponentBoard - minion - MINION_GLOW_REACH);
+    expect(Y.playerHero - HERO_R).toBeGreaterThan(Y.playerBoard + minion + MINION_GLOW_REACH);
+    expect(Y.playerHero + HERO_R).toBeLessThan(Y.playerHand - (CARD_H / 2) * HAND_SCALE);
   });
 });
 

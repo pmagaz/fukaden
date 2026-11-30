@@ -15,17 +15,22 @@ export const MINION_H = 150;
 export const MINION_GLOW_REACH = 17;
 /** Leaves a clear gap between the glow outlines of neighbours. */
 export const MINION_SPACING = MINION_W + MINION_GLOW_REACH * 2 + 12;
-export const HERO_R = 62;
+/** Fits inside the top of the stone it stands on (the table picture). */
+export const HERO_R = 56;
 export const HERO_POWER_R = 44;
 
-/** The two sides mirror each other around the divider, except for the hands. */
+/**
+ * The two sides mirror each other around the divider, except for the hands and the heroes: the
+ * player's hand is larger, so that hero stands further from it. The stones of the table picture are
+ * drawn at the heroes' places.
+ */
 export const Y = {
   opponentHand: 86,
   opponentHero: 270,
   opponentBoard: 432,
   divider: 540,
   playerBoard: 648,
-  playerHero: 810,
+  playerHero: 800,
   playerHand: 972,
 } as const;
 

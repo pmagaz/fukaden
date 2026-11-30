@@ -436,13 +436,13 @@ export class HeroView extends Container {
     this.#color = color;
     this.#crest.position.set(0, -24);
     this.#crest.scale.set(0.8);
-    this.#name = makeText('', { fontSize: 21, fontWeight: 'bold' });
-    this.#owner = makeText(label, { fontSize: 14, fill: COLORS.muted });
+    this.#name = makeText('', { fontSize: 20, fontWeight: 'bold' });
+    this.#owner = makeText(label, { fontSize: 13, fill: COLORS.muted });
     this.#owner.position.set(0, 35);
     this.#name.position.set(0, 14);
     this.#trap.position.set(-HERO_R * 0.8, HERO_R * 0.45);
     const hp = badge(COLORS.health, 18);
-    hp.position.set(HERO_R * 0.88, HERO_R * 0.62);
+    hp.position.set(HERO_R * 1.02, HERO_R * 0.55);
     this.#health = makeStat(30, 22);
     this.#health.position.copyFrom(hp.position);
     this.addChild(
@@ -507,8 +507,8 @@ export class HeroView extends Container {
       .circle(0, 0, HERO_R)
       .stroke({ width: 4, color: COLORS.white });
     this.#crest.visible = false;
-    this.#name.position.y = 27;
-    this.#owner.position.y = 45;
+    this.#name.position.y = 23;
+    this.#owner.position.y = 40;
   }
 
   setTrap(mark: TrapMark): void {
