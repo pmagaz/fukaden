@@ -473,11 +473,11 @@
   },
   {
     "id": "frost_shard",
-    "name": "Frost Shard",
+    "name": "Numbing Dart",
     "type": "spell",
     "cost": 2,
     "keywords": [],
-    "text": "Deal 1 damage to a character and Freeze it.",
+    "text": "Deal 1 damage to a character and Paralyze it.",
     "effects": [
       {
         "trigger": "on_cast",
@@ -1193,7 +1193,7 @@
     "class": "archer",
     "cost": 1,
     "keywords": [],
-    "text": "Deal 1 damage to an enemy minion and Freeze it.",
+    "text": "Deal 1 damage to an enemy minion and Paralyze it.",
     "effects": [
       {
         "trigger": "on_cast",

@@ -98,7 +98,7 @@ Wave-2 cards to add in phase 6 (to cover the remaining wave-2 keywords):
 
 | id | Name | Cost | Type | Atk/HP | Text | Tests |
 | --- | --- | --- | --- | --- | --- | --- |
-| frost_shard | Frost Shard | 2 | Spell | — | Deal 1 damage to a character and Freeze it. | Freeze timing |
+| frost_shard | Numbing Dart | 2 | Spell | — | Deal 1 damage to a character and Paralyze it. | Paralyze timing |
 | hush | Hush | 0 | Spell | — | Silence a minion. | Silence rules |
 | leech | Leech | 3 | Minion | 2/4 | Lifesteal | Lifesteal |
 | viper | Viper | 2 | Minion | 1/2 | Poisonous | Poisonous vs Omamori |
@@ -125,7 +125,7 @@ The card face shows, and nothing else:
 - With a picture (`card-art.ts`): the picture instead of the pattern, with the name on it and a rim in the class colour; its lower edge shows the type in the same way. On the board the picture fills the whole minion. Cards without a picture keep the patterned band
 - Icon badges on the top edge for keywords, Kiai, Last Breath and turn triggers (owner request)
 
-On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Frozen = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Frozen, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
+On the board, a minion shows attack, health, and keyword indicators (Guard = thick border, Omamori = gold glow ring and a charm pouch badge, Stealth = faded, Paralyzed = blue tint), plus an icon badge on its top edge for every keyword, Last Breath, turn trigger, Paralyzed, Challenged and Silenced. Damaged health shows in red, buffed stats in green.
 
 Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card backs are pictures (`assets/images/card-backs`, made into `assets/webp/card-backs` by `pnpm images card-backs`; listed in `card-backs.ts`); the player chooses one on the class screen, the computer gets a random other one, and a back never depends on the card.
 

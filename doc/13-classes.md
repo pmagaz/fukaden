@@ -119,7 +119,7 @@ Hits hard, fights face to face, and wins duels.
 Katana Strike is an **attack by the hero**.
 - A struck minion that survives deals damage equal to its Attack to the Ronin hero. One that dies does not: killing a 3/1 is free (owner, 2026-11-29; before, it cost 3 health).
 - Guard applies: if the enemy has a Guard minion, the strike must target a Guard minion. It can't target Stealth characters.
-- It triggers enemy Traps, and a Frozen hero can't use it.
+- It triggers enemy Traps, and a Paralyzed hero can't use it.
 - Damage rules apply (Omamori absorbs it). Spell Damage does not apply.
 
 Alternatives considered and not chosen: "can't reduce a minion below 1 health" (makes the power weak and confusing), "only damaged minions", "2-turn cooldown".
@@ -167,7 +167,7 @@ Shoots from a distance, slowly, and hits several targets at once.
 - **Ranged:** when this minion attacks, the defender does not strike back.
 - **Reload:** after a Ranged minion attacks, it can't attack during its owner's next turn (it attacks at most every other turn). A "reloading" indicator shows on the board.
 - Ranged minions never have Rush or Charge. They still obey Guard and summoning sickness.
-- Freeze and Reload are independent: a minion can be both.
+- Paralyze and Reload are independent: a minion can be both.
 
 ### 7.3 Volley (Archer only)
 
@@ -186,7 +186,7 @@ Shoots from a distance, slowly, and hits several targets at once.
 | master_bowman | Master Bowman | 6 | Minion | 4/7 | Ranged, Volley | Ranged. Volley |
 | arrow_rain | Arrow Rain | 4 | Spell | — | — | Fire 6 arrows at random enemy minions. Each deals 1 damage. |
 | piercing_shot | Piercing Shot | 2 | Spell | — | — | Deal 4 damage to an enemy minion. Excess damage hits the enemy hero. |
-| pinning_arrow | Pinning Arrow | 1 | Spell | — | — | Deal 1 damage to an enemy minion and Freeze it. |
+| pinning_arrow | Pinning Arrow | 1 | Spell | — | — | Deal 1 damage to an enemy minion and Paralyze it. |
 | quick_draw | Quick Draw | 1 | Spell | — | — | Your Ranged minions finish reloading. |
 
 Card rules:
@@ -215,7 +215,7 @@ Class cards not in a starter deck (smoke_bomb, venom_coat, honor_guard, reversal
 | Matchup | Intended dynamic |
 | --- | --- |
 | Ninja vs Ronin | Ronin attacks into Traps (Caltrops, Shoulder Throw punish big attackers); Ronin answers with Duel, which ignores Traps and Guard. |
-| Ronin vs Archer | Rush and Duel kill fragile archers before they fire; Archer trades without taking damage (Ranged) and Freezes big Ronin minions. |
+| Ronin vs Archer | Rush and Duel kill fragile archers before they fire; Archer trades without taking damage (Ranged) and Paralyzes big Ronin minions. |
 | Archer vs Ninja | Long Shot pressures the Ninja hero every turn; Vanish blocks it every other turn; Spotter strips Stealth. |
 
 ## 11. Engine, data, client and AI changes (for the agent)
@@ -284,7 +284,7 @@ The identity of an attached Trap is hidden from the opponent until it triggers. 
 | Arrow | Arcing flight (straight for Long Shot) | Thud with a small dust/feather burst; the arrow sticks, then fades | Long Shot, Ranged attacks, Arrow Rain (arrows falling from above) |
 | Volley arrow | Single arrow | Splits on impact into smaller arrows that hit the neighbours | Volley minions |
 | Piercing arrow | Straight, fast | Passes **through** the minion and continues to the enemy hero if there is excess damage | Piercing Shot |
-| Pinning arrow | Arrow | Arrow pins the target; frost spreads from the impact point | Pinning Arrow |
+| Pinning arrow | Arrow | Arrow pins the target; a ring spreads from the impact point | Pinning Arrow |
 | Poison | Rides on the hit that carries it | Green drips/bubbles at the impact point; a poison kill dissolves in green | Venomblade, Venom Coat, Poisonous minions |
 | Trap | From under or around the host | Caltrops: spikes burst up from the floor; Feint: shadow after-image swaps to the new target; Shoulder Throw: grab, then an arc throw back to the hand | Ninja Traps |
 | Smoke | Puff expanding from the character | Character fades into the Stealth look | Vanish, Smoke Bomb, Smoke Sentinel |

@@ -173,7 +173,7 @@ export function attackerProblem(state: GameState, player: PlayerId, uid: number)
   if (!e) return fail('UNKNOWN_ENTITY', `No entity ${uid}.`);
   if (e.owner !== player || !inPlay(e)) return fail('CANNOT_ATTACK', 'That cannot attack.');
   if (e.attack <= 0) return fail('CANNOT_ATTACK', 'It has no attack.');
-  if (e.frozen) return fail('CANNOT_ATTACK', 'It is frozen.');
+  if (e.frozen) return fail('CANNOT_ATTACK', 'It is paralyzed.');
   if (e.reloading) return fail('CANNOT_ATTACK', 'It is reloading.');
   if (e.attacksThisTurn >= allowedAttacks(e)) {
     return fail('CANNOT_ATTACK', 'It already attacked this turn.');
@@ -229,7 +229,7 @@ export function heroPowerProblem(state: GameState, player: PlayerId): Check {
   if (p.heroPowerUsed) return fail('HERO_POWER_USED', 'Hero power already used this turn.');
   if (p.spirit < power.cost) return fail('NOT_ENOUGH_SPIRIT', 'Not enough spirit.');
   if (power.strike && heroOf(state, player).frozen) {
-    return fail('CANNOT_ATTACK', 'Your hero is frozen.');
+    return fail('CANNOT_ATTACK', 'Your hero is paralyzed.');
   }
   if (power.needsVisibleEnemyHero && has(heroOf(state, otherPlayer(player)), 'stealth')) {
     return fail('INVALID_TARGET', 'The enemy hero is stealthed.');

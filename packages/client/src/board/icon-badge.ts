@@ -123,15 +123,16 @@ const DRAW: Record<IconName, (g: Graphics) => void> = {
       .lineTo(5, -1)
       .stroke(line);
   },
-  // Snowflake.
-  frozen: (g) => {
-    for (let i = 0; i < 3; i++) {
-      const x = Math.cos((i * Math.PI) / 3 + Math.PI / 2) * 9;
-      const y = Math.sin((i * Math.PI) / 3 + Math.PI / 2) * 9;
-      g.moveTo(-x, -y).lineTo(x, y);
-    }
-    g.stroke(line);
-  },
+  // Paralyzed: a padlock.
+  frozen: (g) =>
+    g
+      .moveTo(-5, 0)
+      .lineTo(-5, -3)
+      .arc(0, -3, 5, Math.PI, 0)
+      .lineTo(5, 0)
+      .stroke(line)
+      .roundRect(-8, -1, 16, 10, 2)
+      .fill(INK),
   // Crossed blades.
   duel: (g) =>
     g

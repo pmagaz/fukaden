@@ -116,6 +116,7 @@ export type EffectAction =
   | { type: 'give_keyword'; keyword: Keyword }
   | { type: 'destroy' }
   | { type: 'gain_spirit_this_turn'; amount: number }
+  /** Called Paralyze in the game. */
   | { type: 'freeze' }
   | { type: 'silence' }
   /** The second chosen minion can only attack the chosen one (13-classes.md §6.3). */

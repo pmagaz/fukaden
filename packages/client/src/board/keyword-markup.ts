@@ -12,7 +12,7 @@ const KEYWORD_NAMES = [
   'Stealth',
   'Lifesteal',
   'Poisonous',
-  'Freeze',
+  'Paralyze',
   'Silence',
   'Duel',
   'Victory',

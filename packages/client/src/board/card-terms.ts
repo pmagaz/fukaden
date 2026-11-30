@@ -64,14 +64,17 @@ export const TERMS: Readonly<Record<TermId, Explanation>> = {
     text: 'Until the challenger’s next turn it can only attack the minion that challenged it.',
   },
   frozen: {
-    name: 'Frozen',
-    text: 'Can’t attack. Thaws at the end of its owner’s turn, if it was already frozen when that turn started.',
+    name: 'Paralyzed',
+    text: 'Can’t attack. Recovers at the end of its owner’s turn, if it was already paralyzed when that turn started.',
   },
   silenced: {
     name: 'Silenced',
     text: 'Has lost its keywords, effects and stat changes.',
   },
-  freeze: { name: 'Freeze', text: 'A frozen character can’t attack on its owner’s next turn.' },
+  freeze: {
+    name: 'Paralyze',
+    text: 'A paralyzed character can’t attack on its owner’s next turn.',
+  },
   silence: {
     name: 'Silence',
     text: 'Removes a minion’s keywords, effects and stat changes. Damage stays.',

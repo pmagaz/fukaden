@@ -39,7 +39,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | `OmamoriBroken` | The charm breaks: gold ring and fragments | 300 ms |
 | `StatsChanged` | Stat numbers pop; buffed values turn green | 300 ms |
 | `KeywordChanged` | Keyword indicator appears or fades | 250 ms |
-| `Frozen` / `Thawed` | Blue tint + frost overlay in / out | 300 ms |
+| `Frozen` / `Thawed` | Paralyzed: blue tint in / out | 300 ms |
 | `Silenced` | Card text greys out; indicators fade | 400 ms |
 | `MinionDied` | Desaturate, crack/dissolve, shrink; neighbours close the gap | 500 ms |
 | `TrapAttached` | Face-down card shrinks into a shuriken token on the host | 300 ms |

@@ -55,7 +55,7 @@ In this order:
 4. Hero power becomes available again.
 5. Resolve "start of your turn" triggers (friendly minions, in play order). Run the death check.
 6. **Draw 1 card** (see 4.4). Run the death check.
-7. Remember which friendly characters are frozen right now (`frozenAtTurnStart`), for thawing in 4.3, and which friendly minions are reloading (`reloadingAtTurnStart`).
+7. Remember which friendly characters are paralyzed right now (`frozenAtTurnStart`), for recovery in 4.3, and which friendly minions are reloading (`reloadingAtTurnStart`).
 
 ### 4.2 Main phase
 
@@ -71,7 +71,7 @@ After every action: run the death check (section 9), then check for game over.
 ### 4.3 End of turn
 
 1. Resolve "end of your turn" triggers (friendly minions, in play order). Run the death check.
-2. Thaw: friendly characters that are frozen **and** were frozen at the start of this turn become unfrozen. Friendly minions that were already reloading when this turn started finish reloading.
+2. Recovery: friendly characters that are paralyzed **and** were paralyzed at the start of this turn recover. Friendly minions that were already reloading when this turn started finish reloading.
 3. "This turn" effects (Reversal) expire. Unused temporary spirit is lost.
 4. The other player becomes active; go to 4.1.
 
@@ -123,7 +123,7 @@ Pay spirit, remove the card from hand, attach it face-down to the chosen charact
 ### 6.1 Legal attacker
 
 A friendly character with attack > 0 that:
-- is not frozen;
+- is not paralyzed;
 - is not reloading (section 15.4);
 - has `attacksThisTurn < allowedAttacks` (1, or 2 with Twin Strike);
 - is not summoning sick, **unless** it has Charge (may attack anything) or Rush (may attack minions only on the turn it was played).
@@ -196,7 +196,7 @@ Then the **game over check**:
 | Stealth *(wave 2)* | Cannot be attacked or targeted by enemy spells, Kiai or hero powers. Lost when it attacks. Area effects still hit it. |
 | Lifesteal *(wave 2)* | Damage this deals heals its hero by the same amount. |
 | Poisonous *(wave 2)* | Destroys any minion it damages (not through Omamori). |
-| Freeze *(wave 2)* | A frozen character cannot attack. It thaws at the end of its controller's turn if it was already frozen when that turn started (section 4.3). |
+| Paralyze *(wave 2; `freeze` and `frozen` in the code)* | A paralyzed character cannot attack. It recovers at the end of its controller's turn if it was already paralyzed when that turn started (section 4.3). |
 | Silence *(wave 2)* | Removes all keywords, triggered effects and stat changes from a minion. Max health returns to the card's base value; current health = min(current, new max). Does not undo damage. |
 | Spell Damage +N *(wave 2)* | Your spells deal N extra damage per damage instance while this minion is on your board. Several sources add up. Hero power is not a spell. |
 
@@ -235,7 +235,7 @@ Add new questions here instead of guessing. Format: `- [ ] Q-n: question — rai
 - [ ] Q-3: Uid order for heroes is not specified. Implemented: heroes are uids 0 and 1, then seat 0's deck, then seat 1's deck. Each deck list is shuffled *before* uids are assigned, otherwise a uid would reveal which card it is (§13). Confirm. — phase 2, 2026-11-28
 - [ ] Q-4: Martyr says "Summon a 1/1 Recruit", but Recruit is 1/2 in `04-cards.md`. Implemented: summons the existing `recruit` card (1/2). Should the text change, the summon be a separate 1/1 token, or Recruit become 1/1? — phase 2, 2026-11-28
 - [ ] Q-5: Who may concede and when? Implemented: either player, at any time before the game is over (including the mulligan). — phase 2, 2026-11-28
-- [ ] Q-6: Does Silence remove Freeze? Implemented: no (Freeze is a status, not a keyword). — phase 2, 2026-11-28
+- [ ] Q-6: Does Silence remove Paralyze? Implemented: no (Paralyze is a status, not a keyword). — phase 2, 2026-11-28
 - [ ] Q-7: If the game ends during an action (e.g. an end-of-turn trigger kills a hero), does resolution stop? Implemented: yes, nothing more resolves after the game over check fails. At turn 90 the game ends before `TurnStarted` is sent. — phase 2, 2026-11-28
 - [ ] Q-8: Where do mulligan replacements go in the hand? Implemented: each takes the slot of the card it replaced. — phase 2, 2026-11-28
 - [ ] Q-9: Can a targeted Kiai target the minion itself? Implemented: no, the target is chosen while the minion is still in hand. — phase 2, 2026-11-28

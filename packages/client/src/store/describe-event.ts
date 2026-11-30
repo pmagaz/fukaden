@@ -54,9 +54,9 @@ export function describeEvent(
     case 'KeywordChanged':
       return `${nameOf(e.uid)} ${e.gained ? 'gained' : 'lost'} ${e.keyword}`;
     case 'Frozen':
-      return `${nameOf(e.uid)} is frozen`;
+      return `${nameOf(e.uid)} is paralyzed`;
     case 'Thawed':
-      return `${nameOf(e.uid)} thawed`;
+      return `${nameOf(e.uid)} can move again`;
     case 'Silenced':
       return `${nameOf(e.uid)} is silenced`;
     case 'MinionDied':
