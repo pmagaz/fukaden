@@ -60,6 +60,6 @@ Checked on 2026-11-28.
 
 Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. **Source and license of each file: not recorded yet.** Fill this in before any public release (phase 6.6).
 
-The music of the menus is `music02.mp3`; that of the match, from the starting hand on, is `music03.mp3` (first unless the player chose another), `music02.mp3` and `music.mp3`, see `packages/client/src/audio/tracks.ts`; their source and license are not recorded either.
+The music of the menus is `music02.mp3`; that of the match, from a second and a half into the starting hand, is `music03.mp3` (first unless the player chose another), `music02.mp3` and `music.mp3`, see `packages/client/src/audio/tracks.ts`; their source and license are not recorded either.
 
 All sounds of the game use these files, each for one sound only; the only synthesised one is the beep over a class.

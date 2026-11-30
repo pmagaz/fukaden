@@ -24,6 +24,8 @@ class MusicPlayer {
   #failed = 0;
   #song: Song = 'all';
   #inMenus = false;
+  /** A match that has not started its music yet. */
+  #delayed: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     settingsStore.subscribe(() => {
@@ -44,8 +46,12 @@ class MusicPlayer {
     this.#open(MENU_TRACK);
   }
 
-  startMatch(): void {
+  startMatch(delayMs: number): void {
     this.stop();
+    this.#delayed = setTimeout(() => this.#startMatch(), delayMs);
+  }
+
+  #startMatch(): void {
     this.#failed = 0;
     this.#song = settingsStore.getState().song;
     const chosen = this.#chosen();
@@ -69,6 +75,7 @@ class MusicPlayer {
   }
 
   stop(): void {
+    clearTimeout(this.#delayed);
     this.#inMenus = false;
     const audio = this.#audio;
     this.#audio = null;

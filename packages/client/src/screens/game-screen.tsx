@@ -15,6 +15,9 @@ const BoardStage = lazy(() =>
   import('../board/board-stage.tsx').then((m) => ({ default: m.BoardStage })),
 );
 
+/** From the starting hand to the music: leaves room for the sound of the chosen class. */
+const MUSIC_DELAY_MS = 1500;
+
 /** e2e builds accept `?seed=N` so Playwright tests can replay a known game. */
 function testSeed(): { seed: number } | Record<string, never> {
   if (import.meta.env.VITE_TEST_HOOKS !== 'true') return {};
@@ -105,7 +108,7 @@ export function GameScreen({ playerClass, onExit }: GameScreenProps) {
 
   // From the starting hand on; another game starts it over.
   useEffect(() => {
-    music.startMatch();
+    music.startMatch(MUSIC_DELAY_MS);
     return () => music.stop();
   }, [round]);
 
