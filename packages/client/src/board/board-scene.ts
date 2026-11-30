@@ -115,8 +115,9 @@ const KATANA_ANGLE = (Math.PI * 3) / 4;
 const KATANA_LENGTH = 330;
 /** How dark the board gets while the blade is drawn. */
 const KATANA_DIM = 0.38;
-/** Hits that draw no blood. */
+/** Spells with a blade, which draw blood. */
 const BLADE_SPELLS: ReadonlySet<FxStyle> = new Set(['slash_diagonal', 'double_cut']);
+/** Hits that draw no blood. */
 const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
 
 interface Point {
