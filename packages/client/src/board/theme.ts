@@ -10,6 +10,8 @@ const P = PALETTE;
 export const COLORS = {
   background: P.ground,
   table: P.straw,
+  /** Multiplied over the painted table, so the cards stand out. */
+  tableTint: P.dusk,
   tableShade: P.strawDark,
   tableStraw: P.strawLight,
   tableTie: P.strawPale,

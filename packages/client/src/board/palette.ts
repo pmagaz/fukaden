@@ -38,6 +38,9 @@ export const PALETTE = {
   redBright: 0xff4a3d,
   coral: 0xff9b8f,
 
+  // Evening light on the painted table.
+  dusk: 0xc4bcc4,
+
   // Tatami at dusk.
   straw: 0x6e6152,
   strawDark: 0x5c4229,

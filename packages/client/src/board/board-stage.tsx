@@ -1,6 +1,6 @@
 import { launchSound, soundDelay, soundsFor, sounds } from '../audio/sound.ts';
 import { Application, extend, useApplication } from '@pixi/react';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
@@ -13,6 +13,7 @@ import { cardPainter } from './card-images.ts';
 import { makeCardPainter } from './card-painter.ts';
 import { Y } from './board-layout.ts';
 import { fitDesignArea } from './layout.ts';
+import { loadTable, makeTable } from './table.ts';
 import { drawEdges, makeTatami } from './tatami.ts';
 import { COLORS } from './theme.ts';
 
@@ -32,11 +33,14 @@ function SceneHost({ session }: { session: GameSession }) {
         void session.endTurn();
       },
     });
-    const mat = makeTatami(app.renderer, new Graphics());
-    const matTexture = mat.texture;
+    // Behind the scene: the painted table, or the straw mat if the picture cannot be loaded.
+    const ground = new Container();
+    ground.eventMode = 'none';
+    let matTexture: Texture | null = null;
+    let closed = false;
     const edges = new Graphics();
     edges.eventMode = 'none';
-    root.addChild(mat, edges, scene);
+    root.addChild(ground, scene);
     app.stage.addChild(root);
 
     const fit = () => {
@@ -56,6 +60,19 @@ function SceneHost({ session }: { session: GameSession }) {
     };
     fit();
     app.renderer.on('resize', fit);
+
+    loadTable().then(
+      (texture) => {
+        if (!closed) ground.addChild(makeTable(texture));
+      },
+      (error: unknown) => {
+        console.error('table picture failed to load', error);
+        if (closed) return;
+        const mat = makeTatami(app.renderer, new Graphics());
+        matTexture = mat.texture;
+        ground.addChild(mat, edges);
+      },
+    );
 
     const applySettings = () => {
       const reduced = prefersReducedMotion();
@@ -119,6 +136,7 @@ function SceneHost({ session }: { session: GameSession }) {
     const unsubscribe = session.store.subscribe(sync);
 
     return () => {
+      closed = true;
       cardPainter.setState({ paint: null });
       unsubscribe();
       unsubscribeSettings();
@@ -129,7 +147,8 @@ function SceneHost({ session }: { session: GameSession }) {
       app.renderer?.off('resize', fit);
       app.stage?.removeChild(root);
       root.destroy({ children: true });
-      matTexture.destroy(true);
+      if (!edges.destroyed) edges.destroy();
+      matTexture?.destroy(true);
     };
   }, [app, isInitialised, session]);
 
@@ -148,7 +167,7 @@ export function BoardStage({ session }: { session: GameSession }) {
     >
       <Application
         resizeTo={hostRef}
-        background={COLORS.table}
+        background={COLORS.background}
         resolution={window.devicePixelRatio || 1}
         autoDensity
         antialias

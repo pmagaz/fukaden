@@ -7,6 +7,8 @@ import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const WIDTH = 768;
+/** Pictures that fill the screen. */
+const WIDE = { boards: 2560 };
 const QUALITY = 84;
 
 const assets = fileURLToPath(new URL('../assets', import.meta.url));
@@ -37,7 +39,7 @@ for (const file of files) {
     '-q',
     String(QUALITY),
     '-resize',
-    String(WIDTH),
+    String(WIDE[folder] ?? WIDTH),
     '0',
     source,
     '-o',

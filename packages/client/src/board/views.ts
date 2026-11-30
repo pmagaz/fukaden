@@ -525,6 +525,9 @@ export class HeroView extends Container {
   }
 }
 
+/** Labels that lie on the painted table. */
+const LABEL_OUTLINE = { color: COLORS.ink, width: 4, join: 'round' } as const;
+
 export class HeroPowerView extends Container {
   readonly #glow = new Graphics();
   readonly #body = new Graphics();
@@ -547,6 +550,7 @@ export class HeroPowerView extends Container {
       wordWrap: true,
       wordWrapWidth: HERO_POWER_R * 2 - 8,
       lineHeight: 18,
+      stroke: LABEL_OUTLINE,
     });
     this.#label.position.set(0, 6);
     const costBadge = badge(COLORS.ink, STAT_R - 1);
@@ -634,7 +638,11 @@ export class DeckView extends Container {
     this.#count.position.set(0, DECK_H / 2);
     const plate = badge(COLORS.ink, 17);
     plate.position.copyFrom(this.#count.position);
-    const label = makeText('Deck', { fontSize: 14, fontWeight: 'bold' });
+    const label = makeText('Deck', {
+      fontSize: 14,
+      fontWeight: 'bold',
+      stroke: LABEL_OUTLINE,
+    });
     label.position.set(0, DECK_H / 2 + 31);
     this.addChild(this.#stack, this.#cover, plate, this.#count, label);
   }

@@ -128,7 +128,7 @@ On the board, a minion shows attack, health, and keyword indicators (Guard = thi
 
 Colours: raw values only in `packages/client/src/board/palette.ts`, each once; everything else uses the names in `theme.ts` or the CSS variables made from it. Card covers depend only on the owner's class, never on the card; when both sides play the same class the rival gets a cover of its own, so the two never match.
 
-The table is one repeated tatami tile that also fills the sides of the screen (`tatami.ts`); cloth edges run along both sides and across the middle. Petals fall behind the main menu and the class screen (`petals.ts`, CSS only, off with reduced motion). Menu buttons and class panels reuse the card tops.
+The table is a painted garden (`assets/images/boards/forest.jpg`, made into `assets/webp/boards/forest.webp` by `pnpm images boards`), placed so its row of stones lies on the divider (`table-layout.ts`); mirrored copies fill screens that are not 16:9 (`table.ts`). If it cannot be loaded, the tatami tile is drawn instead (`tatami.ts`). Petals fall behind the main menu and the class screen (`petals.ts`, CSS only, off with reduced motion). Menu buttons and class panels reuse the card tops.
 
 ## 7. Balance process
 
