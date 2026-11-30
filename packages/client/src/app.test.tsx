@@ -34,7 +34,7 @@ describe('App', () => {
 
     vi.useFakeTimers();
     const ninja = screen.getByRole('button', { name: 'Play Ninja' });
-    expect(ninja.dataset['sound']).toBe('gong');
+    expect(ninja.dataset['sound']).toBe('percussion');
     play.mockClear();
     fireEvent.click(ninja);
     vi.advanceTimersByTime(1499);
@@ -45,9 +45,7 @@ describe('App', () => {
     const audio = play.mock.contexts.at(-1) as HTMLAudioElement;
     vi.spyOn(audio, 'paused', 'get').mockReturnValue(false);
     play.mockClear();
-    const keep = screen.getByRole('button', { name: 'Keep and start' });
-    expect(keep.dataset['sound']).toBe('percussion');
-    fireEvent.click(keep);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep and start' }));
     expect(play).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));

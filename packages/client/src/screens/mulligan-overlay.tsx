@@ -53,7 +53,7 @@ export function MulliganOverlay({ view, onConfirm }: Props) {
       <PanelButton
         label={replace.size ? `Replace ${replace.size} and start` : 'Keep and start'}
         onClick={() => onConfirm([...replace])}
-        sound="percussion"
+        sound="gameStarted"
       />
     </div>
   );
