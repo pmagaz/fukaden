@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
 import { CARD_BACK_IDS, CARD_BACKS, cropHeight, type CardBackId } from '../card-backs.ts';
 import { className, gameData } from '../game-data.ts';
-import { heroArtUrl, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
+import { heroArtUrl, PANEL_FRAME, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
@@ -25,6 +25,16 @@ function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
     backgroundImage: `url("${url}")`,
     backgroundSize: `${50 / r}% auto`,
     backgroundPosition: `${at(x, 1)} ${at(y, 4 / 3)}`,
+  };
+}
+
+function frameStyle(cls: ClassId): CSSProperties | undefined {
+  const frame = PANEL_FRAME[cls];
+  if (!frame) return undefined;
+  return {
+    objectPosition: '50% 20%',
+    transform: `scale(${frame.zoom})`,
+    transformOrigin: `${frame.x} ${frame.y}`,
   };
 }
 
@@ -64,7 +74,11 @@ export function ClassScreen({ onChoose, onBack }: Props) {
               onClick={() => onChoose(c.id)}
             >
               <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
-              {art && <img className="class-panel__art" src={art} alt="" draggable={false} />}
+              {art && (
+                <span className="class-panel__art">
+                  <img src={art} alt="" draggable={false} style={frameStyle(c.id)} />
+                </span>
+              )}
               <span className="class-panel__name">{c.name}</span>
               <span className="class-panel__style">{c.style}</span>
               <span className="class-panel__text">{c.description}</span>

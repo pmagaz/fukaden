@@ -39,7 +39,13 @@ export interface Crop {
 export const HERO_CROP: Record<ClassId, Crop> = {
   ninja: { x: 0.507, y: 0.62, r: 0.45 },
   ronin: { x: 0.54, y: 0.6, r: 0.45 },
-  archer: { x: 0.5, y: 0.63, r: 0.45 },
+  archer: { x: 0.47, y: 0.5, r: 0.36 },
+};
+
+/** How the class screen frames a portrait whose head is smaller than in the others. */
+export const PANEL_FRAME: Partial<Record<ClassId, { zoom: number; x: string; y: string }>> = {
+  // From the top of the hair; the face in the middle.
+  archer: { zoom: 1.3, x: '42%', y: '14%' },
 };
 
 /** The part of a hero power's picture shown on the board and the class screen. */
