@@ -26,6 +26,15 @@ describe('settings', () => {
     });
   });
 
+  it('keeps the music silent for players who silenced the game before it had its own setting', () => {
+    expect(parseSettings({ sound: false }).music).toBe(false);
+    expect(parseSettings({ sound: true }).music).toBe(true);
+    expect(parseSettings({ sound: true, music: false })).toMatchObject({
+      sound: true,
+      music: false,
+    });
+  });
+
   it('falls back to defaults on bad data or broken storage', () => {
     expect(
       parseSettings({ speed: 7, volume: 3, difficulty: 'hard', board: 'moon', cardBack: 'plain' }),

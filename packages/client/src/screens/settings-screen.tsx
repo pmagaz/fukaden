@@ -65,7 +65,15 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               checked={settings.sound}
               onChange={(e) => set({ sound: e.target.checked })}
             />
-            Sound effects and music
+            Sound effects
+          </label>
+          <label className="settings__choice">
+            <input
+              type="checkbox"
+              checked={settings.music}
+              onChange={(e) => set({ music: e.target.checked })}
+            />
+            Music
           </label>
           <label className="settings__slider">
             Volume
@@ -75,7 +83,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               max={1}
               step={0.05}
               value={settings.volume}
-              disabled={!settings.sound}
+              disabled={!settings.sound && !settings.music}
               onChange={(e) => set({ volume: Number(e.target.value) })}
               onPointerUp={() => sounds.play('cardPlayed')}
             />

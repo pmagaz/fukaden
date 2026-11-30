@@ -90,8 +90,8 @@ class MusicPlayer {
   #apply(): void {
     const audio = this.#audio;
     if (!audio) return;
-    const { sound, volume } = settingsStore.getState();
-    if (!sound || volume <= 0 || document.hidden) {
+    const { music: on, volume } = settingsStore.getState();
+    if (!on || volume <= 0 || document.hidden) {
       if (!audio.paused) audio.pause();
       return;
     }

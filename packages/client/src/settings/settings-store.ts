@@ -11,7 +11,9 @@ export interface Settings {
   speed: Speed;
   /** null = follow the operating system setting. */
   reducedMotion: boolean | null;
+  /** Sound effects. */
   sound: boolean;
+  music: boolean;
   volume: number;
   difficulty: BotLevelSetting;
   /** Class of the computer; `random` picks one each game. */
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speed: 1,
   reducedMotion: null,
   sound: true,
+  music: true,
   volume: 0.7,
   difficulty: 'normal',
   opponentClass: 'random',
@@ -54,6 +57,8 @@ export function parseSettings(raw: unknown): Settings {
     s.reducedMotion = r['reducedMotion'] as boolean | null;
   }
   if (typeof r['sound'] === 'boolean') s.sound = r['sound'];
+  // Music used to follow the sound: whoever had silenced the game keeps it silent.
+  s.music = typeof r['music'] === 'boolean' ? r['music'] : s.sound;
   if (typeof r['volume'] === 'number' && r['volume'] >= 0 && r['volume'] <= 1)
     s.volume = r['volume'];
   if (r['difficulty'] === 'easy' || r['difficulty'] === 'normal') s.difficulty = r['difficulty'];

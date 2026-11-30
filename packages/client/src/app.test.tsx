@@ -73,7 +73,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     fireEvent.click(screen.getByRole('radio', { name: '2×' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sound effects and music' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sound effects' }));
     expect(settingsStore.getState().speed).toBe(2);
     expect(settingsStore.getState().sound).toBe(false);
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').speed).toBe(2);
@@ -91,6 +91,27 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').sound).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Sound: off' }));
     expect(settingsStore.getState().sound).toBe(true);
+  });
+
+  it('turns the music off during a game and keeps the sound', () => {
+    settingsStore.setState({ sound: true, music: true });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    expect(play).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Music: on' }));
+    expect(settingsStore.getState()).toMatchObject({ sound: true, music: false });
+    play.mockClear();
+    fireEvent.pointerDown(document.body);
+    expect(play).not.toHaveBeenCalled();
+
+    // The music does not depend on the sound either.
+    fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Music: off' }));
+    expect(settingsStore.getState()).toMatchObject({ sound: false, music: true });
+    expect(play).toHaveBeenCalled();
+    settingsStore.setState({ sound: true });
   });
 
   it('remembers the chosen difficulty', () => {
