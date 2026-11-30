@@ -1,9 +1,8 @@
 /** Recorded sounds (the music: music.ts) in /assets/sound, each named after its event (`cardPlayed` is `card-played`). */
-const URLS = import.meta.glob<string>(['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3'], {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const URLS = import.meta.glob<string>(
+  ['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3', '!**/arrrow-cloth.mp3'],
+  { eager: true, query: '?url', import: 'default' },
+);
 const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/').at(-1), url]));
 
 export interface Sample {
@@ -51,8 +50,11 @@ export const SAMPLES = {
   duel: s('duel.mp3', 0.35),
   arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
   starLaunched: s('star-launched.mp3', 0.5, 0.13),
-  /** An arrow or a thrown star lands, or a spear goes in. */
-  impact: s('impact.mp3', 0.6, 0.04),
+  /**
+   * An arrow or a thrown star lands, or a spear goes in. The first hit of the long, quiet
+   * `arrrow-cloth.mp3`, which is why it is turned up this much.
+   */
+  impact: s('impact.mp3', 8, 0.24, 0.24),
   blowHit: s('blow-hit.mp3', 0.55, 0.09),
   bloodHero: s('blood-hero.mp3', 1.3, 0.27),
   bloodMinion: s('blood-minion.mp3', 0.3, 0.02),
