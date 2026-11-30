@@ -794,13 +794,90 @@ export class DeckView extends Container {
   }
 }
 
+let panelTexture: Texture | null = null;
+
+/** The End Turn picture without the white around it; one for all, as banners come and go. */
+function panelOf(texture: Texture): Texture {
+  if (panelTexture?.source !== texture.source) {
+    const { x, y, w, h } = BUTTON_ART.panel;
+    const frame = new Rectangle(
+      x * texture.width,
+      y * texture.height,
+      w * texture.width,
+      h * texture.height,
+    );
+    panelTexture = new Texture({ source: texture.source, frame });
+  }
+  return panelTexture;
+}
+
+/**
+ * The End Turn picture as a panel of another shape, around its middle: the corners keep their shape,
+ * the rest is squeezed. `size`: width of the whole picture, which the corners are in scale with.
+ */
+function makePanel(
+  texture: Texture,
+  w: number,
+  h: number,
+  size: number,
+  radius: number,
+): Container {
+  const panel = panelOf(texture);
+  const slice = BUTTON_ART.corner * texture.width;
+  const scale = size / panel.width;
+  const picture = new NineSliceSprite({
+    texture: panel,
+    leftWidth: slice,
+    rightWidth: slice,
+    topHeight: slice,
+    bottomHeight: slice,
+    width: w / scale,
+    height: h / scale,
+  });
+  picture.scale.set(scale);
+  picture.position.set(-w / 2, -h / 2);
+  // The picture's corners are white outside the panel.
+  const mask = new Graphics().roundRect(-w / 2, -h / 2, w, h, radius).fill(COLORS.ink);
+  picture.mask = mask;
+  const view = new Container();
+  view.addChild(picture, mask);
+  return view;
+}
+
+const BANNER_W = 660;
+const BANNER_H = 150;
+const BANNER_R = 20;
+/** Keeps the gold frame clear of the text. */
+const BANNER_PICTURE_W = 400;
+
+/** The words that cross the board when the turn changes. */
+export class BannerView extends Container {
+  constructor(words: string) {
+    super();
+    const body = new Graphics()
+      .roundRect(-BANNER_W / 2, -BANNER_H / 2, BANNER_W, BANNER_H, BANNER_R)
+      .fill({ color: COLORS.panel, alpha: 0.85 });
+    const label = makeText(words, { fontSize: 56, fontWeight: '800', stroke: NAME_ON_PICTURE });
+    this.addChild(body, label);
+    loadArt(
+      BUTTON_ART.url,
+      () => !this.destroyed,
+      (texture) => {
+        body.visible = false;
+        const picture = makePanel(texture, BANNER_W, BANNER_H, BANNER_PICTURE_W, BANNER_R);
+        this.addChildAt(picture, 0);
+      },
+    );
+  }
+}
+
 const BUTTON_R = 10;
 /** How much of the picture is left on a button that cannot be pressed. */
 const BUTTON_OFF = 0.45;
 
 export class ButtonView extends Container {
   readonly #glow = new Graphics();
-  #picture: NineSliceSprite | null = null;
+  #picture: Container | null = null;
   readonly #body = new Graphics();
   readonly #label: Text;
   readonly #w: number;
@@ -825,37 +902,10 @@ export class ButtonView extends Container {
     );
   }
 
-  /** The button is much wider than its picture: the corners keep their shape, the rest is squeezed. */
   #drawPicture(texture: Texture): void {
-    const { panel, corner } = BUTTON_ART;
-    const frame = new Rectangle(
-      panel.x * texture.width,
-      panel.y * texture.height,
-      panel.w * texture.width,
-      panel.h * texture.height,
-    );
-    const slice = corner * texture.width;
-    const scale = this.#w / frame.width;
-    const picture = new NineSliceSprite({
-      texture: new Texture({ source: texture.source, frame }),
-      leftWidth: slice,
-      rightWidth: slice,
-      topHeight: slice,
-      bottomHeight: slice,
-      width: this.#w / scale,
-      height: this.#h / scale,
-    });
-    picture.scale.set(scale);
-    picture.position.set(-this.#w / 2, -this.#h / 2);
-    // The picture's corners are white outside the panel.
-    const mask = new Graphics()
-      .roundRect(-this.#w / 2, -this.#h / 2, this.#w, this.#h, BUTTON_R)
-      .fill(COLORS.ink);
-    picture.mask = mask;
-    this.addChildAt(picture, this.getChildIndex(this.#label));
-    this.addChildAt(mask, this.getChildIndex(this.#label));
+    this.#picture = makePanel(texture, this.#w, this.#h, this.#w, BUTTON_R);
+    this.addChildAt(this.#picture, this.getChildIndex(this.#label));
     this.#label.style.stroke = NAME_ON_PICTURE;
-    this.#picture = picture;
     this.#dim();
   }
 

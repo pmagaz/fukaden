@@ -2,7 +2,7 @@ import nextTurnUrl from '../../../assets/webp/table/next-turn.webp?url';
 
 // Must not import PixiJS: kept next to the other pictures of the game.
 
-/** Background of the End Turn button. Made by `pnpm images table`. */
+/** Background of the End Turn button and the turn banner. Made by `pnpm images table`. */
 export const BUTTON_ART = {
   url: nextTurnUrl,
   /** The panel without the white around it, as fractions of the picture's width and height. */

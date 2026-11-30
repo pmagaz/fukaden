@@ -63,6 +63,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout.ts';
 import { makeRulesText, makeText } from './text.ts';
 import { COLORS } from './theme.ts';
 import {
+  BannerView,
   ButtonView,
   ClockView,
   CardView,
@@ -1376,12 +1377,7 @@ export class BoardScene extends Container implements SceneApi {
   banner(text: string): Timeline {
     const tl = gsap.timeline();
     if (!text) return tl;
-    const bg = new Graphics()
-      .roundRect(-330, -60, 660, 120, 24)
-      .fill({ color: COLORS.panel, alpha: 0.85 });
-    const label = makeText(text, { fontSize: 56, fontWeight: '800' });
-    const banner = new Container();
-    banner.addChild(bg, label);
+    const banner = new BannerView(text);
     banner.position.set(CENTER_X, BOARD_CENTER_Y);
     banner.scale.set(0.6);
     banner.alpha = 0;
