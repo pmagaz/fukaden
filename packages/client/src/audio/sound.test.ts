@@ -111,7 +111,7 @@ describe('sounds', () => {
     });
     const broken = ev({ type: 'OmamoriBroken', uid: 6 });
     expect(soundsFor(broken, scene('slash_vertical'))).toEqual(['bladeHit']);
-    expect(soundsFor(broken, scene('thrust'))).toEqual(['impact']);
+    expect(soundsFor(broken, scene('thrust'))).toEqual(['impact', 'blowHit']);
     expect(soundsFor(broken, scene('blunt'))).toEqual(['blowHit']);
     expect(launchSound(broken, scene('blunt'))).toBeNull();
     expect(soundsFor(broken, scene('arrow', true))).toEqual(['impact']);
@@ -130,7 +130,8 @@ describe('sounds', () => {
       wardedFrom: () => null,
     };
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 2, healthAfter: 1 });
-    expect(soundsFor(hit, scene)).toEqual(['impact', 'bloodMinion']);
+    expect(soundsFor(hit, scene)).toEqual(['impact', 'blowHit', 'bloodMinion']);
+    expect(soundDelay('blowHit', hit, scene)).toBe(0);
     expect(soundDelay('impact', hit, scene)).toBe(0);
     expect(soundDelay('bloodMinion', hit, scene)).toBeGreaterThan(0);
   });

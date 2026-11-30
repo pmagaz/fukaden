@@ -265,6 +265,11 @@ function mainSound(
 export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
   const main = mainSound(event, scene);
   const names = main ? [main] : [];
+  // A spear's impact is a soft thud in cloth: the blow behind it makes it a hit.
+  let hitter: number | null = null;
+  if (event.type === 'DamageDealt') hitter = event.source;
+  else if (event.type === 'OmamoriBroken') hitter = scene?.wardedFrom(event.uid) ?? null;
+  if (scene && hitter !== null && scene.hitStyle(hitter) === 'thrust') names.push('blowHit');
   if (event.type === 'DamageDealt' && event.amount > 0) {
     const by = scene?.bleeds(event.source);
     if (by) names.push(by === 'hero' ? 'bloodHero' : 'bloodMinion');
