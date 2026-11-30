@@ -32,6 +32,8 @@ describe('sounds', () => {
     expect(hit('slash_vertical', 1, 0)).toBe('bladeHitHeavy');
     expect(hit('poison')).toBe('poisonHit');
     expect(hit('clash')).toBe('bladeHit');
+    expect(hit('thrust')).toBe('impact');
+    expect(hit('thrust', 5, 0)).toBe('impact');
     expect(hit('blunt', 4)).toBe('blowHit');
     expect(hit('slash_vertical')).toBe('bladeHit');
     expect(hit('double_cut')).toBe('bladeHit');

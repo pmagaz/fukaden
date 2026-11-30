@@ -1947,7 +1947,8 @@ export class BoardScene extends Container implements SceneApi {
       case 'thrust': {
         // A spear goes in along the line from its bearer.
         const angle = Math.atan2(to.y - from.y, to.x - from.x);
-        tl.add(fx.slash(to.x, to.y, angle, 230, dur, COLORS.blade, 0.026), 0);
+        impact = this.#d(0.16);
+        tl.add(fx.spear(to.x, to.y, angle, impact), 0);
         break;
       }
       case 'blunt':

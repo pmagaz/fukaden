@@ -182,11 +182,13 @@ export interface SoundScene {
 /** Hits from this much damage on, and kills, sound heavier. */
 const HEAVY = 3;
 
-const isBlade = (style: FxStyle) => /^slash|^double_cut$|^thrust$|^clash$/.test(style);
+const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
   if (style === 'poison') return 'poisonHit';
+  // A spear goes in as an arrow does; it must not ring like a sword.
+  if (style === 'thrust') return 'impact';
   if (isBlade(style)) return heavy ? 'bladeHitHeavy' : 'bladeHit';
   // A thrown-star minion that attacks has its blade in hand.
   if (style === 'thrown_star') return 'bladeHit';

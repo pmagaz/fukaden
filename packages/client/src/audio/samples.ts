@@ -51,7 +51,7 @@ export const SAMPLES = {
   duel: s('duel.mp3', 0.35),
   arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
   starLaunched: s('star-launched.mp3', 0.5, 0.13),
-  /** An arrow or a thrown star lands. */
+  /** An arrow or a thrown star lands, or a spear goes in. */
   impact: s('impact.mp3', 0.6, 0.04),
   blowHit: s('blow-hit.mp3', 0.55, 0.09),
   bloodHero: s('blood-hero.mp3', 1.3, 0.27),

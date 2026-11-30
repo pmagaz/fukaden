@@ -299,7 +299,7 @@ A minion killed by a weapon shows what killed it (`wounds.ts`). Spells without a
 | Arrows | A torn round hole; the arrow flies on through and the card falls |
 | Thrown stars | A hole in the shape of the star; the star flies on through |
 | Caltrops | Three small holes |
-| Spears | A torn round hole |
+| Spears (Recruit, Sentry, Martyr, Charger) | A torn round hole |
 | Clubs and fists (Wall Guard, Bulwark, Bomber, Brute, Colossus) | Shatters into shards |
 | Poison | Dissolves in green, whatever the weapon |
 

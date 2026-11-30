@@ -158,9 +158,8 @@ export class Effects extends Container {
     length: number,
     duration: number,
     color: number = COLORS.blade,
-    width = 0.055,
   ): gsap.core.Timeline {
-    const h = length * width;
+    const h = length * 0.055;
     const g = this.#temp(
       new Graphics()
         .poly([-length / 2, 0, 0, -h * 1.9, length / 2, 0, 0, h * 1.9])
@@ -512,6 +511,40 @@ export class Effects extends Container {
     }
     if (through) tl.add(this.#exit(g, to.x, to.y, angle), duration);
     else tl.to(g, { alpha: 0, duration: 0.2 }, duration + 0.2);
+    return tl;
+  }
+
+  /** A spear thrust along `angle`: it goes in within `duration`, stays a moment and is drawn out. */
+  spear(x: number, y: number, angle: number, duration: number): gsap.core.Timeline {
+    const HEAD = 34;
+    const g = new Container();
+    const shaft = new Graphics()
+      .rect(-210, -3.5, 210 - HEAD + 4, 7)
+      .fill(COLORS.wood)
+      .stroke({ width: 2, color: COLORS.ink })
+      .rect(-HEAD - 10, -5, 14, 10)
+      .fill(COLORS.ink);
+    const head = new Graphics()
+      .poly([-HEAD, -3, -HEAD + 9, -8, 0, 0, -HEAD + 9, 8, -HEAD, 3])
+      .fill(COLORS.steel)
+      .stroke({ width: 2, color: COLORS.ink });
+    g.addChild(shaft, head);
+    g.rotation = angle;
+    g.alpha = 0;
+    const along = (d: number) => ({ x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d });
+    const back = along(-60);
+    const inside = along(HEAD - 6);
+    g.position.copyFrom(back);
+    this.addChild(g);
+    const tl = gsap.timeline({ onComplete: () => g.destroy({ children: true }) });
+    tl.to(g, { alpha: 1, duration: duration * 0.4 }, 0);
+    tl.to(g, { ...inside, duration, ease: 'power3.in' }, 0);
+    // The head is in the wound.
+    tl.set(head, { visible: false }, duration);
+    tl.add(this.#slivers(x, y, angle + Math.PI, COLORS.wood, 5, 40, 0.3), duration);
+    tl.set(head, { visible: true }, duration + 0.14);
+    tl.to(g, { ...back, duration: 0.16, ease: 'power2.out' }, duration + 0.14);
+    tl.to(g, { alpha: 0, duration: 0.14 }, duration + 0.2);
     return tl;
   }
 
