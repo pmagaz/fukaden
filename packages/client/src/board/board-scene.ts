@@ -2075,9 +2075,9 @@ export class BoardScene extends Container implements SceneApi {
     if (!by) return null;
     const from = this.#pos(source);
     if (by === 'hero') {
-      // A katana's blood follows its cut, to the left.
+      // A katana's blood flies to the right, the way its curved cut bulges.
       return {
-        drops: makeSpray(level, cut ? -1 : bloodSide(p.x - from.x, Math.random)),
+        drops: makeSpray(level, cut ? 1 : bloodSide(p.x - from.x, Math.random)),
         time: 0.6,
       };
     }
