@@ -17,6 +17,8 @@ export interface GameStoreState {
   selection: Selection;
   /** Every filtered event received so far, oldest first (dev log, animations). */
   events: GameEvent[];
+  /** Number of the last event the board has shown; those after it still wait to be animated. */
+  shownSeq: number;
   /** Seconds left in the running turn; null outside of turns or without a time limit. */
   secondsLeft: number | null;
   lastError: string | null;
@@ -32,6 +34,7 @@ export const initialGameState: GameStoreState = {
   legal: [],
   selection: null,
   events: [],
+  shownSeq: -1,
   secondsLeft: null,
   lastError: null,
   seed: null,

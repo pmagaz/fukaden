@@ -46,6 +46,7 @@ import {
   slotX,
   X,
   Y,
+  DECK_Y,
 } from './board-layout.ts';
 import {
   bloodLevel,
@@ -315,7 +316,7 @@ export class BoardScene extends Container implements SceneApi {
         me,
         Y.playerHero,
         Y.playerHand + 30,
-        Y.playerBoard + 120,
+        DECK_Y.player,
         'You',
         COLORS.heroPlayer,
       ),
@@ -323,7 +324,7 @@ export class BoardScene extends Container implements SceneApi {
         opponent,
         Y.opponentHero,
         DESIGN_HEIGHT - Y.playerHand - 30,
-        Y.opponentBoard - 120,
+        DECK_Y.opponent,
         'Computer',
         COLORS.heroOpponent,
       ),

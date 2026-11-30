@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { music } from '../audio/music.ts';
 import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
+import { CardLog } from './card-log.tsx';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
@@ -70,6 +71,7 @@ function Game({
       <Suspense fallback={<p className="game__loading">Loading…</p>}>
         <BoardStage session={session} />
       </Suspense>
+      <CardLog session={session} />
       <div className="game__controls">
         <button type="button" className="game__control" onClick={onExit}>
           Menu

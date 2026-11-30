@@ -349,6 +349,97 @@ body,
   z-index: 4;
 }
 
+/* Cards played, at the left of the board. The numbers come from card-log.tsx, in the board's units. */
+.card-log {
+  --unit: min(100vw / 1920, 100vh / 1080);
+  --edge: calc(11 * var(--unit));
+  position: absolute;
+  top: calc(50% + var(--top) * var(--unit));
+  left: 0.75rem;
+  z-index: 3;
+  height: calc(var(--height) * var(--unit));
+  padding: calc(var(--gap) * var(--unit) - var(--edge)) 0;
+  border-radius: calc(12 * var(--unit));
+  background: color-mix(in srgb, var(--color-panel) 55%, transparent);
+  /* Drawn inside, so the edges are exactly at the decks' edges. */
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.card-log__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * var(--unit));
+  width: calc(var(--mini) * var(--unit) + 2 * var(--edge));
+  height: 100%;
+  margin: 0;
+  padding: var(--edge);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* The list keeps its own place (card-log.tsx). */
+  overflow-anchor: none;
+  /* Always whole miniatures. */
+  scroll-snap-type: y mandatory;
+  scroll-padding: var(--edge);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.card-log__card {
+  position: relative;
+  flex: none;
+  width: calc(var(--mini) * var(--unit));
+  aspect-ratio: 150 / 210;
+  border-radius: 8%/6%;
+  font-size: 0.6rem;
+  scroll-snap-align: start;
+}
+
+/* Whose card it is. */
+.card-log__card--mine {
+  box-shadow: 0 0 0 2px var(--color-playable);
+}
+
+.card-log__card--rival {
+  box-shadow: 0 0 0 2px var(--color-health);
+}
+
+.card-log__card:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+.card-log__back {
+  position: absolute;
+  inset: 0;
+  border-radius: 8%/6%;
+  background-color: var(--color-card-back);
+}
+
+.card-log__large {
+  --face: max(9rem, 240 * var(--unit));
+  position: fixed;
+  /* Beside its miniature, but never outside the window. */
+  top: clamp(0.75rem, var(--y) - var(--face) * 0.7, 100vh - var(--face) * 1.4 - 4rem);
+  width: var(--face);
+  margin-left: 2rem;
+}
+
+.card-log__who {
+  width: max-content;
+  margin: 0 auto 1.2rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.card-log__face {
+  position: relative;
+  aspect-ratio: 150 / 210;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--color-black) 55%, transparent));
+}
+
 /* Settings */
 .settings__form {
   display: flex;

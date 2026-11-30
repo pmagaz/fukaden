@@ -41,6 +41,21 @@ export const X = {
   endTurn: 1760,
 } as const;
 
+/** Centres of the two decks. */
+export const DECK_Y = { opponent: Y.opponentBoard - 120, player: Y.playerBoard + 120 } as const;
+/** Each card of the pile below the top one stands out by this much. */
+export const DECK_STEP = 3;
+
+/** Cards drawn for a pile. */
+export const deckLayers = (count: number): number => Math.min(4, Math.ceil(count / 8));
+
+/** From the top edge of the opponent's pile to the bottom edge of the player's. */
+export function deckSpan(opponentCount: number): { top: number; bottom: number } {
+  const half = (CARD_H * HAND_SCALE) / 2 + 1; // half of the outline
+  const pile = Math.max(0, deckLayers(opponentCount) - 1) * DECK_STEP;
+  return { top: DECK_Y.opponent - half - pile, bottom: DECK_Y.player + half };
+}
+
 /** Centre x of minion `i` on a board holding `count` minions. */
 export function minionX(i: number, count: number): number {
   return CENTER_X + (i - (count - 1) / 2) * MINION_SPACING;

@@ -7,6 +7,7 @@ import {
   type GameEvent,
   type PlayerView,
 } from '@card-game/engine';
+import { rivalCardBack, type CardBackId } from './card-backs.ts';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
 import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
@@ -14,6 +15,7 @@ import { gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
 import { settingsStore } from './settings/settings-store.ts';
 import { createGameStore, type GameStore } from './store/game-store.ts';
+import { lastSeq } from './store/played-cards.ts';
 import { TurnTimer } from './turn-timer.ts';
 
 export interface SessionOptions {
@@ -41,6 +43,8 @@ export class GameSession {
   /** Distinct per game, so React remounts the board for a new game. */
   readonly id = nextSessionId++;
   readonly store: GameStore;
+  /** Own and opponent card back; chosen before the match. */
+  readonly cardBacks: readonly [CardBackId, CardBackId];
   readonly #connection: LocalConnection;
   #animator: ((batch: Batch) => void) | null = null;
   #skip: (() => void) | null = null;
@@ -50,6 +54,8 @@ export class GameSession {
 
   constructor(options: SessionOptions = {}) {
     this.store = createGameStore();
+    const { cardBack } = settingsStore.getState();
+    this.cardBacks = [cardBack, rivalCardBack(cardBack)];
     const botSeed = (options.seed ?? Math.floor(Math.random() * 2 ** 31)) ^ 0x5bd1e995;
     const classes: [ClassId | null, ClassId | null] = [...(options.classes ?? [null, null])];
     const deckOf = (c: ClassId | null) => (c ? gameData.classDecks[c] : gameData.starter);
@@ -84,7 +90,7 @@ export class GameSession {
       this.#pendingEvents = [];
       this.store.setState({ view, legal: this.#connection.legalActions(), selection: null });
       if (this.#animator && events.length) this.#animator({ events, view });
-      else if (!this.store.getState().animating) this.store.setState({ shownView: view });
+      else if (!this.store.getState().animating) this.showAll();
     });
     this.#connection.onBotError((error) => this.store.setState({ lastError: error.message }));
     this.#connection.onBotDecision((ms) =>
@@ -144,6 +150,11 @@ export class GameSession {
         this.#skip = null;
       }
     };
+  }
+
+  /** Without a board to animate it, everything so far counts as shown. */
+  showAll(): void {
+    this.store.setState(({ view, events }) => ({ shownView: view, shownSeq: lastSeq(events) }));
   }
 
   skipAnimations(): void {

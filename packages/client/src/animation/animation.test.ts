@@ -202,6 +202,35 @@ describe('AnimationQueue', () => {
     await vi.waitFor(() => expect(scales).toEqual([1.5]));
   });
 
+  it('tells which events have been shown: after they played, or all at once on a skip', async () => {
+    const shown: number[] = [];
+    let release: () => void = () => {};
+    const q = new AnimationQueue({
+      scene: stubScene(),
+      onBusy: () => {},
+      onIdle: () => {},
+      getSpeed: () => 1,
+      play: () => new Promise<void>((r) => (release = r)),
+      onShown: (seq) => shown.push(seq),
+    });
+    q.enqueue({
+      events: [
+        ev(1, { type: 'TurnEnded', player: 0 }),
+        ev(2, { type: 'TurnStarted', player: 1, turn: 2 }),
+        ev(3, { type: 'SpiritChanged', player: 1, current: 1, max: 1 }),
+      ],
+      view,
+    });
+    q.enqueue({ events: [ev(4, { type: 'TurnEnded', player: 1 })], view });
+    expect(shown).toEqual([]);
+    release();
+    await vi.waitFor(() => expect(shown).toEqual([1]));
+    q.skip();
+    release();
+    await vi.waitFor(() => expect(shown.at(-1)).toBe(4));
+    expect(shown).toEqual([1, 2, 3, 4]);
+  });
+
   it('reports each event for sounds, but not while skipping', async () => {
     const started: string[] = [];
     const onIdle = vi.fn();

@@ -1,5 +1,6 @@
 import type { GameEvent, PlayerView } from '@card-game/engine';
 import { gsap } from 'gsap';
+import { lastSeq } from '../store/played-cards.ts';
 import { buildTimeline, groupEvents } from './builders.ts';
 import { IMPACT, LAUNCH, type SceneApi, type Timeline } from './scene-api.ts';
 
@@ -18,6 +19,8 @@ export interface QueueOptions {
   /** Plays a timeline to the end; injectable for tests. */
   play?: (tl: Timeline) => Promise<void>;
   onError?: (error: unknown) => void;
+  /** Called with the number of the last event that has been played or skipped. */
+  onShown?: (seq: number) => void;
   /** Called at an event's impact moment, or its start without one (sounds); not while skipping. */
   onEventImpact?: (event: GameEvent) => void;
   /** Called when an event's arrow or star sets off, if it has one; not while skipping. */
@@ -77,7 +80,6 @@ export class AnimationQueue {
       while (this.#pending.length && !this.#disposed) {
         const batch = this.#pending.shift() as Batch;
         lastView = batch.view;
-        if (this.#skipping) continue;
         for (const group of groupEvents(batch.events)) {
           if (this.#skipping || this.#disposed) break;
           const tl = gsap.timeline({ paused: true });
@@ -114,7 +116,9 @@ export class AnimationQueue {
           this.#current = tl;
           await (this.#opts.play ?? defaultPlay)(tl);
           this.#current = null;
+          if (!this.#disposed) this.#opts.onShown?.(lastSeq(group));
         }
+        if (!this.#disposed && batch.events.length) this.#opts.onShown?.(lastSeq(batch.events));
       }
     } catch (error) {
       this.#opts.onError?.(error);

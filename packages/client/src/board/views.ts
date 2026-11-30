@@ -33,6 +33,8 @@ import {
   HERO_R,
   MINION_H,
   MINION_W,
+  DECK_STEP,
+  deckLayers,
 } from './board-layout.ts';
 import { typeLine } from './card-text.ts';
 import { termsInText, type TermId } from './card-terms.ts';
@@ -776,10 +778,10 @@ export class DeckView extends Container {
     this.#back.visible = count > 0;
     this.#count.text = String(count);
     this.#stack.clear();
-    const layers = Math.min(4, Math.ceil(count / 8));
+    const layers = deckLayers(count);
     for (let i = layers - 1; i >= 1; i--) {
       this.#stack
-        .roundRect(-DECK_W / 2 + i * 3, -DECK_H / 2 - i * 3, DECK_W, DECK_H, 9)
+        .roundRect(-DECK_W / 2 + i * DECK_STEP, -DECK_H / 2 - i * DECK_STEP, DECK_W, DECK_H, 9)
         .fill(COLORS.cardBack)
         .stroke({ width: 2, color: COLORS.ink });
     }

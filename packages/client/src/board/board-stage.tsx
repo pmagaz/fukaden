@@ -5,7 +5,6 @@ import { Container, Graphics, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { BOARDS } from '../boards.ts';
 import { matchArtUrls } from '../card-art.ts';
-import { rivalCardBack } from '../card-backs.ts';
 import { AnimationQueue } from '../animation/animation-queue.ts';
 import { gameData } from '../game-data.ts';
 import { forecastDeaths } from '../input/forecast.ts';
@@ -30,10 +29,7 @@ function SceneHost({ session }: { session: GameSession }) {
   useEffect(() => {
     if (!isInitialised) return;
     const root = new Container();
-    // Chosen before the match, as the board is.
-    const { cardBack } = settingsStore.getState();
-    const backs = [cardBack, rivalCardBack(cardBack)] as const;
-    const scene = new BoardScene(gameData.db, session.localPlayer, backs, {
+    const scene = new BoardScene(gameData.db, session.localPlayer, session.cardBacks, {
       onClick: (click) => session.click(click),
       onCardGrabbed: () => sounds.play('cardPlayed'),
       onEndTurn: () => {
@@ -108,6 +104,7 @@ function SceneHost({ session }: { session: GameSession }) {
         scene.render(view);
       },
       onError: (error) => console.error('animation failed', error),
+      onShown: (seq) => session.store.setState({ shownSeq: seq }),
       onEventLaunch: (event) => {
         const name = launchSound(event, scene);
         if (name) sounds.play(name);
@@ -159,7 +156,8 @@ function SceneHost({ session }: { session: GameSession }) {
       unsubscribeSettings();
       detach();
       queue.dispose();
-      session.store.setState({ animating: false, shownView: session.store.getState().view });
+      session.store.setState({ animating: false });
+      session.showAll();
       // The Pixi application may already be destroyed when React unmounts children.
       app.renderer?.off('resize', fit);
       app.stage?.removeChild(root);

@@ -2,10 +2,11 @@ import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import type { CSSProperties } from 'react';
 import { useStore } from 'zustand';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
-import { CARD_BACK_IDS, CARD_BACKS, cropHeight, type CardBackId } from '../card-backs.ts';
+import { CARD_BACK_IDS, CARD_BACKS } from '../card-backs.ts';
 import { className, gameData } from '../game-data.ts';
 import { heroArtUrl, PANEL_FRAME, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
+import { cardBackStyle } from './card-back-style.ts';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
 import { MenuButton } from './menu-button.tsx';
@@ -35,17 +36,6 @@ function frameStyle(cls: ClassId): CSSProperties | undefined {
     objectPosition: '50% 20%',
     transform: `scale(${frame.zoom})`,
     transformOrigin: `${frame.x} ${frame.y}`,
-  };
-}
-
-/** A card back in an element of a card's shape. */
-function cardBackStyle(id: CardBackId): CSSProperties {
-  const { url, crop } = CARD_BACKS[id];
-  const at = (centre: number, size: number) => `${((centre - size / 2) / (1 - size)) * 100}%`;
-  return {
-    backgroundImage: `url("${url}")`,
-    backgroundSize: `${100 / crop.w}% auto`,
-    backgroundPosition: `${at(crop.x, crop.w)} ${at(crop.y, cropHeight(crop.w))}`,
   };
 }
 
