@@ -15,6 +15,9 @@ const BoardStage = lazy(() =>
   import('../board/board-stage.tsx').then((m) => ({ default: m.BoardStage })),
 );
 
+/** From the click that ends the mulligan to the music. */
+const MUSIC_DELAY_MS = 1000;
+
 /** e2e builds accept `?seed=N` so Playwright tests can replay a known game. */
 function testSeed(): { seed: number } | Record<string, never> {
   if (import.meta.env.VITE_TEST_HOOKS !== 'true') return {};
@@ -66,6 +69,11 @@ function Game({
     return () => window.removeEventListener('keydown', onKey);
   }, [session]);
 
+  const startGame = (uids: number[]) => {
+    music.startMatch(MUSIC_DELAY_MS);
+    void session.mulligan(uids);
+  };
+
   return (
     <>
       <Suspense fallback={<p className="game__loading">Loading…</p>}>
@@ -88,9 +96,7 @@ function Game({
           {error}
         </p>
       )}
-      {latest?.phase === 'mulligan' && (
-        <MulliganOverlay view={latest} onConfirm={(uids) => void session.mulligan(uids)} />
-      )}
+      {latest?.phase === 'mulligan' && <MulliganOverlay view={latest} onConfirm={startGame} />}
       {view?.phase === 'over' && (
         <GameOverOverlay view={view} onPlayAgain={onPlayAgain} onMenu={onExit} />
       )}
@@ -103,10 +109,8 @@ export function GameScreen({ playerClass, onExit }: GameScreenProps) {
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<GameSession | null>(null);
 
-  useEffect(() => {
-    music.start();
-    return () => music.stop();
-  }, []);
+  // Started by the mulligan; every game ends its own.
+  useEffect(() => () => music.stop(), [round]);
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.

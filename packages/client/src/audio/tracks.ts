@@ -8,6 +8,9 @@ export const TRACKS = [
   { file: 'music03.mp3', name: 'Song 3', gain: 0.24 },
 ] as const;
 
+/** Plays over and over in the menus, whatever song is chosen for the match. */
+export const MENU_TRACK = 0;
+
 /** A track, named after its file, that plays over and over, or all of them in turn. */
 export type Song = (typeof TRACKS)[number]['file'] | 'all';
 

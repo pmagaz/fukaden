@@ -12,9 +12,55 @@ vi.mock('./board/board-stage.tsx', () => ({
 vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
 vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const play = vi.mocked(HTMLMediaElement.prototype.play);
+const lastPlayed = () => (play.mock.contexts.at(-1) as HTMLAudioElement | undefined)?.src;
+
+/** Into a match, past the mulligan and the pause before the music. */
+async function startMatch() {
+  fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
+  const keep = await screen.findByRole('button', { name: 'Keep and start' });
+  play.mockClear();
+  vi.useFakeTimers();
+  fireEvent.click(keep);
+}
 
 describe('App', () => {
+  it('plays Song 1 in the menus, and the match music a second after the mulligan', async () => {
+    settingsStore.setState({ sound: true, music: true, song: 'music03.mp3' });
+    play.mockClear();
+    render(<App />);
+    expect(lastPlayed()).toContain('music02');
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(play).toHaveBeenCalledTimes(1);
+
+    await startMatch();
+    fireEvent.pointerDown(document.body);
+    vi.advanceTimersByTime(999);
+    expect(play).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(lastPlayed()).toContain('music03');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(lastPlayed()).toContain('music02');
+    settingsStore.setState({ song: 'all' });
+  });
+
+  it('starts no match music when the match is left before it', async () => {
+    render(<App />);
+    await startMatch();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    play.mockClear();
+    vi.advanceTimersByTime(5000);
+    expect(play).not.toHaveBeenCalled();
+  });
+
   it('opens the game screen from the main menu', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
@@ -93,12 +139,11 @@ describe('App', () => {
     expect(settingsStore.getState().sound).toBe(true);
   });
 
-  it('turns the music off during a game and keeps the sound', () => {
+  it('turns the music off during a game and keeps the sound', async () => {
     settingsStore.setState({ sound: true, music: true });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
-    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    await startMatch();
+    vi.advanceTimersByTime(1000);
     expect(play).toHaveBeenCalled();
     const music = screen.getByRole('combobox', { name: 'Music' });
     fireEvent.change(music, { target: { value: 'off' } });

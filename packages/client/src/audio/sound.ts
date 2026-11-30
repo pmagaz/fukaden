@@ -7,9 +7,6 @@ import { pickVariant, SAMPLES, sampleUrl, type Sample, type SoundName } from './
 /** Never play the same sound more than once per this many seconds (area effects hit many targets). */
 const MIN_GAP = 0.05;
 
-/** Heard on the first screen, and again when a game is started from it. */
-const INTRO: SoundName = 'playVsComputer';
-
 const FADE_IN = 0.01;
 const FADE_OUT = 0.05;
 
@@ -24,9 +21,6 @@ class SoundPlayer {
   /** The recording heard last, of the sounds that have several. */
   readonly #variant = new Map<SoundName, SoundName>();
   readonly #buffers = new Map<string, AudioBuffer>();
-  #introWanted = false;
-  #introPlayed = false;
-  #introSounding = false;
 
   /** Loads the recordings; call once at startup, so they are ready when sound is allowed. */
   prepare(): void {
@@ -39,7 +33,6 @@ class SoundPlayer {
         this.#master.connect(this.#ctx.destination);
         // Silences what is already playing, too.
         settingsStore.subscribe(() => this.#applyVolume());
-        this.#ctx.addEventListener('statechange', () => this.#tryIntro());
         this.#load(this.#ctx);
       }
     } catch {
@@ -47,10 +40,10 @@ class SoundPlayer {
     }
   }
 
-  /** Is the browser still waiting for a click or key press before it allows sound? */
+  /** Is the browser still waiting for a click or key press before it allows the music? */
   get blocked(): boolean {
-    const { sound, volume } = settingsStore.getState();
-    return sound && volume > 0 && this.#ctx?.state === 'suspended';
+    const { music, volume } = settingsStore.getState();
+    return music && volume > 0 && this.#ctx?.state === 'suspended';
   }
 
   /** Call from a user gesture. Safe to call often. */
@@ -75,7 +68,6 @@ class SoundPlayer {
           if (!response.ok) return;
           const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
           this.#buffers.set(sample.file, buffer);
-          this.#tryIntro();
         } catch {
           // That sound stays silent.
         }
@@ -87,8 +79,6 @@ class SoundPlayer {
   play(name: SoundName, delay = 0): void {
     const ctx = this.#ready();
     if (!ctx) return;
-    // Not on top of itself.
-    if (name === INTRO && this.#introSounding) return;
     const now = ctx.currentTime;
     if (now - (this.#last.get(name) ?? -1) < MIN_GAP) return;
     this.#last.set(name, now);
@@ -98,34 +88,6 @@ class SoundPlayer {
       this.#playSample(ctx, variant, delay);
     } catch {
       // A failing sound must never break the game.
-    }
-  }
-
-  /** The intro plays once per visit, on the menu, as soon as the browser allows sound. */
-  startIntro(): void {
-    this.#introWanted = true;
-    this.#tryIntro();
-  }
-
-  /** The menu was left: an intro that has not started yet stays out, one that has plays on. */
-  leaveMenu(): void {
-    this.#introWanted = false;
-  }
-
-  #tryIntro(): void {
-    if (!this.#introWanted || this.#introPlayed) return;
-    const ctx = this.#ready();
-    if (!ctx) return;
-    try {
-      const source = this.#playSample(ctx, INTRO);
-      if (!source) return;
-      this.#introPlayed = true;
-      this.#introSounding = true;
-      source.addEventListener('ended', () => {
-        this.#introSounding = false;
-      });
-    } catch {
-      // Silent menu.
     }
   }
 
@@ -143,11 +105,11 @@ class SoundPlayer {
     if (this.#master) this.#master.gain.value = sound ? volume : 0;
   }
 
-  #playSample(ctx: AudioContext, name: SoundName, delay = 0): AudioBufferSourceNode | null {
+  #playSample(ctx: AudioContext, name: SoundName, delay = 0): void {
     const sample: Sample = SAMPLES[name];
-    if (!this.#master) return null;
+    if (!this.#master) return;
     const buffer = this.#buffers.get(sample.file);
-    if (!buffer) return null;
+    if (!buffer) return;
     const now = ctx.currentTime + delay;
     const gain = ctx.createGain();
     // Cutting in after the silence must not click.
@@ -167,7 +129,6 @@ class SoundPlayer {
     }
     // Shows in the browser console (level Verbose) which file was heard.
     if (import.meta.env.DEV) console.debug(`sound: ${name} = ${sample.file}`);
-    return source;
   }
 }
 

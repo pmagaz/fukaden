@@ -1,5 +1,5 @@
 import { settingsStore } from '../settings/settings-store.ts';
-import { TRACKS, type Song } from './tracks.ts';
+import { MENU_TRACK, TRACKS, type Song } from './tracks.ts';
 
 const URLS = import.meta.glob<string>('../../../../assets/sound/music*.mp3', {
   eager: true,
@@ -10,16 +10,22 @@ const BY_FILE = new Map(Object.entries(URLS).map(([path, url]) => [path.split('/
 
 export const trackUrl = (file: string): string | undefined => BY_FILE.get(file);
 
-/** Fade when the match is left, in milliseconds. */
+/** Fade when the menus or the match are left, in milliseconds. */
 const FADE_MS = 600;
 const FADE_STEP_MS = 30;
 
-/** Streams the tracks one after the other while a match is open (too long to decode up front). */
+/**
+ * Streams the music (too long to decode up front): one track in the menus, the tracks one after the
+ * other during a match.
+ */
 class MusicPlayer {
   #audio: HTMLAudioElement | null = null;
   #track = 0;
   #failed = 0;
   #song: Song = 'all';
+  #inMenus = false;
+  /** A match that has not started its music yet. */
+  #delayed: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     settingsStore.subscribe(() => {
@@ -28,13 +34,24 @@ class MusicPlayer {
     });
     if (typeof document === 'undefined') return;
     // Where the browser refused to start without a gesture, the next one starts it.
-    for (const type of ['pointerdown', 'keydown']) {
+    // A touch only counts as one when it ends.
+    for (const type of ['pointerdown', 'pointerup', 'keydown']) {
       document.addEventListener(type, () => this.#apply());
     }
   }
 
-  start(): void {
+  startMenus(): void {
     this.stop();
+    this.#inMenus = true;
+    this.#open(MENU_TRACK);
+  }
+
+  startMatch(delayMs: number): void {
+    this.stop();
+    this.#delayed = setTimeout(() => this.#startMatch(), delayMs);
+  }
+
+  #startMatch(): void {
     this.#failed = 0;
     this.#song = settingsStore.getState().song;
     this.#open(Math.max(0, this.#chosen()));
@@ -47,7 +64,7 @@ class MusicPlayer {
 
   /** Another song during a match starts at once; `all` plays on from the running one. */
   #choose(song: Song): void {
-    if (song === this.#song) return;
+    if (this.#inMenus || song === this.#song) return;
     this.#song = song;
     const track = this.#chosen();
     if (!this.#audio || track < 0 || track === this.#track) return;
@@ -57,6 +74,8 @@ class MusicPlayer {
   }
 
   stop(): void {
+    clearTimeout(this.#delayed);
+    this.#inMenus = false;
     const audio = this.#audio;
     this.#audio = null;
     if (!audio) return;
@@ -86,11 +105,12 @@ class MusicPlayer {
     audio.src = url;
     audio.onended = () => {
       this.#failed = 0;
-      this.#open(this.#chosen() < 0 ? this.#track + 1 : this.#track);
+      const next = !this.#inMenus && this.#chosen() < 0;
+      this.#open(next ? this.#track + 1 : this.#track);
     };
     audio.onerror = () => {
       this.#failed += 1;
-      if (this.#failed < TRACKS.length) this.#open(this.#track + 1);
+      if (!this.#inMenus && this.#failed < TRACKS.length) this.#open(this.#track + 1);
       else this.#audio = null;
     };
     this.#audio = audio;
