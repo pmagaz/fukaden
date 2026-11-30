@@ -11,7 +11,7 @@ describe('sounds', () => {
   it('maps events to sounds', () => {
     expect(soundFor(ev({ type: 'MinionSummoned' }))).toBe('cardOnDeck');
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'raider' }))).toBeNull();
-    expect(soundFor(ev({ type: 'CardPlayed', player: 1, cardId: 'raider' }))).toBeNull();
+    expect(soundFor(ev({ type: 'CardPlayed', player: 1, cardId: 'raider' }))).toBe('cardPlayed');
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'bolt' }))).toBe('cardPlayed');
     expect(soundFor(ev({ type: 'CardDrawn', player: 0, cardId: 'raider' }))).toBe('cardPlayed');
     expect(soundFor(ev({ type: 'CardDrawn', player: 1, cardId: null }))).toBeNull();
@@ -23,6 +23,7 @@ describe('sounds', () => {
   it('matches the hit sound to the weapon', () => {
     const hit = (style: FxStyle, amount = 1, healthAfter = 5) =>
       soundFor(ev({ type: 'DamageDealt', source: 5, amount, healthAfter }), {
+        me: 0,
         hitStyle: () => style,
         isHero: () => false,
         flies: () => false,
@@ -45,6 +46,7 @@ describe('sounds', () => {
 
   it('sounds an arrow or star twice: when it sets off and when it lands', () => {
     const scene = (style: FxStyle, flies: boolean): SoundScene => ({
+      me: 0,
       hitStyle: () => style,
       isHero: () => false,
       flies: () => flies,
@@ -66,6 +68,7 @@ describe('sounds', () => {
 
   it('adds blood to hits that draw it, and a blade to a swing', () => {
     const scene = (by: 'hero' | 'minion' | null): SoundScene => ({
+      me: 0,
       hitStyle: () => 'slash_diagonal',
       isHero: () => by === 'hero',
       flies: () => false,

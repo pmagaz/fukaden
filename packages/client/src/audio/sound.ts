@@ -1,5 +1,5 @@
 import { KATANA, KATANA_BLOOD, KATANA_KILL_BLOOD, KATANA_WHOLE } from '../board/katana.ts';
-import type { FxStyle, GameEvent } from '@card-game/engine';
+import type { FxStyle, GameEvent, PlayerId } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
@@ -171,6 +171,8 @@ export const sounds = new SoundPlayer();
 
 /** What the sounds need to know about the board. */
 export interface SoundScene {
+  /** The player at this screen. */
+  readonly me: PlayerId;
   hitStyle: (source: number | null) => FxStyle;
   isHero: (uid: number) => boolean;
   /** Does this source hit with an arrow or thrown star? */
@@ -204,6 +206,7 @@ function strikesHard(source: number | null, scene: SoundScene): boolean {
 function mainSound(
   event: GameEvent,
   scene: SoundScene = {
+    me: 0,
     hitStyle: () => 'blunt',
     isHero: () => false,
     flies: () => false,
@@ -212,7 +215,9 @@ function mainSound(
 ): SoundName | null {
   switch (event.type) {
     case 'CardPlayed':
-      // A minion is heard when it lands.
+      // The rival's cards are heard leaving the hand. The player's own minion was heard when it was
+      // grabbed, and is heard again when it lands.
+      if (event.player !== scene.me) return 'cardPlayed';
       return gameData.db[event.cardId ?? '']?.type === 'minion' ? null : 'cardPlayed';
     case 'CardDrawn':
       // The player's own: the opponent's drawn cards are hidden.
