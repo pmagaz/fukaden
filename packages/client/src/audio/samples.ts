@@ -43,9 +43,9 @@ export const SAMPLES = {
   // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
   // `katanaImpact` takes over.
   heroKatana: s('hero-katana.mp3', 0.8, 0.14, 0.27),
-  katanaImpact: s('katana-impact.mp3', 0.9, 0.08),
-  bladeHit: s('blade-hit.mp3', 0.9, 0.15),
-  bladeHitHeavy: s('blade-hit-heavy.mp3', 0.8, 0.29),
+  katanaImpact: s('katana-impact.mp3', 0.8, 0.29),
+  bladeHit: s('blade-hit.mp3', 0.9, 0.08),
+  bladeHitHeavy: s('blade-hit-heavy.mp3', 0.9, 0.15),
   poisonHit: s('poison-hit.mp3', 0.65, 0.15),
   duel: s('duel.mp3', 0.35),
   arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
