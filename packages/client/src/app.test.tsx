@@ -31,8 +31,8 @@ async function startMatch() {
 }
 
 describe('App', () => {
-  it('plays Song 1 in the menus, and the match music a second after the mulligan', async () => {
-    settingsStore.setState({ sound: true, music: true, song: 'music03.mp3' });
+  it('plays Song 1 in the menus, and Song 3 a second after the mulligan', async () => {
+    settingsStore.setState({ sound: true, music: true, song: 'all' });
     play.mockClear();
     render(<App />);
     expect(lastPlayed()).toContain('music02');
@@ -49,7 +49,6 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(lastPlayed()).toContain('music02');
-    settingsStore.setState({ song: 'all' });
   });
 
   it('starts no match music when the match is left before it', async () => {
@@ -160,8 +159,8 @@ describe('App', () => {
 
     // Another song starts at once.
     play.mockClear();
-    fireEvent.change(music, { target: { value: 'music03.mp3' } });
-    expect((play.mock.contexts.at(-1) as HTMLAudioElement).src).toContain('music03');
+    fireEvent.change(music, { target: { value: 'music.mp3' } });
+    expect(lastPlayed()).toMatch(/music\.mp3$/);
     settingsStore.setState({ sound: true, song: 'all' });
   });
 

@@ -1,5 +1,5 @@
 import { settingsStore } from '../settings/settings-store.ts';
-import { MENU_TRACK, TRACKS, type Song } from './tracks.ts';
+import { MATCH_TRACK, MENU_TRACK, TRACKS, type Song } from './tracks.ts';
 
 const URLS = import.meta.glob<string>('../../../../assets/sound/music*.mp3', {
   eager: true,
@@ -54,7 +54,8 @@ class MusicPlayer {
   #startMatch(): void {
     this.#failed = 0;
     this.#song = settingsStore.getState().song;
-    this.#open(Math.max(0, this.#chosen()));
+    const chosen = this.#chosen();
+    this.#open(chosen < 0 ? MATCH_TRACK : chosen);
   }
 
   /** Number of the chosen track; -1 for all of them. */
