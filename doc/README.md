@@ -38,6 +38,7 @@ The pending decision (D2) is explained in `07-backend-decision.md`. Agents must 
 | `13-classes.md` | Classes spec: Ninja, Ronin, Archer — hero powers, Traps, Duel, Ranged/Volley, class cards, starter decks |
 | `14-hero-builds.md` | Hero builds: 3 stat points before each match (Vitality, Strength, Spirit, Focus, Frailty), measured prices, presets, balance gate |
 | `15-card-art.md` | All 64 cards by class and type, plus hero powers and heroes; locked base prompt and one subject line per card for consistent illustrations |
+| `16-card-prompts.md` | Full ready-to-copy prompt for every card, hero power and hero. **Generated** from `art/card-prompts.json` (common text written once) by `node doc/tools/render-card-prompts.mjs` |
 | `sources.md` | External references |
 | `phases/phase-01…09`, `phase-06b`, `phase-06c` | Step-by-step build guides, one per phase (6b = classes) |
 

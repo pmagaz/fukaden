@@ -1,0 +1,522 @@
+{
+  "_readme": "Source of truth for every card illustration prompt. Edit this file, then run: node doc/tools/render-card-prompts.mjs (it rewrites doc/16-card-prompts.md). Commit both.",
+  "style": "v3 (2026-11-29): between the clean anime look (v1) and the dark gritty look (v2), closer to v1",
+  "size": {
+    "width": 1536,
+    "height": 2048
+  },
+  "template": "Card illustration for a dark feudal Japan card game. 1990s hand-drawn Japanese anime film style with a painterly finish: bold ink outlines of slightly varying weight, two-tone cel shading with deep but readable shadows, realistic proportions, natural-sized eyes, faces that match the subject's age (young characters look young but serious, never cute), painted watercolor background, subtle film grain. Medium-low-key lighting: about half the image in shadow; a hard warm key light from the upper left lights the face and upper body; thin cool rim light from the right. Muted palette of deep indigo, slate grey, warm ochre and rust, natural skin tones, with a single {{ACCENT}} accent on one element only. {{FRAMING}} Camera at eye level with a slight low angle, 50mm lens, no tilt. Background: misty ink-wash landscape of feudal Japan at dusk, some warm light left near the horizon, fog darkening toward the edges, soft and out of focus, horizon in the lower third, no other figures, moderate vignette. All motion, wind, cuts and projectiles flow from left to right. Weapons are drawn correctly and the right way up: a katana's curved cutting edge always faces the direction of the cut and its spine faces away; arrows fly point first. Motion trails come only from the tip of the weapon: a sword's trail is a curved streak that starts at the very point of the blade and sweeps back along the path the tip has travelled, thickest right at the tip and thinning as it fades; nothing red touches the handle, the guard or the middle of the blade. An arrow leaves a thin streak straight behind its shaft. Tense, quiet, dangerous mood; violence implied, no gore. Image size: 1536 pixels wide by 2048 pixels tall (width 1536, height 2048), portrait orientation, 3:4 aspect ratio. No text, no letters, no logos, no border, no frame, no watermark. Subject: {{SUBJECT}} Avoid: {{AVOID}}.",
+  "framing": {
+    "card": "Exactly one focal subject, centered, filling about 65% of the frame height, fully inside the central safe area, nothing cropped at the edges. Characters are framed from mid-thigh up, head in the upper third, body turned three-quarters to the right; objects and effects occupy the same centered area at the peak moment of action.",
+    "hero": "Head-and-shoulders portrait of exactly one character: the face is the focus, centered, the head and shoulders filling about 65% of the frame height, eyes on the upper-third line, head turned three-quarters to the right, the top of the head and both shoulders fully inside the frame.",
+    "power": "Exactly one object or effect and nothing else: no people, no hands, no body parts. Centered, filling about 65% of the frame height, fully inside the central safe area, nothing cropped at the edges, shown at the peak moment of action."
+  },
+  "avoid": "big shiny anime eyes, cute or chibi face, webtoon look, glossy smooth rendering, pastel colors, bright evenly lit image, overly dark image, crushed blacks, elderly or haggard faces unless the subject says so, photorealistic, 3D render, CGI, modern clothing, bright saturated colors, multiple focal subjects, crowd, cropped head, cut-off limbs, text, letters, readable characters, signature, watermark, frame, border, logo, extra fingers, deformed hands, gore, top-down view, fisheye, dutch angle, motion from right to left, motion trail running parallel alongside the blade, trail detached from the weapon, trail starting at the handle or the guard, red smear around the hilt",
+  "avoidExtra": {
+    "hero": "full body, waist-up shot, hands in the foreground, weapon covering the face",
+    "power": "people, characters, faces, hands, arms, body parts, a second weapon, two swords, crossed blades, duel, opponent"
+  },
+  "groups": [
+    {
+      "title": "Heroes (portraits)",
+      "framing": "hero",
+      "cards": [
+        {
+          "name": "Ninja",
+          "file": "art/heroes/ninja.webp",
+          "accent": "violet smoke purple",
+          "subject": "A legendary Iga ninja master, a dark hood over the head and a half-face mask hiding the nose and mouth, only calm, sharp eyes visible, a thin scar through one eyebrow, a violet scarf wrapped around the neck."
+        },
+        {
+          "name": "Ronin",
+          "file": "art/heroes/ronin.webp",
+          "accent": "crimson red",
+          "subject": "A lean wandering ronin in his mid-thirties in a worn, travel-stained blue kimono, short black hair worn loose and untied (no ponytail, no topknot), clean-shaven, no scars on the face, sharp calm eyes, the hilt of a katana with a crimson cord showing over one shoulder, a quiet, dangerous expression."
+        },
+        {
+          "name": "Archer",
+          "file": "art/heroes/archer.webp",
+          "accent": "deep forest green",
+          "subject": "A stern samurai archer in traditional lacquered armor with green silk lacing, bare-headed with no helmet: straight black hair of medium length, loose and slightly messy, uneven strands falling across the forehead and down to the jawline, a few locks swept back by the wind, giving an angular, ragged silhouette. The string of a tall longbow drawn back to the cheek, eyes fixed on a distant target. No helmet, no kabuto, no headgear, no hat, no ponytail, no topknot, no tied hair, no bowl cut, no rounded or helmet-shaped hair, no neat rounded haircut."
+        },
+        {
+          "name": "Classless (Wanderer)",
+          "file": "art/heroes/classless.webp",
+          "accent": "muted gold",
+          "subject": "A nameless traveler under a wide straw hat, the face half in shadow, the collar of a plain grey cloak, a small golden bell hanging from a cord at the neck."
+        }
+      ]
+    },
+    {
+      "title": "Hero powers",
+      "framing": "power",
+      "cards": [
+        {
+          "name": "Vanish",
+          "file": "art/hero-powers/vanish.webp",
+          "accent": "violet smoke purple",
+          "subject": "A spiral of violet smoke rising from a small cracked smoke pellet on the ground, a few dark leaves caught in the swirl, the spot empty where someone just stood."
+        },
+        {
+          "name": "Katana Strike",
+          "file": "art/hero-powers/katana_strike.webp",
+          "accent": "crimson red",
+          "subject": "A single katana alone in mid-air with no one holding it, raised and pointing up: hilt at the lower left, tip at the upper right, the blade at about 45 degrees, the curved cutting edge facing up and to the right, the blunt spine facing down; the tip never points down. A bright crimson cut line sweeps in an arc above the blade from left to right; a few severed leaves falling."
+        },
+        {
+          "name": "Long Shot",
+          "file": "art/hero-powers/long_shot.webp",
+          "accent": "deep forest green",
+          "subject": "A single long arrow in flight high over a misty valley, flying left to right, a thin green trail behind it, no archer in view."
+        }
+      ]
+    },
+    {
+      "title": "Ninja minions",
+      "framing": "card",
+      "accent": "violet smoke purple",
+      "cards": [
+        {
+          "name": "Shadow Initiate",
+          "file": "art/cards/shadow_initiate.webp",
+          "subject": "A young shinobi in dark indigo garb half-hidden in shadow, only the eyes visible, a short tanto drawn, a wisp of violet smoke at the shoulder."
+        },
+        {
+          "name": "Kunai Runner",
+          "file": "art/cards/kunai_runner.webp",
+          "subject": "A ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, sprinting low across a tiled rooftop, a kunai in one hand, throwing stars at the belt, violet scarf streaming."
+        },
+        {
+          "name": "Smoke Sentinel",
+          "file": "art/cards/smoke_sentinel.webp",
+          "subject": "A broad-shouldered ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, standing guard inside a ring of swirling violet smoke, arms crossed, a ninjato on his back."
+        },
+        {
+          "name": "Venomblade",
+          "file": "art/cards/venomblade.webp",
+          "subject": "A kunoichi wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, stepping out of shadow with a slim blade dripping poison, violet smoke curling from the blade."
+        },
+        {
+          "name": "Trap Master",
+          "file": "art/cards/trap_master.webp",
+          "subject": "A grizzled ninja craftsman wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, kneeling to set a hidden tripwire and spike trap, a violet-glowing wire in his hands."
+        },
+        {
+          "name": "Shinobi Elite",
+          "file": "art/cards/shinobi_elite.webp",
+          "subject": "An elite shinobi commander wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, in dark lacquered armor with a violet-lined cloak, ninjato drawn, smoke curling around his feet."
+        }
+      ]
+    },
+    {
+      "title": "Ninja spells",
+      "framing": "card",
+      "accent": "violet smoke purple",
+      "cards": [
+        {
+          "name": "Ninja Star",
+          "file": "art/cards/ninja_star.webp",
+          "subject": "Two spinning steel throwing stars in flight, sharp violet motion trails behind them, sparks at the edges."
+        },
+        {
+          "name": "Smoke Bomb",
+          "file": "art/cards/smoke_bomb.webp",
+          "subject": "A small black smoke bomb bursting into a large billowing cloud of grey and violet smoke."
+        },
+        {
+          "name": "Venom Coat",
+          "file": "art/cards/venom_coat.webp",
+          "subject": "A ninjato blade being coated in glistening poison that drips from its edge, a violet sheen on the steel."
+        }
+      ]
+    },
+    {
+      "title": "Ninja traps",
+      "framing": "card",
+      "accent": "violet smoke purple",
+      "cards": [
+        {
+          "name": "Caltrops",
+          "file": "art/cards/caltrops.webp",
+          "subject": "Iron caltrop spikes bursting up out of wooden floorboards in a sudden spray of splinters, a violet glint on the points."
+        },
+        {
+          "name": "Feint",
+          "file": "art/cards/feint.webp",
+          "subject": "A ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, dissolving into a violet smoky afterimage as a blade passes through it, the real ninja reappearing a step to the right."
+        },
+        {
+          "name": "Shoulder Throw",
+          "file": "art/cards/shoulder_throw.webp",
+          "subject": "A ninja wearing a dark hood and a cloth mask covering the nose and mouth, only the eyes visible, catching an armored attacker mid-lunge and flipping him over the shoulder from left to right, a violet sash whipping through the air."
+        }
+      ]
+    },
+    {
+      "title": "Ronin minions",
+      "framing": "card",
+      "accent": "crimson red",
+      "cards": [
+        {
+          "name": "Sword Pupil",
+          "file": "art/cards/sword_pupil.webp",
+          "subject": "A teenage sword student in a plain training gi holding a wooden practice sword in a careful guard stance, a crimson headband."
+        },
+        {
+          "name": "Ronin Duelist",
+          "file": "art/cards/ronin_duelist.webp",
+          "subject": "A seasoned lone ronin in his mid-thirties with a lean, hardened face and light stubble, in a worn haori, hand on the katana hilt in a quick-draw stance, eyes narrowed, a crimson cord on the scabbard."
+        },
+        {
+          "name": "Iron Retainer",
+          "file": "art/cards/iron_retainer.webp",
+          "subject": "A loyal retainer in heavy dark iron armor with crimson lacing, katana planted point-down before him, standing firm."
+        },
+        {
+          "name": "Blade Rival",
+          "file": "art/cards/blade_challenger.webp",
+          "subject": "A cocky young swordsman pointing his katana forward in open challenge, crimson headband streaming."
+        },
+        {
+          "name": "Masterless Samurai",
+          "file": "art/cards/masterless_samurai.webp",
+          "subject": "A rugged masterless samurai mid-charge, katana raised overhead for a downward cut, a frayed straw hat flying off, crimson sash."
+        },
+        {
+          "name": "Honor Guard",
+          "file": "art/cards/honor_guard.webp",
+          "subject": "A veteran guard in crimson-laced armor holding a long nodachi across his chest, unwavering."
+        },
+        {
+          "name": "Kensei",
+          "file": "art/cards/kensei.webp",
+          "subject": "A grey-haired sword saint in simple robes, eyes closed, calmly sheathing his katana as a single crimson petal drifts past."
+        }
+      ]
+    },
+    {
+      "title": "Ronin spells",
+      "framing": "card",
+      "accent": "crimson red",
+      "cards": [
+        {
+          "name": "Slash",
+          "file": "art/cards/slash.webp",
+          "subject": "A single katana in mid-swing with no one holding it, the hilt low near the centre and the tip pointing up to the upper right, the cutting edge leading. The crimson streak is the path of the tip only: it starts exactly at the point of the blade and curves back across the top of the image to the upper left, like part of a circle centred on the hilt with a radius as long as the blade, so it stays a full blade-length away from the handle everywhere; thickest at the tip, fading out at the upper left; nothing red below the middle of the blade. The cut happens near the tip, never near the handle: a thick bamboo stalk stands up in the upper right, right next to the tip, sliced on the diagonal exactly where the tip has just passed, its top half sliding off; two thinner stalks beside it are nicked by the same tip path; the area around the handle stays empty; speed lines, splinters and leaves blasted to the right from the cut.",
+          "framing": "power"
+        },
+        {
+          "name": "Swallow Cut",
+          "file": "art/cards/swallow_cut.webp",
+          "subject": "A single katana in mid-swing with no one holding it, the hilt low near the centre and the tip pointing up to the upper right, the cutting edge leading. The crimson streak is the path of the tip only: it starts exactly at the point of the blade and curves back across the top of the image to the upper left, like part of a circle centred on the hilt with a radius as long as the blade, so it stays a full blade-length away from the handle everywhere; thickest at the tip, fading out at the upper left; nothing red below the middle of the blade. A second, fainter crimson streak from an earlier downward stroke meets it at the upper left, the two together shaped like a swallow's spread wings. The cut happens near the tip, never near the handle: a hanging straw practice target in the upper right, right next to the tip, cut twice and falling apart in three pieces; the area around the handle stays empty; speed lines and straw fragments flying to the right.",
+          "framing": "power"
+        },
+        {
+          "name": "Reversal",
+          "file": "art/cards/reversal.webp",
+          "subject": "A single katana in mid-swing with no one holding it, the hilt low near the centre and the tip pointing up to the upper right, the cutting edge leading. The crimson streak is the path of the tip only: it starts exactly at the point of the blade and curves back across the top of the image to the upper left, like part of a circle centred on the hilt with a radius as long as the blade, so it stays a full blade-length away from the handle everywhere; thickest at the tip, fading out at the upper left; nothing red below the middle of the blade. The action happens at the tip, never near the handle: right next to the tip in the upper right, an incoming arrow is struck and split in two, its halves spinning away to the right with a burst of sparks at the point of contact; the area around the handle stays empty.",
+          "framing": "power"
+        },
+        {
+          "name": "Challenge",
+          "file": "art/cards/challenge.webp",
+          "subject": "A single katana in mid-swing with no one holding it, the hilt low near the centre and the tip pointing up to the upper right, the cutting edge leading. The crimson streak is the path of the tip only: it starts exactly at the point of the blade and curves back across the top of the image to the upper left, like part of a circle centred on the hilt with a radius as long as the blade, so it stays a full blade-length away from the handle everywhere; thickest at the tip, fading out at the upper left; nothing red below the middle of the blade. The action happens at the tip, never near the handle: right next to the tip in the upper right, the tip has just cut the cord of a hanging crimson challenge banner, which is falling and unfurling to the right; the area around the handle stays empty; autumn leaves swirling to the right.",
+          "framing": "power"
+        }
+      ]
+    },
+    {
+      "title": "Archer minions",
+      "framing": "card",
+      "accent": "deep forest green",
+      "cards": [
+        {
+          "name": "Apprentice Archer",
+          "file": "art/cards/apprentice_archer.webp",
+          "subject": "A young apprentice archer drawing a short practice bow, focused, a green feather on the arrow."
+        },
+        {
+          "name": "Bowman",
+          "file": "art/cards/bowman.webp",
+          "subject": "A seasoned, mature foot-soldier bowman in his late thirties, strong and alert, healthy complexion, sharp confident eyes and a calm, composed expression, short neat stubble, upright firm posture, drawing a tall asymmetric longbow with effortless, practiced form, arrow nocked, green-fletched arrows in the quiver. Energetic and in his prime, not tired, not old, no bags under the eyes, no wrinkles."
+        },
+        {
+          "name": "Spotter",
+          "file": "art/cards/spotter.webp",
+          "subject": "A lookout on a wooden watchtower platform shading his eyes with one hand, a signal horn with a green cord at his hip."
+        },
+        {
+          "name": "Longbowman",
+          "file": "art/cards/longbowman.webp",
+          "subject": "A seasoned archer at full draw with a very tall longbow, aiming far to the right, green-laced armor."
+        },
+        {
+          "name": "Volley Archer",
+          "file": "art/cards/volley_archer.webp",
+          "subject": "An archer releasing three arrows at once from a wide bow, the arrows fanning apart to the right with green trails."
+        },
+        {
+          "name": "Master Bowman",
+          "file": "art/cards/master_bowman.webp",
+          "subject": "A master archer in green-laced armor at full draw on a cliff edge, a quiver full of feathered arrows on his back."
+        }
+      ]
+    },
+    {
+      "title": "Archer spells",
+      "framing": "card",
+      "accent": "deep forest green",
+      "cards": [
+        {
+          "name": "Arrow Rain",
+          "file": "art/cards/arrow_rain.webp",
+          "subject": "Dozens of arrows falling from a dark sky in dense diagonal lines from upper left to lower right, faint green trails."
+        },
+        {
+          "name": "Piercing Shot",
+          "file": "art/cards/piercing_shot.webp",
+          "subject": "A single arrow punching straight through a wooden shield from left to right, splinters bursting outward, a green streak behind it."
+        },
+        {
+          "name": "Pinning Arrow",
+          "file": "art/cards/pinning_arrow.webp",
+          "subject": "An arrow driven into frozen ground, ice crystals spreading in a star pattern around it, green fletching."
+        },
+        {
+          "name": "Quick Draw",
+          "file": "art/cards/quick_draw.webp",
+          "subject": "A gloved hand pulling three green-fletched arrows from a quiver in one fast blur of motion."
+        }
+      ]
+    },
+    {
+      "title": "Neutral minions",
+      "framing": "card",
+      "accent": "muted gold",
+      "cards": [
+        {
+          "name": "Recruit",
+          "file": "art/cards/recruit.webp",
+          "subject": "A young ashigaru foot soldier in a simple jingasa hat and padded armor, gripping a yari spear with both hands, nervous but determined."
+        },
+        {
+          "name": "Scout",
+          "file": "art/cards/scout.webp",
+          "subject": "A lean scout in dark travel clothes and straw sandals, crouched mid-step with a short blade, scanning ahead, scarf blowing."
+        },
+        {
+          "name": "Shrine Novice",
+          "file": "art/cards/shieldling.webp",
+          "subject": "A young shrine maiden in white and red robes holding a small omamori charm before her, surrounded by a faint golden protective glow."
+        },
+        {
+          "name": "Wall Guard",
+          "file": "art/cards/wall_guard.webp",
+          "subject": "A stocky foot soldier braced behind a tall iron-studded wooden mantlet shield, the shield held out in front of him and turned to the right, facing the unseen enemy off-frame on the right, its flat front toward the enemy and its back and handles toward him. His body leans into the shield, shoulder pressed against it, feet planted wide, immovable. He looks to the right over the top edge of the shield, toward the enemy, eyes narrowed and alert. Shield facing the viewer or to the left, looking away from the shield, looking at the viewer are all wrong."
+        },
+        {
+          "name": "Raider",
+          "file": "art/cards/raider.webp",
+          "subject": "A scarred mountain bandit swinging a notched naginata, torn clothes, wild grin."
+        },
+        {
+          "name": "Sentry",
+          "file": "art/cards/sentry.webp",
+          "subject": "A gate sentry in lamellar armor holding a long spear upright beside a wooden gate post with a paper lantern."
+        },
+        {
+          "name": "Spark Caller",
+          "file": "art/cards/spark_caller.webp",
+          "subject": "A wandering priest flicking a paper talisman that bursts into crackling golden sparks, abstract glyph-like symbols, no readable characters."
+        },
+        {
+          "name": "Quickblade",
+          "file": "art/cards/quickblade.webp",
+          "subject": "A young swordsman in mid-dash, katana drawn low, a blur of speed trailing behind him."
+        },
+        {
+          "name": "Martyr",
+          "file": "art/cards/martyr.webp",
+          "subject": "A wounded old soldier kneeling, gripping a torn war banner with a golden tassel, calm and ready to give his life."
+        },
+        {
+          "name": "Field Medic",
+          "file": "art/cards/field_medic.webp",
+          "subject": "A traveling herbalist with a medicine box on her back, pressing a softly glowing golden poultice onto a bandage."
+        },
+        {
+          "name": "Charger",
+          "file": "art/cards/charger.webp",
+          "subject": "A mounted samurai on a charging warhorse, spear lowered, mane and golden pennant streaming."
+        },
+        {
+          "name": "Scholar",
+          "file": "art/cards/scholar.webp",
+          "subject": "An elderly scholar with round spectacles reading an unrolled scroll by golden lamplight, ink brush in hand."
+        },
+        {
+          "name": "Bulwark",
+          "file": "art/cards/bulwark.webp",
+          "subject": "A massive warrior in heavy iron-plated armor behind a huge rectangular iron shield, a tetsubo club in his other hand."
+        },
+        {
+          "name": "Champion",
+          "file": "art/cards/champion.webp",
+          "subject": "An armored general in an ornate crested helmet, katana held upright before his face, a golden charm-light shielding him."
+        },
+        {
+          "name": "Bomber",
+          "file": "art/cards/bomber.webp",
+          "subject": "A grinning demolition warrior with round black hand-bombs on a bandolier, one golden fuse sparking."
+        },
+        {
+          "name": "Brute",
+          "file": "art/cards/brute.webp",
+          "subject": "A hulking oni-masked brute carrying a spiked iron kanabo over his shoulder, heavy chains around his arms."
+        },
+        {
+          "name": "Colossus",
+          "file": "art/cards/colossus.webp",
+          "subject": "A towering living temple guardian statue of weathered stone, fierce face, moss in its cracks, fists clenched, faint golden light in its eyes."
+        },
+        {
+          "name": "Twin Striker",
+          "file": "art/cards/twin_striker.webp",
+          "subject": "A swordswoman mid-spin with two short swords crossed in front of her."
+        },
+        {
+          "name": "Shade",
+          "file": "art/cards/shade.webp",
+          "subject": "A faceless specter of black smoke in the shape of a samurai, pale golden eyes glowing in the dark."
+        },
+        {
+          "name": "Leech",
+          "file": "art/cards/leech.webp",
+          "subject": "A pale gaunt yokai monk with long fingers drawing a thin golden mist of life energy from the air toward his open palm."
+        },
+        {
+          "name": "Viper",
+          "file": "art/cards/viper.webp",
+          "subject": "A huge coiled pit viper with dark scales rearing to strike, fangs glistening with venom, golden eyes."
+        },
+        {
+          "name": "Adept",
+          "file": "art/cards/adept.webp",
+          "subject": "A mystic in a tall black court hat surrounded by floating paper talismans with glowing golden abstract glyph-like symbols, no readable characters."
+        }
+      ]
+    },
+    {
+      "title": "Neutral spells (classless mode only)",
+      "framing": "card",
+      "accent": "muted gold",
+      "cards": [
+        {
+          "name": "Spark",
+          "file": "art/cards/spark.webp",
+          "subject": "A single paper talisman exploding into a burst of golden sparks, abstract glyph-like symbols, no readable characters."
+        },
+        {
+          "name": "Bolt",
+          "file": "art/cards/bolt.webp",
+          "subject": "A jagged golden lightning bolt cracking diagonally through a floating paper talisman."
+        },
+        {
+          "name": "Empower",
+          "file": "art/cards/empower.webp",
+          "subject": "A clenched armored fist wrapped in a swirling golden aura of abstract glyph-like symbols, no readable characters."
+        },
+        {
+          "name": "Insight",
+          "file": "art/cards/insight.webp",
+          "subject": "An unrolled scroll floating in the air, ink lifting off the paper and forming a glowing golden eye shape."
+        },
+        {
+          "name": "Barrage",
+          "file": "art/cards/barrage.webp",
+          "subject": "A volley of flaming arrows with golden fire arcing across the sky in a wide sweep."
+        },
+        {
+          "name": "Purge",
+          "file": "art/cards/purge.webp",
+          "subject": "A black ink seal circle with a thin golden rim spreading across the ground, dissolving everything inside into drifting ash."
+        },
+        {
+          "name": "Frost Shard",
+          "file": "art/cards/frost_shard.webp",
+          "subject": "A long jagged shard of pale ice flying through the air, frost crystals and a golden glint trailing behind it."
+        },
+        {
+          "name": "Hush",
+          "file": "art/cards/hush.webp",
+          "subject": "A paper seal pressed onto a bronze temple bell, the bell's ripples of sound frozen still in the air, a golden thread binding it."
+        }
+      ]
+    },
+    {
+      "title": "Special",
+      "framing": "card",
+      "accent": "muted gold",
+      "cards": [
+        {
+          "name": "The Coin",
+          "file": "art/cards/the_coin.webp",
+          "subject": "An old bronze coin with a square hole in the centre, spinning in mid-air and tilted toward the viewer, its worn surface plain apart from a thin raised rim (no characters or symbols on it), catching a single golden glint of light, a faint golden shimmer trailing behind it.",
+          "framing": "power"
+        }
+      ]
+    }
+  ],
+  "cardBack": {
+    "note": "The card back covers the whole card (5:7, like the in-game card), so it uses its own size and template. Pick one option for the game.",
+    "size": {
+      "width": 1500,
+      "height": 2100
+    },
+    "template": "Card back design for a dark feudal Japan card game. Perfectly symmetrical flat front view, no perspective, no scene, no characters. Hand-painted with bold ink outlines of slightly varying weight, painterly finish and subtle film grain, matching a 1990s hand-drawn Japanese anime film style. Deep indigo lacquer background with a subtle washi paper texture; ornaments in slightly worn muted gold leaf; a thin crimson line is the only other colour. A double border of fine gold lines about 4% in from every edge, with small ornamented corners. A single emblem centered, about 45% of the card width. Everything important inside the central 92% of the frame; the outer edge stays plain and dark so the card corners can be rounded. Image size: 1500 pixels wide by 2100 pixels tall (width 1500, height 2100), portrait orientation, 5:7 aspect ratio. No text, no letters, no readable characters, no logos, no watermark. Emblem and pattern: {{MOTIF}} Avoid: {{AVOID}}.",
+    "avoid": "photorealistic, 3D render, CGI, perspective, tilt, scene, landscape, people, faces, asymmetry, text, letters, readable characters, logo, watermark, bright saturated colors, glossy plastic look, cluttered details, busy background",
+    "options": [
+      {
+        "name": "Three Paths",
+        "file": "art/card-backs/three-paths.webp",
+        "motif": "A circular crest inside a thin gold ring: a katana, an arrow and a throwing star arranged in a balanced triangle, one for each class, a thin crimson cord tying them at the centre; a faint overlapping-wave pattern in darker indigo across the background."
+      },
+      {
+        "name": "Moon and Blade",
+        "file": "art/card-backs/moon-and-blade.webp",
+        "motif": "A full moon disc in muted gold with a single katana silhouette crossing it diagonally from upper left to lower right, a thin crimson cord on the hilt; faint drifting cloud bands in darker indigo across the background."
+      },
+      {
+        "name": "Ink Circle",
+        "file": "art/card-backs/ink-circle.webp",
+        "motif": "A hand-brushed open circle in gold ink, thick and thin like a single calligraphy stroke, with one small crimson seal stamp at its opening (a plain square, no characters); a faint geometric hemp-leaf star pattern in darker indigo across the background."
+      },
+      {
+        "name": "Gate in the Mist",
+        "file": "art/card-backs/gate-in-the-mist.webp",
+        "motif": "A stylized shrine gate silhouette in muted gold inside a circle, horizontal bands of mist passing through it, a thin crimson line along the top beam; a faint rain-line pattern in darker indigo across the background."
+      }
+    ]
+  },
+  "board": {
+    "note": "The game board background, seen from above at a steep angle like a game table. Its layout matches the board in packages/client/src/board/board-layout.ts (1920 x 1080 design area): heroes at 25% and 75% of the height, minion rows just above and below the centre divider at 50%, hands along the top and bottom edges, Spirit counter, deck and End Turn button on the right. Generate at 3840 x 2160 (or 2048 x 1152 and upscale).",
+    "size": {
+      "width": 3840,
+      "height": 2160
+    },
+    "template": "Game board background for a dark feudal Japan card game, seen from above at a steep angle (about 70 degrees down, not fully top-down), with slight perspective: the far (top) edge a little narrower and more distant than the near (bottom) edge, like looking down at a game table. 1990s hand-drawn Japanese anime film style with a painterly finish: bold ink outlines of slightly varying weight, two-tone cel shading with readable shadows, painted watercolor textures, subtle film grain. Muted palette of deep indigo, slate grey, warm ochre, moss green and rust. Layout, measured on the image: a calm, flat, evenly lit playing surface with very little detail from about 15% to 85% of the width and from 18% to 82% of the height; a subtle straight dividing line runs across it from left to right at exactly 50% of the height; two round, flat platforms about 12% of the image height wide, centered at 50% of the width and at 25% and 75% of the height, for the heroes; the strip between 80% and 96% of the width stays uncluttered for the game's counters and buttons; the top 15% and bottom 15% hold the players' hands, so keep them darker and low in contrast; all decoration sits in the outer frame: the corners, the left and right edges and the far top edge. Lighting: soft warm late-afternoon light falling evenly across the playing surface, shadows only at the edges, a gentle darker vignette on the frame. No people, no animals, no cards, no game pieces, no interface elements. Image size: 3840 pixels wide by 2160 pixels tall (width 3840, height 2160), landscape orientation, 16:9 aspect ratio. No text, no letters, no readable characters, no logos, no watermark. Scene: {{SCENE}} Avoid: {{AVOID}}.",
+    "avoid": "side view, eye-level view, horizon, sky, fisheye, strong perspective distortion, busy or high-contrast detail in the centre, objects on the playing surface, strong shadows across the centre, people, characters, animals, cards, user interface, text, letters, readable characters, logo, watermark, photorealistic, 3D render, CGI, bright saturated colors, glossy plastic look",
+    "options": [
+      {
+        "name": "Bamboo Garden",
+        "file": "art/boards/bamboo-garden.webp",
+        "scene": "The playing surface is a rectangular bed of pale raked gravel with fine straight rake lines running left to right; the dividing line is a single row of flat grey stepping stones crossing from left to right. The two hero platforms are round, moss-edged flat stones set into the gravel. Around it, a Japanese garden frame: tall bamboo stalks rising at the left and right edges, two stone lanterns at the near corners, mossy rocks and ferns, the edge of a thatched tea-house roof along the far top edge, a few crimson maple leaves scattered near the edges only."
+      },
+      {
+        "name": "Silver Grass Field",
+        "file": "art/boards/silver-grass-field.webp",
+        "scene": "The playing surface is a wide clearing of flattened, packed earth in the middle of a field of silver pampas grass, with faint wind patterns pressed into the soil; the dividing line is a narrow footpath of worn flat stones crossing from left to right. The two hero platforms are round, weathered flat stones half-sunk into the earth. Around it: tall silver-white pampas grass plumes bending in the wind along the left, right and far top edges, two bare twisted black trees reaching in from the far corners, low rolling hills just visible beyond the grass along the far top edge, and in the far top-left corner a small still pond reflecting a large pale full moon with a soft warm glow. Red is used only in a few small touches: a faint warm rim on the moon's reflection and a handful of red spider lilies near the near corners. Overall cool silver, indigo and warm ochre tones."
+      }
+    ]
+  }
+}
