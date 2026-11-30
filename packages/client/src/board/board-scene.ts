@@ -1371,19 +1371,9 @@ export class BoardScene extends Container implements SceneApi {
     return this.reducedMotion ? seconds * 0.6 : seconds;
   }
 
+  /** The board has been there since the mulligan: the game goes on without a break. */
   gameStarted(): Timeline {
-    const tl = gsap.timeline();
-    tl.fromTo(this.#world, { alpha: 0 }, { alpha: 1, duration: this.#d(0.6) });
-    for (const side of Object.values(this.#sides)) {
-      const y = side.hero.y;
-      tl.fromTo(
-        side.hero,
-        { y: side.seat === this.me ? y + 200 : y - 200 },
-        { y, duration: this.#d(0.6), ease: 'power3.out' },
-        0,
-      );
-    }
-    return tl;
+    return gsap.timeline();
   }
 
   banner(text: string): Timeline {

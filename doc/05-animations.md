@@ -19,7 +19,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 
 | Event | Animation | Start duration |
 | --- | --- | --- |
-| `GameStarted` | Board fades in; heroes slide into place | 600 ms |
+| `GameStarted` | Nothing: the board has been there since the mulligan | 0 ms |
 | Mulligan screen | Starting cards fan out large in the centre; selected cards marked; replaced cards fly to the deck, and only then the new ones fly to their places | 800 ms |
 | `TurnStarted` | "Your turn" / "Opponent's turn" banner scales in and out; End Turn button changes state. The player's own turn sounds like the End Turn button | 900 ms |
 | `SpiritChanged` | Spirit gems fill (or empty) one by one with a small stagger | 300 ms |
