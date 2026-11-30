@@ -34,7 +34,7 @@ describe('App', () => {
 
     vi.useFakeTimers();
     const ninja = screen.getByRole('button', { name: 'Play Ninja' });
-    expect(ninja.dataset['sound']).toBe('playVsComputer');
+    expect(ninja.dataset['sound']).toBe('percussion');
     play.mockClear();
     fireEvent.click(ninja);
     vi.advanceTimersByTime(1499);
