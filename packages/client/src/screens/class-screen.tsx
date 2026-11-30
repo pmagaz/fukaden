@@ -22,7 +22,11 @@ const OPPONENTS: Settings['opponentClass'][] = ['random', ...CLASS_IDS];
 
 /** Shows the circle `crop` of a picture in an element of any size. */
 function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
-  const at = (centre: number, length: number) => `${((centre - r) / (length - 2 * r)) * 100}%`;
+  const at = (centre: number, length: number) => {
+    const rest = length - 2 * r;
+    // The whole length is shown: nothing to place.
+    return rest > 0 ? `${((centre - r) / rest) * 100}%` : '50%';
+  };
   return {
     backgroundImage: `url("${url}")`,
     backgroundSize: `${50 / r}% auto`,

@@ -69,7 +69,7 @@ export function panelPlace(cls: ClassId): { width: number; left: number; top: nu
 
 /** The part of a hero power's picture shown on the board and the class screen. */
 export const POWER_CROP: Record<ClassId, Crop> = {
-  ninja: { x: 0.53, y: 0.67, r: 0.47 },
-  ronin: { x: 0.48, y: 0.63, r: 0.47 },
-  archer: { x: 0.5, y: 0.63, r: 0.34 },
+  ninja: { x: 0.5, y: 0.67, r: 0.5 },
+  ronin: { x: 0.5, y: 0.63, r: 0.5 },
+  archer: { x: 0.5, y: 0.63, r: 0.38 },
 };

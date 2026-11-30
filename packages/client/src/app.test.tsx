@@ -71,6 +71,8 @@ describe('App', () => {
     ]) {
       const panel = screen.getByRole('button', { name: `Play ${cls}` });
       expect(panel.textContent).toContain(power);
+      const art = panel.querySelector<HTMLElement>('.class-panel__power-art');
+      expect(art?.style.backgroundPosition).toMatch(/^[\d.]+% [\d.]+%$/);
     }
     fireEvent.click(screen.getByRole('radio', { name: 'Archer' }));
     expect(settingsStore.getState().opponentClass).toBe('archer');
