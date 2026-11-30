@@ -31,8 +31,8 @@ export const PALETTE = {
   ice: 0x7cc7ff,
   mist: 0x9fb0cc,
 
-  // The purple of the End Turn picture, lit up to be seen on the dark edge of the table.
-  purple: 0x8468d8,
+  // The purple of the End Turn picture.
+  purple: 0x212240,
 
   // Red, dark to light: the accent.
   redDeep: 0x8c2430,
