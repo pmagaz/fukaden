@@ -190,13 +190,13 @@ const isBlade = (style: FxStyle) => /^slash|^double_cut$|^clash$/.test(style);
 
 /** The sound of a hit matches the weapon that made it (13-classes.md §11.6). */
 function hitSound(style: FxStyle, heavy: boolean): SoundName {
-  if (style === 'poison') return 'poisonHit';
+  if (style === 'poison') return 'minionPoisonImpact';
   // A spear goes in as an arrow does; it must not ring like a sword.
-  if (style === 'thrust') return 'impact';
-  if (isBlade(style)) return heavy ? 'bladeHitHeavy' : 'bladeHit';
+  if (style === 'thrust') return 'arrowSpearImpact';
+  if (isBlade(style)) return heavy ? 'minionBladeImpactHeavy' : 'minionBladeImpactLight';
   // A thrown-star minion that attacks has its blade in hand.
-  if (style === 'thrown_star') return 'bladeHit';
-  return 'blowHit';
+  if (style === 'thrown_star') return 'minionBladeImpactLight';
+  return 'minionBlowImpact';
 }
 
 /** Arrows, thrown stars and the Ronin's katana: an impact, then blood. */
@@ -232,13 +232,13 @@ function mainSound(
       return 'cardOnDeck';
     case 'AttackDeclared':
       // A minion's weapon is heard when it hits.
-      return scene.isHero(event.attacker) ? 'heroKatana' : null;
+      return scene.isHero(event.attacker) ? 'heroRoninKatanaSwing' : null;
     case 'DamageDealt':
       if (strikesHard(event.source, scene)) {
-        if (event.source !== null && scene.flies(event.source)) return 'impact';
+        if (event.source !== null && scene.flies(event.source)) return 'arrowSpearImpact';
         // A minion that survives the katana is only cut.
         const survives = event.healthAfter > 0 && !scene.isHero(event.target);
-        return survives ? 'bladeHit' : 'katanaImpact';
+        return survives ? 'minionBladeImpactLight' : 'heroRoninKatanaImpact';
       }
       return hitSound(
         scene.hitStyle(event.source),
@@ -248,7 +248,7 @@ function mainSound(
       // The attack does no damage but is heard, as a light hit.
       const attacker = scene.wardedFrom(event.uid);
       if (attacker === null) return null;
-      return scene.flies(attacker) ? 'impact' : hitSound(scene.hitStyle(attacker), false);
+      return scene.flies(attacker) ? 'arrowSpearImpact' : hitSound(scene.hitStyle(attacker), false);
     }
     case 'TrapTriggered':
       return 'trapTriggered';
@@ -269,10 +269,11 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
   let hitter: number | null = null;
   if (event.type === 'DamageDealt') hitter = event.source;
   else if (event.type === 'OmamoriBroken') hitter = scene?.wardedFrom(event.uid) ?? null;
-  if (scene && hitter !== null && scene.hitStyle(hitter) === 'thrust') names.push('blowHit');
+  if (scene && hitter !== null && scene.hitStyle(hitter) === 'thrust')
+    names.push('minionBlowImpact');
   if (event.type === 'DamageDealt' && event.amount > 0) {
     const by = scene?.bleeds(event.source);
-    if (by) names.push(by === 'hero' ? 'bloodHero' : 'bloodMinion');
+    if (by) names.push(by === 'hero' ? 'heroBlood' : 'minionBlood');
   }
   return names;
 }
@@ -282,7 +283,7 @@ const BLOOD_AFTER_IMPACT = 0.12;
 
 /** How long after the hit a sound of `soundsFor` plays, in seconds. */
 export function soundDelay(name: SoundName, event: GameEvent, scene: SoundScene): number {
-  if (name !== 'bloodHero' && name !== 'bloodMinion') return 0;
+  if (name !== 'heroBlood' && name !== 'minionBlood') return 0;
   if (event.type !== 'DamageDealt') return 0;
   // A spear's short impact would drown in its own blood.
   if (scene.hitStyle(event.source) === 'thrust') return BLOOD_AFTER_IMPACT;
@@ -299,5 +300,5 @@ export function launchSound(event: GameEvent, scene: SoundScene): SoundName | nu
   if (event.type === 'DamageDealt') source = event.source;
   else if (event.type === 'OmamoriBroken') source = scene.wardedFrom(event.uid);
   if (source === null || !scene.flies(source)) return null;
-  return scene.hitStyle(source) === 'thrown_star' ? 'starLaunched' : 'arrowLaunched';
+  return scene.hitStyle(source) === 'thrown_star' ? 'ninjaStarLaunch' : 'archerArrowLaunch';
 }

@@ -1,4 +1,8 @@
-/** Recorded sounds (the music: music.ts) in /assets/sound, each named after its event (`cardPlayed` is `card-played`). */
+/**
+ * Recorded sounds (the music: music.ts) in /assets/sound, each named after its event (`cardPlayed`
+ * is `card-played`). Those of a fight say who (hero or minion, and the class if it is only one),
+ * the weapon, and the moment: swing or launch, impact, blood.
+ */
 const URLS = import.meta.glob<string>(
   ['../../../../assets/sound/*.{mp3,wav}', '!**/music*.mp3', '!**/arrrow-cloth.mp3'],
   { eager: true, query: '?url', import: 'default' },
@@ -24,8 +28,9 @@ const s = (file: string, gain: number, skip = 0, length: number | null = null): 
 
 /**
  * Every sound of the game. No recording is used twice (test enforced), so moments without one of
- * their own are silent. Not used: `sword-attack.mp3` (copy of `hero-katana.mp3`), `punch02.mp3`
- * (copy of `card-on-deck.mp3`), `card-on-deck.wav` and `intro.mp3` (dropped by the owner).
+ * their own are silent. Not used: `sword-attack.mp3` (copy of `hero-ronin-katana-swing.mp3`),
+ * `punch02.mp3` (copy of `card-on-deck.mp3`), `card-on-deck.wav` and `intro.mp3` (dropped by the
+ * owner).
  */
 export const SAMPLES = {
   // Menus
@@ -41,23 +46,23 @@ export const SAMPLES = {
   endTurn: s('end-turn.mp3', 0.28, 0.02),
   // Fights
   // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
-  // `katanaImpact` takes over, or `bladeHit` if the minion survives.
-  heroKatana: s('hero-katana.mp3', 0.8, 0.14, 0.27),
-  katanaImpact: s('katana-impact.mp3', 0.8, 0.29),
-  bladeHit: s('blade-hit.mp3', 0.9, 0.08),
-  bladeHitHeavy: s('blade-hit-heavy.mp3', 0.9, 0.15),
-  poisonHit: s('poison-hit.mp3', 0.65, 0.15),
+  // `heroRoninKatanaImpact` takes over, or `minionBladeImpactLight` if the minion survives.
+  heroRoninKatanaSwing: s('hero-ronin-katana-swing.mp3', 0.8, 0.14, 0.27),
+  heroRoninKatanaImpact: s('hero-ronin-katana-impact.mp3', 0.8, 0.29),
+  minionBladeImpactLight: s('minion-blade-impact-light.mp3', 0.9, 0.08),
+  minionBladeImpactHeavy: s('minion-blade-impact-heavy.mp3', 0.9, 0.15),
+  minionPoisonImpact: s('minion-poison-impact.mp3', 0.65, 0.15),
   duel: s('duel.mp3', 0.35),
-  arrowLaunched: s('arrow-launched.mp3', 0.7, 0.12),
-  starLaunched: s('star-launched.mp3', 0.5, 0.13),
+  archerArrowLaunch: s('archer-arrow-launch.mp3', 0.7, 0.12),
+  ninjaStarLaunch: s('ninja-star-launch.mp3', 0.5, 0.13),
   /**
    * An arrow or a thrown star lands, or a spear goes in. The first hit of the long, quiet
    * `arrrow-cloth.mp3`, which is why it is turned up this much.
    */
-  impact: s('impact.mp3', 8, 0.24, 0.24),
-  blowHit: s('blow-hit.mp3', 0.55, 0.09),
-  bloodHero: s('blood-hero.mp3', 1.3, 0.27),
-  bloodMinion: s('blood-minion.mp3', 0.3, 0.02),
+  arrowSpearImpact: s('arrow-spear-impact.mp3', 8, 0.24, 0.24),
+  minionBlowImpact: s('minion-blow-impact.mp3', 0.55, 0.09),
+  heroBlood: s('hero-blood.mp3', 1.3, 0.27),
+  minionBlood: s('minion-blood.mp3', 0.3, 0.02),
 } as const satisfies Record<string, Sample>;
 
 export type SoundName = keyof typeof SAMPLES;

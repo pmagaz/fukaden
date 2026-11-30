@@ -32,17 +32,17 @@ describe('sounds', () => {
         bleeds: () => null,
         wardedFrom: () => null,
       });
-    expect(hit('slash_vertical', 3)).toBe('bladeHitHeavy');
-    expect(hit('slash_vertical', 1, 0)).toBe('bladeHitHeavy');
-    expect(hit('poison')).toBe('poisonHit');
-    expect(hit('clash')).toBe('bladeHit');
-    expect(hit('thrust')).toBe('impact');
-    expect(hit('thrust', 5, 0)).toBe('impact');
-    expect(hit('blunt', 4)).toBe('blowHit');
-    expect(hit('slash_vertical')).toBe('bladeHit');
-    expect(hit('double_cut')).toBe('bladeHit');
-    expect(hit('thrown_star')).toBe('bladeHit');
-    expect(hit('blunt')).toBe('blowHit');
+    expect(hit('slash_vertical', 3)).toBe('minionBladeImpactHeavy');
+    expect(hit('slash_vertical', 1, 0)).toBe('minionBladeImpactHeavy');
+    expect(hit('poison')).toBe('minionPoisonImpact');
+    expect(hit('clash')).toBe('minionBladeImpactLight');
+    expect(hit('thrust')).toBe('arrowSpearImpact');
+    expect(hit('thrust', 5, 0)).toBe('arrowSpearImpact');
+    expect(hit('blunt', 4)).toBe('minionBlowImpact');
+    expect(hit('slash_vertical')).toBe('minionBladeImpactLight');
+    expect(hit('double_cut')).toBe('minionBladeImpactLight');
+    expect(hit('thrown_star')).toBe('minionBladeImpactLight');
+    expect(hit('blunt')).toBe('minionBlowImpact');
     expect(soundFor(ev({ type: 'TrapTriggered' }))).toBe('trapTriggered');
     expect(soundFor(ev({ type: 'FightStarted' }))).toBe('duel');
   });
@@ -57,17 +57,17 @@ describe('sounds', () => {
       wardedFrom: () => null,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
-    expect(launchSound(hit, scene('arrow_rain', true))).toBe('arrowLaunched');
-    expect(launchSound(hit, scene('thrown_star', true))).toBe('starLaunched');
-    expect(soundsFor(hit, scene('arrow', true))).toEqual(['impact']);
-    expect(soundsFor(hit, scene('thrown_star', true))).toEqual(['impact']);
+    expect(launchSound(hit, scene('arrow_rain', true))).toBe('archerArrowLaunch');
+    expect(launchSound(hit, scene('thrown_star', true))).toBe('ninjaStarLaunch');
+    expect(soundsFor(hit, scene('arrow', true))).toEqual(['arrowSpearImpact']);
+    expect(soundsFor(hit, scene('thrown_star', true))).toEqual(['arrowSpearImpact']);
     expect(launchSound(hit, scene('blunt', false))).toBeNull();
     // Blood comes after the impact.
     const arrow: SoundScene = { ...scene('arrow', true), bleeds: () => 'minion' };
-    expect(soundsFor(hit, arrow)).toEqual(['impact', 'bloodMinion']);
-    expect(soundDelay('impact', hit, arrow)).toBe(0);
-    expect(soundDelay('bloodMinion', hit, arrow)).toBeGreaterThan(0);
-    expect(SAMPLES.impact.file).toBe('impact.mp3');
+    expect(soundsFor(hit, arrow)).toEqual(['arrowSpearImpact', 'minionBlood']);
+    expect(soundDelay('arrowSpearImpact', hit, arrow)).toBe(0);
+    expect(soundDelay('minionBlood', hit, arrow)).toBeGreaterThan(0);
+    expect(SAMPLES.arrowSpearImpact.file).toBe('arrow-spear-impact.mp3');
   });
 
   it('adds blood to hits that draw it, and a blade to a swing', () => {
@@ -80,22 +80,22 @@ describe('sounds', () => {
       wardedFrom: () => null,
     });
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 1, healthAfter: 5 });
-    expect(soundsFor(hit, scene('hero'))).toEqual(['katanaImpact', 'bloodHero']);
-    expect(soundDelay('bloodHero', hit, scene('hero'))).toBeGreaterThan(0);
+    expect(soundsFor(hit, scene('hero'))).toEqual(['heroRoninKatanaImpact', 'heroBlood']);
+    expect(soundDelay('heroBlood', hit, scene('hero'))).toBeGreaterThan(0);
     // A killed minion bleeds later, when it comes apart; a hero does not.
     const strike = { ...scene('hero'), isHero: (uid: number) => uid === 5 };
     const kill = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 1, healthAfter: 0 });
-    expect(soundDelay('bloodHero', kill, strike)).toBeGreaterThan(
-      soundDelay('bloodHero', hit, strike),
+    expect(soundDelay('heroBlood', kill, strike)).toBeGreaterThan(
+      soundDelay('heroBlood', hit, strike),
     );
     // The katana's own impact is for kills and for heroes; a minion that survives is only cut.
-    expect(soundsFor(kill, strike)).toEqual(['katanaImpact', 'bloodHero']);
+    expect(soundsFor(kill, strike)).toEqual(['heroRoninKatanaImpact', 'heroBlood']);
     const cut = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 4, healthAfter: 1 });
-    expect(soundsFor(cut, strike)).toEqual(['bladeHit', 'bloodHero']);
-    expect(soundsFor(hit, scene('minion'))).toEqual(['bladeHit', 'bloodMinion']);
-    expect(soundsFor(hit, scene(null))).toEqual(['bladeHit']);
+    expect(soundsFor(cut, strike)).toEqual(['minionBladeImpactLight', 'heroBlood']);
+    expect(soundsFor(hit, scene('minion'))).toEqual(['minionBladeImpactLight', 'minionBlood']);
+    expect(soundsFor(hit, scene(null))).toEqual(['minionBladeImpactLight']);
     const swing = ev({ type: 'AttackDeclared', attacker: 5, defender: 6 });
-    expect(soundsFor(swing, scene('hero'))).toEqual(['heroKatana']);
+    expect(soundsFor(swing, scene('hero'))).toEqual(['heroRoninKatanaSwing']);
     expect(soundsFor(swing, scene('minion'))).toEqual([]);
     expect(soundFor(ev({ type: 'HeroPowerUsed', powerId: 'katana_strike' }))).toBeNull();
     expect(soundFor(ev({ type: 'CardPlayed', player: 0, cardId: 'the_coin' }))).toBe('cardPlayed');
@@ -111,12 +111,12 @@ describe('sounds', () => {
       wardedFrom: () => attacker,
     });
     const broken = ev({ type: 'OmamoriBroken', uid: 6 });
-    expect(soundsFor(broken, scene('slash_vertical'))).toEqual(['bladeHit']);
-    expect(soundsFor(broken, scene('thrust'))).toEqual(['impact', 'blowHit']);
-    expect(soundsFor(broken, scene('blunt'))).toEqual(['blowHit']);
+    expect(soundsFor(broken, scene('slash_vertical'))).toEqual(['minionBladeImpactLight']);
+    expect(soundsFor(broken, scene('thrust'))).toEqual(['arrowSpearImpact', 'minionBlowImpact']);
+    expect(soundsFor(broken, scene('blunt'))).toEqual(['minionBlowImpact']);
     expect(launchSound(broken, scene('blunt'))).toBeNull();
-    expect(soundsFor(broken, scene('arrow', true))).toEqual(['impact']);
-    expect(launchSound(broken, scene('arrow', true))).toBe('arrowLaunched');
+    expect(soundsFor(broken, scene('arrow', true))).toEqual(['arrowSpearImpact']);
+    expect(launchSound(broken, scene('arrow', true))).toBe('archerArrowLaunch');
     expect(soundsFor(broken, scene('magic', false, null))).toEqual([]);
     expect(launchSound(broken, scene('arrow', true, null))).toBeNull();
   });
@@ -131,10 +131,10 @@ describe('sounds', () => {
       wardedFrom: () => null,
     };
     const hit = ev({ type: 'DamageDealt', source: 5, amount: 2, healthAfter: 1 });
-    expect(soundsFor(hit, scene)).toEqual(['impact', 'blowHit', 'bloodMinion']);
-    expect(soundDelay('blowHit', hit, scene)).toBe(0);
-    expect(soundDelay('impact', hit, scene)).toBe(0);
-    expect(soundDelay('bloodMinion', hit, scene)).toBeGreaterThan(0);
+    expect(soundsFor(hit, scene)).toEqual(['arrowSpearImpact', 'minionBlowImpact', 'minionBlood']);
+    expect(soundDelay('minionBlowImpact', hit, scene)).toBe(0);
+    expect(soundDelay('arrowSpearImpact', hit, scene)).toBe(0);
+    expect(soundDelay('minionBlood', hit, scene)).toBeGreaterThan(0);
   });
 
   it('finds every recording and uses none twice, not even as a copy under another name', () => {
@@ -157,6 +157,6 @@ describe('sounds', () => {
 
   it('does nothing without an audio context (jsdom) instead of throwing', () => {
     sounds.unlock();
-    expect(() => sounds.play('blowHit')).not.toThrow();
+    expect(() => sounds.play('minionBlowImpact')).not.toThrow();
   });
 });
