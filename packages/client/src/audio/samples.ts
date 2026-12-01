@@ -65,7 +65,7 @@ export const SAMPLES = {
    */
   archerArrowImpact: s('archer-arrow-impact.mp3', 8, 0.24, 0.24),
   minionBlowImpact: s('minion-blow-impact.mp3', 0.55, 0.09),
-  heroBlood: s('hero-blood.mp3', 1.3, 0.27),
+  heroBlood: s('hero-blood.mp3', 0.884, 0.27),
   minionBloodLight: s('minion-blood-light.mp3', 1.3, 0.02),
   minionBloodHeavy: s('minion-blood-heavy.mp3', 0.3, 0.02),
 } as const satisfies Record<string, Sample>;
