@@ -53,6 +53,16 @@ describe('blood', () => {
     }
   });
 
+  it('is softer than the lightest hit of a hero when a minion kills', () => {
+    const size = (level: 'death' | 'light') => {
+      const { drops } = makeSpray(level, 1, generator(2));
+      return drops.length * Math.max(...drops.map((d) => d.radius));
+    };
+    expect(size('death')).toBeLessThan(size('light'));
+    expect(makeSpray('death', -1).side).toBe(-1);
+    expect(sprayAt(makeSpray('death', 1), 1)).toEqual([]);
+  });
+
   it('is little when a minion survives a hero', () => {
     const drops = (level: 'scratch' | 'light') => makeSpray(level, 1, generator(4)).drops;
     expect(drops('scratch').length).toBeLessThanOrEqual(drops('light').length / 2);

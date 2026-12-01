@@ -272,7 +272,7 @@ export class BoardScene extends Container implements SceneApi {
   #warded: { uid: number; attacker: number } | null = null;
   /** A hero's strike whose target may still strike back. */
   #heroStrike: { attacker: number; defender: number } | null = null;
-  /** Blood of minions that a katana killed: it flows when they come apart. */
+  /** Blood of killed minions that flows when they come apart. */
   readonly #lateBlood = new Map<number, { drops: Spray; time: number }>();
   /** Minions that a weapon killed and how; they fall accordingly. */
   readonly #wounds = new Map<number, Wound>();
@@ -2179,6 +2179,13 @@ export class BoardScene extends Container implements SceneApi {
           this.#fxLayer.blood(p.x, p.y, spray.drops, this.#d(spray.time)),
           impact + this.#d(delay),
         );
+      }
+      const attacks = a !== null && (source === a.attacker || source === a.defender);
+      const by = this.bleeds(source);
+      if (kills && by !== 'hero' && (by === 'minion' || attacks)) {
+        // Like the hero's blood, but less of it and the other way.
+        const side = cut ? KATANA_SIDE : bloodSide(this.#pos(source).x - p.x, Math.random);
+        this.#lateBlood.set(target, { drops: makeSpray('death', side), time: 0.7 });
       }
     }
     const number = this.#fxLayer.floatText(

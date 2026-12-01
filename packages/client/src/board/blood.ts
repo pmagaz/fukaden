@@ -64,10 +64,12 @@ const LOOK = {
   medium: { drops: 34, reach: 84, radius: [0.8, 2.7], jets: 0, spread: 0.28, sweep: 1.1 },
   /** A wide burst with heavy drops. */
   heavy: { drops: 62, reach: 118, radius: [0.8, 3.6], jets: 5, spread: 0.62, sweep: 0.1 },
+  /** The thin jets of a light hit, a little smaller: for minions killed by minions. */
+  death: { drops: 16, reach: 54, radius: [0.7, 1.8], jets: 3, spread: 0.5, sweep: 0.05 },
 } as const;
 
 export function makeSpray(
-  level: BloodLevel | 'scratch',
+  level: BloodLevel | 'scratch' | 'death',
   side: 1 | -1,
   random: () => number = Math.random,
 ): Spray {
