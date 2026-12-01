@@ -42,6 +42,7 @@ export const SAMPLES = {
   cardPlayed: s('card-played.mp3', 0.75, 0.25),
   cardOnDeck: s('card-on-deck.mp3', 0.8, 0.1),
   trapTriggered: s('trap-triggered.mp3', 0.8, 0.05),
+  /** The player's turn starts, or is about to run out. */
   endTurn: s('end-turn.mp3', 0.28, 0.02),
   // Fights
   // The recording holds two whooshes; only the second is used. It ends as the blade lands, where
@@ -64,9 +65,9 @@ export const SAMPLES = {
    */
   archerArrowImpact: s('archer-arrow-impact.mp3', 8, 0.24, 0.24),
   minionBlowImpact: s('minion-blow-impact.mp3', 0.55, 0.09),
-  heroBlood: s('hero-blood.mp3', 1.04, 0.27),
-  minionBloodLight: s('minion-blood-light.mp3', 1.04, 0.02),
-  minionBloodHeavy: s('minion-blood-heavy.mp3', 0.24, 0.02),
+  heroBlood: s('hero-blood.mp3', 0.884, 0.27),
+  minionBloodLight: s('minion-blood-light.mp3', 0.884, 0.02),
+  minionBloodHeavy: s('minion-blood-heavy.mp3', 0.204, 0.02),
 } as const satisfies Record<string, Sample>;
 
 export type SoundName = keyof typeof SAMPLES;

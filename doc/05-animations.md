@@ -21,7 +21,7 @@ Durations are **starting values** at 1× speed; tune by feel.
 | --- | --- | --- |
 | `GameStarted` | Nothing: the board has been there since the mulligan | 0 ms |
 | Mulligan screen | Starting cards fan out large in the centre; selected cards marked; replaced cards fly to the deck, and only then the new ones fly to their places | 800 ms |
-| `TurnStarted` | "Your turn" / "Opponent's turn" banner scales in and out; End Turn button changes state. The player's own turn sounds like the End Turn button | 900 ms |
+| `TurnStarted` | "Your turn" / "Opponent's turn" banner scales in and out; End Turn button changes state. The player's own turn starts with the `endTurn` sound; the End Turn button itself plays `select` | 900 ms |
 | `SpiritChanged` | Spirit gems fill (or empty) one by one with a small stagger | 300 ms |
 | `CardDrawn` (own) | Card back leaves the deck pile, travels to the hand, flips face up mid-way; hand re-fans | 450 ms |
 | `CardDrawn` (opponent) | Card back travels from their deck to their hand | 350 ms |
