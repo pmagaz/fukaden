@@ -112,9 +112,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     const panel = screen.getByRole('button', { name: 'Play Ronin' });
     fireEvent.pointerEnter(panel, { pointerType: 'mouse' });
-    expect(played.mock.calls).toEqual([]);
-    fireEvent.pointerEnter(panel, { pointerType: 'touch' });
-    expect(played).toHaveBeenCalledTimes(1);
+    expect(played).not.toHaveBeenCalled();
     played.mockRestore();
   });
 

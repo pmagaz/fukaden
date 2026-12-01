@@ -1,12 +1,9 @@
 import type { CSSProperties } from 'react';
-import type { SoundName } from '../audio/samples.ts';
 import { BUTTON_ART } from '../button-art.ts';
 
 interface Props {
   label: string;
   onClick: () => void;
-  /** Played on a click (main.tsx). */
-  sound?: SoundName;
 }
 
 /** Width of the whole picture that the corners are in scale with, in pixels. */
@@ -46,9 +43,9 @@ export function PanelPicture() {
 }
 
 /** A button with the picture of the End Turn button. */
-export function PanelButton({ label, onClick, sound = 'select' }: Props) {
+export function PanelButton({ label, onClick }: Props) {
   return (
-    <button type="button" className="panel-button" data-sound={sound} onClick={onClick}>
+    <button type="button" className="panel-button" data-sound="select" onClick={onClick}>
       <PanelPicture />
       <span className="panel-button__label">{label}</span>
     </button>

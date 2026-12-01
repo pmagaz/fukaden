@@ -22,7 +22,7 @@ export function MulliganCard({ card, selected, onToggle }: Props) {
   return (
     <button
       type="button"
-      data-sound="cardPlayed"
+      data-sound="select"
       className={`mulligan__card${selected ? ' mulligan__card--replace' : ''}`}
       aria-pressed={selected}
       aria-label={`${card.name}${selected ? ' (replace)' : ''}`}
