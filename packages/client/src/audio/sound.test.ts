@@ -2,7 +2,14 @@ import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { trackUrl } from './music.ts';
 import { pickVariant, SAMPLES, sampleUrl } from './samples.ts';
-import { launchSound, soundDelay, soundsFor, sounds, type SoundScene } from './sound.ts';
+import {
+  launchSound,
+  soundDelay,
+  soundsFor,
+  sounds,
+  soundVolume,
+  type SoundScene,
+} from './sound.ts';
 import { MATCH_TRACK, MENU_TRACK, TRACKS } from './tracks.ts';
 
 const soundFor = (event: GameEvent, scene?: SoundScene) => soundsFor(event, scene)[0] ?? null;
@@ -94,6 +101,10 @@ describe('sounds', () => {
     const cut = ev({ type: 'DamageDealt', source: 5, target: 6, amount: 4, healthAfter: 1 });
     expect(soundsFor(cut, strike)).toEqual(['minionBladeImpactLight', 'minionBloodLight']);
     expect(soundDelay('minionBloodLight', cut, strike)).toBe(soundDelay('heroBlood', cut, strike));
+    // That cut is quieter from the katana than from a minion's blade.
+    expect(soundVolume('minionBladeImpactLight', cut, strike)).toBeLessThan(1);
+    expect(soundVolume('minionBladeImpactLight', cut, scene('minion'))).toBe(1);
+    expect(soundVolume('minionBloodLight', cut, strike)).toBe(1);
     expect(soundsFor(hit, scene('minion'))).toEqual(['minionBladeImpactLight', 'minionBloodLight']);
     for (const heavy of [
       ev({ type: 'DamageDealt', source: 5, amount: 3, healthAfter: 5 }),

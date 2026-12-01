@@ -1,4 +1,4 @@
-import { launchSound, soundDelay, soundsFor, sounds } from '../audio/sound.ts';
+import { launchSound, soundDelay, soundsFor, soundVolume, sounds } from '../audio/sound.ts';
 import { CLASS_IDS } from '@card-game/engine';
 import { Application, extend, useApplication } from '@pixi/react';
 import { Container, Graphics, type Texture } from 'pixi.js';
@@ -115,7 +115,8 @@ function SceneHost({ session }: { session: GameSession }) {
       },
       onEventImpact: (event) => {
         for (const name of soundsFor(event, scene)) {
-          sounds.play(name, soundDelay(name, event, scene) / settingsStore.getState().speed);
+          const delay = soundDelay(name, event, scene) / settingsStore.getState().speed;
+          sounds.play(name, delay, soundVolume(name, event, scene));
         }
       },
     });

@@ -76,7 +76,8 @@ class SoundPlayer {
   }
 
   /** `delay` in seconds. */
-  play(name: SoundName, delay = 0): void {
+  /** `delay` in seconds; `volume` on top of the recording's own gain. */
+  play(name: SoundName, delay = 0, volume = 1): void {
     const ctx = this.#ready();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -85,7 +86,7 @@ class SoundPlayer {
     try {
       const variant = pickVariant(name, this.#variant.get(name));
       this.#variant.set(name, variant);
-      this.#playSample(ctx, variant, delay);
+      this.#playSample(ctx, variant, delay, volume);
     } catch {
       // A failing sound must never break the game.
     }
@@ -105,16 +106,17 @@ class SoundPlayer {
     if (this.#master) this.#master.gain.value = sound ? volume : 0;
   }
 
-  #playSample(ctx: AudioContext, name: SoundName, delay = 0): void {
+  #playSample(ctx: AudioContext, name: SoundName, delay: number, volume: number): void {
     const sample: Sample = SAMPLES[name];
     if (!this.#master) return;
     const buffer = this.#buffers.get(sample.file);
     if (!buffer) return;
     const now = ctx.currentTime + delay;
+    const level = sample.gain * volume;
     const gain = ctx.createGain();
     // Cutting in after the silence must not click.
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(sample.gain, now + FADE_IN);
+    gain.gain.linearRampToValueAtTime(level, now + FADE_IN);
     gain.connect(this.#master);
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -123,7 +125,7 @@ class SoundPlayer {
     source.start(now, sample.skip);
     if (sample.length !== null) {
       const end = now + sample.length;
-      gain.gain.setValueAtTime(sample.gain, end - FADE_OUT);
+      gain.gain.setValueAtTime(level, end - FADE_OUT);
       gain.gain.linearRampToValueAtTime(0, end);
       source.stop(end);
     }
@@ -191,7 +193,7 @@ function mainSound(
       if (event.player !== scene.me) return 'cardPlayed';
       return gameData.db[event.cardId ?? '']?.type === 'minion' ? null : 'cardPlayed';
     case 'TurnStarted':
-      // With the banner. The rival's turn was heard when the player pressed the button.
+      // With the banner. The End Turn button has a sound of its own.
       return event.player === scene.me ? 'endTurn' : null;
     case 'CardDrawn':
       return 'cardPlayed';
@@ -249,6 +251,18 @@ export function soundsFor(event: GameEvent, scene?: SoundScene): SoundName[] {
     else if (by) names.push(isHeavy(event) ? 'minionBloodHeavy' : 'minionBloodLight');
   }
   return names;
+}
+
+/** The katana's light cut is quieter than that of the minions, which share the recording. */
+const KATANA_LIGHT_VOLUME = 0.75;
+
+/** The volume of a sound of this event, on top of its recording's gain. */
+export function soundVolume(name: SoundName, event: GameEvent, scene: SoundScene): number {
+  if (name !== 'minionBladeImpactLight') return 1;
+  let hitter: number | null = null;
+  if (event.type === 'DamageDealt') hitter = event.source;
+  else if (event.type === 'OmamoriBroken') hitter = scene.wardedFrom(event.uid);
+  return hitter !== null && scene.isHero(hitter) ? KATANA_LIGHT_VOLUME : 1;
 }
 
 const BLOOD: ReadonlySet<SoundName> = new Set([
