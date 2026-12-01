@@ -128,6 +128,8 @@ export type EffectAction =
   | { type: 'draw'; amount: number }
   | { type: 'summon'; cardId: string }
   | { type: 'buff'; attack: number; health: number }
+  /** Lost at the start of the effect owner's next turn; not twice on the same minion. */
+  | { type: 'buff_until_next_turn'; attack: number }
   | { type: 'give_keyword'; keyword: Keyword }
   | { type: 'destroy' }
   | { type: 'gain_spirit_this_turn'; amount: number }
@@ -259,6 +261,8 @@ export interface Enchantment {
   sourceCardId: string | null;
   /** "This turn" buffs expire at the end of the current turn. */
   untilEndOfTurn?: boolean;
+  /** Expires at the start of this player's next turn. */
+  untilTurnStartOf?: PlayerId;
 }
 
 /** A keyword that is lost at the start of a player's turn (13-classes.md §4.2). */

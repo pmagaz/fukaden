@@ -96,12 +96,42 @@ describe('boss data (17-bosses.md)', () => {
 });
 
 describe('Old Fox', () => {
-  it('Dirty Trick damages and paralyzes an enemy minion', () => {
+  it('Sand in the Eyes takes 2 Attack until the next turn of the boss', () => {
     const s = bossBlank('old_fox');
     const m = put(s, 1, 'brute', 'board');
-    const r = power(s, m.uid);
-    expect(get(r.state, m.uid)).toMatchObject({ health: 6, frozen: true });
+    const full = m.attack;
+    let t = power(s, m.uid).state;
+    expect(get(t, m.uid)).toMatchObject({ attack: full - 2, health: 7, frozen: false });
+    // It can still attack, for less.
+    t = endTurn(t, 0).state;
+    t = act(t, { type: 'Attack', player: 1, attacker: m.uid, defender: 0 }).state;
+    expect(hero(t, 0).health).toBe(40 - (full - 2));
+    expect(get(t, m.uid).attack).toBe(full - 2);
+    t = endTurn(t, 1).state;
+    expect(get(t, m.uid)).toMatchObject({ attack: full, enchantments: [] });
     expectError(s, { type: 'HeroPower', player: 0, target: 1 }, 'INVALID_TARGET');
+  });
+
+  it('Sand in the Eyes stops at 0 Attack and gives back only what it took', () => {
+    const s = bossBlank('old_fox');
+    const m = put(s, 1, 'wall_guard', 'board');
+    m.attack = 1;
+    let t = power(s, m.uid).state;
+    expect(get(t, m.uid).attack).toBe(0);
+    t = endTurn(endTurn(t, 0).state, 1).state;
+    expect(get(t, m.uid).attack).toBe(1);
+  });
+
+  it('Sand in the Eyes does not stack', () => {
+    const s = bossBlank('old_fox');
+    const m = put(s, 1, 'brute', 'board');
+    const other = put(s, 1, 'recruit', 'board');
+    const t = power(s, m.uid).state;
+    t.players[0].heroPowerUsed = false;
+    expectError(t, { type: 'HeroPower', player: 0, target: m.uid }, 'INVALID_TARGET');
+    expect(getLegalActions(t, 0).filter((a) => a.type === 'HeroPower')).toEqual([
+      { type: 'HeroPower', player: 0, target: other.uid },
+    ]);
   });
 
   it('Thrown Sand paralyzes two enemy minions', () => {

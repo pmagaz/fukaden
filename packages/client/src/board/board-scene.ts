@@ -2621,6 +2621,17 @@ export class BoardScene extends Container implements SceneApi {
     tl.call(() => {
       const e = this.#entities.get(uid);
       if (!e) return;
+      if (attack < e.attack) {
+        const p = this.#pos(uid);
+        this.#fxLayer.floatText(
+          p.x,
+          p.y - 50,
+          `-${e.attack - attack} Attack`,
+          COLORS.damagedOnDark,
+          26,
+          this.#d(0.5),
+        );
+      }
       Object.assign(e, { attack, health, maxHealth });
       this.#refresh(uid);
     });

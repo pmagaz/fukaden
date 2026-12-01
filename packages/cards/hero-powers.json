@@ -53,9 +53,9 @@
     "fx": "arrow"
   },
   {
-    "id": "dirty_trick",
-    "name": "Dirty Trick",
-    "text": "Deal 1 damage to an enemy minion and Paralyze it.",
+    "id": "sand_in_the_eyes",
+    "name": "Sand in the Eyes",
+    "text": "Give an enemy minion -2 Attack until your next turn.",
     "cost": 2,
     "targeting": "required",
     "validTargets": "enemy_minion",
@@ -63,15 +63,8 @@
       {
         "trigger": "hero_power",
         "action": {
-          "type": "damage",
-          "amount": 1
-        },
-        "target": "chosen"
-      },
-      {
-        "trigger": "hero_power",
-        "action": {
-          "type": "freeze"
+          "type": "buff_until_next_turn",
+          "attack": -2
         },
         "target": "chosen"
       }

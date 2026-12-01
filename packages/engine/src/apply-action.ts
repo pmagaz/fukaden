@@ -14,6 +14,7 @@ import {
   fight,
   findEntity,
   has,
+  hasTempBuff,
   hasTrigger,
   heroOf,
   inPlay,
@@ -252,6 +253,12 @@ export function heroPowerTargetProblem(
   if (power.strike) return defenderProblem(state, player, p.heroUid, target);
   if (power.maxTargetHealth !== undefined && ent(state, target).health > power.maxTargetHealth) {
     return fail('INVALID_TARGET', `Choose one with ${power.maxTargetHealth} or less Health.`);
+  }
+  if (
+    power.effects.some((e) => e.action.type === 'buff_until_next_turn') &&
+    hasTempBuff(ent(state, target))
+  ) {
+    return fail('INVALID_TARGET', 'It is already affected.');
   }
   if (
     power.heroNotTwiceInARow &&

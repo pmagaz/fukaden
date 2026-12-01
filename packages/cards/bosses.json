@@ -5,7 +5,7 @@
     "title": "the Old Fox",
     "difficulty": 1,
     "health": 40,
-    "heroPower": "dirty_trick",
+    "heroPower": "sand_in_the_eyes",
     "description": "Smiles, bows, and throws sand in your eyes.",
     "style": "Paralyze, Silence and stolen cards",
     "lines": {

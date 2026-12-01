@@ -30,9 +30,9 @@
       "framing": "power",
       "cards": [
         {
-          "name": "Dirty Trick",
-          "file": "art/hero-powers/dirty_trick.webp",
-          "subject": "A wide fan-shaped spray of coarse sand and grit flung through the air from the left toward the right, every grain catching the light, a small cloth pouch with an orange tassel tumbling open at the left where the sand came from.",
+          "name": "Sand in the Eyes",
+          "file": "art/hero-powers/sand_in_the_eyes.webp",
+          "subject": "A small fan-shaped burst of coarse sand and grit flung from the left straight toward the right at eye level, the grains catching the light, a few grains already scattering in a stinging cloud on the right where they hit, a small cloth pouch with an orange tassel tumbling open at the left where the sand came from.",
           "accent": "fox-fur orange"
         },
         {

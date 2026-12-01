@@ -103,7 +103,7 @@ const MINION_ICON_SCALE = 1.04;
 const STAT_R = 13;
 const STAT_INSET = 19;
 
-/** Stat colour: red when damaged, green when above the printed value (04-cards.md §6). */
+/** Stat colour: red when damaged or lowered, green when above the printed value (04-cards.md §6). */
 export function statColor(current: number, base: number, damaged = false): number {
   if (damaged) return COLORS.damaged;
   if (current > base) return COLORS.buffed;
@@ -447,7 +447,8 @@ export class MinionView extends Container {
   update(e: Entity): void {
     const has = (k: Keyword) => e.keywords.includes(k);
     this.#attack.text = String(e.attack);
-    this.#attack.tint = statColor(e.attack, this.#card.attack ?? 0);
+    const printed = this.#card.attack ?? 0;
+    this.#attack.tint = statColor(e.attack, printed, e.attack < printed);
     this.#health.text = String(e.health);
     this.#health.tint = statColor(e.health, this.#card.health ?? 0, e.health < e.maxHealth);
 

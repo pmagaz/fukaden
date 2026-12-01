@@ -254,6 +254,19 @@ describe('classes', () => {
     expect(choose(s)).toMatchObject({ type: 'HeroPower', target: 0 });
   });
 
+  it('uses Sand in the Eyes on the strongest minion that can attack', () => {
+    const s = classBlank('ronin', 'ninja', 2);
+    s.players[0].heroPowerId = 'sand_in_the_eyes';
+    const frozen = add(s, 1, 'kunai_runner', 'board');
+    frozen.attack = 6;
+    frozen.frozen = true;
+    add(s, 1, 'kunai_runner', 'board').attack = 3;
+    const strong = add(s, 1, 'kunai_runner', 'board');
+    strong.attack = 5;
+    for (const u of s.players[1].board) ent(s, u).keywords = [];
+    expect(choose(s)).toEqual({ type: 'HeroPower', player: 0, target: strong.uid });
+  });
+
   it('prefers the target without a hidden Trap and never sees which Trap it is', () => {
     const s = classBlank('ronin', 'ninja', 0);
     add(s, 0, 'iron_retainer', 'board');

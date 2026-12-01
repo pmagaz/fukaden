@@ -82,6 +82,10 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
       }
       errors.push(`${at}: buff needs integer attack and health`);
       return null;
+    case 'buff_until_next_turn':
+      if (isInt(raw['attack'], -100, 100)) return { type: raw['type'], attack: raw['attack'] };
+      errors.push(`${at}: buff_until_next_turn needs an integer attack`);
+      return null;
     case 'give_keyword':
     case 'remove_keyword':
     case 'give_keyword_until_next_turn':

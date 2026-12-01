@@ -63,6 +63,14 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
       const safe = ent(s, m.challengedBy).health > m.attack;
       v -= w.challengedPerAttack * m.attack * (safe ? 1 : 0.5);
     }
+    // Attack lost until the next turn counts for that turn only: nothing on a minion that could not
+    // attack anyway, and a little more on the strongest one (Sand in the Eyes).
+    for (const x of m.enchantments) {
+      if (x.untilTurnStartOf === undefined) continue;
+      const usable = !m.frozen && !m.reloading && m.challengedBy === null;
+      const hits = m.keywords.includes('twin_strike') ? 2 : 1;
+      v += usable ? 0.1 * hits * (x.attack - m.attack) : -x.attack;
+    }
     // Attack that is gone at the end of the turn is worth nothing on its own (Reversal).
     for (const x of m.enchantments) if (x.untilEndOfTurn) v -= w.ownMinionStats * x.attack;
     return v;

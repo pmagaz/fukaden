@@ -87,7 +87,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Challenges' }));
     for (const [name, power, health] of [
-      ['Hakuro', 'Dirty Trick', '40 Health'],
+      ['Hakuro', 'Sand in the Eyes', '40 Health'],
       ['Oyama', 'Devour', '50 Health'],
       ['Akane', 'Fox Fire', '35 Health'],
     ] as const) {

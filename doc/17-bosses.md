@@ -13,7 +13,7 @@ A **Boss fight** is a single-player mode: you play your class (with your hero bu
 | Difficulty | ★ Hard | ★★ Harder | ★★★ Hardest |
 | Player win target | 42–48% | 35–41% | 28–34% |
 | Health | 40 | 50 | 35 |
-| Super power | **Dirty Trick** (2): 1 damage + Paralyze a minion | **Devour** (3): eat a small enemy minion, heal 1 | **Fox Fire** (2): 1 damage; a kill gives a spell |
+| Super power | **Sand in the Eyes** (2): an enemy minion gets −2 Attack until his next turn | **Devour** (3): eat a small enemy minion, heal 1 | **Fox Fire** (2): 1 damage; a kill gives a spell |
 | Hard for | Big single minions (Ronin) | Fast aggressive decks | Wide boards of small minions (Ninja) |
 | Easier for | Wide boards | Poisonous, Silence, Traps | Fast face damage (Archer) |
 
@@ -41,20 +41,24 @@ An old martial-arts master in a faded robe, thin white beard, a walking stick he
 - **Opening line:** "An old man like me? Go easy, young one."
 - **Half-health line:** "Ah… so you have some talent. Then no more manners."
 
-### 3.1 Super power — Dirty Trick (2 spirit)
+### 3.1 Super power — Sand in the Eyes (2 spirit)
 
-"Deal 1 damage to an enemy minion and Paralyze it."
-- Hit effect: a handful of sand thrown at the target (`fx: sand`).
+"Give an enemy minion −2 Attack until your next turn."
+- The minion can still attack; it just hits for less. Attack can't go below 0.
+- The −2 ends at the start of the Old Fox's next turn (`13-classes.md` §4.2), so the player always has their full turn with the weakened minion.
+- It does not stack on the same minion: using it again on a minion that already has it does nothing new and can't be chosen.
+- Hit effect: a handful of sand thrown at the target's eyes, the minion's Attack number flashes and drops (`fx: sand`).
+- Why: it replaced **Dirty Trick** (1 damage + Paralyze), which blocked one of the player's minions almost every turn and felt frustrating. Paralyze now only comes from the Thrown Sand spell and the Playing Dead trap (2 copies each).
 
 ### 3.2 Spells (5)
 
 | id | Name | Cost | Text | fx |
 | --- | --- | --- | --- | --- |
-| thrown_sand | Thrown Sand | 2 | Paralyze two random enemy minions. | `sand` |
+| thrown_sand | Thrown Sand | 1 | Paralyze two random enemy minions. | `sand` |
 | pressure_point | Pressure Point | 2 | Silence an enemy minion, then deal 2 damage to it. | `blunt` |
 | stolen_technique | Stolen Technique | 2 | Copy a random card from your opponent's hand into your hand. | `magic` |
 | playing_dead | Playing Dead | 2 | **Trap** (on your hero): When an enemy minion attacks your hero, cancel the attack and Paralyze the attacker. | `trap_paralyze` |
-| iron_palm | Iron Palm | 5 | Deal 5 damage to a minion. If it dies, draw a card. | `blunt` |
+| iron_palm | Iron Palm | 4 | Deal 5 damage to a minion. If it dies, draw a card. | `blunt` |
 
 ### 3.3 Minions (5)
 
@@ -62,9 +66,9 @@ An old martial-arts master in a faded robe, thin white beard, a walking stick he
 | --- | --- | --- | --- | --- | --- |
 | street_urchin | Street Urchin | 1 | 2/1 | Stealth | Stealth. Last Breath: Add a Thrown Sand to your hand. |
 | drunken_disciple | Drunken Disciple | 2 | 3/3 | — | Staggers: when it attacks, the target is chosen at random among legal targets. |
-| temple_bully | Temple Bully | 3 | 2/4 | Guard | Guard. Kiai: Deal 1 damage to an enemy minion. |
-| bone_setter | Bone-Setter Monk | 3 | 2/3 | — | At the end of your turn, restore 2 health to your hero. |
-| last_disciple | Last Disciple | 5 | 4/4 | Rush | Rush. Kiai: Your super power costs 0 this turn. |
+| temple_bully | Temple Bully | 3 | 3/5 | Guard | Guard. Kiai: Deal 1 damage to an enemy minion. |
+| bone_setter | Bone-Setter Monk | 3 | 2/4 | — | At the end of your turn, restore 2 health to your hero. |
+| last_disciple | Last Disciple | 5 | 5/5 | Rush | Rush. Kiai: Your super power costs 0 this turn. |
 
 ## 4. Oyama, the Living Mountain
 
@@ -162,7 +166,7 @@ Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit cry
 
 | Boss | Extra weights |
 | --- | --- |
-| Old Fox | +2 for each paralyzed enemy minion; prefers Dirty Trick on the enemy minion with the highest Attack |
+| Old Fox | +2 for each paralyzed enemy minion; uses Sand in the Eyes on the enemy minion that can deal the most damage next turn (highest Attack, ties → the one that can attack his hero) |
 | Mountain | Own hero health counts ×1.5; uses Devour whenever a target exists |
 | Witch | +1 per card in hand; holds Blue Flame Storm until it kills 3+ minions or lethal |
 
@@ -188,7 +192,7 @@ Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit cry
 | Area | Change |
 | --- | --- |
 | Data | Card field `boss: "old_fox" \| "mountain" \| "witch"` marks boss-only cards. New file `packages/cards/bosses.json` with id, name, health, super power, deck, lines. |
-| Effect language | New actions: `transform(cardId)` (Hex), `take_control` (Mirror of Souls), `copy_random_enemy_hand_card` (Stolen Technique), `hero_power_cost_this_turn(n)` (Last Disciple). Negative `buff` values (Withering Curse) must work: health 0 or less → dies in the death check. |
+| Effect language | New actions: `transform(cardId)` (Hex), `take_control` (Mirror of Souls), `copy_random_enemy_hand_card` (Stolen Technique), `hero_power_cost_this_turn(n)` (Last Disciple), `buff_until_next_turn(attack)` (Sand in the Eyes: `buff_until_next_turn(-2)` on `chosen`; Attack never below 0). Negative `buff` values (Withering Curse) must work: health 0 or less → dies in the death check. |
 | Named scripts | `drunken_disciple` (random attack target), `devour` (condition on Health + heal). Keep everything else in data. |
 | Traps | Playing Dead is a Trap used by a non-Ninja: allow Traps in boss decks only. |
 | Hidden information | Stolen Technique reveals the copied card to both players (event `CardCopied`). |
@@ -207,6 +211,8 @@ Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit cry
 | 2026-12-01 | Owner approval: names and health OK; all bosses open; no rewards for now; one difficulty setting; difficulty goes up with every boss (player wins 42–48% / 35–41% / 28–34%); art prompts in `18-boss-prompts.md`. |
 | 2026-12-01 | Balance by simulation (1,000 games per pair, Normal AI, seed 7; hero builds are not built yet, so no preset). Draft player wins (150 games): Old Fox 27.6%, Mountain 0%, Witch 4.7%. Health, deck lists and super power costs unchanged. **Old Fox:** Thrown Sand 1→2, Iron Palm 4→5, Temple Bully 3/4→2/4, Bone-Setter Monk 2/4→2/3, Last Disciple 5/5→4/4. **Mountain:** Devour Health limit 3→2 and heal 3→1; Sumo Shove 1→2; Second Helping 2→3, heal 6→3; Earthquake Stomp 3→4; Crushing Hug 4→8; Great Feast 5→7, +1/+3→+1/+2; Rice Carrier 1/3→0/2, heal 3→1; Belly Drummer 2/3→1/3; Teahouse Bouncer 2/6→1/4; Sumo Apprentice cost 4→5, 4/6→3/4; Mountain Wrestler 7/9→5/6, damage 2→1. **Witch:** Spirit Bolt 1→2, Withering Curse 3→2, Hex 4→6, Blue Flame Storm 6→8, Mirror of Souls 7→10, Lantern Spirit 2/3→1/3, Snake Familiar 2/4→1/3, Nine-Tailed Fox 5/5→4/4, Spell Damage 2→1, damage 2→1. |
 | 2026-12-01 | Result, player wins (Ninja / Ronin / Archer / all): Old Fox 36.2 / 36.8 / 55.3 / **42.8%**; Mountain 39.8 / 33.6 / 31.5 / **35.0%**; Witch 40.0 / 26.2 / 20.1 / **28.8%**. Length 26–31 turns of both players together (13–15.5 each). Win rates and order met. **Not met:** at most 10 points between classes (Old Fox 19, Witch 20; Mountain 8 is fine), and Archer vs Witch is below 25%. |
+| 2026-12-01 | Owner request: super power **Dirty Trick** (1 damage + Paralyze) → **Sand in the Eyes** (2 spirit): an enemy minion gets −2 Attack until the Old Fox's next turn. Reason: Dirty Trick blocked a minion almost every turn. **Re-run the Old Fox simulation** — the boss gets weaker, so the 42–48% target may need a card change. |
+| 2026-12-01 | Old Fox re-balanced for Sand in the Eyes: unchanged cards gave 70.7% player wins. Back to the draft numbers: Thrown Sand 2→1, Iron Palm 5→4, Bone-Setter Monk 2/3→2/4, Last Disciple 4/4→5/5; Temple Bully 2/4→3/5 (draft 3/4). Result, 1,000 games per pair, seed 7 (Ninja / Ronin / Archer / all): 41.2 / 51.6 / 41.6 / **44.8%**, 27.5 turns of both players. Class spread 10.4 points (was 19; limit 10). |
 
 ## 10. Owner answers (2026-12-01)
 

@@ -4,7 +4,7 @@
     "name": "Thrown Sand",
     "type": "spell",
     "boss": "old_fox",
-    "cost": 2,
+    "cost": 1,
     "keywords": [],
     "text": "Paralyze two random enemy minions.",
     "effects": [
@@ -104,7 +104,7 @@
     "name": "Iron Palm",
     "type": "spell",
     "boss": "old_fox",
-    "cost": 5,
+    "cost": 4,
     "keywords": [],
     "text": "Deal 5 damage to a minion. If it dies, draw a card.",
     "effects": [
@@ -174,8 +174,8 @@
     "type": "minion",
     "boss": "old_fox",
     "cost": 3,
-    "attack": 2,
-    "health": 4,
+    "attack": 3,
+    "health": 5,
     "keywords": ["guard"],
     "text": "Guard. Kiai: Deal 1 damage to an enemy minion.",
     "effects": [
@@ -200,7 +200,7 @@
     "boss": "old_fox",
     "cost": 3,
     "attack": 2,
-    "health": 3,
+    "health": 4,
     "keywords": [],
     "text": "At the end of your turn, restore 2 Health to your hero.",
     "effects": [
@@ -223,8 +223,8 @@
     "type": "minion",
     "boss": "old_fox",
     "cost": 5,
-    "attack": 4,
-    "health": 4,
+    "attack": 5,
+    "health": 5,
     "keywords": ["rush"],
     "text": "Rush. Kiai: Your super power costs 0 this turn.",
     "effects": [

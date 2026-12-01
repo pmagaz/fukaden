@@ -11,6 +11,7 @@ import { otherPlayer } from './state.ts';
 import type {
   CardDefinition,
   Effect,
+  Enchantment,
   Entity,
   EventBody,
   GameEvent,
@@ -358,6 +359,11 @@ function emitStats(ctx: Ctx, e: Entity): void {
     health: e.health,
     maxHealth: e.maxHealth,
   });
+}
+
+/** Has a stat change that lasts until a player's next turn. */
+export function hasTempBuff(e: Entity): boolean {
+  return e.enchantments.some((x) => x.untilTurnStartOf !== undefined);
 }
 
 /** Rules §10 Silence. */
@@ -876,6 +882,20 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
         t.health += action.health;
         emitStats(ctx, t);
         break;
+      case 'buff_until_next_turn': {
+        if (hasTempBuff(t)) break;
+        // Attack stops at 0: only what was really lost comes back.
+        const attack = Math.max(-t.attack, action.attack);
+        t.enchantments.push({
+          attack,
+          health: 0,
+          sourceCardId: ent(state, ec.source).cardId,
+          untilTurnStartOf: ec.owner,
+        });
+        t.attack += attack;
+        emitStats(ctx, t);
+        break;
+      }
       case 'give_keyword':
         gainKeyword(ctx, t, action.keyword);
         break;
@@ -1053,6 +1073,7 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
     for (const t of c.tempKeywords.filter((x) => x.untilTurnStartOf === player)) {
       loseKeyword(ctx, c, t.keyword);
     }
+    expireEnchantments(ctx, c, (x) => x.untilTurnStartOf === player);
     if (c.owner !== player) setChallenger(ctx, c, null);
   }
 
@@ -1079,15 +1100,19 @@ export function startTurn(ctx: Ctx, player: PlayerId): void {
   }
 }
 
+function expireEnchantments(ctx: Ctx, c: Entity, over: (x: Enchantment) => boolean): void {
+  const expired = c.enchantments.filter(over);
+  if (expired.length === 0) return;
+  c.enchantments = c.enchantments.filter((x) => !over(x));
+  for (const x of expired) c.attack = Math.max(0, c.attack - x.attack);
+  emitStats(ctx, c);
+}
+
 /** "This turn" effects (Reversal) end with the turn. */
 function expireThisTurn(ctx: Ctx): void {
   for (const c of charactersInPlay(ctx.state, ctx.state.activePlayer)) {
     c.noDamageWhileAttacking = false;
-    const expired = c.enchantments.filter((x) => x.untilEndOfTurn);
-    if (expired.length === 0) continue;
-    c.enchantments = c.enchantments.filter((x) => !x.untilEndOfTurn);
-    for (const x of expired) c.attack = Math.max(0, c.attack - x.attack);
-    emitStats(ctx, c);
+    expireEnchantments(ctx, c, (x) => x.untilEndOfTurn === true);
   }
 }
 
