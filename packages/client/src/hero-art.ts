@@ -37,42 +37,36 @@ export interface Crop {
   r: number;
 }
 
-/** The part of a portrait shown on the board. */
-export const HERO_CROP: Record<HeroId, Crop> = {
-  ninja: { x: 0.507, y: 0.62, r: 0.45 },
-  ronin: { x: 0.54, y: 0.6, r: 0.45 },
-  archer: { x: 0.47, y: 0.5, r: 0.36 },
-  old_fox: { x: 0.5, y: 0.55, r: 0.42 },
-  mountain: { x: 0.5, y: 0.52, r: 0.43 },
-  witch: { x: 0.5, y: 0.55, r: 0.41 },
-};
-
-/** How the class screen frames a portrait, as fractions of the picture's width. */
-interface PanelFrame {
-  /** Top of the head: hood, hair or topknot, without loose strands. */
-  headTop: number;
+/** Where the face is in a portrait, whose middle it is in. */
+interface Face {
+  /** Height of the eyes, as a fraction of the picture's width. */
+  eyes: number;
+  /** Makes the faces equally large: 1, or more for a smaller face. */
   zoom: number;
-  /** The point that stays in place when zoomed. */
-  x: number;
 }
 
-export const PANEL_FRAME: Record<HeroId, PanelFrame> = {
-  ninja: { headTop: 0.137, zoom: 1, x: 0.5 },
-  ronin: { headTop: 0.091, zoom: 1, x: 0.5 },
-  // The head is smaller than in the others.
-  archer: { headTop: 0.158, zoom: 1.3, x: 0.42 },
-  old_fox: { headTop: 0.172, zoom: 1.15, x: 0.5 },
-  mountain: { headTop: 0.14, zoom: 1, x: 0.5 },
-  witch: { headTop: 0.172, zoom: 1.15, x: 0.5 },
+export const FACES: Record<HeroId, Face> = {
+  ninja: { eyes: 0.465, zoom: 1 },
+  ronin: { eyes: 0.467, zoom: 1 },
+  archer: { eyes: 0.465, zoom: 1 },
+  old_fox: { eyes: 0.465, zoom: 1.12 },
+  mountain: { eyes: 0.415, zoom: 1 },
+  witch: { eyes: 0.46, zoom: 1.15 },
 };
 
-/** Space above every head on the class screen, as a fraction of the frame's width. */
-const HEAD_SPACE = 0.038;
+/** The part of a portrait shown on the board: equal faces, with the eyes a little above the middle. */
+export function heroCrop(id: HeroId): Crop {
+  const { eyes, zoom } = FACES[id];
+  return { x: 0.5, y: eyes + 0.045 / zoom, r: 0.45 / zoom };
+}
+
+/** Height of the eyes on the class screen, as a fraction of the frame's width. */
+const EYE_LINE = 0.415;
 
 /** Place of a portrait in its frame, as fractions of the frame's width. */
 export function panelPlace(id: HeroId): { width: number; left: number; top: number } {
-  const { headTop, zoom, x } = PANEL_FRAME[id];
-  return { width: zoom, left: x * (1 - zoom), top: HEAD_SPACE - headTop * zoom };
+  const { eyes, zoom } = FACES[id];
+  return { width: zoom, left: 0.5 * (1 - zoom), top: EYE_LINE - eyes * zoom };
 }
 
 /** The part of a hero power's picture shown on the board and the class screen. */

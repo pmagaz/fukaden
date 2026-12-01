@@ -16,7 +16,7 @@ import { BUTTON_ART } from '../button-art.ts';
 import { cardArtCrop, cardArtUrl } from '../card-art.ts';
 import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import {
-  HERO_CROP,
+  heroCrop,
   heroArtUrl,
   POWER_CROP,
   powerArtUrl,
@@ -625,7 +625,7 @@ export class HeroView extends Container {
   }
 
   #drawPortrait(hero: HeroId, texture: Texture): void {
-    drawArt(this.#portrait, texture, HERO_CROP[hero], HERO_R);
+    drawArt(this.#portrait, texture, heroCrop(hero), HERO_R);
     this.#portrait
       .circle(0, 0, HERO_R)
       // Darker towards the bottom, where the name is.

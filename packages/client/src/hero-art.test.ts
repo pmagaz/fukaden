@@ -2,9 +2,9 @@ import { BOSS_IDS, CLASS_IDS } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
 import { bossFolder, gameData, isBoss } from './game-data.ts';
 import {
-  HERO_CROP,
+  FACES,
   heroArtUrl,
-  PANEL_FRAME,
+  heroCrop,
   panelPlace,
   POWER_CROP,
   powerArtUrl,
@@ -33,7 +33,7 @@ describe('hero and hero power pictures', () => {
   });
 
   it.each(HERO_IDS)('the crops of %s stay inside a 3:4 picture', (cls) => {
-    for (const { x, y, r } of [HERO_CROP[cls], POWER_CROP[cls]]) {
+    for (const { x, y, r } of [heroCrop(cls), POWER_CROP[cls]]) {
       expect(x - r).toBeGreaterThanOrEqual(0);
       expect(x + r).toBeLessThanOrEqual(1);
       expect(y - r).toBeGreaterThanOrEqual(0);
@@ -41,10 +41,15 @@ describe('hero and hero power pictures', () => {
     }
   });
 
-  it('the class screen leaves the same space above every head', () => {
-    const space = (cls: (typeof HERO_IDS)[number]) =>
-      panelPlace(cls).top + PANEL_FRAME[cls].headTop * panelPlace(cls).width;
-    for (const cls of HERO_IDS) expect(space(cls)).toBeCloseTo(space('archer'));
+  it('shows all faces equally large and high', () => {
+    for (const cls of HERO_IDS) {
+      const { eyes, zoom } = FACES[cls];
+      const { y, r } = heroCrop(cls);
+      expect(r * zoom).toBeCloseTo(heroCrop('archer').r);
+      expect((y - eyes) / r).toBeCloseTo(0.1);
+      const { top, width } = panelPlace(cls);
+      expect(top + eyes * width).toBeCloseTo(0.415);
+    }
   });
 
   it.each(HERO_IDS)('the portrait of %s fills its frame on the class screen', (cls) => {
