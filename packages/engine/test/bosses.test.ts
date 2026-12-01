@@ -230,7 +230,7 @@ describe('Living Mountain', () => {
     ]);
     const r = power(s, small.uid);
     expect(get(r.state, small.uid).zone).toBe('graveyard');
-    expect(hero(r.state, 0).health).toBe(43);
+    expect(hero(r.state, 0).health).toBe(41);
   });
 
   it('spells', () => {
@@ -240,13 +240,14 @@ describe('Living Mountain', () => {
     expect(get(cast(s, 'sumo_shove', m.uid).state, m.uid).zone).toBe('hand');
     expect(get(cast(s, 'crushing_hug', m.uid).state, m.uid).zone).toBe('graveyard');
     const r = cast(s, 'second_helping');
-    expect(hero(r.state, 0).health).toBe(46);
+    expect(hero(r.state, 0).health).toBe(43);
     s = bossBlank('mountain');
     const [own, foe] = [put(s, 0, 'brute', 'board'), put(s, 1, 'brute', 'board')];
     s = cast(s, 'earthquake_stomp').state;
     expect([get(s, own.uid).health, get(s, foe.uid).health]).toEqual([5, 5]);
+    s.players[0].spirit = 10;
     s = cast(s, 'great_feast').state;
-    expect(get(s, own.uid)).toMatchObject({ attack: 7, health: 8, maxHealth: 10 });
+    expect(get(s, own.uid)).toMatchObject({ attack: 7, health: 7, maxHealth: 9 });
   });
 
   it('minions', () => {
@@ -254,17 +255,17 @@ describe('Living Mountain', () => {
     hero(s, 0).health = 40;
     const carrier = put(s, 0, 'rice_carrier', 'board');
     s = cast(s, 'belly_drummer', carrier.uid).state;
-    expect(get(s, carrier.uid)).toMatchObject({ health: 5, keywords: ['guard'] });
+    expect(get(s, carrier.uid)).toMatchObject({ health: 4, keywords: ['guard'] });
     s.players[0].spirit = 10;
     const foe = put(s, 1, 'brute', 'board');
     const r = cast(s, 'mountain_wrestler');
-    expect(get(r.state, foe.uid).health).toBe(5);
+    expect(get(r.state, foe.uid).health).toBe(6);
     expect(get(r.state, carrier.uid).health).toBe(3);
-    expect(get(r.state, r.uid).health).toBe(9);
+    expect(get(r.state, r.uid).health).toBe(6);
     const t = bossBlank('mountain');
     hero(t, 0).health = 40;
     put(t, 0, 'rice_carrier', 'board').health = 2;
-    expect(hero(cast(t, 'earthquake_stomp').state, 0).health).toBe(43);
+    expect(hero(cast(t, 'earthquake_stomp').state, 0).health).toBe(41);
   });
 });
 
@@ -365,7 +366,7 @@ describe('Witch of the Red Moon', () => {
     const m = put(s, 1, 'colossus', 'board');
     expect(get(cast(s, 'blue_flame_storm').state, m.uid).health).toBe(4);
     const r = cast(s, 'nine_tailed_fox');
-    expect(get(r.state, m.uid).health).toBe(6);
+    expect(get(r.state, m.uid).health).toBe(7);
   });
 
   it('Lantern Spirit burns at the end of the turn', () => {

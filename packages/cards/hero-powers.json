@@ -81,11 +81,11 @@
   {
     "id": "devour",
     "name": "Devour",
-    "text": "Destroy an enemy minion with 3 or less Health. Restore 3 Health to your hero.",
+    "text": "Destroy an enemy minion with 2 or less Health. Restore 1 Health to your hero.",
     "cost": 3,
     "targeting": "required",
     "validTargets": "enemy_minion",
-    "maxTargetHealth": 3,
+    "maxTargetHealth": 2,
     "effects": [
       {
         "trigger": "hero_power",
@@ -98,7 +98,7 @@
         "trigger": "hero_power",
         "action": {
           "type": "heal",
-          "amount": 3
+          "amount": 1
         },
         "target": "friendly_hero"
       }
