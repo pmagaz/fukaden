@@ -48,7 +48,8 @@ interface Face {
 export const FACES: Record<HeroId, Face> = {
   ninja: { eyes: 0.487, zoom: 1 },
   ronin: { eyes: 0.54, zoom: 1 },
-  archer: { eyes: 0.487, zoom: 1.05 },
+  // The eyes are at 0.487; a little higher in the frame, as the head is less tall than the others.
+  archer: { eyes: 0.512, zoom: 1.05 },
   old_fox: { eyes: 0.465, zoom: 1.12 },
   mountain: { eyes: 0.415, zoom: 1.08 },
   witch: { eyes: 0.46, zoom: 1.15 },
