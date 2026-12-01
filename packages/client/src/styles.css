@@ -153,6 +153,26 @@ body,
   color: var(--color-muted);
 }
 
+/* Beside the boss's portrait, in the board's units. */
+.boss-speech {
+  --unit: min(100vw / 1920, 100vh / 1080);
+  position: absolute;
+  top: calc(50% - 254 * var(--unit));
+  left: calc(50% + 96 * var(--unit));
+  z-index: 3;
+  max-width: calc(430 * var(--unit));
+  margin: 0;
+  padding: calc(16 * var(--unit)) calc(22 * var(--unit));
+  translate: 0 -50%;
+  border: 2px solid var(--color-ink);
+  border-radius: calc(20 * var(--unit)) calc(20 * var(--unit)) calc(20 * var(--unit)) 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: max(0.8rem, calc(24 * var(--unit)));
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .game__error {
   position: absolute;
   left: 50%;
@@ -734,6 +754,31 @@ body,
 
 .class-panel--archer {
   background: var(--color-paper-archer);
+}
+
+.class-panel--old-fox {
+  background: var(--color-paper-old-fox);
+}
+
+.class-panel--mountain {
+  background: var(--color-paper-mountain);
+}
+
+.class-panel--witch {
+  background: var(--color-paper-witch);
+}
+
+.class-panel__title {
+  margin-top: -0.5rem;
+  font-weight: 600;
+}
+
+.class-panel__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
 }
 
 .class-panel__art {

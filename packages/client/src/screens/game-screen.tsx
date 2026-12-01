@@ -1,9 +1,12 @@
-import { CLASS_IDS, type ClassId } from '@card-game/engine';
+import { CLASS_IDS, type BossId, type ClassId } from '@card-game/engine';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import { music } from '../audio/music.ts';
+import { saveBossResult } from '../boss-records.ts';
+import { bossOf } from '../game-data.ts';
 import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
+import { BossSpeech } from './boss-speech.tsx';
 import { CardLog } from './card-log.tsx';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
@@ -29,9 +32,12 @@ declare global {
   }
 }
 
-/** Both sides have a class, or neither does (practice). */
-function pickClasses(player: ClassId | null): [ClassId | null, ClassId | null] {
-  if (player === null) return [null, null];
+/** Both sides have a class, or neither does (practice); a boss has none. */
+function pickClasses(
+  player: ClassId | null,
+  boss: BossId | null,
+): [ClassId | null, ClassId | null] {
+  if (player === null || boss) return [player, null];
   const { opponentClass } = settingsStore.getState();
   const random = CLASS_IDS[Math.floor(Math.random() * CLASS_IDS.length)] ?? 'ninja';
   return [player, opponentClass === 'random' ? random : opponentClass];
@@ -39,15 +45,18 @@ function pickClasses(player: ClassId | null): [ClassId | null, ClassId | null] {
 
 interface GameScreenProps {
   playerClass: ClassId | null;
+  boss: BossId | null;
   onExit: () => void;
 }
 
 function Game({
   session,
+  boss,
   onExit,
   onPlayAgain,
 }: {
   session: GameSession;
+  boss: BossId | null;
   onExit: () => void;
   onPlayAgain: () => void;
 }) {
@@ -56,6 +65,7 @@ function Game({
   const latest = useStore(session.store, (s) => s.view);
   const animating = useStore(session.store, (s) => s.animating);
   const error = useStore(session.store, (s) => s.lastError);
+  const rival = bossOf(boss);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -78,6 +88,7 @@ function Game({
         </button>
         <SoundToggle />
       </div>
+      {rival && <BossSpeech session={session} boss={rival} />}
       {animating && (
         <button type="button" className="game__skip" onClick={() => session.skipAnimations()}>
           Skip
@@ -99,7 +110,7 @@ function Game({
   );
 }
 
-export function GameScreen({ playerClass, onExit }: GameScreenProps) {
+export function GameScreen({ playerClass, boss, onExit }: GameScreenProps) {
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<GameSession | null>(null);
 
@@ -111,15 +122,27 @@ export function GameScreen({ playerClass, onExit }: GameScreenProps) {
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
-    const s = new GameSession({ ...testSeed(), classes: pickClasses(playerClass) });
+    const s = new GameSession({
+      ...testSeed(),
+      classes: pickClasses(playerClass, boss),
+      ...(boss ? { boss } : {}),
+    });
+    let recorded = false;
+    const stopRecording = s.store.subscribe(({ view }) => {
+      const result = view?.result;
+      if (recorded || !boss || !playerClass || result?.status !== 'win') return;
+      recorded = true;
+      saveBossResult(boss, playerClass, result.winner === s.localPlayer);
+    });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- publishing an external resource
     setSession(s);
     if (import.meta.env.VITE_TEST_HOOKS === 'true') window.__cardGame = s;
     return () => {
+      stopRecording();
       s.dispose();
       if (window.__cardGame === s) delete window.__cardGame;
     };
-  }, [round, playerClass]);
+  }, [round, playerClass, boss]);
 
   return (
     <main className="game" data-testid="game-screen">
@@ -127,6 +150,7 @@ export function GameScreen({ playerClass, onExit }: GameScreenProps) {
         <Game
           key={session.id}
           session={session}
+          boss={boss}
           onExit={onExit}
           onPlayAgain={() => setRound((r) => r + 1)}
         />

@@ -26,6 +26,7 @@ describe('card pictures', () => {
     expect(matchArtUrls(['ninja', 'archer'])).toContainEqual(
       expect.stringContaining('kunai-runner'),
     );
+    expect(matchArtUrls([null], ['witch'])).not.toContainEqual(expect.stringContaining('/hakuro/'));
     expect(matchArtUrls([null])).not.toContainEqual(expect.stringContaining('/ninja/'));
   });
 

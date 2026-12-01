@@ -1,5 +1,6 @@
 import type {
   Action,
+  BossId,
   ClassId,
   EngineError,
   GameEvent,
@@ -11,6 +12,8 @@ export interface GameLogExport {
   seed: number;
   decks: [string[], string[]];
   classes: [ClassId | null, ClassId | null];
+  /** The opponent's, in a boss fight. */
+  boss?: BossId;
   actions: Action[];
 }
 

@@ -1,18 +1,18 @@
-import { CLASS_IDS, type ClassId } from '@card-game/engine';
-import type { CSSProperties } from 'react';
+import { CLASS_IDS, type BossId, type ClassId } from '@card-game/engine';
 import { useStore } from 'zustand';
-import { sounds } from '../audio/sound.ts';
 import { BOARD_IDS, BOARDS } from '../boards.ts';
 import { CARD_BACK_IDS, CARD_BACKS } from '../card-backs.ts';
-import { className, gameData } from '../game-data.ts';
-import { heroArtUrl, panelPlace, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
+import { bossFullName, bossOf, className, gameData } from '../game-data.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { cardBackStyle } from './card-back-style.ts';
+import { HeroPanel } from './hero-panel.tsx';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface Props {
+  /** The opponent, in a challenge. */
+  boss: BossId | null;
   /** `null` = classless practice with Jab. */
   onChoose: (cls: ClassId | null) => void;
   onBack: () => void;
@@ -20,28 +20,9 @@ interface Props {
 
 const OPPONENTS: Settings['opponentClass'][] = ['random', ...CLASS_IDS];
 
-/** Shows the circle `crop` of a picture in an element of any size. */
-function circleStyle(url: string, { x, y, r }: Crop): CSSProperties {
-  const at = (centre: number, length: number) => {
-    const rest = length - 2 * r;
-    // The whole length is shown: nothing to place.
-    return rest > 0 ? `${((centre - r) / rest) * 100}%` : '50%';
-  };
-  return {
-    backgroundImage: `url("${url}")`,
-    backgroundSize: `${50 / r}% auto`,
-    backgroundPosition: `${at(x, 1)} ${at(y, 4 / 3)}`,
-  };
-}
-
-function frameStyle(cls: ClassId): CSSProperties {
-  const { width, left, top } = panelPlace(cls);
-  // Margins in percent are of the frame's width, also at the top.
-  return { width: `${width * 100}%`, marginLeft: `${left * 100}%`, marginTop: `${top * 100}%` };
-}
-
 /** Class selection before each game (13-classes.md §11.7). */
-export function ClassScreen({ onChoose, onBack }: Props) {
+export function ClassScreen({ boss, onChoose, onBack }: Props) {
+  const rival = bossOf(boss);
   const opponentClass = useStore(settingsStore, (s) => s.opponentClass);
   const board = useStore(settingsStore, (s) => s.board);
   const cardBack = useStore(settingsStore, (s) => s.cardBack);
@@ -49,75 +30,50 @@ export function ClassScreen({ onChoose, onBack }: Props) {
   return (
     <main className="menu classes">
       <FallingPetals />
-      <h1 className="classes__title">Choose your class</h1>
+      <h1 className="classes__title">
+        {rival ? `Choose your class against ${bossFullName(rival)}` : 'Choose your class'}
+      </h1>
       <div className="classes__panels">
-        {gameData.classes.map((c) => {
-          const power = gameData.powerDb[c.heroPower];
-          const art = heroArtUrl(c.id);
-          const powerArt = powerArtUrl(c.id);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`class-panel class-panel--${c.id}`}
-              aria-label={`Play ${c.name}`}
-              data-sound="percussion"
-              onPointerEnter={(e) => {
-                // A tap is no hover.
-                if (e.pointerType !== 'touch') sounds.play('choose');
-              }}
-              onClick={() => onChoose(c.id)}
-            >
-              <PatternBand top={{ cls: c.id, type: 'minion' }} width={280} height={44} />
-              {art && (
-                <span className="class-panel__art">
-                  <img src={art} alt="" draggable={false} style={frameStyle(c.id)} />
-                </span>
-              )}
-              <span className="class-panel__name">{c.name}</span>
-              <span className="class-panel__style">{c.style}</span>
-              <span className="class-panel__text">{c.description}</span>
-              {power && (
-                <span className="class-panel__power">
-                  {powerArt && (
-                    <span
-                      className="class-panel__power-art"
-                      style={circleStyle(powerArt, POWER_CROP[c.id])}
-                    />
-                  )}
-                  <strong>
-                    {power.name} ({power.cost} spirit)
-                  </strong>
-                  <span>{power.text}</span>
-                </span>
-              )}
-            </button>
-          );
-        })}
+        {gameData.classes.map((c) => (
+          <HeroPanel
+            key={c.id}
+            id={c.id}
+            label={`Play ${c.name}`}
+            name={c.name}
+            style={c.style}
+            description={c.description}
+            heroPower={c.heroPower}
+            onChoose={() => onChoose(c.id)}
+          />
+        ))}
       </div>
       <div className="classes__options">
-        <fieldset className="menu__difficulty">
-          <legend>Computer plays</legend>
-          {OPPONENTS.map((id) => (
-            <label key={id} className="menu__level">
-              <input
-                type="radio"
-                name="opponent-class"
-                value={id}
-                checked={opponentClass === id}
-                onChange={() => settingsStore.setState({ opponentClass: id })}
-              />
-              <span className="menu__tile">
-                <PatternBand
-                  top={id === 'random' ? { cls: null, type: 'spell' } : { cls: id, type: 'minion' }}
-                  width={140}
-                  height={22}
+        {!rival && (
+          <fieldset className="menu__difficulty">
+            <legend>Computer plays</legend>
+            {OPPONENTS.map((id) => (
+              <label key={id} className="menu__level">
+                <input
+                  type="radio"
+                  name="opponent-class"
+                  value={id}
+                  checked={opponentClass === id}
+                  onChange={() => settingsStore.setState({ opponentClass: id })}
                 />
-                <span className="menu__label">{id === 'random' ? 'Random' : className(id)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+                <span className="menu__tile">
+                  <PatternBand
+                    top={
+                      id === 'random' ? { cls: null, type: 'spell' } : { cls: id, type: 'minion' }
+                    }
+                    width={140}
+                    height={22}
+                  />
+                  <span className="menu__label">{id === 'random' ? 'Random' : className(id)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <fieldset className="menu__difficulty">
           <legend>Board</legend>
           {BOARD_IDS.map((id) => (
@@ -157,12 +113,14 @@ export function ClassScreen({ onChoose, onBack }: Props) {
       </div>
       <div className="classes__footer">
         <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
-        <MenuButton
-          label="Practice without a class"
-          onClick={() => onChoose(null)}
-          sound="percussion"
-          top={{ cls: null, type: 'spell' }}
-        />
+        {!rival && (
+          <MenuButton
+            label="Practice without a class"
+            onClick={() => onChoose(null)}
+            sound="percussion"
+            top={{ cls: null, type: 'spell' }}
+          />
+        )}
       </div>
     </main>
   );

@@ -1,4 +1,5 @@
-import type { CardDefinition, CardType, ClassId } from '@card-game/engine';
+import type { CardDefinition, CardType } from '@card-game/engine';
+import type { HeroId } from '../game-data.ts';
 
 /** Traditional patterns as plain geometry (no PixiJS), clipped to a rectangle. */
 export interface Box {
@@ -276,12 +277,12 @@ export function kikko(b: Box, r: number): Pattern {
 }
 
 export interface CardTop {
-  cls: ClassId | null;
+  cls: HeroId | null;
   type: CardType;
 }
 
 export const cardTop = (card: CardDefinition): CardTop => ({
-  cls: card.class === undefined || card.class === 'neutral' ? null : card.class,
+  cls: card.boss ?? (card.class === undefined || card.class === 'neutral' ? null : card.class),
   type: card.type,
 });
 
@@ -295,6 +296,13 @@ export function topPattern({ cls, type }: CardTop, b: Box): Pattern {
       return type === 'minion' ? uroko(b, 14) : cuts(b, 14);
     case 'archer':
       return type === 'minion' ? yabane(b, 13) : kikko(b, 12);
+    case 'old_fox':
+      if (type === 'trap') return hishi(b, 22);
+      return type === 'spell' ? kagome(b, 16) : uroko(b, 19);
+    case 'mountain':
+      return type === 'minion' ? kikko(b, 17) : seigaiha(b, 10);
+    case 'witch':
+      return type === 'minion' ? asanoha(b, 19) : shippo(b, 17);
     case null:
       return type === 'minion' ? seigaiha(b, 14) : shippo(b, 12);
   }

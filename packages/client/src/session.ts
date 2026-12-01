@@ -2,6 +2,7 @@ import type { BotLevel } from '@card-game/ai';
 import {
   TURN_SECONDS,
   type Action,
+  type BossId,
   type ClassId,
   type EngineError,
   type GameEvent,
@@ -11,7 +12,7 @@ import { rivalCardBack, type CardBackId } from './card-backs.ts';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
 import type { GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
-import { gameData } from './game-data.ts';
+import { bossOf, gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
 import { usableActions } from './input/usable-actions.ts';
 import { settingsStore } from './settings/settings-store.ts';
@@ -24,6 +25,8 @@ export interface SessionOptions {
   seed?: number;
   /** Own and opponent class; `null` (default) is classless practice. */
   classes?: readonly [ClassId | null, ClassId | null];
+  /** The opponent is this boss (and has no class). */
+  boss?: BossId;
   botDelayMs?: number;
   /** Time per turn; 0 = no limit. */
   turnSeconds?: number;
@@ -60,6 +63,7 @@ export class GameSession {
     const botSeed = (options.seed ?? Math.floor(Math.random() * 2 ** 31)) ^ 0x5bd1e995;
     const classes: [ClassId | null, ClassId | null] = [...(options.classes ?? [null, null])];
     const deckOf = (c: ClassId | null) => (c ? gameData.classDecks[c] : gameData.starter);
+    const boss = bossOf(options.boss ?? null);
     const turnSeconds =
       options.turnSeconds ?? Number(import.meta.env.VITE_TURN_SECONDS ?? TURN_SECONDS);
     const connOptions = {
@@ -67,8 +71,9 @@ export class GameSession {
       classes,
       classDefinitions: gameData.classes,
       heroPowers: gameData.heroPowers,
+      ...(boss ? { boss } : {}),
       cards: gameData.cards,
-      decks: [deckOf(classes[0]), deckOf(classes[1])] as [string[], string[]],
+      decks: [deckOf(classes[0]), boss ? boss.deck : deckOf(classes[1])] as [string[], string[]],
       bot:
         options.bot ??
         createWorkerBotClient(
@@ -76,6 +81,7 @@ export class GameSession {
           botSeed,
           gameData.cards,
           gameData.heroPowers,
+          options.boss,
         ),
       botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 550),
       ...(options.sleep ? { sleep: options.sleep } : {}),

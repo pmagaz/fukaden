@@ -1,4 +1,4 @@
-import type { CardDefinition, ClassId, Entity, Keyword } from '@card-game/engine';
+import type { CardDefinition, Entity, Keyword } from '@card-game/engine';
 import {
   Assets,
   Container,
@@ -20,9 +20,10 @@ import {
   heroArtUrl,
   POWER_CROP,
   powerArtUrl,
-  powerClass,
+  powerOwner,
   type Crop,
 } from '../hero-art.ts';
+import { isBoss, type HeroId } from '../game-data.ts';
 import { BentCard } from './bent-card.ts';
 import { Paper } from './paper.ts';
 import { cardBackContext } from './card-back.ts';
@@ -425,6 +426,10 @@ export class MinionView extends Container {
     this.update(entity);
   }
 
+  get cardId(): string {
+    return this.#card.id;
+  }
+
   #drawPicture(look: Parameters<typeof drawSheet>[5], texture: Texture): void {
     const box = { w: MINION_W, h: MINION_H };
     const crop = cardArtCrop(this.#card, box, texture);
@@ -553,7 +558,7 @@ export class HeroView extends Container {
   readonly #crest = new Graphics();
   readonly #portrait = new Graphics();
   readonly #owner: Text;
-  #cls: ClassId | null | undefined;
+  #hero: HeroId | null | undefined;
   readonly #color: number;
   readonly #trap = new TrapToken();
 
@@ -600,25 +605,26 @@ export class HeroView extends Container {
     this.#portrait.alpha = this.#body.alpha;
   }
 
-  /** The class portrait, or the crest in classless mode and until it is loaded. */
-  setClass(cls: ClassId | null, name: string): void {
+  /** The portrait, or the crest in classless mode and until it is loaded. */
+  setHero(hero: HeroId | null, name: string): void {
     this.#name.text = name;
-    if (cls === this.#cls) return;
-    this.#cls = cls;
+    if (hero === this.#hero) return;
+    this.#hero = hero;
+    const cls = hero === null || isBoss(hero) ? null : hero;
     drawCrest(this.#crest.clear(), cls, COLORS.paper, this.#color);
     this.#crest.visible = true;
     this.#portrait.clear();
-    const url = heroArtUrl(cls);
-    if (cls === null || url === null) return;
+    const url = heroArtUrl(hero);
+    if (hero === null || url === null) return;
     loadArt(
       url,
-      () => !this.destroyed && this.#cls === cls,
-      (texture) => this.#drawPortrait(cls, texture),
+      () => !this.destroyed && this.#hero === hero,
+      (texture) => this.#drawPortrait(hero, texture),
     );
   }
 
-  #drawPortrait(cls: ClassId, texture: Texture): void {
-    drawArt(this.#portrait, texture, HERO_CROP[cls], HERO_R);
+  #drawPortrait(hero: HeroId, texture: Texture): void {
+    drawArt(this.#portrait, texture, HERO_CROP[hero], HERO_R);
     this.#portrait
       .circle(0, 0, HERO_R)
       // Darker towards the bottom, where the name is.
@@ -694,14 +700,14 @@ export class HeroPowerView extends Container {
     this.#label.anchor.set(0.5);
     this.#label.position.set(0, 6);
     this.#label.style.align = 'center';
-    const cls = powerClass(id);
-    const url = powerArtUrl(cls);
-    if (cls === null || url === null) return;
+    const owner = powerOwner(id);
+    const url = powerArtUrl(owner);
+    if (owner === null || url === null) return;
     loadArt(
       url,
       () => !this.destroyed && this.#powerId === id,
       (texture) => {
-        drawArt(this.#picture, texture, POWER_CROP[cls], HERO_POWER_R);
+        drawArt(this.#picture, texture, POWER_CROP[owner], HERO_POWER_R);
         this.#picture.circle(0, 0, HERO_POWER_R).stroke({ width: 4, color: COLORS.white });
         // The name moves beside the picture.
         this.#label.anchor.set(0, 0.5);

@@ -47,8 +47,9 @@ function SceneHost({ session }: { session: GameSession }) {
     let closed = false;
     const { view: start } = session.store.getState();
     const classes = start?.players.map((p) => p.class) ?? CLASS_IDS;
+    const bosses = start?.players.map((p) => p.boss) ?? [];
     // Its pictures of cards are kept, so the art must be there first.
-    void preloadArt(matchArtUrls(classes)).then(() => {
+    void preloadArt(matchArtUrls(classes, bosses)).then(() => {
       if (!closed) cardPainter.setState({ paint: makeCardPainter(app.renderer) });
     });
     const edges = new Graphics();

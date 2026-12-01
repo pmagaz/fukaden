@@ -18,6 +18,9 @@ export const PALETTE = {
   paperBlue: 0xe3e6ee,
   paperSky: 0xe4eff6,
   paperRose: 0xf7e4dc,
+  paperAmber: 0xf6e6cb,
+  paperStone: 0xe9e3d6,
+  paperViolet: 0xeae2ee,
 
   // Blue, dark to light.
   night: 0x0e1a33,
@@ -52,6 +55,15 @@ export const PALETTE = {
   // Cherry petals.
   petal: 0xe391a9,
   petalLight: 0xffd6e0,
+
+  // Bosses: fox fur, bronze and the night of the red moon.
+  fox: 0xb5651d,
+  foxLight: 0xc97b34,
+  foxDark: 0x7d4312,
+  bronze: 0x6f5a2e,
+  bronzeLight: 0x8a7240,
+  plum: 0x4f2f5e,
+  plumLight: 0x6d4480,
 
   // Blue greys.
   slateDark: 0x525d74,

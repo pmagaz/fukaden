@@ -6,6 +6,7 @@ import {
   getPlayerView,
   otherPlayer,
   type Action,
+  type BossDefinition,
   type CardDefinition,
   type ClassDefinition,
   type ClassId,
@@ -26,6 +27,8 @@ export interface LocalConnectionOptions {
   classes?: [ClassId | null, ClassId | null];
   classDefinitions?: ClassDefinition[];
   heroPowers?: HeroPowerDefinition[];
+  /** The bot is this boss and plays second (17-bosses.md). */
+  boss?: BossDefinition;
   bot: BotClient;
   /** Pause before each bot action so the player can follow (ms). */
   botDelayMs?: number;
@@ -90,11 +93,15 @@ export class LocalConnection implements GameConnection {
 
   start(options: StartOptions = {}): void {
     this.#seed = options.seed ?? (this.#options.randomSeed ?? cryptoSeed)();
-    const { classes, classDefinitions, heroPowers } = this.#options;
+    const { classes, classDefinitions, heroPowers, boss } = this.#options;
+    const me = this.localPlayer;
     const created = createGame({
       ...(classes ? { classes } : {}),
       ...(classDefinitions ? { classDefinitions } : {}),
       ...(heroPowers ? { heroPowers } : {}),
+      ...(boss
+        ? { bosses: me === 0 ? ([null, boss] as const) : ([boss, null] as const), firstPlayer: me }
+        : {}),
       seed: this.#seed,
       decks: this.#options.decks,
       cards: this.#options.cards,
@@ -136,6 +143,7 @@ export class LocalConnection implements GameConnection {
       seed: this.#seed,
       decks: [[...this.#options.decks[0]], [...this.#options.decks[1]]],
       classes: this.#options.classes ?? [null, null],
+      ...(this.#options.boss ? { boss: this.#options.boss.id } : {}),
       actions: this.#actions.map((a) => structuredClone(a)),
     };
   }

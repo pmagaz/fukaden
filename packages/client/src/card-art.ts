@@ -1,11 +1,12 @@
-import type { CardDefinition, ClassId } from '@card-game/engine';
+import type { BossId, CardDefinition, ClassId } from '@card-game/engine';
+import { bossFolder } from './game-data.ts';
 
 // Must not import PixiJS: kept next to the other pictures of the game.
 
-// Made by `pnpm images heroes` and `pnpm images neutral`. A picture has the name of its card
+// Made by `pnpm images`. A picture has the name of its card
 // (Kunai Runner is `kunai-runner`), in the folder of the card's class and type.
 const URLS = import.meta.glob<string>(
-  '../../../assets/webp/{heroes/*,neutral}/{minions,spells,traps}/*.webp',
+  '../../../assets/webp/{heroes/*,bosses/*,neutral}/{minions,spells,traps}/*.webp',
   { eager: true, query: '?url', import: 'default' },
 );
 const BY_FILE = new Map(
@@ -16,7 +17,8 @@ const BY_FILE = new Map(
 export const CARD_ART_FILES: readonly string[] = [...BY_FILE.keys()];
 
 export function cardArtFile(card: CardDefinition): string {
-  return `${card.class ?? 'neutral'}/${card.type}s/${card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`;
+  const folder = card.boss ? bossFolder(card.boss) : (card.class ?? 'neutral');
+  return `${folder}/${card.type}s/${card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`;
 }
 
 /** The picture of a card; null when it has none yet. */
@@ -24,9 +26,16 @@ export function cardArtUrl(card: CardDefinition): string | null {
   return BY_FILE.get(cardArtFile(card)) ?? null;
 }
 
-/** The pictures a match needs: those of its classes and the neutral ones. */
-export function matchArtUrls(classes: readonly (ClassId | null)[]): string[] {
-  const folders = new Set<string>(['neutral', ...classes.filter((c) => c !== null)]);
+/** The pictures a match needs: those of its classes and bosses and the neutral ones. */
+export function matchArtUrls(
+  classes: readonly (ClassId | null)[],
+  bosses: readonly (BossId | null)[] = [],
+): string[] {
+  const folders = new Set<string>([
+    'neutral',
+    ...classes.filter((c) => c !== null),
+    ...bosses.filter((b) => b !== null).map(bossFolder),
+  ]);
   return [...BY_FILE]
     .filter(([file]) => folders.has(file.split('/')[0] ?? ''))
     .map(([, url]) => url);

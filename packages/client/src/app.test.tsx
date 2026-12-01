@@ -26,7 +26,7 @@ describe('App', () => {
     expect(lastPlayed()).toContain('music02');
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     expect(play).toHaveBeenCalledTimes(1);
 
     const ninja = screen.getByRole('button', { name: 'Play Ninja' });
@@ -47,7 +47,7 @@ describe('App', () => {
 
   it('opens the game screen from the main menu', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     expect(screen.getByTestId('game-screen')).toBeTruthy();
     expect(await screen.findByTestId('board-stage')).toBeTruthy();
@@ -55,7 +55,7 @@ describe('App', () => {
 
   it('returns to the menu', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     fireEvent.click(screen.getByRole('button', { name: 'Practice without a class' }));
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
@@ -63,7 +63,7 @@ describe('App', () => {
 
   it('offers the three classes with their hero power and remembers the computer class', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     for (const [cls, power] of [
       ['Ninja', 'Vanish'],
       ['Ronin', 'Katana Strike'],
@@ -82,10 +82,34 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 
+  it('leads from a challenge over the boss and the class to the fight', async () => {
+    localStorage.removeItem('card-game.boss-records.v1');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Challenges' }));
+    for (const [name, power, health] of [
+      ['Hakuro', 'Dirty Trick', '40 Health'],
+      ['Oyama', 'Devour', '50 Health'],
+      ['Akane', 'Fox Fire', '35 Health'],
+    ] as const) {
+      const panel = screen.getByRole('button', { name: `Fight ${name}` });
+      expect(panel.textContent).toContain(power);
+      expect(panel.textContent).toContain(health);
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Fight Oyama' }));
+    expect(screen.getByRole('heading').textContent).toContain('Oyama, the Living Mountain');
+    expect(screen.queryByText('Computer plays')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Practice without a class' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fight Akane' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep and start' }));
+    expect(await screen.findByText(/The moon is red tonight/)).toBeTruthy();
+  });
+
   it('sounds when the mouse comes over a class', () => {
     const played = vi.spyOn(sounds, 'play');
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     const panel = screen.getByRole('button', { name: 'Play Ronin' });
     fireEvent.pointerEnter(panel, { pointerType: 'mouse' });
     expect(played.mock.calls).toEqual([['choose']]);
@@ -96,7 +120,7 @@ describe('App', () => {
 
   it('remembers the chosen board', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
     expect(settingsStore.getState().board).toBe('night');
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').board).toBe('night');
@@ -106,7 +130,7 @@ describe('App', () => {
 
   it('remembers the chosen card back', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Ink Circle' }));
     expect(settingsStore.getState().cardBack).toBe('ink-circle');
     fireEvent.click(screen.getByRole('radio', { name: 'Three Paths' }));
@@ -128,7 +152,7 @@ describe('App', () => {
   it('silences the sound during a game', () => {
     settingsStore.setState({ sound: true });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
     expect(settingsStore.getState().sound).toBe(false);
@@ -140,7 +164,7 @@ describe('App', () => {
   it('turns the music off during a game and keeps the sound', () => {
     settingsStore.setState({ sound: true, music: true });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play vs Computer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     play.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     expect(play).toHaveBeenCalled();

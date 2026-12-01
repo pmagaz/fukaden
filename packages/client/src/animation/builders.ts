@@ -46,6 +46,9 @@ export const BUILDERS = {
   ChallengeChanged: (e, s) => s.challenge(e.uid, e.challenger),
   VictoryTriggered: (e, s) => s.victory(e.uid),
   ReloadChanged: (e, s) => s.reload(e.uid, e.reloading),
+  MinionTransformed: (e, s) => s.transform(e.uid, e.cardId),
+  ControlTaken: (e, s) => s.takeControl(e.uid, e.player, e.position),
+  CardCopied: (e, s) => s.cardCopied(e.player, e.uid, e.cardId),
   TurnEnded: (e, s) => s.turnEnded(e.player),
   GameOver: (e, s) => s.gameOver(e.winner),
 } satisfies { [T in EventType]: Builder<T> };

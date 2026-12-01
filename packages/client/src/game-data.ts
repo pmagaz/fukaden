@@ -1,4 +1,5 @@
 import {
+  rawBosses,
   rawCards,
   rawClassDecks,
   rawClasses,
@@ -6,13 +7,17 @@ import {
   rawStarterDeck,
 } from '@card-game/cards';
 import {
+  BOSS_IDS,
   buildCardDb,
   CLASS_IDS,
   JAB,
+  parseBossDefinitions,
   parseCardDefinitions,
   parseClassDefinitions,
   parseDeck,
   parseHeroPowers,
+  type BossDefinition,
+  type BossId,
   type CardDb,
   type CardDefinition,
   type ClassDefinition,
@@ -30,7 +35,11 @@ export interface GameData {
   powerDb: Readonly<Record<string, HeroPowerDefinition>>;
   classes: ClassDefinition[];
   classDecks: Record<ClassId, string[]>;
+  bosses: BossDefinition[];
 }
+
+/** Whoever has a portrait and a hero power of their own. */
+export type HeroId = ClassId | BossId;
 
 function load(): GameData {
   const cards = parseCardDefinitions(rawCards);
@@ -48,6 +57,8 @@ function load(): GameData {
     if (!d.ok) throw new Error(`Invalid ${id} deck:\n${d.errors.join('\n')}`);
     classDecks[id] = d.value.cards;
   }
+  const bosses = parseBossDefinitions(rawBosses, powers.value, db);
+  if (!bosses.ok) throw new Error(`Invalid bosses:\n${bosses.errors.join('\n')}`);
   return {
     cards: cards.value,
     db,
@@ -56,6 +67,7 @@ function load(): GameData {
     powerDb: Object.fromEntries([JAB, ...powers.value].map((p) => [p.id, p])),
     classes: classes.value,
     classDecks,
+    bosses: bosses.value,
   };
 }
 
@@ -64,3 +76,14 @@ export const gameData: GameData = load();
 
 export const className = (id: ClassId | null): string | null =>
   gameData.classes.find((c) => c.id === id)?.name ?? null;
+
+export const bossOf = (id: BossId | null): BossDefinition | null =>
+  gameData.bosses.find((b) => b.id === id) ?? null;
+
+/** "Hakuro, the Old Fox" */
+export const bossFullName = (boss: BossDefinition): string => `${boss.name}, ${boss.title}`;
+
+/** The folder with a boss's pictures has its name. */
+export const bossFolder = (id: BossId): string => bossOf(id)?.name.toLowerCase() ?? id;
+
+export const isBoss = (id: HeroId): id is BossId => BOSS_IDS.some((b) => b === id);

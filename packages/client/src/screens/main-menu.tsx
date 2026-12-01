@@ -7,7 +7,8 @@ import { StartOverlay } from './start-overlay.tsx';
 import { MenuButton } from './menu-button.tsx';
 
 interface MainMenuProps {
-  onPlay: () => void;
+  onChallenges: () => void;
+  onPlayers: () => void;
   onSettings: () => void;
 }
 
@@ -21,7 +22,7 @@ const LEVELS: { value: BotLevelSetting; label: string; hint: string; top: CardTo
   { value: 'normal', label: 'Normal', hint: 'Plays to win', top: { cls: 'ninja', type: 'minion' } },
 ];
 
-export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
+export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps) {
   const difficulty = useStore(settingsStore, (s) => s.difficulty);
 
   return (
@@ -49,8 +50,13 @@ export function MainMenu({ onPlay, onSettings }: MainMenuProps) {
       </fieldset>
       <nav className="menu__actions">
         <MenuButton
-          label="Play vs Computer"
-          onClick={onPlay}
+          label="Challenges"
+          onClick={onChallenges}
+          top={{ cls: 'witch', type: 'minion' }}
+        />
+        <MenuButton
+          label="Player vs Player"
+          onClick={onPlayers}
           top={{ cls: 'archer', type: 'minion' }}
         />
         <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />

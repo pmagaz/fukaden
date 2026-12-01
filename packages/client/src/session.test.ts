@@ -1,14 +1,15 @@
 import { createRandomBot } from '@card-game/ai';
 import { describe, expect, it } from 'vitest';
 import { createInlineBotClient } from './connection/bot-client.ts';
-import { GameSession } from './session.ts';
+import { GameSession, type SessionOptions } from './session.ts';
 import { gameData } from './game-data.ts';
 import { describeEvent } from './store/describe-event.ts';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-const session = () =>
+const session = (options: SessionOptions = {}) =>
   new GameSession({
+    ...options,
     seed: 11,
     bot: createInlineBotClient(createRandomBot(1)),
     sleep: () => Promise.resolve(),
@@ -59,6 +60,16 @@ describe('GameSession', () => {
     expect(view?.players.map((p) => p.class)).toEqual(['ninja', 'archer']);
     expect(view?.players.map((p) => p.heroPowerId)).toEqual(['vanish', 'long_shot']);
     expect(s.exportLog().classes).toEqual(['ninja', 'archer']);
+  });
+
+  it('plays against a boss, which goes second with its health and power', () => {
+    const s = session({ classes: ['ronin', null], boss: 'mountain' });
+    const view = s.store.getState().view;
+    expect(view?.firstPlayer).toBe(s.localPlayer);
+    expect(view?.players[1]).toMatchObject({ boss: 'mountain', heroPowerId: 'devour' });
+    expect(view?.players[1].hero.health).toBe(50);
+    expect(s.exportLog().boss).toBe('mountain');
+    s.dispose();
   });
 
   it('turns clicks into actions and reports engine errors', async () => {

@@ -633,6 +633,71 @@ export class Effects extends Container {
     return tl;
   }
 
+  /** A handful of sand thrown in a spreading cloud. */
+  sandThrow(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    duration = 0.35,
+  ): gsap.core.Timeline {
+    const tl = gsap.timeline();
+    if (this.reducedMotion) return tl;
+    for (let i = 0; i < 24; i++) {
+      const g = this.#take();
+      g.tint = COLORS.sand;
+      g.scale.set(0.25 + Math.random() * 0.45);
+      g.position.set(from.x, from.y);
+      this.#revealAtStart(g, tl);
+      tl.to(
+        g,
+        {
+          x: to.x + (Math.random() - 0.5) * 130,
+          y: to.y + (Math.random() - 0.5) * 110,
+          duration: duration * (0.7 + Math.random() * 0.3),
+          ease: 'power2.out',
+        },
+        0,
+      );
+      tl.to(
+        g,
+        { alpha: 0, duration: 0.2, onComplete: () => this.#give(g) },
+        duration * (0.8 + Math.random() * 0.2),
+      );
+    }
+    return tl;
+  }
+
+  /** A huge shadow closes over a point. */
+  devour(x: number, y: number, duration: number): gsap.core.Timeline {
+    const g = this.#temp(new Graphics().circle(0, 0, 130).fill(COLORS.black), x, y);
+    g.alpha = 0;
+    g.scale.set(1.8);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    tl.to(g, { alpha: 0.85, duration: duration * 0.6 }, 0);
+    tl.to(g.scale, { x: 0.7, y: 0.7, duration: duration * 0.7, ease: 'power3.in' }, 0);
+    tl.to(g, { alpha: 0, duration: duration * 0.3 }, duration * 0.7);
+    tl.add(this.burst(x, y, COLORS.dust, 16, 110, 0.4), duration * 0.7);
+    return tl;
+  }
+
+  /** A dark mist that draws together. */
+  curse(x: number, y: number, radius: number, duration: number): gsap.core.Timeline {
+    const g = this.#temp(
+      new Graphics()
+        .circle(0, 0, radius)
+        .fill({ color: COLORS.curse, alpha: 0.35 })
+        .circle(0, 0, radius)
+        .stroke({ width: 6, color: COLORS.curse }),
+      x,
+      y,
+    );
+    g.scale.set(1.4);
+    const tl = gsap.timeline({ onComplete: () => g.destroy() });
+    this.#revealAtStart(g, tl);
+    tl.to(g.scale, { x: 0.3, y: 0.3, duration, ease: 'power2.in' }, 0);
+    tl.to(g, { alpha: 0, duration: duration * 0.3 }, duration * 0.7);
+    return tl;
+  }
+
   /** A band of light sweeping across a row (Spotter). */
   sweep(y: number, width: number, height: number, duration: number): gsap.core.Timeline {
     const g = this.#temp(

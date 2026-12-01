@@ -83,6 +83,12 @@ export function describeEvent(
       return `Victory: ${nameOf(e.uid)}`;
     case 'ReloadChanged':
       return `${nameOf(e.uid)} ${e.reloading ? 'is reloading' : 'finished reloading'}`;
+    case 'MinionTransformed':
+      return `${nameOf(e.uid)} became ${card(e.cardId)}`;
+    case 'ControlTaken':
+      return `${who(e.player)} took control of ${nameOf(e.uid)}`;
+    case 'CardCopied':
+      return `${who(e.player)} copied ${card(e.cardId)}`;
     case 'TurnEnded':
       return `${who(e.player)} ended the turn`;
     case 'GameOver':

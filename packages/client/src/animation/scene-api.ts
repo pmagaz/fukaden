@@ -51,6 +51,9 @@ export interface SceneApi {
   challenge(uid: number, challenger: number | null): Timeline;
   victory(uid: number): Timeline;
   reload(uid: number, reloading: boolean): Timeline;
+  transform(uid: number, cardId: string): Timeline;
+  takeControl(uid: number, player: PlayerId, position: number): Timeline;
+  cardCopied(player: PlayerId, uid: number, cardId: string): Timeline;
   /** How hits from this source look and sound. */
   hitStyle(source: number | null): FxStyle;
   turnEnded(player: PlayerId): Timeline;

@@ -19,7 +19,7 @@ import {
   type Renderer,
 } from 'pixi.js';
 import { IMPACT, LAUNCH, type SceneApi, type Timeline } from '../animation/scene-api.ts';
-import { className, gameData } from '../game-data.ts';
+import { bossOf, className, gameData } from '../game-data.ts';
 import type { Forecast } from '../input/forecast.ts';
 import {
   onlyEndTurnLeft,
@@ -119,7 +119,21 @@ const KATANA_DIM = 0.38;
 /** Spells with a blade, which draw blood. */
 const BLADE_SPELLS: ReadonlySet<FxStyle> = new Set(['slash_diagonal', 'double_cut']);
 /** Hits that draw no blood. */
-const BLOODLESS: ReadonlySet<FxStyle> = new Set(['magic', 'smoke', 'trap_feint', 'trap_throw']);
+const BLOODLESS: ReadonlySet<FxStyle> = new Set([
+  'magic',
+  'smoke',
+  'trap_feint',
+  'trap_throw',
+  'sand',
+  'devour',
+  'quake',
+  'fox_fire',
+  'curse',
+  'heal',
+  'trap_paralyze',
+]);
+/** Boss powers that hurt without blood; a hero's other hits bleed. */
+const BLOODLESS_POWERS: ReadonlySet<FxStyle> = new Set(['sand', 'devour', 'fox_fire']);
 
 interface Point {
   x: number;
@@ -691,8 +705,12 @@ export class BoardScene extends Container implements SceneApi {
       for (const t of p.traps) this.#trapCards.set(t.uid, t.cardId);
       this.#powerIds[p.id] = p.heroPowerId;
       const power = gameData.powerDb[p.heroPowerId];
-      if (power) this.#sides[p.id].heroPower.setPower(power.id, power.name, power.cost);
-      this.#sides[p.id].hero.setClass(p.class, className(p.class) ?? '');
+      if (power)
+        this.#sides[p.id].heroPower.setPower(power.id, power.name, p.heroPowerCost ?? power.cost);
+      this.#sides[p.id].hero.setHero(
+        p.boss ?? p.class,
+        bossOf(p.boss)?.name ?? className(p.class) ?? '',
+      );
       this.#sides[p.id].deck.setBack(this.#backs[p.id]);
       this.#entities.set(p.hero.uid, p.hero);
       this.#sides[p.id].hero.update(p.hero);
@@ -715,7 +733,13 @@ export class BoardScene extends Container implements SceneApi {
     }
     for (const uid of onBoard) {
       const e = this.#entities.get(uid) as Entity;
-      const v = this.#minions.get(uid) ?? this.#createMinion(e);
+      let v = this.#minions.get(uid) ?? null;
+      if (v && v.cardId !== e.cardId) {
+        destroyView(v);
+        this.#minions.delete(uid);
+        v = null;
+      }
+      v ??= this.#createMinion(e);
       if (v) {
         v.update(e);
         v.setTrap(this.#trapMark(e));
@@ -1701,6 +1725,28 @@ export class BoardScene extends Container implements SceneApi {
       // Reversal: a glint on the minion that takes the stance.
       const to = this.#pos(target);
       tl.add(this.#fxLayer.slash(to.x, to.y, Math.PI / 2, 170, this.#d(0.35)), '-=0.15');
+    } else if (style === 'quake') {
+      tl.addLabel(IMPACT, '-=0.15');
+      tl.add(shake(this.#world, 18, this.reducedMotion), IMPACT);
+      for (const x of [-600, -300, 0, 300, 600]) {
+        tl.add(
+          this.#fxLayer.burst(CENTER_X + x, BOARD_CENTER_Y, COLORS.dust, 12, 130, this.#d(0.5)),
+          IMPACT,
+        );
+      }
+    } else if (style === 'sand') {
+      const y = player === this.me ? Y.opponentBoard : Y.playerBoard;
+      tl.add(
+        this.#fxLayer.sandThrow({ x: CENTER_X, y: BOARD_CENTER_Y }, { x: CENTER_X, y }),
+        '-=0.15',
+      );
+    } else if (style === 'heal') {
+      const y = player === this.me ? Y.playerBoard : Y.opponentBoard;
+      tl.add(this.#fxLayer.burst(CENTER_X, y, COLORS.heal, 20, 260, this.#d(0.5)), '-=0.15');
+    } else if (style === 'curse') {
+      const y = player === this.me ? Y.opponentBoard : Y.playerBoard;
+      const to = target === null ? { x: CENTER_X, y } : this.#pos(target);
+      tl.add(this.#fxLayer.curse(to.x, to.y, target === null ? 260 : 80, this.#d(0.5)), '-=0.15');
     } else if (style !== 'magic' && style !== 'blunt') {
       // Blades and projectiles are drawn by each hit (see `damage`).
     } else if (target !== null) {
@@ -1747,6 +1793,14 @@ export class BoardScene extends Container implements SceneApi {
     if (target !== null && (power?.fx ?? 'magic') === 'magic') {
       const to = this.#pos(target);
       tl.add(this.#fxLayer.projectile(button.x, button.y, to.x, to.y, COLORS.blade, this.#d(0.25)));
+    } else if (target !== null && power?.fx === 'sand') {
+      const to = this.#pos(target);
+      tl.add(this.#fxLayer.sandThrow({ x: button.x, y: button.y }, { x: to.x, y: to.y }));
+    } else if (target !== null && power?.fx === 'devour') {
+      const to = this.#pos(target);
+      const close = this.#d(0.4);
+      tl.add(this.#fxLayer.devour(to.x, to.y, close));
+      tl.add(shake(this.#world, 12, this.reducedMotion), `-=${this.#d(0.1)}`);
     }
     return tl;
   }
@@ -1982,6 +2036,24 @@ export class BoardScene extends Container implements SceneApi {
       case 'smoke':
         tl.add(fx.ring(to.x, to.y, COLORS.white, 60, this.#d(0.2)), 0);
         break;
+      case 'sand':
+        tl.add(fx.burst(to.x, to.y, COLORS.sand, 14, 70, this.#d(0.35)), 0);
+        break;
+      case 'quake':
+        tl.add(fx.burst(to.x, to.y + MINION_H / 2, COLORS.dust, 12, 80, this.#d(0.4)), 0);
+        break;
+      case 'fox_fire':
+        impact = this.#d(0.3);
+        tl.add(fx.projectile(from.x, from.y, to.x, to.y, COLORS.foxFire, impact), 0);
+        break;
+      case 'curse':
+        tl.add(fx.curse(to.x, to.y, 70, this.#d(0.4)), 0);
+        break;
+      case 'devour':
+      case 'heal':
+      case 'trap_paralyze':
+        tl.add(fx.ring(to.x, to.y, COLORS.frozen, 60, this.#d(0.25)), 0);
+        break;
       case 'magic':
         // Spells and hero powers send their own; a minion's magic flies from where it stands.
         if (this.#minions.has(source)) {
@@ -2057,7 +2129,9 @@ export class BoardScene extends Container implements SceneApi {
   /** Who draws blood with a hit from this source (for the drawing and its sound). */
   bleeds(source: number | null): 'hero' | 'minion' | null {
     if (source === null || this.reducedMotion) return null;
-    if (this.#sideOfHero(source)) return 'hero';
+    if (this.#sideOfHero(source)) {
+      return BLOODLESS_POWERS.has(this.hitStyle(source)) ? null : 'hero';
+    }
     // Arrows and stars draw blood whoever sends them, spells too.
     if (this.flies(source)) return 'minion';
     // So do the blades of spells (Slash, Swallow Cut).
@@ -2422,6 +2496,77 @@ export class BoardScene extends Container implements SceneApi {
     if (reloading) tl.to({}, { duration: 0.01 });
     else
       tl.add(this.#fxLayer.floatText(p.x, p.y - 50, 'Ready', COLORS.playable, 24, this.#d(0.3)), 0);
+    return tl;
+  }
+
+  /** Hex: the minion folds away and something else stands in its place. */
+  transform(uid: number, cardId: string): Timeline {
+    const tl = gsap.timeline();
+    const card = this.#card(cardId);
+    const old = this.#minions.get(uid);
+    const before = this.#entities.get(uid);
+    if (!card || !before) return tl;
+    const e = { ...baseEntity(uid, before.owner, card), summoningSick: before.summoningSick };
+    this.#entities.set(uid, e);
+    this.#sourceCards.set(uid, cardId);
+    this.#minions.delete(uid);
+    const v = this.#createMinion(e);
+    if (!v) return tl;
+    const at = this.#minionTarget(e.owner, uid);
+    v.position.set(at.x, at.y);
+    v.alpha = 0;
+    const turn = this.#d(0.2);
+    if (old) {
+      tl.to(old.scale, { x: 0.02, duration: turn, ease: 'power2.in' }, 0);
+      tl.call(() => destroyView(old), [], turn);
+    }
+    tl.add(this.#fxLayer.smoke(at.x, at.y, this.#d(0.45)), 0);
+    tl.set(v, { alpha: 1 }, turn);
+    tl.fromTo(
+      v.scale,
+      { x: 0.02, y: 1 },
+      { x: 1, y: 1, duration: turn, ease: 'back.out(2)', immediateRender: false },
+      turn,
+    );
+    return tl;
+  }
+
+  /** Mirror of Souls: the minion walks over to the other side. */
+  takeControl(uid: number, player: PlayerId, position: number): Timeline {
+    const tl = gsap.timeline();
+    const e = this.#entities.get(uid);
+    if (!e) return tl;
+    const p = this.#pos(uid);
+    tl.add(this.#fxLayer.ring(p.x, p.y, COLORS.curse, 80, this.#d(0.35)), 0);
+    for (const seat of [0, 1] as const) {
+      this.#boards[seat] = this.#boards[seat].filter((u) => u !== uid);
+    }
+    this.#boards[player].splice(position, 0, uid);
+    this.#entities.set(uid, { ...e, owner: player, challengedBy: null, trapUid: null });
+    const v = this.#minions.get(uid);
+    if (v) v.zIndex = RAISED;
+    tl.call(() => this.#refresh(uid));
+    this.#layout(this.#d(0.5), tl);
+    tl.call(() => {
+      if (v && !v.destroyed) v.zIndex = 0;
+    });
+    return tl;
+  }
+
+  /** Stolen Technique: the copied card is shown to both players. */
+  cardCopied(player: PlayerId, uid: number, cardId: string): Timeline {
+    const tl = gsap.timeline();
+    const v = new CardView(uid, this.#card(cardId));
+    v.position.set(CENTER_X, BOARD_CENTER_Y);
+    v.scale.set(0.2);
+    this.#fxLayer.addChild(v);
+    tl.to(v.scale, { x: 1.3, y: 1.3, duration: this.#d(0.25), ease: 'back.out(1.5)' });
+    tl.to(
+      v,
+      { y: player === this.me ? Y.playerHand : Y.opponentHand, alpha: 0, duration: this.#d(0.3) },
+      `+=${this.#d(0.7)}`,
+    );
+    tl.call(() => destroyView(v));
     return tl;
   }
 

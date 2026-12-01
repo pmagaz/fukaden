@@ -10,7 +10,7 @@ import { dirname, join, parse, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The folders of assets/images that the game uses. */
-const FOLDERS = ['heroes', 'neutral', 'boards', 'card-backs', 'table'];
+const FOLDERS = ['heroes', 'bosses', 'neutral', 'boards', 'card-backs', 'table'];
 /** Pictures the game does not show. */
 const UNUSED = new Set(['table/forest']);
 const WIDTH = 768;
@@ -37,20 +37,23 @@ const isDone = (source, target) =>
   existsSync(target) && statSync(target).mtimeMs >= statSync(source).mtimeMs;
 
 /** Where the game looks for each card's picture (packages/client/src/card-art.ts). */
+const data = (file) =>
+  JSON.parse(readFileSync(new URL(`../packages/cards/${file}.json`, import.meta.url), 'utf8'));
+const bossFolders = new Map(data('bosses').map((b) => [b.id, `bosses/${b.name.toLowerCase()}`]));
 const cardsByPicture = new Map(
-  JSON.parse(readFileSync(new URL('../packages/cards/cards.json', import.meta.url), 'utf8')).map(
-    (card) => {
-      const owner = card.class && card.class !== 'neutral' ? `heroes/${card.class}` : 'neutral';
-      const name = card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      return [`${owner}/${card.type}s/${name}`, card.name];
-    },
-  ),
+  [...data('cards'), ...data('boss-cards')].map((card) => {
+    const owner =
+      bossFolders.get(card.boss) ??
+      (card.class && card.class !== 'neutral' ? `heroes/${card.class}` : 'neutral');
+    const name = card.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return [`${owner}/${card.type}s/${name}`, card.name];
+  }),
 );
 
 /** Says which card shows a picture, or that none does. */
 function cardOf(picture) {
-  if (!/^(heroes\/[^/]+|neutral)\//.test(picture)) return '';
-  if (/^heroes\/[^/]+\/(portrait|power)$/.test(picture)) return '';
+  if (!/^((heroes|bosses)\/[^/]+|neutral)\//.test(picture)) return '';
+  if (/^(heroes|bosses)\/[^/]+\/(portrait|power)$/.test(picture)) return '';
   const card = cardsByPicture.get(picture);
   if (card) return `, shown on ${card}`;
   unknown.push(picture);
