@@ -35,7 +35,7 @@ const s = (file: string, gain: number, skip = 0, length: number | null = null): 
  */
 export const SAMPLES = {
   // Menus
-  /** A button or option of the menus, a class or boss, a card to replace, and the hero power. */
+  /** A button or option of the menus, a class or boss, a card to replace, the hero power, End Turn. */
   select: s('select.mp3', 1, 0.035),
   // Cards (`cardPlayed` also for drawing, grabbing a card from the hand, and the rival's cards
   // leaving the hand)

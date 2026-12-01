@@ -25,6 +25,9 @@ import { COLORS } from './theme.ts';
 
 extend({ Container, Graphics });
 
+/** Seconds from the press on End Turn to its own sound: the `select` recording is over by then. */
+const END_TURN_DELAY = 0.42;
+
 function SceneHost({ session }: { session: GameSession }) {
   const { app, isInitialised } = useApplication();
 
@@ -36,7 +39,8 @@ function SceneHost({ session }: { session: GameSession }) {
       onCardGrabbed: () => sounds.play('cardPlayed'),
       onHeroPowerPressed: () => sounds.play('select'),
       onEndTurn: () => {
-        sounds.play('endTurn');
+        sounds.play('select');
+        sounds.play('endTurn', END_TURN_DELAY);
         void session.endTurn();
       },
     });
