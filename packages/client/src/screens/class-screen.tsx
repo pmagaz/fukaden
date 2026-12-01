@@ -116,13 +116,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
       </div>
       <div className="classes__footer">
         <PanelButton label="Back" onClick={onBack} />
-        {!rival && (
-          <PanelButton
-            label="Practice without a class"
-            onClick={() => onChoose(null)}
-            sound="percussion"
-          />
-        )}
+        {!rival && <PanelButton label="Practice without a class" onClick={() => onChoose(null)} />}
       </div>
     </main>
   );

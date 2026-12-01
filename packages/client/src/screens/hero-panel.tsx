@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { sounds } from '../audio/sound.ts';
 import { gameData, type HeroId } from '../game-data.ts';
 import { heroArtUrl, panelPlace, POWER_CROP, powerArtUrl, type Crop } from '../hero-art.ts';
 import { PatternBand } from './pattern-band.tsx';
@@ -56,11 +55,7 @@ export function HeroPanel({
       type="button"
       className={`class-panel class-panel--${id.replace('_', '-')}`}
       aria-label={label}
-      data-sound="percussion"
-      onPointerEnter={(e) => {
-        // A tap is no hover.
-        if (e.pointerType !== 'touch') sounds.play('choose');
-      }}
+      data-sound="select"
       onClick={onChoose}
     >
       <PatternBand top={{ cls: id, type: 'minion' }} width={280} height={44} />

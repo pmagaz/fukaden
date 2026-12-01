@@ -30,7 +30,7 @@ describe('App', () => {
     expect(play).toHaveBeenCalledTimes(1);
 
     const ninja = screen.getByRole('button', { name: 'Play Ninja' });
-    expect(ninja.dataset['sound']).toBe('percussion');
+    expect(ninja.dataset['sound']).toBe('select');
     play.mockClear();
     fireEvent.click(ninja);
     expect(lastPlayed()).toContain('music03');
@@ -106,13 +106,13 @@ describe('App', () => {
     expect(await screen.findByText(/The moon is red tonight/)).toBeTruthy();
   });
 
-  it('sounds when the mouse comes over a class', () => {
+  it('makes no sound when the mouse comes over a class', () => {
     const played = vi.spyOn(sounds, 'play');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Player vs Player' }));
     const panel = screen.getByRole('button', { name: 'Play Ronin' });
     fireEvent.pointerEnter(panel, { pointerType: 'mouse' });
-    expect(played.mock.calls).toEqual([['choose']]);
+    expect(played.mock.calls).toEqual([]);
     fireEvent.pointerEnter(panel, { pointerType: 'touch' });
     expect(played).toHaveBeenCalledTimes(1);
     played.mockRestore();
