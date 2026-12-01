@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Docs tool (not game code): renders doc/16-card-prompts.md from doc/art/card-prompts.json.
+// Docs tool (not game code): renders doc/16-card-prompts.md from doc/art/card-prompts.json,
+// and doc/18-boss-prompts.md from doc/art/boss-prompts.json (same template, framings and avoid list).
 // The common prompt text is written once in "template" (and "board.template", "cardBack.template"); each entry only adds its own values.
 // Usage: node doc/tools/render-card-prompts.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,3 +71,31 @@ for (const [key, title] of extras) {
 }
 writeFileSync(join(docDir, '16-card-prompts.md'), out.join('\n'));
 console.log(`Rendered ${total} card prompts, ${src.board?.options.length ?? 0} boards, ${back?.options.length ?? 0} card backs and ${src.endTurnButton?.options.length ?? 0} End Turn buttons into doc/16-card-prompts.md`);
+
+const bossPath = join(docDir, 'art', 'boss-prompts.json');
+if (existsSync(bossPath)) {
+  const boss = JSON.parse(readFileSync(bossPath, 'utf8'));
+  const bossTotal = boss.groups.reduce((n, g) => n + g.cards.length, 0);
+  const b = [
+    '# 18 — Boss prompts (full, ready to copy)',
+    '',
+    '> **Generated file — do not edit by hand.** Source: `doc/art/boss-prompts.json` (subjects) + the common `template`, framings and avoid list in `doc/art/card-prompts.json`. After editing, run `node doc/tools/render-card-prompts.mjs`.',
+    '',
+    `Art for the three bosses in \`17-bosses.md\`, in the same style as \`16-card-prompts.md\`. Copy a block, paste it into the image tool, set the output size to **width ${width}, height ${height}**, and save the image under the file name shown below the block.`,
+    '',
+    'Boss portraits are head-and-shoulders portraits; super powers, spells and tokens show only the effect or object, no people.',
+    '',
+    '## Index',
+    '',
+    ...boss.groups.map((g) => `- **[${g.title}](#${slug(g.title)})** (${g.cards.length}): ` + g.cards.map((c) => `[${c.name}](#${slug(c.name)})`).join(', ')),
+    '',
+    `Total: ${bossTotal} prompts.`,
+    '',
+  ];
+  for (const g of boss.groups) {
+    b.push(`## ${g.title}`, '');
+    for (const c of g.cards) b.push(`### ${c.name}`, '', '```', promptFor(g, c), '```', '', `**File:** \`${c.file}\``, '');
+  }
+  writeFileSync(join(docDir, '18-boss-prompts.md'), b.join('\n'));
+  console.log(`Rendered ${bossTotal} boss prompts into doc/18-boss-prompts.md`);
+}

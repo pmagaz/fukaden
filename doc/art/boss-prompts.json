@@ -1,0 +1,257 @@
+{
+  "_readme": "Boss art prompts. Uses the common template, framings and avoid list from card-prompts.json (written once there). Edit this file, then run: node doc/tools/render-card-prompts.mjs",
+  "groups": [
+    {
+      "title": "Boss portraits",
+      "framing": "boss",
+      "cards": [
+        {
+          "name": "Hakuro, the Old Fox",
+          "file": "art/heroes/boss_hakuro.webp",
+          "subject": "A wiry old martial-arts master in his seventies, bald on top with long thin white hair at the sides, a long thin white beard and bushy drooping white eyebrows, deep laugh lines, a sly half-smile and narrowed cunning eyes that look kind but are not, a faded grey-brown patched training robe with a thin fox-fur trim on the collar, the gnarled top of a walking stick resting against his shoulder. Old but sharp and dangerous, not frail, no sunglasses.",
+          "accent": "fox-fur orange"
+        },
+        {
+          "name": "Oyama, the Living Mountain",
+          "file": "art/heroes/boss_oyama.webp",
+          "subject": "An enormous, extremely heavy giant wrestler-warlord in his forties, a huge round face with heavy jowls and small fierce eyes under thick black brows, black hair tied in a thick topknot, a massive neck and shoulders so wide they fill the frame from side to side, a thick braided bronze-coloured rope across his chest, a few grains of rice on his chin, a confident, hungry grin. Powerful and menacing, not comical.",
+          "accent": "earthy bronze"
+        },
+        {
+          "name": "Akane, Witch of the Red Moon",
+          "file": "art/heroes/boss_akane.webp",
+          "subject": "A pale, elegant woman in her early thirties, long straight black hair falling past her shoulders, sharp fine features, dark red lips, cold amber eyes, a modest high-collared black kimono with a faint pattern of small red full moons, two blank paper charm strips floating beside her head, a small blue-white fox-fire flame floating beside her shoulder, a calm, cruel half-smile.",
+          "accent": "ghostly blue fox-fire"
+        }
+      ]
+    },
+    {
+      "title": "Boss super powers",
+      "framing": "power",
+      "cards": [
+        {
+          "name": "Dirty Trick",
+          "file": "art/hero-powers/dirty_trick.webp",
+          "subject": "A wide fan-shaped spray of coarse sand and grit flung through the air from the left toward the right, every grain catching the light, a small cloth pouch with an orange tassel tumbling open at the left where the sand came from.",
+          "accent": "fox-fur orange"
+        },
+        {
+          "name": "Devour",
+          "file": "art/hero-powers/devour.webp",
+          "subject": "A huge lacquered rice bowl with a bronze rim slamming down upside-down onto the ground, trapping something underneath, a ring of dust and cracked earth bursting out from under its rim to both sides.",
+          "accent": "earthy bronze"
+        },
+        {
+          "name": "Fox Fire",
+          "file": "art/hero-powers/fox_fire.webp",
+          "subject": "A single blue-white fox-fire flame shaped like a teardrop with a long wispy tail, flying in a curved arc from left to right, leaving a thin glowing trail behind it, a few small sparks ahead of it about to burst.",
+          "accent": "ghostly blue fox-fire"
+        }
+      ]
+    },
+    {
+      "title": "Old Fox spells",
+      "framing": "power",
+      "accent": "fox-fur orange",
+      "cards": [
+        {
+          "name": "Thrown Sand",
+          "file": "art/cards/thrown_sand.webp",
+          "subject": "Two small paper packets with orange string ties bursting open in mid-air, each releasing a thick cloud of sand and grit that sprays toward the right, torn paper scraps fluttering."
+        },
+        {
+          "name": "Pressure Point",
+          "file": "art/cards/pressure_point.webp",
+          "subject": "A wooden training dummy's shoulder with a single long, thin steel needle driven into the joint, cracks radiating out from the needle point, a thin orange ring of force rippling around it."
+        },
+        {
+          "name": "Stolen Technique",
+          "file": "art/cards/stolen_technique.webp",
+          "subject": "An old martial-arts technique scroll being torn in half in mid-air, one half flying away to the right, abstract brush drawings of fighting stances without any readable characters, a loose orange cord whipping behind it."
+        },
+        {
+          "name": "Playing Dead",
+          "file": "art/cards/playing_dead.webp",
+          "subject": "A worn grey robe lying crumpled and empty on the ground in a puff of dust, a gnarled walking stick dropped beside it, a single orange thread trailing from the robe off to the left as if its owner has just slipped out of it."
+        },
+        {
+          "name": "Iron Palm",
+          "file": "art/cards/iron_palm.webp",
+          "subject": "A tall stack of grey roof tiles split straight down the middle by an invisible blow, a deep palm-shaped dent in the top tile, the halves flying apart, a ring of dust and an orange shock flash at the point of impact."
+        }
+      ]
+    },
+    {
+      "title": "Old Fox minions",
+      "framing": "card",
+      "accent": "fox-fur orange",
+      "cards": [
+        {
+          "name": "Street Urchin",
+          "file": "art/cards/street_urchin.webp",
+          "subject": "A scrawny street kid of about twelve in patched clothes crouched on the edge of a rooftop, a wicked grin, a small sand pouch gripped in one fist ready to throw to the right, a ragged orange scarf."
+        },
+        {
+          "name": "Drunken Disciple",
+          "file": "art/cards/drunken_disciple.webp",
+          "subject": "A young martial-arts disciple in a loose robe caught mid-stagger in a drunken fighting stance, one knee raised, body tilted, a big gourd sake flask with an orange cord swinging from one hand, flushed cheeks but alert, focused eyes."
+        },
+        {
+          "name": "Temple Bully",
+          "file": "art/cards/temple_bully.webp",
+          "subject": "A thick-necked, shaven-headed temple fighter in his twenties with a broken nose, cracking his knuckles, a smug sneer, a heavy wooden staff strapped across his back, orange prayer beads around his neck, looking to the right."
+        },
+        {
+          "name": "Bone-Setter Monk",
+          "file": "art/cards/bone_setter.webp",
+          "subject": "A middle-aged monk healer in brown robes winding a fresh bandage between his hands, a calm, wise face, bundles of herbs and small clay medicine jars hanging from his belt, a thin orange herb smoke rising beside him."
+        },
+        {
+          "name": "Last Disciple",
+          "file": "art/cards/last_disciple.webp",
+          "subject": "The old master's finest student, a lean man in his late twenties in a dark fitted training robe, launching a fast forward flying kick to the right, fierce focused eyes, an orange sash streaming behind him."
+        }
+      ]
+    },
+    {
+      "title": "Mountain spells",
+      "framing": "power",
+      "accent": "earthy bronze",
+      "cards": [
+        {
+          "name": "Sumo Shove",
+          "file": "art/cards/sumo_shove.webp",
+          "subject": "A wooden practice dummy blasted backwards off its stand and flying through the air to the right, a wave of dust and straw behind it, its empty bronze-studded stand toppling over."
+        },
+        {
+          "name": "Second Helping",
+          "file": "art/cards/second_helping.webp",
+          "subject": "A huge steaming bowl with a bronze rim, heaped high with rice, grilled fish and meat, on a low lacquered tray, thick steam curling up, a pair of chopsticks resting across the bowl."
+        },
+        {
+          "name": "Earthquake Stomp",
+          "file": "art/cards/earthquake_stomp.webp",
+          "subject": "The ground cracking apart in a wide ring around a single deep giant footprint in the centre, rocks and dust thrown into the air, cracks running out toward the edges, a warm bronze glow inside the cracks."
+        },
+        {
+          "name": "Crushing Hug",
+          "file": "art/cards/crushing_hug.webp",
+          "subject": "A suit of samurai armor on a wooden armor stand crushed inward as if squeezed by giant arms, the plates bent and folded, the lacing snapped, bronze clasps bursting off, splinters flying."
+        },
+        {
+          "name": "Great Feast",
+          "file": "art/cards/great_feast.webp",
+          "subject": "A long low banquet table seen from the front, piled with food: rice bowls, whole grilled fish, skewers, steaming pots and sake bottles on bronze serving dishes, lit by warm paper lanterns."
+        }
+      ]
+    },
+    {
+      "title": "Mountain minions",
+      "framing": "card",
+      "accent": "earthy bronze",
+      "cards": [
+        {
+          "name": "Rice Carrier",
+          "file": "art/cards/rice_carrier.webp",
+          "subject": "A stout young porter in a simple short kimono carrying two heavy straw rice bales hung from a pole across his shoulders, sweating but steady, a bronze ring on the pole, walking to the right."
+        },
+        {
+          "name": "Belly Drummer",
+          "file": "art/cards/belly_drummer.webp",
+          "subject": "A big-bellied festival drummer in a short happi coat and a headband, beating a large taiko drum with a bronze rim with two thick sticks, mouth open in a mighty shout."
+        },
+        {
+          "name": "Teahouse Bouncer",
+          "file": "art/cards/teahouse_bouncer.webp",
+          "subject": "A huge, broad bouncer in his thirties standing in a teahouse doorway and filling it completely, thick arms folded, a scar on his chin, bronze arm bands, an unimpressed glare to the right."
+        },
+        {
+          "name": "Sumo Apprentice",
+          "file": "art/cards/sumo_apprentice.webp",
+          "subject": "A young heavyset wrestler in a quilted training jacket over a bronze-coloured belt, charging forward to the right in a low lunge, both palms thrusting forward, cheeks puffed with effort, dust kicked up behind him."
+        },
+        {
+          "name": "Mountain Wrestler",
+          "file": "art/cards/mountain_wrestler.webp",
+          "subject": "A gigantic, enormously heavy wrestler nearly as wide as the frame, in a quilted robe open over a thick braided bronze-and-white rope belt, raising one huge leg high for a ground-shaking stomp, dust rising, a fierce face looking to the right."
+        }
+      ]
+    },
+    {
+      "title": "Witch spells",
+      "framing": "power",
+      "accent": "ghostly blue fox-fire",
+      "cards": [
+        {
+          "name": "Spirit Bolt",
+          "file": "art/cards/spirit_bolt.webp",
+          "subject": "A single long bolt of blue-white spirit energy shaped like a spear of light, flying point first from left to right, a blank paper charm strip burning at its tail."
+        },
+        {
+          "name": "Withering Curse",
+          "file": "art/cards/withering_curse.webp",
+          "subject": "A ring of flowers and leaves withering and turning grey and dry, dark wisps of curse smoke rising from them, a cracked blank paper charm floating in the centre with a faint blue glow."
+        },
+        {
+          "name": "Hex",
+          "file": "art/cards/hex.webp",
+          "subject": "A small flat white paper doll cut-out in the shape of a simple human figure floating upright in the centre, surrounded by swirling blue sparks, a puff of smoke behind it where something much larger has just vanished."
+        },
+        {
+          "name": "Blue Flame Storm",
+          "file": "art/cards/blue_flame_storm.webp",
+          "subject": "A storm of blue-white fox-fire flames rolling across the ground from left to right like a breaking wave, dozens of small flame wisps flying ahead of it."
+        },
+        {
+          "name": "Mirror of Souls",
+          "file": "art/cards/mirror_of_souls.webp",
+          "subject": "A round ancient bronze mirror on a dark lacquered stand, its surface glowing blue, a pale wisp of soul-light shaped like a flame being pulled into the glass in a spiral."
+        }
+      ]
+    },
+    {
+      "title": "Witch minions",
+      "framing": "card",
+      "accent": "ghostly blue fox-fire",
+      "cards": [
+        {
+          "name": "Paper Familiar",
+          "file": "art/cards/paper_familiar.webp",
+          "subject": "A paper familiar spirit: a white paper cut-out shaped like a small bird, alive and flying to the right, its folded wings beating, a faint blue glow along its edges, two blank paper strips trailing behind."
+        },
+        {
+          "name": "Black Cat",
+          "file": "art/cards/black_cat.webp",
+          "subject": "A sleek black cat with two tails crouched on a temple roof ridge, back arched, glowing amber eyes fixed to the right, small blue flames at the tips of both tails."
+        },
+        {
+          "name": "Lantern Spirit",
+          "file": "art/cards/lantern_spirit.webp",
+          "subject": "A haunted old paper lantern spirit floating in the air, a wide grinning tear in the paper like a mouth and a single round hole like an eye, blue flame burning inside, a long paper strip hanging down like a tongue."
+        },
+        {
+          "name": "Snake Familiar",
+          "file": "art/cards/snake_familiar.webp",
+          "subject": "A large white snake coiled and rising to strike to the right, mouth open showing its fangs, a single drop of venom, scales with a faint blue shimmer."
+        },
+        {
+          "name": "Nine-Tailed Fox",
+          "file": "art/cards/nine_tailed_fox.webp",
+          "subject": "A great white fox spirit with nine flowing tails fanned out behind it, standing on a rock and facing right, glowing eyes, blue fox-fire flames floating around its tails."
+        }
+      ]
+    },
+    {
+      "title": "Tokens",
+      "framing": "power",
+      "accent": "ghostly blue fox-fire",
+      "cards": [
+        {
+          "name": "Paper Doll",
+          "file": "art/cards/paper_doll.webp",
+          "subject": "A plain flat white paper doll cut-out in the shape of a simple human figure, standing upright and slightly crumpled, a single small blue spark above its head."
+        }
+      ]
+    }
+  ]
+}

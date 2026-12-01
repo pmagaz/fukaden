@@ -39,7 +39,8 @@ The pending decision (D2) is explained in `07-backend-decision.md`. Agents must 
 | `14-hero-builds.md` | Hero builds: 3 stat points before each match (Vitality, Strength, Spirit, Focus, Frailty), measured prices, presets, balance gate |
 | `15-card-art.md` | All 64 cards by class and type, plus hero powers and heroes; locked base prompt and one subject line per card for consistent illustrations |
 | `16-card-prompts.md` | Full ready-to-copy prompt for every card, hero power and hero. **Generated** from `art/card-prompts.json` (common text written once) by `node doc/tools/render-card-prompts.mjs` |
-| `17-bosses.md` | **Proposal:** Boss fights — 3 bosses (Old Fox, Living Mountain, Red Moon Witch) with health, super power, 5 spells and 5 minions each, deck rule, AI weights, balance targets |
+| `17-bosses.md` | Boss fights — 3 bosses (Old Fox, Living Mountain, Red Moon Witch) with health, super power, 5 spells and 5 minions each, deck rule, AI weights, balance targets |
+| `18-boss-prompts.md` | Full ready-to-copy art prompts for the bosses: portraits, super powers, boss spells, boss minions, Paper Doll token. **Generated** from `art/boss-prompts.json` by the same tool |
 | `sources.md` | External references |
 | `phases/phase-01…09`, `phase-06b`, `phase-06c` | Step-by-step build guides, one per phase (6b = classes) |
 

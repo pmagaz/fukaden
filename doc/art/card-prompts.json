@@ -9,12 +9,14 @@
   "framing": {
     "card": "Exactly one focal subject, centered, filling about 65% of the frame height, fully inside the central safe area, nothing cropped at the edges. Characters are framed from mid-thigh up, head in the upper third, body turned three-quarters to the right; objects and effects occupy the same centered area at the peak moment of action.",
     "hero": "Head-and-shoulders portrait of exactly one character: the face is the focus, centered, the head and shoulders filling about 65% of the frame height, eyes on the upper-third line, head turned three-quarters to the right, the top of the head and both shoulders fully inside the frame.",
-    "power": "Exactly one object or effect and nothing else: no people, no hands, no body parts. Centered, filling about 65% of the frame height, fully inside the central safe area, nothing cropped at the edges, shown at the peak moment of action."
+    "power": "Exactly one object or effect and nothing else: no people, no hands, no body parts. Centered, filling about 65% of the frame height, fully inside the central safe area, nothing cropped at the edges, shown at the peak moment of action.",
+    "boss": "Head-and-shoulders portrait of exactly one character facing the viewer straight on: the face is the focus, centered, the head and shoulders filling about 65% of the frame height, eyes on the upper-third line, head and shoulders square to the camera, both eyes looking directly at the viewer, the face symmetrical in the frame, the top of the head and both shoulders fully inside the frame."
   },
   "avoid": "big shiny anime eyes, cute or chibi face, webtoon look, glossy smooth rendering, pastel colors, bright evenly lit image, overly dark image, crushed blacks, elderly or haggard faces unless the subject says so, photorealistic, 3D render, CGI, modern clothing, bright saturated colors, multiple focal subjects, crowd, cropped head, cut-off limbs, text, letters, readable characters, signature, watermark, frame, border, logo, extra fingers, deformed hands, gore, top-down view, fisheye, dutch angle, motion from right to left, motion trail running parallel alongside the blade, trail detached from the weapon, trail starting at the handle or the guard, red smear around the hilt",
   "avoidExtra": {
     "hero": "full body, waist-up shot, hands in the foreground, weapon covering the face",
-    "power": "people, characters, faces, hands, arms, body parts, a second weapon, two swords, crossed blades, duel, opponent"
+    "power": "people, characters, faces, hands, arms, body parts, a second weapon, two swords, crossed blades, duel, opponent",
+    "boss": "full body, waist-up shot, hands in the foreground, weapon covering the face, head turned to the side, three-quarter view, profile view, looking away from the viewer"
   },
   "groups": [
     {

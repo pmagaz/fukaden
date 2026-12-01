@@ -1,6 +1,6 @@
 # 17 — Bosses
 
-**Status:** Spec v1 (2026-12-01), approved by the owner: names, health, all bosses open, no rewards yet. No code yet. Card numbers are a first draft and must be balanced by simulation (§7). Art prompts: `18-boss-prompts.md`.
+**Status:** Spec v1 (2026-12-01), approved by the owner: names, health, all bosses open, no rewards yet. Built; card numbers were balanced by simulation (§7, §9). Pictures: `assets/images/bosses/{hakuro,oyama,akane}/{minions,spells}` (Hakuro also `traps`, for Playing Dead), named after the card in kebab case; `pnpm images bosses` converts them. Art prompts: `18-boss-prompts.md`.
 
 A **Boss fight** is a single-player mode: you play your class (with your hero build from `14-hero-builds.md`) against one of three bosses controlled by the computer. Each boss has its own portrait, more health, a boss-only super power and a boss-only deck.
 
@@ -10,17 +10,20 @@ A **Boss fight** is a single-player mode: you play your class (with your hero bu
 | --- | --- | --- | --- |
 | Who | Old martial-arts master who fights dirty | Giant, very fat wrestler-glutton | Witch who fights with spells and spirits |
 | Play style | Control: paralyze, silence, steal, cheap tricks | Tank: huge health, Guard walls, eats your minions | Spells: direct damage, curses, spirit minions |
+| Difficulty | ★ Hard | ★★ Harder | ★★★ Hardest |
+| Player win target | 42–48% | 35–41% | 28–34% |
 | Health | 40 | 50 | 35 |
-| Super power | **Dirty Trick** (2): 1 damage + Paralyze a minion | **Devour** (3): eat a small enemy minion, heal 3 | **Fox Fire** (2): 1 damage; a kill gives a spell |
+| Super power | **Dirty Trick** (2): 1 damage + Paralyze a minion | **Devour** (3): eat a small enemy minion, heal 1 | **Fox Fire** (2): 1 damage; a kill gives a spell |
 | Hard for | Big single minions (Ronin) | Fast aggressive decks | Wide boards of small minions (Ninja) |
 | Easier for | Wide boards | Poisonous, Silence, Traps | Fast face damage (Archer) |
 
-Summary: the Old Fox cheats, the Mountain refuses to fall, the Witch burns your board with magic.
+Summary: the Old Fox cheats, the Mountain refuses to fall, the Witch burns your board with magic. Difficulty goes up with every boss: Old Fox → Mountain → Witch.
 
 ## 2. How boss fights work
 
 - Pick any boss from the **Boss** menu. All three are open from the start; there is no unlock order.
-- Bosses are **harder than a normal game, but beatable**: the player should win about 35–45% of games (§7).
+- The menu shows the bosses in difficulty order with 1–3 stars: Old Fox ★, Mountain ★★, Witch ★★★.
+- Every boss is **harder than a normal game, but beatable**, and each boss is harder than the one before (§7).
 - No rewards for now: winning or losing a boss fight gives nothing and nothing is saved, except the stats in §8 (Save).
 - You use your class starter deck and your hero build. The boss uses its own deck (§6) and no hero build.
 - The boss has the health shown in §1 instead of 30, and its own super power (a hero power, used once per turn like any hero power).
@@ -47,11 +50,11 @@ An old martial-arts master in a faded robe, thin white beard, a walking stick he
 
 | id | Name | Cost | Text | fx |
 | --- | --- | --- | --- | --- |
-| thrown_sand | Thrown Sand | 1 | Paralyze two random enemy minions. | `sand` |
+| thrown_sand | Thrown Sand | 2 | Paralyze two random enemy minions. | `sand` |
 | pressure_point | Pressure Point | 2 | Silence an enemy minion, then deal 2 damage to it. | `blunt` |
 | stolen_technique | Stolen Technique | 2 | Copy a random card from your opponent's hand into your hand. | `magic` |
 | playing_dead | Playing Dead | 2 | **Trap** (on your hero): When an enemy minion attacks your hero, cancel the attack and Paralyze the attacker. | `trap_paralyze` |
-| iron_palm | Iron Palm | 4 | Deal 5 damage to a minion. If it dies, draw a card. | `blunt` |
+| iron_palm | Iron Palm | 5 | Deal 5 damage to a minion. If it dies, draw a card. | `blunt` |
 
 ### 3.3 Minions (5)
 
@@ -59,9 +62,9 @@ An old martial-arts master in a faded robe, thin white beard, a walking stick he
 | --- | --- | --- | --- | --- | --- |
 | street_urchin | Street Urchin | 1 | 2/1 | Stealth | Stealth. Last Breath: Add a Thrown Sand to your hand. |
 | drunken_disciple | Drunken Disciple | 2 | 3/3 | — | Staggers: when it attacks, the target is chosen at random among legal targets. |
-| temple_bully | Temple Bully | 3 | 3/4 | Guard | Guard. Kiai: Deal 1 damage to an enemy minion. |
-| bone_setter | Bone-Setter Monk | 3 | 2/4 | — | At the end of your turn, restore 2 health to your hero. |
-| last_disciple | Last Disciple | 5 | 5/5 | Rush | Rush. Kiai: Your super power costs 0 this turn. |
+| temple_bully | Temple Bully | 3 | 2/4 | Guard | Guard. Kiai: Deal 1 damage to an enemy minion. |
+| bone_setter | Bone-Setter Monk | 3 | 2/3 | — | At the end of your turn, restore 2 health to your hero. |
+| last_disciple | Last Disciple | 5 | 4/4 | Rush | Rush. Kiai: Your super power costs 0 this turn. |
 
 ## 4. Oyama, the Living Mountain
 
@@ -73,28 +76,28 @@ A giant, enormously fat wrestler-warlord, bigger than a door, belly wrapped in a
 
 ### 4.1 Super power — Devour (3 spirit)
 
-"Destroy an enemy minion with 3 or less Health. Restore 3 health to your hero."
+"Destroy an enemy minion with 2 or less Health. Restore 1 health to your hero."
 - Hit effect: a huge shadow closes over the target, then a heavy thud (`fx: devour`).
 
 ### 4.2 Spells (5)
 
 | id | Name | Cost | Text | fx |
 | --- | --- | --- | --- | --- |
-| sumo_shove | Sumo Shove | 1 | Return an enemy minion to its owner's hand. | `blunt` |
-| second_helping | Second Helping | 2 | Restore 6 health to your hero. Draw a card. | `heal` |
-| earthquake_stomp | Earthquake Stomp | 3 | Deal 2 damage to ALL minions (yours too). | `quake` |
-| crushing_hug | Crushing Hug | 4 | Destroy an enemy minion. | `blunt` |
-| great_feast | Great Feast | 5 | Give your minions +1/+3. | `heal` |
+| sumo_shove | Sumo Shove | 2 | Return an enemy minion to its owner's hand. | `blunt` |
+| second_helping | Second Helping | 3 | Restore 3 health to your hero. Draw a card. | `heal` |
+| earthquake_stomp | Earthquake Stomp | 4 | Deal 2 damage to ALL minions (yours too). | `quake` |
+| crushing_hug | Crushing Hug | 8 | Destroy an enemy minion. | `blunt` |
+| great_feast | Great Feast | 7 | Give your minions +1/+2. | `heal` |
 
 ### 4.3 Minions (5)
 
 | id | Name | Cost | Atk/HP | Keywords | Text |
 | --- | --- | --- | --- | --- | --- |
-| rice_carrier | Rice Carrier | 1 | 1/3 | Guard | Guard. Last Breath: Restore 3 health to your hero. |
-| belly_drummer | Belly Drummer | 2 | 2/3 | — | Kiai: Give a friendly minion +2 Health and Guard. |
-| teahouse_bouncer | Teahouse Bouncer | 3 | 2/6 | Guard | Guard |
-| sumo_apprentice | Sumo Apprentice | 4 | 4/6 | Rush | Rush |
-| mountain_wrestler | Mountain Wrestler | 7 | 7/9 | Guard | Guard. Kiai: Deal 2 damage to all other minions. |
+| rice_carrier | Rice Carrier | 1 | 0/2 | Guard | Guard. Last Breath: Restore 1 health to your hero. |
+| belly_drummer | Belly Drummer | 2 | 1/3 | — | Kiai: Give a friendly minion +2 Health and Guard. |
+| teahouse_bouncer | Teahouse Bouncer | 3 | 1/4 | Guard | Guard |
+| sumo_apprentice | Sumo Apprentice | 5 | 3/4 | Rush | Rush |
+| mountain_wrestler | Mountain Wrestler | 7 | 5/6 | Guard | Guard. Kiai: Deal 1 damage to all other minions. |
 
 ## 5. Akane, Witch of the Red Moon
 
@@ -113,11 +116,11 @@ A pale woman in a black and red kimono, long black hair, paper charms floating a
 
 | id | Name | Cost | Text | fx |
 | --- | --- | --- | --- | --- |
-| spirit_bolt | Spirit Bolt | 1 | Deal 2 damage to a character. | `magic` |
-| withering_curse | Withering Curse | 3 | Give all enemy minions −1/−1. | `curse` |
-| hex | Hex | 4 | Transform an enemy minion into a 1/1 Paper Doll with no abilities. | `curse` |
-| blue_flame_storm | Blue Flame Storm | 6 | Deal 3 damage to all enemy minions. | `fox_fire` |
-| mirror_of_souls | Mirror of Souls | 7 | Take control of an enemy minion. | `magic` |
+| spirit_bolt | Spirit Bolt | 2 | Deal 2 damage to a character. | `magic` |
+| withering_curse | Withering Curse | 2 | Give all enemy minions −1/−1. | `curse` |
+| hex | Hex | 6 | Transform an enemy minion into a 1/1 Paper Doll with no abilities. | `curse` |
+| blue_flame_storm | Blue Flame Storm | 8 | Deal 3 damage to all enemy minions. | `fox_fire` |
+| mirror_of_souls | Mirror of Souls | 10 | Take control of an enemy minion. | `magic` |
 
 ### 5.3 Minions (5)
 
@@ -125,9 +128,9 @@ A pale woman in a black and red kimono, long black hair, paper charms floating a
 | --- | --- | --- | --- | --- | --- |
 | paper_familiar | Paper Familiar | 1 | 1/2 | Spell Damage +1 | Spell Damage +1 |
 | black_cat | Black Cat | 2 | 2/1 | Stealth | Stealth. Last Breath: Add a random Witch spell to your hand. |
-| lantern_spirit | Lantern Spirit | 3 | 2/3 | — | At the end of your turn, deal 1 damage to a random enemy character. |
-| snake_familiar | Snake Familiar | 3 | 2/4 | Poisonous | Poisonous |
-| nine_tailed_fox | Nine-Tailed Fox | 6 | 5/5 | Spell Damage +2 | Spell Damage +2. Kiai: Deal 2 damage to all enemy minions. |
+| lantern_spirit | Lantern Spirit | 3 | 1/3 | — | At the end of your turn, deal 1 damage to a random enemy character. |
+| snake_familiar | Snake Familiar | 3 | 1/3 | Poisonous | Poisonous |
+| nine_tailed_fox | Nine-Tailed Fox | 6 | 4/4 | Spell Damage +1 | Spell Damage +1. Kiai: Deal 1 damage to all enemy minions. |
 
 Token: **Paper Doll** (`paper_doll`), 1/1, no text, created only by Hex.
 
@@ -151,7 +154,7 @@ Same rule as the Normal AI (`06-ai-opponent.md` §2).
 
 ### 6.3 Difficulty
 
-One difficulty for now: boss health as in §1, Normal AI with the boss weights below. The boss's extra health, super power and stronger cards make it harder than a normal game.
+One difficulty setting per boss for now: boss health as in §1, Normal AI with the boss weights below. The boss's extra health, super power and stronger cards make it harder than a normal game, and the three bosses get harder in order (Old Fox → Mountain → Witch, targets in §7).
 
 Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit crystal, Hard AI).
 
@@ -166,10 +169,19 @@ Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit cry
 ## 7. Balance targets
 
 - Measure by simulation: each class starter deck (Normal AI, build preset "Balanced") against each boss on Normal, 1,000 games per pair, matched seeds.
-- Target: **harder than normal, not impossible** — the **player wins 35–45%** against every boss with every class, and no class is more than 10 points from the others against the same boss.
-- If the player wins less than 30% against a boss, it is too hard; more than 50%, too easy.
+- Target: **harder than normal, not impossible, and harder with every boss.** Player win rate (all classes together):
+
+| Boss | Difficulty | Player wins |
+| --- | --- | --- |
+| Hakuro, the Old Fox | ★ | 42–48% |
+| Oyama, the Living Mountain | ★★ | 35–41% |
+| Akane, Witch of the Red Moon | ★★★ | 28–34% |
+
+- The order must always hold: player win rate Old Fox > Mountain > Witch, with at least 4 points between neighbours.
+- No class is more than 10 points from the others against the same boss.
+- Below 25% against any boss is too hard (not "impossible" is a hard rule); 50% or more is too easy.
 - Average game length against a boss: 10–16 turns.
-- Change health first, then super power cost, then single cards. Record every change in §9.
+- Health is approved by the owner (§10): tune single cards first, then super power cost. Change health only with owner approval. Record every change in §9.
 
 ## 8. Engine, data, client and AI changes (for the agent)
 
@@ -192,12 +204,14 @@ Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit cry
 | Date | Change |
 | --- | --- |
 | 2026-12-01 | v1 proposal: three bosses, super powers, 5 spells and 5 minions each, deck rule, balance targets. |
-| 2026-12-01 | Owner approval: names and health OK; all bosses open; no rewards for now; one difficulty, player win target 35–45%; art prompts in `18-boss-prompts.md`. |
+| 2026-12-01 | Owner approval: names and health OK; all bosses open; no rewards for now; one difficulty setting; difficulty goes up with every boss (player wins 42–48% / 35–41% / 28–34%); art prompts in `18-boss-prompts.md`. |
+| 2026-12-01 | Balance by simulation (1,000 games per pair, Normal AI, seed 7; hero builds are not built yet, so no preset). Draft player wins (150 games): Old Fox 27.6%, Mountain 0%, Witch 4.7%. Health, deck lists and super power costs unchanged. **Old Fox:** Thrown Sand 1→2, Iron Palm 4→5, Temple Bully 3/4→2/4, Bone-Setter Monk 2/4→2/3, Last Disciple 5/5→4/4. **Mountain:** Devour Health limit 3→2 and heal 3→1; Sumo Shove 1→2; Second Helping 2→3, heal 6→3; Earthquake Stomp 3→4; Crushing Hug 4→8; Great Feast 5→7, +1/+3→+1/+2; Rice Carrier 1/3→0/2, heal 3→1; Belly Drummer 2/3→1/3; Teahouse Bouncer 2/6→1/4; Sumo Apprentice cost 4→5, 4/6→3/4; Mountain Wrestler 7/9→5/6, damage 2→1. **Witch:** Spirit Bolt 1→2, Withering Curse 3→2, Hex 4→6, Blue Flame Storm 6→8, Mirror of Souls 7→10, Lantern Spirit 2/3→1/3, Snake Familiar 2/4→1/3, Nine-Tailed Fox 5/5→4/4, Spell Damage 2→1, damage 2→1. |
+| 2026-12-01 | Result, player wins (Ninja / Ronin / Archer / all): Old Fox 36.2 / 36.8 / 55.3 / **42.8%**; Mountain 39.8 / 33.6 / 31.5 / **35.0%**; Witch 40.0 / 26.2 / 20.1 / **28.8%**. Length 26–31 turns of both players together (13–15.5 each). Win rates and order met. **Not met:** at most 10 points between classes (Old Fox 19, Witch 20; Mountain 8 is fine), and Archer vs Witch is below 25%. |
 
 ## 10. Owner answers (2026-12-01)
 
 - [x] **BOSS-1** Names: Hakuro the Old Fox, Oyama the Living Mountain, Akane Witch of the Red Moon — **OK**.
 - [x] **BOSS-2** Health 40 / 50 / 35 — **OK**.
 - [x] **BOSS-3** Rewards — **not for now**.
-- [x] **BOSS-4** All bosses open from the start; harder than a normal game but not impossible.
+- [x] **BOSS-4** All bosses open from the start; harder than a normal game but not impossible; **difficulty goes up with every boss** (Old Fox → Mountain → Witch).
 - [x] **BOSS-5** Art prompts — **yes**, in `18-boss-prompts.md`.
