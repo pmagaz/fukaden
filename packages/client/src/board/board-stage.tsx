@@ -34,6 +34,7 @@ function SceneHost({ session }: { session: GameSession }) {
     const scene = new BoardScene(gameData.db, session.localPlayer, session.cardBacks, {
       onClick: (click) => session.click(click),
       onCardGrabbed: () => sounds.play('cardPlayed'),
+      onHeroPowerPressed: () => sounds.play('select'),
       onEndTurn: () => {
         sounds.play('endTurn');
         void session.endTurn();

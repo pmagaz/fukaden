@@ -55,6 +55,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
               <label key={id} className="menu__level">
                 <input
                   type="radio"
+                  data-sound="select"
                   name="opponent-class"
                   value={id}
                   checked={opponentClass === id}
@@ -80,6 +81,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
             <label key={id} className="menu__level">
               <input
                 type="radio"
+                data-sound="select"
                 name="board"
                 value={id}
                 checked={board === id}
@@ -100,6 +102,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
             <label key={id} className="menu__level" title={CARD_BACKS[id].name}>
               <input
                 type="radio"
+                data-sound="select"
                 name="card-back"
                 value={id}
                 aria-label={CARD_BACKS[id].name}

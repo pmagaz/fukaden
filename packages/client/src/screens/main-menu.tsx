@@ -33,6 +33,7 @@ export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps)
           <label key={level.value} className="menu__level" title={level.hint}>
             <input
               type="radio"
+              data-sound="select"
               name="difficulty"
               value={level.value}
               checked={difficulty === level.value}

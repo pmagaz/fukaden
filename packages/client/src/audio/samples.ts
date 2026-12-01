@@ -36,6 +36,8 @@ export const SAMPLES = {
   // Menus
   /** The mouse comes over a class. */
   choose: s('choose.mp3', 0.35, 1.07, 0.42),
+  /** A button or option of the menus, and the hero power. */
+  select: s('select.mp3', 1, 0.035),
   /** A class is chosen. */
   percussion: s('percussion.mp3', 0.6, 0.2),
   gameStarted: s('game-started.mp3', 1.6, 0.08),

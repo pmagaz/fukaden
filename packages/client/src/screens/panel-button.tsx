@@ -46,7 +46,7 @@ export function PanelPicture() {
 }
 
 /** A button with the picture of the End Turn button. */
-export function PanelButton({ label, onClick, sound }: Props) {
+export function PanelButton({ label, onClick, sound = 'select' }: Props) {
   return (
     <button type="button" className="panel-button" data-sound={sound} onClick={onClick}>
       <PanelPicture />

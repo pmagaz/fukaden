@@ -83,6 +83,8 @@ export interface SceneHandlers {
   onEndTurn: () => void;
   /** A card is dragged out of the hand. */
   onCardGrabbed: () => void;
+  /** The player's hero power is pressed and can be used. */
+  onHeroPowerPressed: () => void;
 }
 
 const LANE_W = MINION_SPACING * 7 + 60;
@@ -1105,6 +1107,7 @@ export class BoardScene extends Container implements SceneApi {
     const p = this.#local(e);
     this.#pointer = p;
     const selected = this.#selection?.kind === 'heroPower';
+    if (selected || this.#highlights?.heroPowerUsable) this.#handlers.onHeroPowerPressed();
     this.#drag = { kind: 'power', selected, startX: p.x, startY: p.y, moved: false };
     // Chosen on the press, so the arrow is there before the pointer moves.
     if (!selected && this.#powerNeedsTarget()) this.#click({ kind: 'heroPower' });
