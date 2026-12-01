@@ -47,7 +47,7 @@ interface Face {
 
 export const FACES: Record<HeroId, Face> = {
   ninja: { eyes: 0.487, zoom: 1 },
-  ronin: { eyes: 0.467, zoom: 1 },
+  ronin: { eyes: 0.54, zoom: 1 },
   archer: { eyes: 0.487, zoom: 1.05 },
   old_fox: { eyes: 0.465, zoom: 1.12 },
   mountain: { eyes: 0.415, zoom: 1.08 },
@@ -61,7 +61,7 @@ export function heroCrop(id: HeroId): Crop {
 }
 
 /** Height of the eyes on the class screen, as a fraction of the frame's width. */
-const EYE_LINE = 0.445;
+const EYE_LINE = 0.425;
 
 /** Place of a portrait in its frame, as fractions of the frame's width. */
 export function panelPlace(id: HeroId): { width: number; left: number; top: number } {

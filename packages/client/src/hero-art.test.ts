@@ -48,7 +48,7 @@ describe('hero and hero power pictures', () => {
       expect(r * zoom).toBeCloseTo(0.45);
       expect((y - eyes) / r).toBeCloseTo(0.02 / 0.45);
       const { top, width } = panelPlace(cls);
-      expect(top + eyes * width).toBeCloseTo(0.445);
+      expect(top + eyes * width).toBeCloseTo(0.425);
     }
   });
 
