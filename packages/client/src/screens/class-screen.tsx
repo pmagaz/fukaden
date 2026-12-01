@@ -8,7 +8,7 @@ import { cardBackStyle } from './card-back-style.ts';
 import { HeroPanel } from './hero-panel.tsx';
 import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
-import { MenuButton } from './menu-button.tsx';
+import { PanelButton } from './panel-button.tsx';
 
 interface Props {
   /** The opponent, in a challenge. */
@@ -112,13 +112,12 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
         </fieldset>
       </div>
       <div className="classes__footer">
-        <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
+        <PanelButton label="Back" onClick={onBack} />
         {!rival && (
-          <MenuButton
+          <PanelButton
             label="Practice without a class"
             onClick={() => onChoose(null)}
             sound="percussion"
-            top={{ cls: null, type: 'spell' }}
           />
         )}
       </div>

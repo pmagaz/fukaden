@@ -4,7 +4,7 @@ import { loadBossRecords, totalRecord } from '../boss-records.ts';
 import { gameData } from '../game-data.ts';
 import { FallingPetals } from './falling-petals.tsx';
 import { HeroPanel } from './hero-panel.tsx';
-import { MenuButton } from './menu-button.tsx';
+import { PanelButton } from './panel-button.tsx';
 
 interface Props {
   onChoose: (boss: BossId) => void;
@@ -51,7 +51,7 @@ export function BossScreen({ onChoose, onBack }: Props) {
         })}
       </div>
       <div className="classes__footer">
-        <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
+        <PanelButton label="Back" onClick={onBack} />
       </div>
     </main>
   );

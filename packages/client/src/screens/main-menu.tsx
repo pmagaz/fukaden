@@ -1,10 +1,8 @@
 import { useStore } from 'zustand';
 import { settingsStore, type BotLevelSetting } from '../settings/settings-store.ts';
-import type { CardTop } from '../board/patterns.ts';
-import { PatternBand } from './pattern-band.tsx';
 import { FallingPetals } from './falling-petals.tsx';
 import { StartOverlay } from './start-overlay.tsx';
-import { MenuButton } from './menu-button.tsx';
+import { PanelButton, PanelPicture } from './panel-button.tsx';
 
 interface MainMenuProps {
   onChallenges: () => void;
@@ -12,14 +10,13 @@ interface MainMenuProps {
   onSettings: () => void;
 }
 
-const LEVELS: { value: BotLevelSetting; label: string; hint: string; top: CardTop }[] = [
+const LEVELS: { value: BotLevelSetting; label: string; hint: string }[] = [
   {
     value: 'easy',
     label: 'Easy',
     hint: 'Makes mistakes, good for learning',
-    top: { cls: null, type: 'spell' },
   },
-  { value: 'normal', label: 'Normal', hint: 'Plays to win', top: { cls: 'ninja', type: 'minion' } },
+  { value: 'normal', label: 'Normal', hint: 'Plays to win' },
 ];
 
 export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps) {
@@ -41,25 +38,17 @@ export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps)
               checked={difficulty === level.value}
               onChange={() => settingsStore.setState({ difficulty: level.value })}
             />
-            <span className="menu__tile">
-              <PatternBand top={level.top} width={140} height={22} />
+            <span className="menu__tile menu__tile--panel">
+              <PanelPicture />
               <span className="menu__label">{level.label}</span>
             </span>
           </label>
         ))}
       </fieldset>
       <nav className="menu__actions">
-        <MenuButton
-          label="Challenges"
-          onClick={onChallenges}
-          top={{ cls: 'witch', type: 'minion' }}
-        />
-        <MenuButton
-          label="Player vs Player"
-          onClick={onPlayers}
-          top={{ cls: 'archer', type: 'minion' }}
-        />
-        <MenuButton label="Settings" onClick={onSettings} top={{ cls: null, type: 'minion' }} />
+        <PanelButton label="Challenges" onClick={onChallenges} />
+        <PanelButton label="Player vs Player" onClick={onPlayers} />
+        <PanelButton label="Settings" onClick={onSettings} />
       </nav>
     </main>
   );

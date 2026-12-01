@@ -2,7 +2,7 @@ import { sounds } from '../audio/sound.ts';
 import { useStore } from 'zustand';
 import { SPEEDS, settingsStore, type Settings } from '../settings/settings-store.ts';
 import { MusicSelect } from './music-select.tsx';
-import { MenuButton } from './menu-button.tsx';
+import { PanelButton } from './panel-button.tsx';
 
 interface SettingsScreenProps {
   onBack: () => void;
@@ -84,7 +84,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           </label>
         </fieldset>
       </form>
-      <MenuButton label="Back" onClick={onBack} top={{ cls: null, type: 'minion' }} />
+      <PanelButton label="Back" onClick={onBack} />
     </main>
   );
 }

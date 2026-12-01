@@ -40,11 +40,16 @@ function pictureStyle(): CSSProperties {
 
 const PICTURE = pictureStyle();
 
+/** The End Turn picture behind a button or tile. */
+export function PanelPicture() {
+  return <span className="panel-button__picture" style={PICTURE} aria-hidden="true" />;
+}
+
 /** A button with the picture of the End Turn button. */
 export function PanelButton({ label, onClick, sound }: Props) {
   return (
     <button type="button" className="panel-button" data-sound={sound} onClick={onClick}>
-      <span className="panel-button__picture" style={PICTURE} aria-hidden="true" />
+      <PanelPicture />
       <span className="panel-button__label">{label}</span>
     </button>
   );
