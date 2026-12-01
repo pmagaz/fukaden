@@ -1,0 +1,203 @@
+# 17 — Bosses
+
+**Status:** Spec v1 (2026-12-01), approved by the owner: names, health, all bosses open, no rewards yet. No code yet. Card numbers are a first draft and must be balanced by simulation (§7). Art prompts: `18-boss-prompts.md`.
+
+A **Boss fight** is a single-player mode: you play your class (with your hero build from `14-hero-builds.md`) against one of three bosses controlled by the computer. Each boss has its own portrait, more health, a boss-only super power and a boss-only deck.
+
+## 1. At a glance
+
+| | Hakuro, the Old Fox | Oyama, the Living Mountain | Akane, Witch of the Red Moon |
+| --- | --- | --- | --- |
+| Who | Old martial-arts master who fights dirty | Giant, very fat wrestler-glutton | Witch who fights with spells and spirits |
+| Play style | Control: paralyze, silence, steal, cheap tricks | Tank: huge health, Guard walls, eats your minions | Spells: direct damage, curses, spirit minions |
+| Health | 40 | 50 | 35 |
+| Super power | **Dirty Trick** (2): 1 damage + Paralyze a minion | **Devour** (3): eat a small enemy minion, heal 3 | **Fox Fire** (2): 1 damage; a kill gives a spell |
+| Hard for | Big single minions (Ronin) | Fast aggressive decks | Wide boards of small minions (Ninja) |
+| Easier for | Wide boards | Poisonous, Silence, Traps | Fast face damage (Archer) |
+
+Summary: the Old Fox cheats, the Mountain refuses to fall, the Witch burns your board with magic.
+
+## 2. How boss fights work
+
+- Pick any boss from the **Boss** menu. All three are open from the start; there is no unlock order.
+- Bosses are **harder than a normal game, but beatable**: the player should win about 35–45% of games (§7).
+- No rewards for now: winning or losing a boss fight gives nothing and nothing is saved, except the stats in §8 (Save).
+- You use your class starter deck and your hero build. The boss uses its own deck (§6) and no hero build.
+- The boss has the health shown in §1 instead of 30, and its own super power (a hero power, used once per turn like any hero power).
+- The boss always plays **second** and gets The Coin, like any second player.
+- All other rules in `01-game-rules.md` are unchanged.
+- The boss is played by the Normal AI (`06-ai-opponent.md`) with the boss priorities in §6.4.
+- Boss cards are **boss-only**: they never appear in player decks, collections or random card effects ("add a random spell" never gives a boss card unless the effect says "Witch spell").
+- When a boss fight starts, the boss says one short line (shown as a speech bubble for 2 s). When the boss falls below half health it says a second line.
+
+## 3. Hakuro, the Old Fox
+
+An old martial-arts master in a faded robe, thin white beard, a walking stick he never needs. He smiles, bows, and throws sand in your eyes.
+
+- **Health:** 40
+- **Opening line:** "An old man like me? Go easy, young one."
+- **Half-health line:** "Ah… so you have some talent. Then no more manners."
+
+### 3.1 Super power — Dirty Trick (2 spirit)
+
+"Deal 1 damage to an enemy minion and Paralyze it."
+- Hit effect: a handful of sand thrown at the target (`fx: sand`).
+
+### 3.2 Spells (5)
+
+| id | Name | Cost | Text | fx |
+| --- | --- | --- | --- | --- |
+| thrown_sand | Thrown Sand | 1 | Paralyze two random enemy minions. | `sand` |
+| pressure_point | Pressure Point | 2 | Silence an enemy minion, then deal 2 damage to it. | `blunt` |
+| stolen_technique | Stolen Technique | 2 | Copy a random card from your opponent's hand into your hand. | `magic` |
+| playing_dead | Playing Dead | 2 | **Trap** (on your hero): When an enemy minion attacks your hero, cancel the attack and Paralyze the attacker. | `trap_paralyze` |
+| iron_palm | Iron Palm | 4 | Deal 5 damage to a minion. If it dies, draw a card. | `blunt` |
+
+### 3.3 Minions (5)
+
+| id | Name | Cost | Atk/HP | Keywords | Text |
+| --- | --- | --- | --- | --- | --- |
+| street_urchin | Street Urchin | 1 | 2/1 | Stealth | Stealth. Last Breath: Add a Thrown Sand to your hand. |
+| drunken_disciple | Drunken Disciple | 2 | 3/3 | — | Staggers: when it attacks, the target is chosen at random among legal targets. |
+| temple_bully | Temple Bully | 3 | 3/4 | Guard | Guard. Kiai: Deal 1 damage to an enemy minion. |
+| bone_setter | Bone-Setter Monk | 3 | 2/4 | — | At the end of your turn, restore 2 health to your hero. |
+| last_disciple | Last Disciple | 5 | 5/5 | Rush | Rush. Kiai: Your super power costs 0 this turn. |
+
+## 4. Oyama, the Living Mountain
+
+A giant, enormously fat wrestler-warlord, bigger than a door, belly wrapped in a rope belt, always eating. He doesn't dodge; he simply doesn't fall.
+
+- **Health:** 50
+- **Opening line:** "You came all this way… to be my lunch?"
+- **Half-health line:** "Now I'm angry. And hungry."
+
+### 4.1 Super power — Devour (3 spirit)
+
+"Destroy an enemy minion with 3 or less Health. Restore 3 health to your hero."
+- Hit effect: a huge shadow closes over the target, then a heavy thud (`fx: devour`).
+
+### 4.2 Spells (5)
+
+| id | Name | Cost | Text | fx |
+| --- | --- | --- | --- | --- |
+| sumo_shove | Sumo Shove | 1 | Return an enemy minion to its owner's hand. | `blunt` |
+| second_helping | Second Helping | 2 | Restore 6 health to your hero. Draw a card. | `heal` |
+| earthquake_stomp | Earthquake Stomp | 3 | Deal 2 damage to ALL minions (yours too). | `quake` |
+| crushing_hug | Crushing Hug | 4 | Destroy an enemy minion. | `blunt` |
+| great_feast | Great Feast | 5 | Give your minions +1/+3. | `heal` |
+
+### 4.3 Minions (5)
+
+| id | Name | Cost | Atk/HP | Keywords | Text |
+| --- | --- | --- | --- | --- | --- |
+| rice_carrier | Rice Carrier | 1 | 1/3 | Guard | Guard. Last Breath: Restore 3 health to your hero. |
+| belly_drummer | Belly Drummer | 2 | 2/3 | — | Kiai: Give a friendly minion +2 Health and Guard. |
+| teahouse_bouncer | Teahouse Bouncer | 3 | 2/6 | Guard | Guard |
+| sumo_apprentice | Sumo Apprentice | 4 | 4/6 | Rush | Rush |
+| mountain_wrestler | Mountain Wrestler | 7 | 7/9 | Guard | Guard. Kiai: Deal 2 damage to all other minions. |
+
+## 5. Akane, Witch of the Red Moon
+
+A pale woman in a black and red kimono, long black hair, paper charms floating around her, fox-fire burning in her hand. She never touches a weapon.
+
+- **Health:** 35
+- **Opening line:** "The moon is red tonight. That means someone dies."
+- **Half-health line:** "You've made the spirits angry."
+
+### 5.1 Super power — Fox Fire (2 spirit)
+
+"Deal 1 damage to an enemy character. If it dies, add a random Witch spell to your hand."
+- Hit effect: a small blue-white flame that flies in a curve and bursts (`fx: fox_fire`).
+
+### 5.2 Spells (5)
+
+| id | Name | Cost | Text | fx |
+| --- | --- | --- | --- | --- |
+| spirit_bolt | Spirit Bolt | 1 | Deal 2 damage to a character. | `magic` |
+| withering_curse | Withering Curse | 3 | Give all enemy minions −1/−1. | `curse` |
+| hex | Hex | 4 | Transform an enemy minion into a 1/1 Paper Doll with no abilities. | `curse` |
+| blue_flame_storm | Blue Flame Storm | 6 | Deal 3 damage to all enemy minions. | `fox_fire` |
+| mirror_of_souls | Mirror of Souls | 7 | Take control of an enemy minion. | `magic` |
+
+### 5.3 Minions (5)
+
+| id | Name | Cost | Atk/HP | Keywords | Text |
+| --- | --- | --- | --- | --- | --- |
+| paper_familiar | Paper Familiar | 1 | 1/2 | Spell Damage +1 | Spell Damage +1 |
+| black_cat | Black Cat | 2 | 2/1 | Stealth | Stealth. Last Breath: Add a random Witch spell to your hand. |
+| lantern_spirit | Lantern Spirit | 3 | 2/3 | — | At the end of your turn, deal 1 damage to a random enemy character. |
+| snake_familiar | Snake Familiar | 3 | 2/4 | Poisonous | Poisonous |
+| nine_tailed_fox | Nine-Tailed Fox | 6 | 5/5 | Spell Damage +2 | Spell Damage +2. Kiai: Deal 2 damage to all enemy minions. |
+
+Token: **Paper Doll** (`paper_doll`), 1/1, no text, created only by Hex.
+
+## 6. Boss decks and AI
+
+### 6.1 Deck rule
+
+Each boss deck has 30 cards: its 10 boss cards × 2 copies (20 cards) + 10 neutral minions from `13-classes.md` §8 chosen to fit the boss (5 cards × 2). First draft:
+
+| Boss | Neutral minions (× 2 each) |
+| --- | --- |
+| Old Fox | recruit, sentry, field_medic, scholar, brute |
+| Mountain | recruit, wall_guard, bulwark, field_medic, brute |
+| Witch | recruit, sentry, scholar, field_medic, wall_guard |
+
+If a listed neutral card does not exist, replace it with one of the same cost and tell the owner.
+
+### 6.2 Mulligan
+
+Same rule as the Normal AI (`06-ai-opponent.md` §2).
+
+### 6.3 Difficulty
+
+One difficulty for now: boss health as in §1, Normal AI with the boss weights below. The boss's extra health, super power and stronger cards make it harder than a normal game.
+
+Later (not now): Hard (+10 health) and Nightmare (+10 health, 1 extra spirit crystal, Hard AI).
+
+### 6.4 AI priorities (added to the board score)
+
+| Boss | Extra weights |
+| --- | --- |
+| Old Fox | +2 for each paralyzed enemy minion; prefers Dirty Trick on the enemy minion with the highest Attack |
+| Mountain | Own hero health counts ×1.5; uses Devour whenever a target exists |
+| Witch | +1 per card in hand; holds Blue Flame Storm until it kills 3+ minions or lethal |
+
+## 7. Balance targets
+
+- Measure by simulation: each class starter deck (Normal AI, build preset "Balanced") against each boss on Normal, 1,000 games per pair, matched seeds.
+- Target: **harder than normal, not impossible** — the **player wins 35–45%** against every boss with every class, and no class is more than 10 points from the others against the same boss.
+- If the player wins less than 30% against a boss, it is too hard; more than 50%, too easy.
+- Average game length against a boss: 10–16 turns.
+- Change health first, then super power cost, then single cards. Record every change in §9.
+
+## 8. Engine, data, client and AI changes (for the agent)
+
+| Area | Change |
+| --- | --- |
+| Data | Card field `boss: "old_fox" \| "mountain" \| "witch"` marks boss-only cards. New file `packages/cards/bosses.json` with id, name, health, super power, deck, lines. |
+| Effect language | New actions: `transform(cardId)` (Hex), `take_control` (Mirror of Souls), `copy_random_enemy_hand_card` (Stolen Technique), `hero_power_cost_this_turn(n)` (Last Disciple). Negative `buff` values (Withering Curse) must work: health 0 or less → dies in the death check. |
+| Named scripts | `drunken_disciple` (random attack target), `devour` (condition on Health + heal). Keep everything else in data. |
+| Traps | Playing Dead is a Trap used by a non-Ninja: allow Traps in boss decks only. |
+| Hidden information | Stolen Technique reveals the copied card to both players (event `CardCopied`). |
+| Random effects | "Random Witch spell" picks only from Akane's 5 spells. |
+| Client | Boss menu with 3 portraits (all open), speech bubble for boss lines, boss health bar shows the real max (35–50). Boss and boss card art from `18-boss-prompts.md`. |
+| Animations | New hit effects: `sand`, `devour`, `quake` (screen shake), `fox_fire`, `curse`, `heal`, `trap_paralyze`. Follow `05-animations.md` and the attack-type rule in `13-classes.md` §11.6. |
+| AI | Boss weights from §6.4; boss AI uses only its own player view, like every bot. |
+| Tests | One test per new card and super power, plus: Hex on a minion with a Trap, Mirror of Souls with a full board (fails), Devour on a minion with Omamori, Playing Dead vs Rush, Withering Curse killing several minions in one death check. |
+| Save | Store only wins/losses per boss and class in local storage (shown on the Boss menu). No rewards. |
+
+## 9. Change log
+
+| Date | Change |
+| --- | --- |
+| 2026-12-01 | v1 proposal: three bosses, super powers, 5 spells and 5 minions each, deck rule, balance targets. |
+| 2026-12-01 | Owner approval: names and health OK; all bosses open; no rewards for now; one difficulty, player win target 35–45%; art prompts in `18-boss-prompts.md`. |
+
+## 10. Owner answers (2026-12-01)
+
+- [x] **BOSS-1** Names: Hakuro the Old Fox, Oyama the Living Mountain, Akane Witch of the Red Moon — **OK**.
+- [x] **BOSS-2** Health 40 / 50 / 35 — **OK**.
+- [x] **BOSS-3** Rewards — **not for now**.
+- [x] **BOSS-4** All bosses open from the start; harder than a normal game but not impossible.
+- [x] **BOSS-5** Art prompts — **yes**, in `18-boss-prompts.md`.
