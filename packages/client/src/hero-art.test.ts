@@ -45,10 +45,10 @@ describe('hero and hero power pictures', () => {
     for (const cls of HERO_IDS) {
       const { eyes, zoom } = FACES[cls];
       const { y, r } = heroCrop(cls);
-      expect(r * zoom).toBeCloseTo(heroCrop('archer').r);
-      expect((y - eyes) / r).toBeCloseTo(0.1);
+      expect(r * zoom).toBeCloseTo(0.45);
+      expect((y - eyes) / r).toBeCloseTo(0.02 / 0.45);
       const { top, width } = panelPlace(cls);
-      expect(top + eyes * width).toBeCloseTo(0.415);
+      expect(top + eyes * width).toBeCloseTo(0.445);
     }
   });
 

@@ -46,22 +46,22 @@ interface Face {
 }
 
 export const FACES: Record<HeroId, Face> = {
-  ninja: { eyes: 0.465, zoom: 1 },
+  ninja: { eyes: 0.487, zoom: 1 },
   ronin: { eyes: 0.467, zoom: 1 },
-  archer: { eyes: 0.465, zoom: 1 },
+  archer: { eyes: 0.487, zoom: 1.05 },
   old_fox: { eyes: 0.465, zoom: 1.12 },
-  mountain: { eyes: 0.415, zoom: 1 },
+  mountain: { eyes: 0.415, zoom: 1.08 },
   witch: { eyes: 0.46, zoom: 1.15 },
 };
 
 /** The part of a portrait shown on the board: equal faces, with the eyes a little above the middle. */
 export function heroCrop(id: HeroId): Crop {
   const { eyes, zoom } = FACES[id];
-  return { x: 0.5, y: eyes + 0.045 / zoom, r: 0.45 / zoom };
+  return { x: 0.5, y: eyes + 0.02 / zoom, r: 0.45 / zoom };
 }
 
 /** Height of the eyes on the class screen, as a fraction of the frame's width. */
-const EYE_LINE = 0.415;
+const EYE_LINE = 0.445;
 
 /** Place of a portrait in its frame, as fractions of the frame's width. */
 export function panelPlace(id: HeroId): { width: number; left: number; top: number } {

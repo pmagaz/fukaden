@@ -4,14 +4,20 @@ import { defineConfig, type Plugin } from 'vite';
 
 /**
  * The dev server only watches its own folder. The pictures and sounds lie outside it, so without
- * this a new one would stay unknown to the game until the server is restarted.
+ * this a new one would stay unknown to the game until the server is restarted. A replaced one keeps
+ * its address, so only a reload of the page shows it.
  */
 const watchAssets: Plugin = {
   name: 'watch-assets',
   configureServer(server) {
-    for (const folder of ['webp', 'sound']) {
-      server.watcher.add(fileURLToPath(new URL(`../../assets/${folder}`, import.meta.url)));
-    }
+    const folders = ['webp', 'sound'].map((folder) =>
+      fileURLToPath(new URL(`../../assets/${folder}/`, import.meta.url)),
+    );
+    server.watcher.add(folders);
+    server.watcher.on('change', (file) => {
+      if (folders.some((folder) => file.startsWith(folder)))
+        server.ws.send({ type: 'full-reload' });
+    });
   },
 };
 
