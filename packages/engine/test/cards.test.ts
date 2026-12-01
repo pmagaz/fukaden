@@ -243,8 +243,8 @@ describe('MVP cards (04-cards.md §4)', () => {
       'viper',
       'adept',
     ]);
-    // Class cards have their own tests in classes.test.ts.
-    const ids = CARDS.filter((c) => !c.class)
+    // Class and boss cards have their own tests (classes.test.ts, bosses.test.ts).
+    const ids = CARDS.filter((c) => !c.class && !c.boss)
       .map((c) => c.id)
       .filter((id) => !testOnly.has(id) && !wave2.has(id));
     expect(ids.filter((id) => !tested.has(id))).toEqual([]);

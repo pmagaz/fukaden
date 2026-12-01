@@ -1,3 +1,5 @@
+import bossCards from '../boss-cards.json' with { type: 'json' };
+import bosses from '../bosses.json' with { type: 'json' };
 import cards from '../cards.json' with { type: 'json' };
 import classes from '../classes.json' with { type: 'json' };
 import archer from '../decks/archer.json' with { type: 'json' };
@@ -11,7 +13,10 @@ import heroPowers from '../hero-powers.json' with { type: 'json' };
  * Raw card data. It is typed as `unknown` on purpose: consumers must validate it with the
  * engine's `parseCardDefinitions` so bad data fails loudly instead of being trusted.
  */
-export const rawCards: unknown = cards;
+export const rawCards: unknown = [...cards, ...bossCards];
+
+/** Raw bosses; validate with the engine's `parseBossDefinitions`. */
+export const rawBosses: unknown = bosses;
 
 /** Raw hero powers; validate with the engine's `parseHeroPowers`. */
 export const rawHeroPowers: unknown = heroPowers;

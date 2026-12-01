@@ -1,5 +1,12 @@
-import type { ClassId } from '@card-game/engine';
-import { createEasyBot, createNormalBot, createRandomBot, type Bot } from '@card-game/ai';
+import type { BossId, ClassId } from '@card-game/engine';
+import {
+  BOSS_OPTIONS,
+  createEasyBot,
+  createGreedyBot,
+  createNormalBot,
+  createRandomBot,
+  type Bot,
+} from '@card-game/ai';
 import type { GameOutcome } from './run-game.ts';
 import { runGame } from './run-game.ts';
 import { loadGameData } from './game-data.ts';
@@ -22,6 +29,8 @@ export interface SimulationOptions {
   bots: [BotFactory, BotFactory];
   /** Class per seat; each plays its class starter deck. */
   classes?: [ClassId, ClassId];
+  /** Seat 0 plays this class against a boss on seat 1 (its bot replaces the second one). */
+  bossFight?: { cls: ClassId; boss: BossId };
 }
 
 export interface SimulationReport {
@@ -63,8 +72,11 @@ function timed(bot: Bot, acc: { count: number; total: number; max: number }): Bo
 }
 
 export function simulate(options: SimulationOptions): SimulationReport {
-  const { cards, starter, heroPowers, classDefinitions, classDecks } = loadGameData(options.deck);
-  const { classes } = options;
+  const { cards, starter, heroPowers, classDefinitions, classDecks, bosses } = loadGameData(
+    options.deck,
+  );
+  const { classes, bossFight } = options;
+  const boss = bosses.find((b) => b.id === bossFight?.boss);
   const crashes: GameOutcome[] = [];
   const invariantFailures: GameOutcome[] = [];
   const wins: [number, number] = [0, 0];
@@ -87,9 +99,21 @@ export function simulate(options: SimulationOptions): SimulationReport {
       heroPowers,
       classDefinitions,
       ...(classes ? { classes } : {}),
+      ...(bossFight && boss
+        ? {
+            boss,
+            classes: [bossFight.cls, null] as [ClassId, null],
+            decks: [classDecks[bossFight.cls], boss.deck] as [string[], string[]],
+          }
+        : {}),
       bots: [
         timed(options.bots[0](seed * 2 + 1), timing[0]),
-        timed(options.bots[1](seed * 2 + 2), timing[1]),
+        timed(
+          boss
+            ? createGreedyBot(cards, seed * 2 + 2, BOSS_OPTIONS[boss.id], boss.id, heroPowers)
+            : options.bots[1](seed * 2 + 2),
+          timing[1],
+        ),
       ],
     });
     if (outcome.crash) crashes.push(outcome);

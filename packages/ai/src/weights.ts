@@ -36,6 +36,8 @@ export interface Weights {
   reloadPerAttack: number;
   /** Challenged minions: per point of attack that can only be used on the challenger. */
   challengedPerAttack: number;
+  /** Per paralyzed enemy minion. */
+  frozenEnemy: number;
   /** Per card in the bot's own hand. */
   handCard: number;
   enemyHeroDead: number;
@@ -66,6 +68,7 @@ export const WEIGHTS: Weights = {
   attackIntoTrap: -3,
   reloadPerAttack: 0.25,
   challengedPerAttack: 0.4,
+  frozenEnemy: 0,
   handCard: 1,
   enemyHeroDead: 1000,
   ownHeroDead: -1000,

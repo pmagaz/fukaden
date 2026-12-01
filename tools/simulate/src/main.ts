@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { CLASS_IDS, type ClassId } from '@card-game/engine';
+import { BOSS_IDS, CLASS_IDS, type ClassId } from '@card-game/engine';
 import { BOTS, formatReport, simulate, type BotFactory } from './simulate.ts';
 
 const { values } = parseArgs({
@@ -10,6 +10,8 @@ const { values } = parseArgs({
     deck: { type: 'string', default: 'starter' },
     /** Class per seat, e.g. "ninja,ronin", or "all" for all nine pairings. */
     classes: { type: 'string' },
+    /** A boss, or "all": every class against it (17-bosses.md §7). */
+    boss: { type: 'string' },
     /** Fail unless the first bot wins at least this share of games in every seat order. */
     'expect-win': { type: 'string' },
   },
@@ -82,6 +84,40 @@ function runPairings(): never {
   }
   process.exit(bad > 0 ? 1 : 0);
 }
+
+/** Player win rate of every class against one boss or all of them. */
+function runBosses(which: string): never {
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`.padStart(7);
+  let bad = 0;
+  console.log(`boss      ${CLASS_IDS.map((c) => c.padStart(7)).join(' ')}     all   turns`);
+  for (const boss of BOSS_IDS) {
+    if (which !== 'all' && which !== boss) continue;
+    const reports = CLASS_IDS.map((cls) =>
+      simulate({
+        games,
+        startSeed,
+        bots: [botA as BotFactory, botB as BotFactory],
+        bossFight: { cls, boss },
+      }),
+    );
+    const mean = (f: (r: (typeof reports)[0]) => number) =>
+      reports.reduce((sum, r) => sum + f(r), 0) / reports.length;
+    const rate = (r: (typeof reports)[0]) => r.wins[0] / r.games;
+    console.log(
+      `${boss.padEnd(9)} ${reports.map((r) => pct(rate(r))).join(' ')} ${pct(mean(rate))} ${mean((r) => r.averageTurns).toFixed(1)}`,
+    );
+    for (const r of reports) {
+      bad += r.crashes.length + r.invariantFailures.length;
+      for (const c of r.crashes.slice(0, 1)) console.log(`crash (seed ${c.seed}): ${c.crash}`);
+      for (const f of r.invariantFailures.slice(0, 1)) {
+        console.log(`invariant (seed ${f.seed}): ${f.invariantFailures[0]}`);
+      }
+    }
+  }
+  process.exit(bad > 0 ? 1 : 0);
+}
+
+if (values.boss !== undefined) runBosses(values.boss);
 
 let classes: [ClassId, ClassId] | undefined;
 if (values.classes === 'all') runPairings();

@@ -1,6 +1,7 @@
-export { applyAction, parseAction } from './apply-action.ts';
+export { applyAction, heroPowerCost, parseAction } from './apply-action.ts';
 export {
   buildCardDb,
+  parseBossDefinitions,
   parseCardDefinitions,
   parseClassDefinitions,
   parseDeck,

@@ -51,5 +51,86 @@
     ],
     "needsVisibleEnemyHero": true,
     "fx": "arrow"
+  },
+  {
+    "id": "dirty_trick",
+    "name": "Dirty Trick",
+    "text": "Deal 1 damage to an enemy minion and Paralyze it.",
+    "cost": 2,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "effects": [
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "freeze"
+        },
+        "target": "chosen"
+      }
+    ],
+    "fx": "sand"
+  },
+  {
+    "id": "devour",
+    "name": "Devour",
+    "text": "Destroy an enemy minion with 3 or less Health. Restore 3 Health to your hero.",
+    "cost": 3,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "maxTargetHealth": 3,
+    "effects": [
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "destroy"
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "heal",
+          "amount": 3
+        },
+        "target": "friendly_hero"
+      }
+    ],
+    "fx": "devour"
+  },
+  {
+    "id": "fox_fire",
+    "name": "Fox Fire",
+    "text": "Deal 1 damage to an enemy. If it dies, add a random Witch spell to your hand.",
+    "cost": 2,
+    "targeting": "required",
+    "validTargets": "enemy_character",
+    "effects": [
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "hero_power",
+        "action": {
+          "type": "add_random_card",
+          "cardType": "spell",
+          "boss": "witch"
+        },
+        "condition": "chosen_died"
+      }
+    ],
+    "fx": "fox_fire"
   }
 ]

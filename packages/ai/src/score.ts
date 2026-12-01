@@ -85,6 +85,7 @@ export function scoreState(s: GameState, me: PlayerId, w: Weights = WEIGHTS): nu
     if (m.keywords.includes('guard')) score += w.enemyGuard;
     if (m.keywords.includes('omamori')) score += w.enemyOmamori;
     score -= extras(m);
+    if (m.frozen) score += w.frozenEnemy;
   }
   score += w.handCard * own.hand.length;
   score += w.ownTrap * own.traps.length + w.enemyTrap * foe.traps.length;

@@ -10,6 +10,8 @@ import { moveTo, newCardEntity } from './mechanics.ts';
 import { nextInt, seedRng, shuffle } from './rng.ts';
 import { otherPlayer } from './state.ts';
 import type {
+  BossDefinition,
+  BossId,
   CardDefinition,
   ClassDefinition,
   ClassId,
@@ -33,11 +35,13 @@ export interface CreateGameOptions {
   /** Needed when a seat has a class. */
   classDefinitions?: readonly ClassDefinition[];
   heroPowers?: readonly HeroPowerDefinition[];
+  /** A seat with a boss has no class (17-bosses.md). */
+  bosses?: readonly [BossDefinition | null, BossDefinition | null];
 }
 
 export type CreateGameResult = { ok: true; state: GameState } | { ok: false; errors: string[] };
 
-function newHero(uid: number, owner: PlayerId): Entity {
+function newHero(uid: number, owner: PlayerId, health: number): Entity {
   return {
     uid,
     kind: 'hero',
@@ -45,8 +49,8 @@ function newHero(uid: number, owner: PlayerId): Entity {
     owner,
     zone: 'hero',
     attack: 0,
-    health: HERO_HEALTH,
-    maxHealth: HERO_HEALTH,
+    health,
+    maxHealth: health,
     keywords: [],
     spellDamage: 0,
     enchantments: [],
@@ -68,12 +72,19 @@ function newHero(uid: number, owner: PlayerId): Entity {
   };
 }
 
-function newPlayer(id: PlayerId, cls: ClassId | null, heroPowerId: string): PlayerState {
+function newPlayer(
+  id: PlayerId,
+  cls: ClassId | null,
+  boss: BossId | null,
+  heroPowerId: string,
+): PlayerState {
   return {
     id,
     heroUid: id,
     class: cls,
+    boss,
     heroPowerId,
+    heroPowerCost: null,
     lastHeroVanishTurn: null,
     spirit: 0,
     maxSpirit: 0,
@@ -101,16 +112,23 @@ export function createGame(options: CreateGameOptions): CreateGameResult {
   const classes = options.classes ?? [null, null];
   const heroPowers: Record<string, HeroPowerDefinition> = { [JAB.id]: JAB };
   for (const power of options.heroPowers ?? []) heroPowers[power.id] = power;
-  const powerOf = (cls: ClassId | null): string => {
+  const bosses = options.bosses ?? [null, null];
+  const powerOf = (cls: ClassId | null, boss: BossDefinition | null): string => {
+    if (boss) {
+      if (cls !== null) errors.push(`boss "${boss.id}" has a class`);
+      if (!heroPowers[boss.heroPower]) errors.push(`boss "${boss.id}": unknown hero power`);
+      return boss.heroPower;
+    }
     if (cls === null) return JAB.id;
     const power = options.classDefinitions?.find((c) => c.id === cls)?.heroPower;
     if (power === undefined) errors.push(`unknown class "${cls}"`);
     else if (!heroPowers[power]) errors.push(`class "${cls}": unknown hero power "${power}"`);
     return power ?? JAB.id;
   };
-  const powers = [powerOf(classes[0]), powerOf(classes[1])] as const;
+  const powers = [powerOf(classes[0], bosses[0]), powerOf(classes[1], bosses[1])] as const;
   options.decks.forEach((deck, i) => {
-    for (const e of validateDeck(deck, cards, classes[i] ?? null)) errors.push(`deck ${i}: ${e}`);
+    const problems = validateDeck(deck, cards, classes[i] ?? null, bosses[i]?.id ?? null);
+    for (const e of problems) errors.push(`deck ${i}: ${e}`);
   });
   if (!cards[COIN_CARD_ID]) errors.push(`card data is missing "${COIN_CARD_ID}"`);
   if (!Number.isInteger(options.seed)) errors.push('seed must be an integer');
@@ -124,8 +142,14 @@ export function createGame(options: CreateGameOptions): CreateGameResult {
     turn: 0,
     activePlayer: 0,
     firstPlayer: 0,
-    players: [newPlayer(0, classes[0], powers[0]), newPlayer(1, classes[1], powers[1])],
-    entities: [newHero(0, 0), newHero(1, 1)],
+    players: [
+      newPlayer(0, classes[0], bosses[0]?.id ?? null, powers[0]),
+      newPlayer(1, classes[1], bosses[1]?.id ?? null, powers[1]),
+    ],
+    entities: [
+      newHero(0, 0, bosses[0]?.health ?? HERO_HEALTH),
+      newHero(1, 1, bosses[1]?.health ?? HERO_HEALTH),
+    ],
     nextPlayOrder: 1,
     eventSeq: 0,
     result: { status: 'ongoing' },

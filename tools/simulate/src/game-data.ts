@@ -1,4 +1,5 @@
 import {
+  rawBosses,
   rawCards,
   rawClassDecks,
   rawClasses,
@@ -9,10 +10,12 @@ import {
 import {
   buildCardDb,
   CLASS_IDS,
+  parseBossDefinitions,
   parseCardDefinitions,
   parseClassDefinitions,
   parseDeck,
   parseHeroPowers,
+  type BossDefinition,
   type CardDefinition,
   type ClassDefinition,
   type ClassId,
@@ -25,6 +28,7 @@ export interface GameData {
   heroPowers: HeroPowerDefinition[];
   classDefinitions: ClassDefinition[];
   classDecks: Record<ClassId, string[]>;
+  bosses: BossDefinition[];
 }
 
 export const DECKS: Record<string, unknown> = {
@@ -48,11 +52,14 @@ export function loadGameData(deckName = 'starter'): GameData {
     if (!d.ok) throw new Error(`invalid ${id} deck:\n${d.errors.join('\n')}`);
     classDecks[id] = d.value.cards;
   }
+  const bosses = parseBossDefinitions(rawBosses, powers.value, db);
+  if (!bosses.ok) throw new Error(`invalid bosses:\n${bosses.errors.join('\n')}`);
   return {
     cards: cards.value,
     starter: deck.value.cards,
     heroPowers: powers.value,
     classDefinitions: classes.value,
     classDecks,
+    bosses: bosses.value,
   };
 }

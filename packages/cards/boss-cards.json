@@ -1,0 +1,705 @@
+[
+  {
+    "id": "thrown_sand",
+    "name": "Thrown Sand",
+    "type": "spell",
+    "boss": "old_fox",
+    "cost": 1,
+    "keywords": [],
+    "text": "Paralyze two random enemy minions.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "freeze"
+        },
+        "target": "two_random_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "sand"
+  },
+  {
+    "id": "pressure_point",
+    "name": "Pressure Point",
+    "type": "spell",
+    "boss": "old_fox",
+    "cost": 2,
+    "keywords": [],
+    "text": "Silence an enemy minion, then deal 2 damage to it.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "silence"
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "stolen_technique",
+    "name": "Stolen Technique",
+    "type": "spell",
+    "boss": "old_fox",
+    "cost": 2,
+    "keywords": [],
+    "text": "Copy a random card from your opponent's hand into your hand.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "copy_random_enemy_hand_card"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "magic"
+  },
+  {
+    "id": "playing_dead",
+    "name": "Playing Dead",
+    "type": "trap",
+    "boss": "old_fox",
+    "cost": 2,
+    "keywords": [],
+    "text": "When an enemy minion attacks your hero, cancel the attack and Paralyze the attacker.",
+    "effects": [
+      {
+        "trigger": "on_enemy_attack",
+        "action": {
+          "type": "freeze"
+        },
+        "target": "attacker"
+      },
+      {
+        "trigger": "on_enemy_attack",
+        "action": {
+          "type": "cancel_attack"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "friendly_hero",
+    "trapTrigger": "minion_attack",
+    "fx": "trap_paralyze"
+  },
+  {
+    "id": "iron_palm",
+    "name": "Iron Palm",
+    "type": "spell",
+    "boss": "old_fox",
+    "cost": 4,
+    "keywords": [],
+    "text": "Deal 5 damage to a minion. If it dies, draw a card.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 5
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "draw",
+          "amount": 1
+        },
+        "condition": "chosen_died"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "street_urchin",
+    "name": "Street Urchin",
+    "type": "minion",
+    "boss": "old_fox",
+    "cost": 1,
+    "attack": 2,
+    "health": 1,
+    "keywords": ["stealth"],
+    "text": "Stealth. Last Breath: Add a Thrown Sand to your hand.",
+    "effects": [
+      {
+        "trigger": "last_breath",
+        "action": {
+          "type": "add_card",
+          "cardId": "thrown_sand"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_horizontal"
+  },
+  {
+    "id": "drunken_disciple",
+    "name": "Drunken Disciple",
+    "type": "minion",
+    "boss": "old_fox",
+    "cost": 2,
+    "attack": 3,
+    "health": 3,
+    "keywords": [],
+    "text": "Staggers: attacks a random target.",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "temple_bully",
+    "name": "Temple Bully",
+    "type": "minion",
+    "boss": "old_fox",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "keywords": ["guard"],
+    "text": "Guard. Kiai: Deal 1 damage to an enemy minion.",
+    "effects": [
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional_if_any",
+    "validTargets": "enemy_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "bone_setter",
+    "name": "Bone-Setter Monk",
+    "type": "minion",
+    "boss": "old_fox",
+    "cost": 3,
+    "attack": 2,
+    "health": 4,
+    "keywords": [],
+    "text": "At the end of your turn, restore 2 Health to your hero.",
+    "effects": [
+      {
+        "trigger": "end_of_turn",
+        "action": {
+          "type": "heal",
+          "amount": 2
+        },
+        "target": "friendly_hero"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "last_disciple",
+    "name": "Last Disciple",
+    "type": "minion",
+    "boss": "old_fox",
+    "cost": 5,
+    "attack": 5,
+    "health": 5,
+    "keywords": ["rush"],
+    "text": "Rush. Kiai: Your super power costs 0 this turn.",
+    "effects": [
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "hero_power_cost_this_turn",
+          "cost": 0
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "sumo_shove",
+    "name": "Sumo Shove",
+    "type": "spell",
+    "boss": "mountain",
+    "cost": 1,
+    "keywords": [],
+    "text": "Return an enemy minion to its owner's hand.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "return_to_hand"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "second_helping",
+    "name": "Second Helping",
+    "type": "spell",
+    "boss": "mountain",
+    "cost": 2,
+    "keywords": [],
+    "text": "Restore 6 Health to your hero. Draw a card.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "heal",
+          "amount": 6
+        },
+        "target": "friendly_hero"
+      },
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "draw",
+          "amount": 1
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "heal"
+  },
+  {
+    "id": "earthquake_stomp",
+    "name": "Earthquake Stomp",
+    "type": "spell",
+    "boss": "mountain",
+    "cost": 3,
+    "keywords": [],
+    "text": "Deal 2 damage to all minions.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "all_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "quake"
+  },
+  {
+    "id": "crushing_hug",
+    "name": "Crushing Hug",
+    "type": "spell",
+    "boss": "mountain",
+    "cost": 4,
+    "keywords": [],
+    "text": "Destroy an enemy minion.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "destroy"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "great_feast",
+    "name": "Great Feast",
+    "type": "spell",
+    "boss": "mountain",
+    "cost": 5,
+    "keywords": [],
+    "text": "Give your minions +1/+3.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "buff",
+          "attack": 1,
+          "health": 3
+        },
+        "target": "all_friendly_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "heal"
+  },
+  {
+    "id": "rice_carrier",
+    "name": "Rice Carrier",
+    "type": "minion",
+    "boss": "mountain",
+    "cost": 1,
+    "attack": 1,
+    "health": 3,
+    "keywords": ["guard"],
+    "text": "Guard. Last Breath: Restore 3 Health to your hero.",
+    "effects": [
+      {
+        "trigger": "last_breath",
+        "action": {
+          "type": "heal",
+          "amount": 3
+        },
+        "target": "friendly_hero"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "belly_drummer",
+    "name": "Belly Drummer",
+    "type": "minion",
+    "boss": "mountain",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": [],
+    "text": "Kiai: Give a friendly minion +2 Health and Guard.",
+    "effects": [
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "buff",
+          "attack": 0,
+          "health": 2
+        },
+        "target": "chosen"
+      },
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "give_keyword",
+          "keyword": "guard"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "optional_if_any",
+    "validTargets": "friendly_minion",
+    "fx": "blunt"
+  },
+  {
+    "id": "teahouse_bouncer",
+    "name": "Teahouse Bouncer",
+    "type": "minion",
+    "boss": "mountain",
+    "cost": 3,
+    "attack": 2,
+    "health": 6,
+    "keywords": ["guard"],
+    "text": "Guard",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "sumo_apprentice",
+    "name": "Sumo Apprentice",
+    "type": "minion",
+    "boss": "mountain",
+    "cost": 4,
+    "attack": 4,
+    "health": 6,
+    "keywords": ["rush"],
+    "text": "Rush",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "mountain_wrestler",
+    "name": "Mountain Wrestler",
+    "type": "minion",
+    "boss": "mountain",
+    "cost": 7,
+    "attack": 7,
+    "health": 9,
+    "keywords": ["guard"],
+    "text": "Guard. Kiai: Deal 2 damage to all other minions.",
+    "effects": [
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "all_other_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "blunt"
+  },
+  {
+    "id": "spirit_bolt",
+    "name": "Spirit Bolt",
+    "type": "spell",
+    "boss": "witch",
+    "cost": 1,
+    "keywords": [],
+    "text": "Deal 2 damage.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "any_character",
+    "fx": "magic"
+  },
+  {
+    "id": "withering_curse",
+    "name": "Withering Curse",
+    "type": "spell",
+    "boss": "witch",
+    "cost": 3,
+    "keywords": [],
+    "text": "Give all enemy minions -1/-1.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "buff",
+          "attack": -1,
+          "health": -1
+        },
+        "target": "all_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "curse"
+  },
+  {
+    "id": "hex",
+    "name": "Hex",
+    "type": "spell",
+    "boss": "witch",
+    "cost": 4,
+    "keywords": [],
+    "text": "Transform an enemy minion into a 1/1 Paper Doll with no abilities.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "transform",
+          "cardId": "paper_doll"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "curse"
+  },
+  {
+    "id": "blue_flame_storm",
+    "name": "Blue Flame Storm",
+    "type": "spell",
+    "boss": "witch",
+    "cost": 6,
+    "keywords": [],
+    "text": "Deal 3 damage to all enemy minions.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "damage",
+          "amount": 3
+        },
+        "target": "all_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "fox_fire"
+  },
+  {
+    "id": "mirror_of_souls",
+    "name": "Mirror of Souls",
+    "type": "spell",
+    "boss": "witch",
+    "cost": 7,
+    "keywords": [],
+    "text": "Take control of an enemy minion.",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "action": {
+          "type": "take_control"
+        },
+        "target": "chosen"
+      }
+    ],
+    "collectible": true,
+    "targeting": "required",
+    "validTargets": "enemy_minion",
+    "fx": "magic"
+  },
+  {
+    "id": "paper_familiar",
+    "name": "Paper Familiar",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["spell_damage"],
+    "spellDamage": 1,
+    "text": "Spell Damage +1",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "magic"
+  },
+  {
+    "id": "black_cat",
+    "name": "Black Cat",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 2,
+    "attack": 2,
+    "health": 1,
+    "keywords": ["stealth"],
+    "text": "Stealth. Last Breath: Add a random Witch spell to your hand.",
+    "effects": [
+      {
+        "trigger": "last_breath",
+        "action": {
+          "type": "add_random_card",
+          "cardType": "spell",
+          "boss": "witch"
+        }
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "slash_diagonal"
+  },
+  {
+    "id": "lantern_spirit",
+    "name": "Lantern Spirit",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "keywords": [],
+    "text": "At the end of your turn, deal 1 damage to a random enemy character.",
+    "effects": [
+      {
+        "trigger": "end_of_turn",
+        "action": {
+          "type": "damage",
+          "amount": 1
+        },
+        "target": "random_enemy_character"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "magic"
+  },
+  {
+    "id": "snake_familiar",
+    "name": "Snake Familiar",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 3,
+    "attack": 2,
+    "health": 4,
+    "keywords": ["poisonous"],
+    "text": "Poisonous",
+    "effects": [],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "poison"
+  },
+  {
+    "id": "nine_tailed_fox",
+    "name": "Nine-Tailed Fox",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 6,
+    "attack": 5,
+    "health": 5,
+    "keywords": ["spell_damage"],
+    "spellDamage": 2,
+    "text": "Spell Damage +2. Kiai: Deal 2 damage to all enemy minions.",
+    "effects": [
+      {
+        "trigger": "kiai",
+        "action": {
+          "type": "damage",
+          "amount": 2
+        },
+        "target": "all_enemy_minions"
+      }
+    ],
+    "collectible": true,
+    "targeting": "none",
+    "fx": "fox_fire"
+  },
+  {
+    "id": "paper_doll",
+    "name": "Paper Doll",
+    "type": "minion",
+    "boss": "witch",
+    "cost": 1,
+    "attack": 1,
+    "health": 1,
+    "keywords": [],
+    "text": "",
+    "effects": [],
+    "collectible": false,
+    "targeting": "none",
+    "fx": "blunt"
+  }
+]

@@ -1,4 +1,4 @@
-import { HERO_HEALTH, MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_SPIRIT, MAX_TRAPS } from './constants.ts';
+import { MAX_BOARD_SIZE, MAX_HAND_SIZE, MAX_SPIRIT, MAX_TRAPS } from './constants.ts';
 import type { Action, GameEvent, GameState, Zone } from './types.ts';
 
 const inPlayZone = (z: Zone) => z === 'hero' || z === 'board';
@@ -57,7 +57,8 @@ export function checkInvariants(state: GameState): string[] {
     }
     const heroEntity = state.entities[p.heroUid];
     if (!heroEntity || heroEntity.kind !== 'hero') problems.push(`${tag}: hero missing`);
-    else if (heroEntity.health > HERO_HEALTH) problems.push(`${tag}: hero health above max`);
+    else if (heroEntity.health > heroEntity.maxHealth)
+      problems.push(`${tag}: hero health above max`);
   }
 
   for (const e of state.entities) {

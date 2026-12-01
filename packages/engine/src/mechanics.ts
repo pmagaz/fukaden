@@ -113,6 +113,8 @@ function matchesFilter(e: Entity, player: PlayerId, filter: TargetFilter): boole
       return !friendly;
     case 'friendly_character':
       return friendly;
+    case 'friendly_hero':
+      return friendly && !minion;
   }
 }
 
@@ -492,6 +494,48 @@ function returnToHand(ctx: Ctx, e: Entity): boolean {
   return true;
 }
 
+/** Everything on the minion is lost: damage, buffs, its Trap. */
+function transform(ctx: Ctx, e: Entity, cardId: string): void {
+  if (!isMinion(e)) return;
+  const card = def(ctx.state, cardId);
+  destroyTrap(ctx, e);
+  endChallengesOf(ctx, e);
+  e.cardId = cardId;
+  e.attack = card.attack ?? 0;
+  e.health = e.maxHealth = card.health ?? 0;
+  e.keywords = [...card.keywords];
+  e.spellDamage = card.spellDamage ?? 0;
+  e.enchantments = [];
+  e.tempKeywords = [];
+  e.frozen = false;
+  e.frozenAtTurnStart = false;
+  e.silenced = false;
+  e.reloading = false;
+  e.reloadingAtTurnStart = false;
+  e.noDamageWhileAttacking = false;
+  emit(ctx, { type: 'MinionTransformed', uid: e.uid, cardId });
+}
+
+/** The minion changes sides. Its Trap belonged to the old owner and is lost. */
+function takeControl(ctx: Ctx, e: Entity, player: PlayerId): void {
+  const { state } = ctx;
+  const board = state.players[player].board;
+  if (!isMinion(e) || e.owner === player || board.length >= MAX_BOARD_SIZE) return;
+  destroyTrap(ctx, e);
+  endChallengesOf(ctx, e);
+  const old = state.players[e.owner];
+  old.board = old.board.filter((uid) => uid !== e.uid);
+  e.owner = player;
+  board.push(e.uid);
+  e.attacksThisTurn = 0;
+  e.enteredThisTurn = true;
+  e.summoningSick = !has(e, 'charge') && !has(e, 'rush');
+  e.frozenAtTurnStart = false;
+  e.reloadingAtTurnStart = false;
+  e.noDamageWhileAttacking = false;
+  emit(ctx, { type: 'ControlTaken', uid: e.uid, player, position: board.length - 1 });
+}
+
 /** Adds a generated card to a hand. Fails silently when the hand is full. */
 export function addToHand(ctx: Ctx, player: PlayerId, cardId: string, hidden: boolean): void {
   const p = ctx.state.players[player];
@@ -670,6 +714,17 @@ function resolveTargets(ctx: Ctx, effect: Effect, ec: EffectContext): number[] {
       );
       return uid === undefined ? [] : [uid];
     }
+    case 'two_random_enemy_minions': {
+      const pool = boardOf(state, enemy)
+        .filter(alive)
+        .map((e) => e.uid);
+      shuffle(state.rng, pool);
+      return pool.slice(0, 2);
+    }
+    case 'all_other_minions':
+      return [...state.players[ec.owner].board, ...state.players[enemy].board].filter(
+        (uid) => uid !== ec.source,
+      );
     case 'adjacent_minions': {
       return neighbours(state, ec.source);
     }
@@ -704,6 +759,12 @@ function resolveTargets(ctx: Ctx, effect: Effect, ec: EffectContext): number[] {
 function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
   const { state } = ctx;
   const action = effect.action;
+  if (
+    effect.condition === 'chosen_died' &&
+    (ec.chosen === null || !isDead(ent(state, ec.chosen)))
+  ) {
+    return;
+  }
   switch (action.type) {
     case 'draw':
       for (let i = 0; i < action.amount; i++) drawCard(ctx, ec.owner);
@@ -757,7 +818,10 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
       const pool = Object.values(state.cards)
         .filter(
           (c) =>
-            c.collectible && c.type === action.cardType && (c.class ?? 'neutral') === action.class,
+            c.collectible &&
+            c.type === action.cardType &&
+            c.boss === action.boss &&
+            (c.class ?? 'neutral') === action.class,
         )
         .map((c) => c.id)
         .sort();
@@ -765,6 +829,23 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
       if (cardId !== undefined) addToHand(ctx, ec.owner, cardId, true);
       return;
     }
+    case 'copy_random_enemy_hand_card': {
+      const uid = pick(state.rng, state.players[otherPlayer(ec.owner)].hand);
+      const cardId = uid === undefined ? null : ent(state, uid).cardId;
+      if (uid === undefined || cardId === null) return;
+      if (state.players[ec.owner].hand.length >= MAX_HAND_SIZE) return;
+      emit(ctx, { type: 'CardCopied', player: ec.owner, uid, cardId });
+      addToHand(ctx, ec.owner, cardId, false);
+      return;
+    }
+    case 'hero_power_cost_this_turn':
+      state.players[ec.owner].heroPowerCost = action.cost;
+      return;
+    case 'cancel_attack':
+      if (!ec.attack || ec.attack.cancelled) return;
+      ec.attack.cancelled = true;
+      emit(ctx, { type: 'AttackCancelled', attacker: ec.attack.attacker, reason: 'trap' });
+      return;
     default:
       break;
   }
@@ -809,6 +890,12 @@ function runEffect(ctx: Ctx, effect: Effect, ec: EffectContext): void {
         break;
       case 'silence':
         silence(ctx, t);
+        break;
+      case 'transform':
+        transform(ctx, t, action.cardId);
+        break;
+      case 'take_control':
+        takeControl(ctx, t, ec.owner);
         break;
       case 'give_keyword_until_next_turn':
         gainKeywordUntilNextTurn(ctx, t, action.keyword, ec.owner);
@@ -1025,6 +1112,7 @@ export function endTurn(ctx: Ctx): void {
     if (c.reloadingAtTurnStart) setReloading(ctx, c, false);
   }
   expireThisTurn(ctx);
+  state.players[player].heroPowerCost = null;
 
   emit(ctx, { type: 'TurnEnded', player });
   startTurn(ctx, otherPlayer(player));

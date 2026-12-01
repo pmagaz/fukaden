@@ -95,7 +95,9 @@ function cyrb53(text: string): string {
 /** Class fields (phase 6b) left out of the hash while unused, so classless replays keep theirs. */
 const PLAYER_DEFAULTS: Partial<PlayerState> = {
   class: null,
+  boss: null,
   heroPowerId: JAB.id,
+  heroPowerCost: null,
   lastHeroVanishTurn: null,
   traps: [],
 };

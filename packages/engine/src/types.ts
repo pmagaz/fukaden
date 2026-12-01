@@ -27,6 +27,10 @@ export type ClassId = (typeof CLASS_IDS)[number];
 export const CARD_CLASSES = ['neutral', ...CLASS_IDS] as const;
 export type CardClass = (typeof CARD_CLASSES)[number];
 
+/** Opponents of the boss fights (17-bosses.md). */
+export const BOSS_IDS = ['old_fox', 'mountain', 'witch'] as const;
+export type BossId = (typeof BOSS_IDS)[number];
+
 export const CARD_TYPES = ['minion', 'spell', 'trap'] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 
@@ -51,6 +55,13 @@ export const FX_STYLES = [
   'smoke',
   'blunt',
   'magic',
+  'sand',
+  'devour',
+  'quake',
+  'fox_fire',
+  'curse',
+  'heal',
+  'trap_paralyze',
 ] as const;
 export type FxStyle = (typeof FX_STYLES)[number];
 
@@ -85,6 +96,9 @@ export const TARGET_SELECTORS = [
   'random_friendly_minion',
   'friendly_ranged_minions',
   'two_random_enemy_characters',
+  'two_random_enemy_minions',
+  /** All minions but the source. */
+  'all_other_minions',
   /** Traps only: the attacker that triggered the Trap. */
   'attacker',
 ] as const;
@@ -97,6 +111,7 @@ export const TARGET_FILTERS = [
   'friendly_minion',
   'enemy_character',
   'friendly_character',
+  'friendly_hero',
 ] as const;
 export type TargetFilter = (typeof TARGET_FILTERS)[number];
 
@@ -130,7 +145,16 @@ export type EffectAction =
   /** Finish reloading. */
   | { type: 'ready' }
   | { type: 'add_card'; cardId: string }
-  | { type: 'add_random_card'; cardType: CardType; class: CardClass };
+  /** `boss`: one of that boss's cards; without it never a boss card. */
+  | { type: 'add_random_card'; cardType: CardType; class: CardClass; boss?: BossId }
+  /** Becomes another minion, which keeps its place. */
+  | { type: 'transform'; cardId: string }
+  /** Fails when the own board is full. */
+  | { type: 'take_control' }
+  | { type: 'copy_random_enemy_hand_card' }
+  | { type: 'hero_power_cost_this_turn'; cost: number }
+  /** Traps only. */
+  | { type: 'cancel_attack' };
 
 export type EffectActionType = EffectAction['type'];
 
@@ -139,6 +163,8 @@ export interface Effect {
   action: EffectAction;
   /** Omitted for actions that act on the card's owner (draw, summon, gain spirit). */
   target?: TargetSelector;
+  /** Only runs if the chosen target was killed by an earlier effect of the same card. */
+  condition?: 'chosen_died';
 }
 
 export interface CardDefinition {
@@ -147,6 +173,8 @@ export interface CardDefinition {
   type: CardType;
   /** Omitted = neutral. */
   class?: CardClass;
+  /** Boss-only card: never in a player's deck or a random pick. */
+  boss?: BossId;
   cost: number;
   attack?: number;
   health?: number;
@@ -182,6 +210,8 @@ export interface HeroPowerDefinition {
   needsVisibleEnemyHero?: boolean;
   /** The own hero can't be chosen on two own turns in a row (Vanish). */
   heroNotTwiceInARow?: boolean;
+  /** Only targets with this much Health or less (Devour). */
+  maxTargetHealth?: number;
   fx?: FxStyle;
 }
 
@@ -191,6 +221,21 @@ export interface ClassDefinition {
   heroPower: string;
   description: string;
   style: string;
+}
+
+export interface BossDefinition {
+  id: BossId;
+  /** "Hakuro"; with the title "Hakuro, the Old Fox". */
+  name: string;
+  title: string;
+  /** 1–3 stars. */
+  difficulty: number;
+  health: number;
+  heroPower: string;
+  description: string;
+  style: string;
+  lines: { opening: string; halfHealth: string };
+  deck: string[];
 }
 
 export interface DeckDefinition {
@@ -264,7 +309,10 @@ export interface PlayerState {
   heroUid: number;
   /** `null` = classless mode. */
   class: ClassId | null;
+  boss: BossId | null;
   heroPowerId: string;
+  /** Cost of the hero power for this turn; `null` = the printed one. */
+  heroPowerCost: number | null;
   /** Turn on which Vanish last chose the hero. */
   lastHeroVanishTurn: number | null;
   spirit: number;
@@ -446,7 +494,7 @@ export type EventBody =
   | {
       type: 'AttackCancelled';
       attacker: number;
-      reason: 'attacker_died' | 'returned' | 'destroyed';
+      reason: 'attacker_died' | 'returned' | 'destroyed' | 'trap';
     }
   | { type: 'MinionReturnedToHand'; uid: number; owner: PlayerId }
   | { type: 'FightStarted'; a: number; b: number }
@@ -454,6 +502,10 @@ export type EventBody =
   | { type: 'ChallengeChanged'; uid: number; challenger: number | null }
   | { type: 'VictoryTriggered'; uid: number }
   | { type: 'ReloadChanged'; uid: number; reloading: boolean }
+  | { type: 'MinionTransformed'; uid: number; cardId: string }
+  | { type: 'ControlTaken'; uid: number; player: PlayerId; position: number }
+  /** A card in the opponent's hand was copied; both players see which. */
+  | { type: 'CardCopied'; player: PlayerId; uid: number; cardId: string }
   | { type: 'TurnEnded'; player: PlayerId }
   | { type: 'GameOver'; result: 'win' | 'draw'; winner: PlayerId | null };
 
@@ -495,6 +547,9 @@ export const EVENT_TYPES = [
   'ChallengeChanged',
   'VictoryTriggered',
   'ReloadChanged',
+  'MinionTransformed',
+  'ControlTaken',
+  'CardCopied',
   'TurnEnded',
   'GameOver',
 ] as const satisfies readonly EventType[];
@@ -510,7 +565,9 @@ export interface PlayerPublicView {
   id: PlayerId;
   hero: Entity;
   class: ClassId | null;
+  boss: BossId | null;
   heroPowerId: string;
+  heroPowerCost: number | null;
   lastHeroVanishTurn: number | null;
   spirit: number;
   maxSpirit: number;

@@ -1,5 +1,6 @@
 import { DECK_SIZE, JAB, MAX_COPIES_PER_CARD } from './constants.ts';
 import {
+  BOSS_IDS,
   CARD_CLASSES,
   CARD_TYPES,
   CLASS_IDS,
@@ -9,6 +10,8 @@ import {
   TARGET_SELECTORS,
   TARGETING_MODES,
   TRIGGERS,
+  type BossDefinition,
+  type BossId,
   type CardDb,
   type CardDefinition,
   type ClassDefinition,
@@ -32,6 +35,9 @@ const OWNER_ACTIONS = new Set([
   'redirect_attack',
   'add_card',
   'add_random_card',
+  'copy_random_enemy_hand_card',
+  'hero_power_cost_this_turn',
+  'cancel_attack',
 ]);
 
 type Obj = Record<string, unknown>;
@@ -96,7 +102,23 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
       if (oneOf(CARD_TYPES, raw['cardType']) && oneOf(CARD_CLASSES, raw['class'])) {
         return { type: 'add_random_card', cardType: raw['cardType'], class: raw['class'] };
       }
-      errors.push(`${at}: add_random_card needs a cardType and a class`);
+      if (oneOf(CARD_TYPES, raw['cardType']) && oneOf(BOSS_IDS, raw['boss'])) {
+        return {
+          type: 'add_random_card',
+          cardType: raw['cardType'],
+          class: 'neutral',
+          boss: raw['boss'],
+        };
+      }
+      errors.push(`${at}: add_random_card needs a cardType and a class or boss`);
+      return null;
+    case 'transform':
+      if (typeof raw['cardId'] === 'string') return { type: 'transform', cardId: raw['cardId'] };
+      errors.push(`${at}: transform needs a cardId`);
+      return null;
+    case 'hero_power_cost_this_turn':
+      if (isInt(raw['cost'], 0, 10)) return { type: raw['type'], cost: raw['cost'] };
+      errors.push(`${at}: hero_power_cost_this_turn needs a cost 0–10`);
       return null;
     case 'destroy':
     case 'freeze':
@@ -105,6 +127,9 @@ function parseAction(raw: unknown, at: string, errors: string[]): EffectAction |
     case 'return_to_hand':
     case 'redirect_attack':
     case 'ready':
+    case 'take_control':
+    case 'copy_random_enemy_hand_card':
+    case 'cancel_attack':
       return { type: raw['type'] };
     default:
       errors.push(`${at}: unknown action type "${String(raw['type'])}"`);
@@ -130,6 +155,13 @@ function parseEffect(raw: unknown, at: string, errors: string[]): Effect | null 
       return null;
     }
     effect.target = raw['target'];
+  }
+  if (raw['condition'] !== undefined) {
+    if (raw['condition'] !== 'chosen_died') {
+      errors.push(`${at}: unknown condition "${String(raw['condition'])}"`);
+      return null;
+    }
+    effect.condition = raw['condition'];
   }
   if (OWNER_ACTIONS.has(action.type)) {
     if (effect.target !== undefined) errors.push(`${at}: "${action.type}" takes no target`);
@@ -160,6 +192,13 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
   if (!oneOf(CARD_TYPES, type)) errors.push(`${here}: type must be minion, spell or trap`);
   const cls = raw['class'] ?? 'neutral';
   if (!oneOf(CARD_CLASSES, cls)) errors.push(`${here}: unknown class "${String(cls)}"`);
+  const boss = raw['boss'];
+  if (boss !== undefined && !oneOf(BOSS_IDS, boss)) {
+    errors.push(`${here}: unknown boss "${String(boss)}"`);
+  }
+  if (boss !== undefined && cls !== 'neutral') {
+    errors.push(`${here}: a boss card has no class`);
+  }
   const fx = raw['fx'];
   if (fx !== undefined && !oneOf(FX_STYLES, fx)) {
     errors.push(`${here}: unknown fx style "${String(fx)}"`);
@@ -199,7 +238,7 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
   if (targeting === 'none' && validTargets !== undefined) {
     errors.push(`${here}: validTargets must be omitted when targeting is none`);
   }
-  const usesChosen = effects.some((e) => e.target === 'chosen');
+  const usesChosen = effects.some((e) => e.target === 'chosen' || e.condition === 'chosen_died');
   if (usesChosen && targeting === 'none') {
     errors.push(`${here}: an effect targets "chosen" but the card has no targeting`);
   }
@@ -231,8 +270,11 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     if (effects.length === 0 || effects.some((e) => e.trigger !== 'on_enemy_attack')) {
       errors.push(`${here}: traps use the on_enemy_attack trigger`);
     }
-    if (targeting !== 'required' || validTargets !== 'friendly_character') {
-      errors.push(`${here}: traps target a friendly_character`);
+    if (
+      targeting !== 'required' ||
+      (validTargets !== 'friendly_character' && validTargets !== 'friendly_hero')
+    ) {
+      errors.push(`${here}: traps target a friendly_character or friendly_hero`);
     }
     if (raw['trapTrigger'] !== 'any_attack' && raw['trapTrigger'] !== 'minion_attack') {
       errors.push(`${here}: traps need trapTrigger any_attack or minion_attack`);
@@ -242,6 +284,9 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     if (raw['trapTrigger'] !== undefined) errors.push(`${here}: trapTrigger is for traps only`);
     if (effects.some((e) => e.trigger === 'on_enemy_attack' || e.target === 'attacker')) {
       errors.push(`${here}: on_enemy_attack and attacker are for traps only`);
+    }
+    if (effects.some((e) => e.action.type === 'cancel_attack')) {
+      errors.push(`${here}: cancel_attack is for traps only`);
     }
   }
   if (effects.some((e) => e.trigger === 'hero_power')) {
@@ -299,6 +344,7 @@ function parseCard(raw: unknown, at: string, errors: string[]): CardDefinition |
     card.health = raw['health'] as number;
   }
   if (cls !== 'neutral') card.class = cls as ClassId;
+  if (boss !== undefined) card.boss = boss as BossId;
   if (fx !== undefined) card.fx = fx as NonNullable<CardDefinition['fx']>;
   if (type === 'trap') {
     card.trapTrigger = raw['trapTrigger'] as NonNullable<CardDefinition['trapTrigger']>;
@@ -331,12 +377,20 @@ export function parseCardDefinitions(raw: unknown): Parsed<CardDefinition[]> {
       if (action.type === 'summon' && !seen.has(action.cardId)) {
         errors.push(`card "${card.id}": summons unknown card "${action.cardId}"`);
       }
+      if (action.type === 'transform' && !seen.has(action.cardId)) {
+        errors.push(`card "${card.id}": transforms into unknown card "${action.cardId}"`);
+      }
       if (action.type === 'add_card' && !seen.has(action.cardId)) {
         errors.push(`card "${card.id}": adds unknown card "${action.cardId}"`);
       }
       if (
         action.type === 'add_random_card' &&
-        !cards.some((c) => c.type === action.cardType && (c.class ?? 'neutral') === action.class)
+        !cards.some(
+          (c) =>
+            c.type === action.cardType &&
+            c.boss === action.boss &&
+            (c.class ?? 'neutral') === action.class,
+        )
       ) {
         errors.push(`card "${card.id}": no card matches add_random_card`);
       }
@@ -401,6 +455,9 @@ export function parseHeroPowers(raw: unknown): Parsed<HeroPowerDefinition[]> {
         errors.push(`${here}: ${flag} must be a boolean`);
       }
     }
+    if (r['maxTargetHealth'] !== undefined && !isInt(r['maxTargetHealth'], 1)) {
+      errors.push(`${here}: maxTargetHealth must be an integer ≥ 1`);
+    }
     if (powers.some((p) => p.id === id) || id === JAB.id) errors.push(`${here}: duplicate id`);
     if (errors.length > before) return;
     const power: HeroPowerDefinition = {
@@ -418,6 +475,7 @@ export function parseHeroPowers(raw: unknown): Parsed<HeroPowerDefinition[]> {
     if (parsedStrike) power.strike = parsedStrike;
     if (r['needsVisibleEnemyHero'] === true) power.needsVisibleEnemyHero = true;
     if (r['heroNotTwiceInARow'] === true) power.heroNotTwiceInARow = true;
+    if (r['maxTargetHealth'] !== undefined) power.maxTargetHealth = r['maxTargetHealth'] as number;
     powers.push(power);
   });
   return errors.length ? { ok: false, errors } : { ok: true, value: powers };
@@ -452,6 +510,60 @@ export function parseClassDefinitions(
   return errors.length ? { ok: false, errors } : { ok: true, value: classes };
 }
 
+/** Validates raw bosses (bosses.json) against the hero powers and cards. */
+export function parseBossDefinitions(
+  raw: unknown,
+  heroPowers: readonly HeroPowerDefinition[],
+  cards: CardDb,
+): Parsed<BossDefinition[]> {
+  if (!Array.isArray(raw)) return { ok: false, errors: ['bosses must be a list'] };
+  const errors: string[] = [];
+  const bosses: BossDefinition[] = [];
+  raw.forEach((r: unknown, i) => {
+    if (!isObj(r) || !oneOf(BOSS_IDS, r['id'])) {
+      errors.push(`boss #${i}: unknown boss id`);
+      return;
+    }
+    const id = r['id'];
+    const here = `boss "${id}"`;
+    const before = errors.length;
+    const { name, title, difficulty, health, heroPower, description, style, lines, deck } = r;
+    if (bosses.some((b) => b.id === id)) errors.push(`${here}: duplicate id`);
+    for (const text of ['name', 'title', 'description', 'style']) {
+      if (typeof r[text] !== 'string') errors.push(`${here}: ${text} is required`);
+    }
+    if (!isInt(difficulty, 1, 3)) errors.push(`${here}: difficulty must be 1–3`);
+    if (!isInt(health, 1)) errors.push(`${here}: health must be an integer ≥ 1`);
+    if (typeof heroPower !== 'string' || !heroPowers.some((p) => p.id === heroPower)) {
+      errors.push(`${here}: unknown hero power "${String(heroPower)}"`);
+    }
+    if (
+      !isObj(lines) ||
+      typeof lines['opening'] !== 'string' ||
+      typeof lines['halfHealth'] !== 'string'
+    ) {
+      errors.push(`${here}: lines need opening and halfHealth`);
+    }
+    if (!Array.isArray(deck)) errors.push(`${here}: deck must be a list`);
+    else for (const e of validateDeck(deck, cards, null, id)) errors.push(`${here}: ${e}`);
+    if (errors.length > before) return;
+    const said = lines as { opening: string; halfHealth: string };
+    bosses.push({
+      id,
+      name: name as string,
+      title: title as string,
+      difficulty: difficulty as number,
+      health: health as number,
+      heroPower: heroPower as string,
+      description: description as string,
+      style: style as string,
+      lines: { opening: said.opening, halfHealth: said.halfHealth },
+      deck: [...(deck as string[])],
+    });
+  });
+  return errors.length ? { ok: false, errors } : { ok: true, value: bosses };
+}
+
 /**
  * Validates a deck list against a card database (rules §1, 04-cards.md §5). Class cards are only
  * allowed in a deck of their own class; `null` is a classless deck (neutral cards only).
@@ -460,6 +572,8 @@ export function validateDeck(
   cardIds: readonly unknown[],
   cards: CardDb,
   deckClass: ClassId | null = null,
+  /** A boss's own cards are for its deck only. */
+  deckBoss: BossId | null = null,
 ): string[] {
   const errors: string[] = [];
   if (cardIds.length !== DECK_SIZE) {
@@ -478,6 +592,9 @@ export function validateDeck(
     }
     if (card.class !== undefined && card.class !== 'neutral' && card.class !== deckClass) {
       errors.push(`card "${id}" belongs to class "${card.class}"`);
+    }
+    if (card.boss !== undefined && card.boss !== deckBoss) {
+      errors.push(`card "${id}" belongs to boss "${card.boss}"`);
     }
     // Spells belong to a class; neutral ones are for classless decks only.
     if (deckClass !== null && card.type === 'spell' && (card.class ?? 'neutral') === 'neutral') {

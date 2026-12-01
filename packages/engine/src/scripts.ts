@@ -10,6 +10,9 @@ import {
 } from './mechanics.ts';
 import { otherPlayer } from './state.ts';
 
+/** Minions whose attacks go to a random legal target (Drunken Disciple). */
+export const STAGGERING: ReadonlySet<string> = new Set(['drunken_disciple']);
+
 /** Spell effects the effect language cannot express, by card id (04-cards.md §3). Keep rare. */
 export const SPELL_SCRIPTS: Readonly<Record<string, (ctx: Ctx, ec: EffectContext) => void>> = {
   /** 4 damage to an enemy minion; what exceeds its health hits the enemy hero. */

@@ -35,6 +35,10 @@ export interface GreedyOptions {
   lookahead: boolean;
   /** Node budget for the lethal search, in applied actions. */
   lethalBudget: number;
+  /** Uses the hero power before anything but a lethal sequence. */
+  heroPowerFirst?: boolean;
+  /** Cards kept until they kill this many enemy minions (a lethal sequence may use them). */
+  hold?: Readonly<Record<string, number>>;
 }
 
 export const NORMAL: GreedyOptions = {
@@ -124,6 +128,16 @@ export function findLethal(s: GameState, me: PlayerId, budget: number): Action[]
   return budget > 0 ? search(s) : null;
 }
 
+/** A held card that would not kill enough enemy minions yet. */
+function tooEarly(s: GameState, a: Action, next: GameState, hold: GreedyOptions['hold']): boolean {
+  if (a.type !== 'PlayCard') return false;
+  const need = hold?.[ent(s, a.uid).cardId ?? ''];
+  if (need === undefined || next.phase === 'over') return false;
+  const foe = (1 - a.player) as PlayerId;
+  const dead = s.players[foe].board.filter((uid) => ent(next, uid).zone === 'graveyard');
+  return dead.length < need;
+}
+
 const same = (a: Action, b: Action) => JSON.stringify(a) === JSON.stringify(b);
 
 export function createGreedyBot(
@@ -205,18 +219,27 @@ export function createGreedyBot(
       const scored: { action: Action; value: number }[] = [];
       for (const action of options_) {
         const next = apply(state, action);
-        if (!next) continue;
+        if (!next || tooEarly(state, action, next, options.hold)) continue;
         const penalty = attacksTrap(state, action) ? weights.attackIntoTrap : 0;
         let value = scoreState(next, me, weights);
         if (options.lookahead && next.phase === 'playing' && next.activePlayer === me) {
           for (const follow of candidates(next, getLegalActions(next, me))) {
             const after = apply(next, follow);
-            if (!after) continue;
+            if (!after || tooEarly(next, follow, after, options.hold)) continue;
             const risk = attacksTrap(next, follow) ? weights.attackIntoTrap : 0;
             value = Math.max(value, scoreState(after, me, weights) + risk);
           }
         }
         scored.push({ action, value: value + penalty });
+      }
+      if (options.heroPowerFirst) {
+        const best = scored
+          .filter((x) => x.action.type === 'HeroPower')
+          .sort((a, b) => b.value - a.value)[0];
+        if (best) {
+          actionsThisTurn += 1;
+          return best.action;
+        }
       }
       const improving = scored.filter((x) => x.value > base).sort((a, b) => b.value - a.value);
       if (improving.length === 0) return end();

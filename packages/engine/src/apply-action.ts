@@ -4,6 +4,7 @@ import {
   allowedAttacks,
   attachTrap,
   boardOf,
+  charactersInPlay,
   def,
   emit,
   endGame,
@@ -25,8 +26,8 @@ import {
   validTargets,
   type Ctx,
 } from './mechanics.ts';
-import { shuffle } from './rng.ts';
-import { SPELL_SCRIPTS } from './scripts.ts';
+import { pick, shuffle } from './rng.ts';
+import { SPELL_SCRIPTS, STAGGERING } from './scripts.ts';
 import { cloneState, otherPlayer } from './state.ts';
 import type {
   Action,
@@ -227,7 +228,8 @@ export function heroPowerProblem(state: GameState, player: PlayerId): Check {
   const p = state.players[player];
   const power = heroPowerOf(state, player);
   if (p.heroPowerUsed) return fail('HERO_POWER_USED', 'Hero power already used this turn.');
-  if (p.spirit < power.cost) return fail('NOT_ENOUGH_SPIRIT', 'Not enough spirit.');
+  if (p.spirit < heroPowerCost(state, player))
+    return fail('NOT_ENOUGH_SPIRIT', 'Not enough spirit.');
   if (power.strike && heroOf(state, player).frozen) {
     return fail('CANNOT_ATTACK', 'Your hero is paralyzed.');
   }
@@ -248,6 +250,9 @@ export function heroPowerTargetProblem(
   if (problem || target === undefined) return problem;
   const p = state.players[player];
   if (power.strike) return defenderProblem(state, player, p.heroUid, target);
+  if (power.maxTargetHealth !== undefined && ent(state, target).health > power.maxTargetHealth) {
+    return fail('INVALID_TARGET', `Choose one with ${power.maxTargetHealth} or less Health.`);
+  }
   if (
     power.heroNotTwiceInARow &&
     target === p.heroUid &&
@@ -263,6 +268,10 @@ export function heroPowerOf(state: GameState, player: PlayerId): HeroPowerDefini
   const power = state.heroPowers[state.players[player].heroPowerId];
   if (!power) throw new Error('engine bug: unknown hero power');
   return power;
+}
+
+export function heroPowerCost(state: GameState, player: PlayerId): number {
+  return state.players[player].heroPowerCost ?? heroPowerOf(state, player).cost;
 }
 
 function checkHeroPower(state: GameState, a: Extract<Action, { type: 'HeroPower' }>): Check {
@@ -413,7 +422,7 @@ function resolveHeroPower(ctx: Ctx, a: Extract<Action, { type: 'HeroPower' }>): 
   const p = state.players[a.player];
   const power = heroPowerOf(state, a.player);
   const target = a.target ?? null;
-  p.spirit -= power.cost;
+  p.spirit -= heroPowerCost(state, a.player);
   p.heroPowerUsed = true;
   emit(ctx, { type: 'SpiritChanged', player: a.player, current: p.spirit, max: p.maxSpirit });
   emit(ctx, { type: 'HeroPowerUsed', player: a.player, powerId: power.id, target });
@@ -425,6 +434,20 @@ function resolveHeroPower(ctx: Ctx, a: Extract<Action, { type: 'HeroPower' }>): 
     chosen: target,
     isSpell: false,
   });
+}
+
+/** The target is checked as chosen; a staggering minion then attacks any legal one. */
+function resolveAttack(ctx: Ctx, a: Extract<Action, { type: 'Attack' }>): void {
+  const { state } = ctx;
+  const attacker = ent(state, a.attacker);
+  let defender = a.defender;
+  if (!attacker.silenced && STAGGERING.has(attacker.cardId ?? '')) {
+    const legal = charactersInPlay(state, a.player)
+      .map((e) => e.uid)
+      .filter((uid) => !defenderProblem(state, a.player, a.attacker, uid));
+    defender = pick(state.rng, legal) ?? defender;
+  }
+  performAttack(ctx, a.attacker, defender);
 }
 
 /**
@@ -446,7 +469,7 @@ export function applyAction(state: GameState, input: unknown): ApplyResult {
       resolvePlayCard(ctx, action);
       break;
     case 'Attack':
-      performAttack(ctx, action.attacker, action.defender);
+      resolveAttack(ctx, action);
       break;
     case 'HeroPower':
       resolveHeroPower(ctx, action);

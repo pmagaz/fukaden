@@ -8,6 +8,7 @@ import {
   getPlayerView,
   hashState,
   type Action,
+  type BossDefinition,
   type CardDefinition,
   type ClassDefinition,
   type ClassId,
@@ -47,6 +48,8 @@ export interface RunGameOptions {
   classes?: [ClassId | null, ClassId | null];
   classDefinitions?: ClassDefinition[];
   heroPowers?: HeroPowerDefinition[];
+  /** The boss of seat 1, which then plays second. */
+  boss?: BossDefinition;
   /** Safety net against engine loops; a real game ends at turn 90. */
   maxActions?: number;
 }
@@ -64,6 +67,7 @@ export function runGame(options: RunGameOptions): GameOutcome {
     ...(options.classes ? { classes: options.classes } : {}),
     ...(options.classDefinitions ? { classDefinitions: options.classDefinitions } : {}),
     ...(options.heroPowers ? { heroPowers: options.heroPowers } : {}),
+    ...(options.boss ? { bosses: [null, options.boss] as const, firstPlayer: 0 as const } : {}),
   });
   if (!created.ok) throw new Error(created.errors.join('\n'));
   let state: GameState = created.state;

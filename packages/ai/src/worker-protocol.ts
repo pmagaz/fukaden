@@ -1,5 +1,12 @@
-import type { Action, CardDefinition, HeroPowerDefinition, PlayerView } from '@card-game/engine';
-import { createEasyBot, createNormalBot } from './greedy-bot.ts';
+import type {
+  Action,
+  BossId,
+  CardDefinition,
+  HeroPowerDefinition,
+  PlayerView,
+} from '@card-game/engine';
+import { BOSS_OPTIONS } from './bosses.ts';
+import { createEasyBot, createGreedyBot, createNormalBot } from './greedy-bot.ts';
 import { createRandomBot } from './random-bot.ts';
 import type { Bot } from './types.ts';
 
@@ -14,6 +21,8 @@ export type ToWorker =
       seed: number;
       cards: CardDefinition[];
       heroPowers: HeroPowerDefinition[];
+      /** Plays as this boss; the level does not count. */
+      boss?: BossId;
     }
   | { type: 'chooseMulligan'; requestId: number; view: PlayerView; legal: Action[] }
   | { type: 'chooseAction'; requestId: number; view: PlayerView; legal: Action[] };
@@ -29,7 +38,9 @@ export function createBot(
   seed: number,
   cards: readonly CardDefinition[],
   heroPowers: readonly HeroPowerDefinition[] = [],
+  boss?: BossId,
 ): Bot {
+  if (boss) return createGreedyBot(cards, seed, BOSS_OPTIONS[boss], boss, heroPowers);
   switch (level) {
     case 'random':
       return createRandomBot(seed);
@@ -50,7 +61,7 @@ export function createWorkerHandler(): (msg: ToWorker) => FromWorker | null {
     try {
       switch (msg.type) {
         case 'init':
-          bot = createBot(msg.level, msg.seed, msg.cards, msg.heroPowers);
+          bot = createBot(msg.level, msg.seed, msg.cards, msg.heroPowers, msg.boss);
           return null;
         case 'chooseMulligan':
         case 'chooseAction': {
