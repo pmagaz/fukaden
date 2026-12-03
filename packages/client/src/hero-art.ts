@@ -12,6 +12,9 @@ const BY_FILE = new Map(
   Object.entries(URLS).map(([path, url]) => [path.split('/').slice(-2).join('/'), url]),
 );
 
+/** Every portrait and hero power picture, for the menus. */
+export const HERO_ART_URLS: readonly string[] = [...BY_FILE.values()];
+
 const picture = (id: HeroId, file: string): string | null =>
   BY_FILE.get(`${isBoss(id) ? bossFolder(id) : id}/${file}.webp`) ?? null;
 

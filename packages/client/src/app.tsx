@@ -2,9 +2,11 @@ import type { BossId, ClassId } from '@card-game/engine';
 import { useCallback, useEffect, useState } from 'react';
 import { music } from './audio/music.ts';
 import type { ServerConnection } from './connection/server-connection.ts';
+import { menuAssets } from './preload/screen-assets.ts';
 import { BossScreen } from './screens/boss-screen.tsx';
 import { ClassScreen } from './screens/class-screen.tsx';
 import { GameScreen } from './screens/game-screen.tsx';
+import { Preload } from './screens/loading-screen.tsx';
 import { MainMenu } from './screens/main-menu.tsx';
 import { OnlineScreen } from './screens/online-screen.tsx';
 import { SettingsScreen } from './screens/settings-screen.tsx';
@@ -12,6 +14,19 @@ import { SettingsScreen } from './screens/settings-screen.tsx';
 export type Screen = 'menu' | 'boss' | 'class' | 'game' | 'settings' | 'online';
 
 export function App() {
+  return (
+    <>
+      <Preload assets={menuAssets()} title="Loading…">
+        <Screens />
+      </Preload>
+      <div className="rotate-device" role="alert">
+        Rotate your device to landscape to play.
+      </div>
+    </>
+  );
+}
+
+function Screens() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [playerClass, setPlayerClass] = useState<ClassId | null>(null);
   /** The opponent of a challenge. */
@@ -86,9 +101,6 @@ export function App() {
           }}
         />
       )}
-      <div className="rotate-device" role="alert">
-        Rotate your device to landscape to play.
-      </div>
     </>
   );
 }

@@ -1,6 +1,9 @@
 import { CLASS_IDS, type BossId, type ClassId } from '@card-game/engine';
+import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { bossFullName, bossOf, className } from '../game-data.ts';
+import { preloader } from '../preload/preloader.ts';
+import { classScreenAssets } from '../preload/screen-assets.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
 import { BoardChoice, CardBackChoice, ClassPanels, TileChoices } from './class-choices.tsx';
 import { FallingPetals } from './falling-petals.tsx';
@@ -28,6 +31,11 @@ const OPPONENTS = [
 export function ClassScreen({ boss, onChoose, onBack }: Props) {
   const rival = bossOf(boss);
   const opponentClass = useStore(settingsStore, (s) => s.opponentClass);
+
+  // While the class is chosen; the cards follow once it is.
+  useEffect(() => {
+    preloader.load(classScreenAssets(boss));
+  }, [boss]);
 
   return (
     <main className="menu classes">

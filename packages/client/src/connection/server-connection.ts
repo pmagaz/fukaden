@@ -107,6 +107,10 @@ export class ServerConnection implements GameConnection {
   get timer(): OnlineTimer | null {
     return this.#timer;
   }
+  /** What this player sees of the match; null before it begins. */
+  get view(): PlayerView | null {
+    return this.#latest?.view ?? null;
+  }
   /** The match has begun: both seats are filled and the first view arrived. */
   get started(): boolean {
     return this.#latest !== null;

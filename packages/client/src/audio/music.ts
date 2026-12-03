@@ -1,3 +1,4 @@
+import { preloader } from '../preload/preloader.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { MATCH_TRACK, MENU_TRACK, TRACKS, type Song } from './tracks.ts';
 
@@ -96,7 +97,8 @@ class MusicPlayer {
     if (!url || typeof Audio === 'undefined') return;
     const audio = new Audio();
     audio.preload = 'none';
-    audio.src = url;
+    // Preloaded by the loading screens; streamed otherwise.
+    audio.src = preloader.objectUrl(url) ?? url;
     audio.onended = () => {
       this.#failed = 0;
       const next = !this.#inMenus && this.#chosen() < 0;

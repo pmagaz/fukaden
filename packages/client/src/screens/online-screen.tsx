@@ -8,6 +8,8 @@ import {
   type OnlineMode,
   type ServerConnection,
 } from '../connection/server-connection.ts';
+import { preloader } from '../preload/preloader.ts';
+import { classScreenAssets, matchAssets } from '../preload/screen-assets.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import {
   BoardChoice,
@@ -18,6 +20,7 @@ import {
   type TileChoice,
 } from './class-choices.tsx';
 import { FallingPetals } from './falling-petals.tsx';
+import { ProgressBar, usePreload } from './loading-screen.tsx';
 import { PanelButton } from './panel-button.tsx';
 
 interface Props {
@@ -39,7 +42,7 @@ const MATCH_KINDS: readonly TileChoice<MatchKind>[] = [
 type Phase =
   | { kind: 'choose' }
   | { kind: 'joining' }
-  | { kind: 'waiting'; connection: ServerConnection; mode: OnlineMode };
+  | { kind: 'waiting'; connection: ServerConnection; mode: OnlineMode; classId: ClassId };
 
 /**
  * Player vs Player (phase 7.5), in the look of the single-player class screen: pick how to find an
@@ -54,6 +57,11 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
   const nameCheck = checkNickname(nickname);
   const shownError = error ?? (nameCheck.ok ? null : nameCheck.error);
 
+  // While the class is chosen; its cards follow once it is.
+  useEffect(() => {
+    preloader.load(classScreenAssets(null));
+  }, []);
+
   const start = async (classId: ClassId) => {
     if (phase.kind !== 'choose') return;
     if (!nameCheck.ok) return setError(nameCheck.error);
@@ -61,9 +69,10 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
     const mode: OnlineMode = kind === 'code' ? { kind, code } : { kind };
     setError(null);
     setPhase({ kind: 'joining' });
+    preloader.load(matchAssets([classId], []));
     try {
       const connection = await join({ mode, classId, nickname });
-      setPhase({ kind: 'waiting', connection, mode });
+      setPhase({ kind: 'waiting', connection, mode, classId });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setPhase({ kind: 'choose' });
@@ -75,6 +84,7 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
       <Waiting
         connection={phase.connection}
         mode={phase.mode}
+        classId={phase.classId}
         onMatched={onMatched}
         onCancel={(message) => {
           setError(message);
@@ -146,17 +156,21 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
 function Waiting({
   connection,
   mode,
+  classId,
   onMatched,
   onCancel,
 }: {
   connection: ServerConnection;
   mode: OnlineMode;
+  classId: ClassId;
   onMatched: (c: ServerConnection) => void;
   onCancel: (message: string | null) => void;
 }) {
   const [seconds, setSeconds] = useState(0);
   const [copied, setCopied] = useState(false);
   const [, setInfo] = useState(connection.info);
+  // Own cards, music and board load while the opponent is awaited.
+  const loaded = usePreload(matchAssets([classId], []));
   const handedOver = useRef(false);
   // The effect below must run once per connection: its cleanup frees the seat.
   const callbacks = useRef({ onMatched, onCancel });
@@ -210,6 +224,7 @@ function Waiting({
           </TileField>
         </div>
       )}
+      {loaded < 1 && <ProgressBar progress={loaded} label="Loading the game" />}
       <p className="overlay__hint" aria-live="polite">
         {connection.info.nickname ? `Playing as ${connection.info.nickname} · ` : ''}
         {formatWait(seconds)}

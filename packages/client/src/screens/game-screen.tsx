@@ -5,12 +5,14 @@ import { music } from '../audio/music.ts';
 import { saveBossResult } from '../boss-records.ts';
 import type { ServerConnection } from '../connection/server-connection.ts';
 import { bossOf } from '../game-data.ts';
+import { matchAssets } from '../preload/screen-assets.ts';
 import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { BossSpeech } from './boss-speech.tsx';
 import { CardLog } from './card-log.tsx';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
+import { Preload } from './loading-screen.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
 import { OnlineBar } from './online-bar.tsx';
 import { SoundToggle } from './sound-toggle.tsx';
@@ -125,23 +127,67 @@ export function GameScreen({
   onOnlineAgain,
 }: GameScreenProps) {
   const [round, setRound] = useState(0);
+  return (
+    <Match
+      key={round}
+      playerClass={playerClass}
+      boss={boss}
+      online={online}
+      onExit={onExit}
+      onPlayAgain={online && onOnlineAgain ? onOnlineAgain : () => setRound((r) => r + 1)}
+    />
+  );
+}
+
+interface MatchProps {
+  playerClass: ClassId | null;
+  boss: BossId | null;
+  online: ServerConnection | null;
+  onExit: () => void;
+  onPlayAgain: () => void;
+}
+
+/** One game: its cards, music and board are loaded first. */
+function Match(props: MatchProps) {
+  const { playerClass, boss, online } = props;
+  // Chosen once per game, so the computer's class is the one whose cards were loaded.
+  const [classes] = useState<[ClassId | null, ClassId | null]>(() =>
+    online ? onlineClasses(online) : pickClasses(playerClass, boss),
+  );
+  return (
+    <Preload assets={matchAssets(classes, [boss])} title="Preparing the match…">
+      <Playing {...props} classes={classes} />
+    </Preload>
+  );
+}
+
+/** Both classes of an online match, from the first view the server sent. */
+function onlineClasses(online: ServerConnection): [ClassId | null, ClassId | null] {
+  const players = online.view?.players ?? [];
+  return [players[0]?.class ?? null, players[1]?.class ?? null];
+}
+
+function Playing({
+  boss,
+  playerClass,
+  online,
+  classes,
+  onExit,
+  onPlayAgain,
+}: MatchProps & { classes: [ClassId | null, ClassId | null] }) {
   const [session, setSession] = useState<GameSession | null>(null);
 
   // From the starting hand on; another game starts it over.
   useEffect(() => {
     music.startMatch();
     return () => music.stop();
-  }, [round]);
+  }, []);
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
     const s = online
       ? new GameSession({ online })
-      : new GameSession({
-          ...testSeed(),
-          classes: pickClasses(playerClass, boss),
-          ...(boss ? { boss } : {}),
-        });
+      : new GameSession({ ...testSeed(), classes, ...(boss ? { boss } : {}) });
     let recorded = false;
     const stopRecording = s.store.subscribe(({ view }) => {
       const result = view?.result;
@@ -157,7 +203,7 @@ export function GameScreen({
       s.dispose();
       if (window.__cardGame === s) delete window.__cardGame;
     };
-  }, [round, playerClass, boss, online]);
+  }, [classes, playerClass, boss, online]);
 
   return (
     <main className="game" data-testid="game-screen">
@@ -167,7 +213,7 @@ export function GameScreen({
           session={session}
           boss={boss}
           onExit={onExit}
-          onPlayAgain={online && onOnlineAgain ? onOnlineAgain : () => setRound((r) => r + 1)}
+          onPlayAgain={onPlayAgain}
         />
       )}
     </main>

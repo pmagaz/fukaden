@@ -1058,3 +1058,31 @@ body,
   font-size: 0.85rem;
   color: var(--color-muted);
 }
+
+/* Loading screens. Shown after a moment, so a load from the cache does not flash. */
+.loading {
+  animation: loading-in 200ms 150ms both;
+}
+
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.loading__bar {
+  position: relative;
+  overflow: hidden;
+  width: min(24rem, 80vw);
+  height: 1.1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-paper);
+}
+
+.loading__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-ink);
+  transition: width 150ms linear;
+}

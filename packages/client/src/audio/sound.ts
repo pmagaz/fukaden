@@ -1,6 +1,7 @@
 import { KATANA, KATANA_BLOOD, KATANA_KILL_BLOOD, KATANA_WHOLE } from '../board/katana.ts';
 import type { FxStyle, GameEvent, PlayerId } from '@card-game/engine';
 import { gameData } from '../game-data.ts';
+import { preloader } from '../preload/preloader.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { pickVariant, SAMPLES, sampleUrl, type Sample, type SoundName } from './samples.ts';
 
@@ -64,9 +65,10 @@ class SoundPlayer {
       if (!url) continue;
       void (async () => {
         try {
-          const response = await fetch(url);
-          if (!response.ok) return;
-          const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+          // Shared with the loading screen, so each file is downloaded once.
+          const blob = await preloader.blob(url);
+          if (!blob) return;
+          const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
           this.#buffers.set(sample.file, buffer);
         } catch {
           // That sound stays silent.
