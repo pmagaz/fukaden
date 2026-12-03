@@ -1,6 +1,6 @@
 # Phase 7 — Authoritative server
 
-**Status:** Not started · **Estimate:** 3 weeks (path A; see `07-backend-decision.md` for other paths) · **Depends on:** Phase 6 gate · **Decisions needed:** **D2 (server stack)**
+**Status:** In progress (server done: 7.1–7.4, 7.6–7.8; client 7.5 and staging 7.10 open) · **Estimate:** 3 weeks (path A; see `07-backend-decision.md` for other paths) · **Depends on:** Phase 6 gate · **Decisions needed:** **D2 (server stack)**
 
 ## Goal
 
@@ -30,41 +30,41 @@ Steps below apply to every branch.
 ## Steps
 
 ### 7.1 Protocol package
-- [ ] `packages/protocol`: versioned messages.
+- [x] `packages/protocol`: versioned messages.
   - Client → server: `join`, `mulligan`, `action`, `concede`, `ping`.
   - Server → client: `joined`, `view`, `events`, `error`, `opponentStatus` (connected, disconnected, reconnecting), `turnTimer`, `gameOver`.
-- [ ] Reject messages with an unknown protocol version.
+- [x] Reject messages with an unknown protocol version.
 
 ### 7.2 Match room lifecycle
-- [ ] Create a match for two seats; deal decks; mulligan phase (both submit); turns; game over; dispose and persist the log.
+- [x] Create a match for two seats; deal decks; mulligan phase (both submit); turns; game over; dispose and persist the log.
 
 ### 7.3 Validation
-- [ ] Every intent goes through the engine's `applyAction`. Illegal → `error` to that player only; state unchanged.
-- [ ] Check that the sender owns the seat in the action.
-- [ ] Rate limits and message size limits.
+- [x] Every intent goes through the engine's `applyAction`. Illegal → `error` to that player only; state unchanged.
+- [x] Check that the sender owns the seat in the action.
+- [x] Rate limits and message size limits.
 
 ### 7.4 Hidden information
-- [ ] Send each player only `getPlayerView` and `filterEventsFor` results. Never send the full state, the seed, or deck order.
+- [x] Send each player only `getPlayerView` and `filterEventsFor` results. Never send the full state, the seed, or deck order.
 
 ### 7.5 ServerConnection in the client
 - [ ] Implement `GameConnection` over the server: `start` joins a match; `send` submits intents; events and views feed the existing animation queue and store.
 - [ ] Main menu: "Play Online" via an invite link or room code (matchmaking queue comes in phase 8).
 
 ### 7.6 Reconnection
-- [ ] A disconnected player can rejoin within a grace period (tunable; 60–120 s) and receives the current view; after the grace period the match is forfeited.
-- [ ] Opponent sees "reconnecting…" status.
+- [x] A disconnected player can rejoin within a grace period (tunable; 60–120 s) and receives the current view; after the grace period the match is forfeited.
+- [x] Opponent sees "reconnecting…" status.
 
 ### 7.7 Turn timer
-- [ ] Server-side timer per turn; warning event near the end (rope animation on the client); auto end-turn on timeout.
+- [x] Server-side timer per turn; warning event near the end (rope animation on the client); auto end-turn on timeout.
 
 ### 7.8 Game logs
-- [ ] Keep seed, decks and action list per match in Redis while it runs (`match:{id}`); delete it when the match ends, or keep it for `MATCH_TTL_AFTER_END_SECONDS` (D2: nothing about a match is stored long term).
+- [x] Keep seed, decks and action list per match in Redis while it runs (`match:{id}`); delete it when the match ends, or keep it for `MATCH_TTL_AFTER_END_SECONDS` (D2: nothing about a match is stored long term).
 
 ### 7.9 Tests
-- [ ] Server unit tests: room lifecycle, validation, timer, reconnection.
+- [x] Server unit tests: room lifecycle, validation, timer, reconnection.
 - [ ] Integration: two headless clients driven by bots play 100 full matches through the server with no errors.
-- [ ] Leak test: capture every message sent to player A across those matches; none contains player B's hand card ids or deck order.
-- [ ] Replay: server logs replay in the engine to the same final hash.
+- [x] Leak test: capture every message sent to player A across those matches; none contains player B's hand card ids or deck order.
+- [x] Replay: server logs replay in the engine to the same final hash.
 
 ### 7.10 Staging
 - [ ] Deploy a staging server; client staging build points to it.
@@ -88,4 +88,12 @@ Accounts, matchmaking queue, deck builder, production launch.
 
 ## Phase summary
 
-_(Fill in at the end.)_
+_(In progress, 2026-12-03.)_
+
+**Built (server side):** `packages/protocol` (join options with protocol + `ENGINE_VERSION` check, `action`/`ping` requests with replies, `joined`/`update`/`opponentStatus`/`turnTimer` messages; `update` carries the player's filtered events, view and **legal actions**, since legal actions need the full state). `packages/server`: Colyseus 0.18 `match` room — private rooms joined by room id (invite code) or public `joinOrCreate`; options validated in `onAuth` before a seat is taken; locked once both seats are filled; every action through `applyAction` with the sender's seat; mulligan and turn timer (warning, then auto keep / End Turn); reconnection grace via `allowReconnection`, forfeit (Concede) on leave or expiry; `maxMessagesPerSecond` and WebSocket `maxPayload`. Running matches are snapshotted to Redis (`{prefix}match:{id}`: seed, decks, classes, actions) and deleted when the match ends. MongoDB connects at boot with `users` and `decks` collections (used from phase 8). Config from the repo-root `.env` (`.env.example`). Run with `pnpm server`.
+
+**Found and fixed:** `GameStarted` carried the real seed through `filterEventsFor`; with the public deck lists it revealed both deck orders. Filtered events now have `seed: null`.
+
+**Tests:** 4 full bot matches through a real server over WebSocket, every `update` compared with `getPlayerView` / `filterEventsFor` / `getLegalActions` on the replayed log (exact leak test), replay hash, no seed on the wire; version rejection; illegal and foreign actions; turn and mulligan timeouts; reconnect within grace; forfeit on leave and after grace; public pairing.
+
+**Not yet:** 100-match run (the test plays 4); rebuilding a room from its Redis snapshot after a server crash (snapshots are written, not read back); `ServerConnection` in the client and the Play Online menu (7.5); staging (7.10).
