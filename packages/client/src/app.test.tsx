@@ -56,7 +56,7 @@ describe('App', () => {
   it('returns to the menu', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Single Player' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Practice without a class' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
@@ -98,7 +98,6 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fight Oyama' }));
     expect(screen.getByRole('heading').textContent).toContain('Oyama, the Living Mountain');
     expect(screen.queryByText('Computer plays')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Practice without a class' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     fireEvent.click(screen.getByRole('button', { name: 'Fight Akane' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));

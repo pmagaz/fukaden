@@ -60,7 +60,7 @@ test('drag a minion onto the board, then drag it into an attack', async ({ page 
 
   await page.goto(`/?seed=${SEED}`);
   await page.getByRole('button', { name: 'Single Player' }).click();
-  await page.getByRole('button', { name: 'Practice without a class' }).click();
+  await page.getByRole('button', { name: 'Play Ninja' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await waitMyTurn(page);
   // Measure only once the lazily loaded board has its final size.

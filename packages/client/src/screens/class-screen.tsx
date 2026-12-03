@@ -12,8 +12,7 @@ import { PanelButton } from './panel-button.tsx';
 interface Props {
   /** The opponent, in a challenge. */
   boss: BossId | null;
-  /** `null` = classless practice with Jab. */
-  onChoose: (cls: ClassId | null) => void;
+  onChoose: (cls: ClassId) => void;
   onBack: () => void;
 }
 
@@ -43,6 +42,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
       <h1 className="classes__title">
         {rival ? `Choose your class against ${bossFullName(rival)}` : 'Choose your class'}
       </h1>
+      <ClassPanels onChoose={onChoose} />
       {!rival && (
         <div className="classes__options">
           <TileChoices
@@ -54,14 +54,12 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
           />
         </div>
       )}
-      <ClassPanels onChoose={onChoose} />
       <div className="classes__options">
         <BoardChoice />
         <CardBackChoice />
       </div>
       <div className="classes__footer">
         <PanelButton label="Back" onClick={onBack} />
-        {!rival && <PanelButton label="Practice without a class" onClick={() => onChoose(null)} />}
       </div>
     </main>
   );

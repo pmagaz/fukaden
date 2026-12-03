@@ -18,7 +18,6 @@ async function waitIdle(page: Page) {
 }
 
 for (const [start, opponentClass] of [
-  ['Practice without a class', 'random'],
   ['Play Ninja', 'ronin'],
   ['Play Ronin', 'archer'],
   ['Play Archer', 'ninja'],
@@ -123,7 +122,7 @@ for (const [start, opponentClass] of [
 test('click controls play a card and end the turn', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Single Player' }).click();
-  await page.getByRole('button', { name: 'Practice without a class' }).click();
+  await page.getByRole('button', { name: 'Play Ninja' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await page.waitForFunction(() => window.__cardGame?.store.getState().view?.phase === 'playing');
   await waitIdle(page);

@@ -5,7 +5,7 @@ test('the cards played are listed, scroll and are shown large', async ({ page })
   test.setTimeout(90_000);
   await page.goto('/?seed=3');
   await page.getByRole('button', { name: 'Single Player' }).click();
-  await page.getByRole('button', { name: 'Practice without a class' }).click();
+  await page.getByRole('button', { name: 'Play Ninja' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   const log = page.getByRole('complementary', { name: 'Cards played' });
   const cards = log.getByRole('listitem');
