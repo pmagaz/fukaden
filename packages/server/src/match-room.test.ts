@@ -23,6 +23,7 @@ import {
   type ActionReply,
   type JoinedMessage,
   type OpponentStatus,
+  type OpponentStatusMessage,
   type TurnTimerMessage,
   type UpdateMessage,
 } from '@card-game/protocol';
@@ -99,6 +100,7 @@ interface Player {
   updates: UpdateMessage[];
   statuses: OpponentStatus[];
   timers: TurnTimerMessage[];
+  nicknames: { me: string | null; opponent: string | null };
   last(): UpdateMessage | undefined;
   /** Called after every update. */
   onUpdate(listener: () => void): void;
@@ -123,6 +125,7 @@ async function wrap(room: Room): Promise<Player> {
   const waiters: { pred: (u: UpdateMessage) => boolean; resolve: (u: UpdateMessage) => void }[] =
     [];
   let seat: PlayerId | null = null;
+  const nicknames: Player['nicknames'] = { me: null, opponent: null };
   let joined!: () => void;
   const joinedP = new Promise<void>((r) => (joined = r));
 
@@ -130,6 +133,7 @@ async function wrap(room: Room): Promise<Player> {
     messages.push({ type, payload });
     if (type === ServerMessage.Joined) {
       seat = (payload as JoinedMessage).seat;
+      nicknames.me = (payload as JoinedMessage).nickname;
       joined();
     } else if (type === ServerMessage.Update) {
       const u = payload as UpdateMessage;
@@ -142,7 +146,9 @@ async function wrap(room: Room): Promise<Player> {
       }
       for (const l of listeners) l();
     } else if (type === ServerMessage.OpponentStatus) {
-      statuses.push((payload as { status: OpponentStatus }).status);
+      const m = payload as OpponentStatusMessage;
+      statuses.push(m.status);
+      nicknames.opponent = m.nickname;
     } else if (type === ServerMessage.TurnTimer) {
       timers.push(payload as TurnTimerMessage);
     }
@@ -156,6 +162,7 @@ async function wrap(room: Room): Promise<Player> {
     updates,
     statuses,
     timers,
+    nicknames,
     last: () => updates.at(-1),
     onUpdate: (l) => void listeners.push(l),
     send: (action) =>
@@ -407,6 +414,28 @@ describe('match room', () => {
     expect(over.view.result).toEqual({ status: 'win', winner: 1 });
     expect(b.statuses.at(-1)).toBe('left');
     await leave(b);
+  });
+
+  it("shows each player the other one's nickname, or a guest name", async () => {
+    const a = await wrap(
+      await new Client(endpoint).create(
+        MATCH_ROOM,
+        joinOptions('ninja', { private: true, nickname: 'Kenji' }),
+      ),
+    );
+    const b = await wrap(await new Client(endpoint).joinById(a.room.roomId, joinOptions('ronin')));
+    await waitUntil(() => a.nicknames.opponent !== null && b.nicknames.opponent !== null);
+    expect(a.nicknames.me).toBe('Kenji');
+    expect(b.nicknames.me).toMatch(/^Guest-\d{4}$/);
+    expect(a.nicknames.opponent).toBe(b.nicknames.me);
+    expect(b.nicknames.opponent).toBe('Kenji');
+    await leave(a, b);
+  });
+
+  it('rejects a bad nickname before taking a seat', async () => {
+    await expect(
+      new Client(endpoint).create(MATCH_ROOM, joinOptions(null, { nickname: '<script>' })),
+    ).rejects.toThrow(/nickname/i);
   });
 
   it('pairs strangers through a public room', async () => {

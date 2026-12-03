@@ -31,6 +31,27 @@ export interface JoinOptions {
   classId: ClassId | null;
   /** Only read when the room is created: a private room is joined by its id (invite code). */
   private?: boolean;
+  /** Display name; omitted or blank gets a generated `Guest-1234`. Not unique (no accounts yet). */
+  nickname?: string;
+}
+
+export const NICKNAME_MIN = 3;
+export const NICKNAME_MAX = 16;
+const NICKNAME_RE = /^[A-Za-z0-9_-]+$/;
+
+/** `null` for a blank name (a guest name is generated); an error message for a bad one. */
+export function checkNickname(
+  input: string,
+): { ok: true; value: string | null } | { ok: false; error: string } {
+  const name = input.trim();
+  if (!name) return { ok: true, value: null };
+  if (name.length < NICKNAME_MIN || name.length > NICKNAME_MAX) {
+    return { ok: false, error: `Nickname must be ${NICKNAME_MIN}–${NICKNAME_MAX} characters.` };
+  }
+  if (!NICKNAME_RE.test(name)) {
+    return { ok: false, error: 'Nickname may use letters, numbers, _ and - only.' };
+  }
+  return { ok: true, value: name };
 }
 
 export type JoinOptionsResult = { ok: true; value: JoinOptions } | { ok: false; error: string };
@@ -55,6 +76,12 @@ export function parseJoinOptions(
   if (priv !== undefined && typeof priv !== 'boolean') {
     return { ok: false, error: 'Invalid options.' };
   }
+  const rawName = o['nickname'];
+  if (rawName !== undefined && typeof rawName !== 'string') {
+    return { ok: false, error: 'Invalid nickname.' };
+  }
+  const name = checkNickname(rawName ?? '');
+  if (!name.ok) return name;
   return {
     ok: true,
     value: {
@@ -62,6 +89,7 @@ export function parseJoinOptions(
       engineVersion: expected.engineVersion,
       classId: classId as ClassId | null,
       ...(priv === undefined ? {} : { private: priv }),
+      ...(name.value === null ? {} : { nickname: name.value }),
     },
   };
 }
@@ -104,6 +132,8 @@ export const ServerMessage = {
 export interface JoinedMessage {
   matchId: string;
   seat: PlayerId;
+  /** Own display name (generated if none was given). */
+  nickname: string;
 }
 
 /**
@@ -128,6 +158,8 @@ export type OpponentStatus =
 
 export interface OpponentStatusMessage {
   status: OpponentStatus;
+  /** `null` while waiting for an opponent. */
+  nickname: string | null;
 }
 
 /** Sent when a turn (or the mulligan) starts, when the warning time is reached, and on reconnect. */

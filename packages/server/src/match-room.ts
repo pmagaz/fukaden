@@ -40,6 +40,7 @@ export interface MatchRoomDeps {
 interface Seat {
   sessionId: string;
   options: JoinOptions;
+  nickname: string;
   /** False while the player is inside the reconnection grace period. */
   connected: boolean;
 }
@@ -62,6 +63,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
   const now = deps.now ?? Date.now;
   const log = deps.log ?? ((m: string, e?: unknown) => console.error(m, e ?? ''));
   const randomSeed = deps.randomSeed ?? (() => randomInt(1, 2 ** 32 - 1));
+  const guestName = () => `Guest-${randomInt(1000, 10000)}`;
 
   return class MatchRoom extends Room {
     override maxClients = 2;
@@ -98,13 +100,16 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
       if (this.#seats[seat] !== null || this.#match) {
         throw new ServerError(ErrorCode.APPLICATION_ERROR, 'This match is full.');
       }
-      this.#seats[seat] = {
+      const options = client.auth as JoinOptions;
+      const info: Seat = {
         sessionId: client.sessionId,
-        options: client.auth as JoinOptions,
+        options,
+        nickname: options.nickname ?? guestName(),
         connected: true,
       };
+      this.#seats[seat] = info;
       client.userData = { seat };
-      this.#send<JoinedMessage>(seat, ServerMessage.Joined, { matchId: this.roomId, seat });
+      this.#sendJoined(seat);
       const other = this.#seats[otherPlayer(seat)];
       this.#sendStatus(seat, other ? 'connected' : 'waiting');
       if (other) this.#sendStatus(otherPlayer(seat), 'connected');
@@ -127,7 +132,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
       if (seat === null) return;
       const info = this.#seats[seat];
       if (info) info.connected = true;
-      this.#send<JoinedMessage>(seat, ServerMessage.Joined, { matchId: this.roomId, seat });
+      this.#sendJoined(seat);
       this.#sendStatus(seat, 'connected');
       this.#sendStatus(otherPlayer(seat), 'connected');
       if (this.#match) {
@@ -299,8 +304,19 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
       this.clients.getById(info.sessionId)?.send(type, message);
     }
 
+    #sendJoined(seat: PlayerId): void {
+      const info = this.#seats[seat];
+      if (!info) return;
+      this.#send<JoinedMessage>(seat, ServerMessage.Joined, {
+        matchId: this.roomId,
+        seat,
+        nickname: info.nickname,
+      });
+    }
+
     #sendStatus(seat: PlayerId, status: OpponentStatus): void {
-      this.#send<OpponentStatusMessage>(seat, ServerMessage.OpponentStatus, { status });
+      const nickname = this.#seats[otherPlayer(seat)]?.nickname ?? null;
+      this.#send<OpponentStatusMessage>(seat, ServerMessage.OpponentStatus, { status, nickname });
     }
   };
 }

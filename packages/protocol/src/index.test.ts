@@ -40,3 +40,18 @@ describe('parseActionMessage', () => {
     expect(parseActionMessage(undefined)).toBeNull();
   });
 });
+
+describe('nicknames', () => {
+  it('passes good names, drops blank ones and rejects bad ones', () => {
+    expect(parseJoinOptions({ ...good, nickname: '  Kenji_7 ' }, expected)).toMatchObject({
+      ok: true,
+      value: { nickname: 'Kenji_7' },
+    });
+    const blank = parseJoinOptions({ ...good, nickname: '   ' }, expected);
+    expect(blank.ok && blank.value.nickname).toBeUndefined();
+    expect(parseJoinOptions({ ...good, nickname: 'ab' }, expected).ok).toBe(false);
+    expect(parseJoinOptions({ ...good, nickname: 'x'.repeat(17) }, expected).ok).toBe(false);
+    expect(parseJoinOptions({ ...good, nickname: '<b>hi</b>' }, expected).ok).toBe(false);
+    expect(parseJoinOptions({ ...good, nickname: 42 }, expected).ok).toBe(false);
+  });
+});
