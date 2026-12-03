@@ -14,9 +14,9 @@ Iteration 2: player vs player with an authoritative server.
 | Frontend stack | **Decided**: TypeScript, React 19, PixiJS v8, GSAP 3, Vite | — |
 | Iteration 1 runs without a server | **Decided** | — |
 | D1 — Rules engine language | **Decided**: TypeScript (2026-11-28) | — |
-| **D2 — Iteration 2 server stack** (Node + Colyseus, SpacetimeDB with a TypeScript module, or another Node option) | **PENDING** | Phase 7 |
+| D2 — Iteration 2 server stack | **Decided**: Node + Colyseus, Redis for match data, MongoDB for users and decks (2026-12-03) | — |
 
-The pending decision (D2) is explained in `07-backend-decision.md`. Agents must never resolve a pending decision on their own.
+D1 and D2 are explained in `07-backend-decision.md`. Agents must never resolve a pending decision on their own.
 
 ## Documents
 
@@ -29,7 +29,7 @@ The pending decision (D2) is explained in `07-backend-decision.md`. Agents must 
 | `04-cards.md` | Card data model, effect language, initial 25 cards, starter deck |
 | `05-animations.md` | Event → animation mapping, animation queue, feel rules |
 | `06-ai-opponent.md` | Computer opponent levels, scoring, worker protocol |
-| `07-backend-decision.md` | D1 (decided: TypeScript) and **pending** D2, Rust vs Node analysis, costs |
+| `07-backend-decision.md` | D1 (decided: TypeScript) and D2 (decided: Node + Colyseus), Rust vs Node analysis, costs |
 | `08-roadmap.md` | 9 phases, gates, dependencies |
 | `09-agent-playbook.md` | How an agent must work: workflow, conventions, definition of done |
 | `10-risks.md` | Risks and mitigations |

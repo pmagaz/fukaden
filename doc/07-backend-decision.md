@@ -1,11 +1,11 @@
-# 07 — Backend decision (D1 decided, D2 PENDING)
+# 07 — Backend decision (D1 and D2 decided)
 
-> **Status: D1 DECIDED (TypeScript, 2026-11-28). D2 PENDING.** Agents must not choose D2. If work reaches phase 7 while D2 is still pending, stop and ask the project owner.
+> **Status: DECIDED.** D1 = TypeScript (2026-11-28). D2 = Node + Colyseus 0.18, self-hosted; Redis holds all match data (nothing kept after a match), MongoDB keeps only users and decks (2026-12-03). Every piece must be free.
 
 | Decision | Question | Status | Blocks |
 | --- | --- | --- | --- |
 | D1 | Is the rules engine written in TypeScript or in Rust compiled to WebAssembly? | **Decided: TypeScript** (2026-11-28) | — |
-| **D2** | Which **server stack** runs player-vs-player matches in iteration 2? | **Pending** — decide before phase 7 starts | Phases 7–9 |
+| D2 | Which **server stack** runs player-vs-player matches in iteration 2? | **Decided: Node + Colyseus**, Redis + MongoDB (2026-12-03) | — |
 
 Iteration 1 needs no server. Phases 1–6 can proceed now.
 

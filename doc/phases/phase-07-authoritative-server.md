@@ -9,7 +9,7 @@ Two players in two browsers play a full match through a server that runs the sam
 ## Prerequisites
 
 - [ ] Phase 6 gate passed (Release 1 live).
-- [ ] **D2 recorded** in `12-decision-log.md`. If D2 is still pending: **stop and ask**.
+- [x] **D2 recorded** in `12-decision-log.md`: Node + Colyseus, Redis, MongoDB (2026-12-03).
 - [ ] Turn timer length decided (`01-game-rules.md` §14, Q-2).
 
 ## Read first
@@ -58,7 +58,7 @@ Steps below apply to every branch.
 - [ ] Server-side timer per turn; warning event near the end (rope animation on the client); auto end-turn on timeout.
 
 ### 7.8 Game logs
-- [ ] Persist seed, decks and action list per match (temporary storage is fine; the database comes in phase 8).
+- [ ] Keep seed, decks and action list per match in Redis while it runs (`match:{id}`); delete it when the match ends, or keep it for `MATCH_TTL_AFTER_END_SECONDS` (D2: nothing about a match is stored long term).
 
 ### 7.9 Tests
 - [ ] Server unit tests: room lifecycle, validation, timer, reconnection.

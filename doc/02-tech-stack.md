@@ -1,6 +1,6 @@
 # 02 — Tech stack
 
-TypeScript end to end, including the rules engine (D1). PixiJS v8 draws the board, GSAP drives the animations, React 19 builds the screens around the match. Iteration 1 has no server. The iteration-2 server is **pending** (D2, `07-backend-decision.md`).
+TypeScript end to end, including the rules engine (D1). PixiJS v8 draws the board, GSAP drives the animations, React 19 builds the screens around the match. Iteration 1 has no server. The iteration-2 server is Node + Colyseus, with Redis for match data and MongoDB for users and decks (D2, `07-backend-decision.md`).
 
 ## Decided
 
@@ -45,7 +45,7 @@ Use the latest stable versions at the time phase 1 starts and pin them. Known cu
 
 | Decision | Options | Deadline |
 | --- | --- | --- |
-| D2 — Iteration 2 server | Node + Colyseus (recommended), SpacetimeDB with a TypeScript module, or another Node option (custom ws, Nakama) | Before phase 7 |
+| ~~D2 — Iteration 2 server~~ | Decided 2026-12-03: Node + Colyseus 0.18, Redis (match data), MongoDB (users, decks) | — |
 
 A custom Rust server is no longer an option: it would need the rules rewritten in Rust (D1 = TypeScript).
 

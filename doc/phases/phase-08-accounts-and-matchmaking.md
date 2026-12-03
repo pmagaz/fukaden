@@ -22,8 +22,8 @@ Players sign in, build and save decks, join a queue that matches them with stran
 - [ ] Every server message is tied to an authenticated user.
 
 ### 8.2 Database
-- [ ] PostgreSQL (or the D2 platform's storage). Tables: users, decks, deck_cards, matches (players, result, timestamps, engine version), match_actions (seed, decks, ordered actions).
-- [ ] Migrations versioned in the repo.
+- [ ] MongoDB (D2). Collections: `users` and `decks` (card list embedded); names from `DB_COLLECTION_USERS` / `DB_COLLECTION_DECKS`. Matches are **not** stored long term (D2): match data lives in Redis only while the match runs.
+- [ ] Indexes and schema changes as versioned scripts in the repo; a `schemaVersion` field on documents.
 
 ### 8.3 Deck builder
 - [ ] Screen to create, edit, delete decks from the collectible cards; validation: 30 cards, max 2 copies (same validator as the engine).
@@ -33,8 +33,8 @@ Players sign in, build and save decks, join a queue that matches them with stran
 - [ ] Join and cancel queue; first-in-first-out pairing; timeout message after a configurable wait.
 - [ ] Prevent a user from being in two matches at once.
 
-### 8.5 Match history and replays
-- [ ] List past matches; replay viewer that feeds stored actions through the engine and the animation queue (both players' cards revealed in replays only after the match ends — owner confirms).
+### 8.5 Match history and replays (dropped by D2 unless the owner reopens it: no match is stored after it ends)
+- [ ] ~~List past matches; replay viewer that feeds stored actions through the engine and the animation queue (both players' cards revealed in replays only after the match ends — owner confirms).~~
 
 ### 8.6 Rewarded single-player (only if the owner adds rewards)
 - [ ] Run rewarded games on the server as a match with the bot in the second seat.
@@ -49,7 +49,7 @@ Players sign in, build and save decks, join a queue that matches them with stran
 ## Gate
 
 - [ ] Two new accounts can sign up, build decks, queue, be matched and finish a match.
-- [ ] Match appears in both histories and replays correctly.
+- [ ] ~~Match appears in both histories and replays correctly.~~ (dropped by D2)
 - [ ] Phase summary written below.
 
 ## Out of scope
