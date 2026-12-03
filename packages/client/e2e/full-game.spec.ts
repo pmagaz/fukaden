@@ -38,7 +38,7 @@ for (const [start, opponentClass] of [
     }, opponentClass);
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Player vs Player' }).click();
+    await page.getByRole('button', { name: 'Single Player' }).click();
     await page.getByRole('button', { name: start }).click();
     await expect(page.getByRole('dialog', { name: 'Mulligan' })).toBeVisible();
 
@@ -122,7 +122,7 @@ for (const [start, opponentClass] of [
 
 test('click controls play a card and end the turn', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Player vs Player' }).click();
+  await page.getByRole('button', { name: 'Single Player' }).click();
   await page.getByRole('button', { name: 'Practice without a class' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await page.waitForFunction(() => window.__cardGame?.store.getState().view?.phase === 'playing');

@@ -4,7 +4,7 @@ test('main menu opens the game canvas', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Card Game' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Player vs Player' }).click();
+  await page.getByRole('button', { name: 'Single Player' }).click();
   await page.getByRole('button', { name: 'Practice without a class' }).click();
 
   const canvas = page.getByTestId('board-stage').locator('canvas');

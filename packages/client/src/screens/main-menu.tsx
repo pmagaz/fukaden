@@ -49,8 +49,8 @@ export function MainMenu({ onChallenges, onPlayers, onOnline, onSettings }: Main
       </fieldset>
       <nav className="menu__actions">
         <PanelButton label="Challenges" onClick={onChallenges} />
-        <PanelButton label="Player vs Player" onClick={onPlayers} />
-        <PanelButton label="Play Online" onClick={onOnline} />
+        <PanelButton label="Single Player" onClick={onPlayers} />
+        <PanelButton label="Player vs Player" onClick={onOnline} />
         <PanelButton label="Settings" onClick={onSettings} />
       </nav>
     </main>

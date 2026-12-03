@@ -7,7 +7,7 @@ import { settingsStore } from '../settings/settings-store.ts';
 import { OnlineScreen } from './online-screen.tsx';
 
 afterEach(cleanup);
-beforeEach(() => settingsStore.setState({ nickname: '', onlineClass: 'ninja' }));
+beforeEach(() => settingsStore.setState({ nickname: '' }));
 
 function setup() {
   const room = new FakeRoom();
@@ -27,60 +27,76 @@ const startMatch = (room: FakeRoom) =>
     room.emit(ServerMessage.Update, { events: [], view: { phase: 'mulligan' }, legal: [] });
   });
 
+const click = (name: string) =>
+  act(async () => fireEvent.click(screen.getByRole('button', { name })));
+
 describe('OnlineScreen', () => {
-  it('quick match sends the class and nickname, waits, then hands over the match', async () => {
+  it('quick match: clicking a class joins with it and the nickname, then hands over the match', async () => {
     const { room, requests, onMatched } = setup();
     fireEvent.change(screen.getByLabelText('Nickname'), { target: { value: 'Kenji' } });
-    fireEvent.click(screen.getByLabelText('Ronin'));
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Quick match' })));
+    await click('Play Ronin');
     expect(requests[0]).toEqual({ mode: { kind: 'quick' }, classId: 'ronin', nickname: 'Kenji' });
     expect(screen.getByRole('heading', { name: 'Looking for an opponent…' })).toBeTruthy();
-    expect(settingsStore.getState()).toMatchObject({ nickname: 'Kenji', onlineClass: 'ronin' });
+    expect(settingsStore.getState().nickname).toBe('Kenji');
     startMatch(room);
     expect(onMatched).toHaveBeenCalledTimes(1);
     expect(room.left).toBeUndefined();
   });
 
+  it('has the single-player look: class panels, board and card back', () => {
+    setup();
+    expect(screen.getByRole('heading', { name: 'Choose your class' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play Ninja' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Board' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Card back' })).toBeTruthy();
+  });
+
   it('a blank nickname is fine; a bad one blocks joining', async () => {
     const { join } = setup();
     fireEvent.change(screen.getByLabelText('Nickname'), { target: { value: 'a!' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Quick match' })));
-    expect(join).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toMatch(/Nickname/);
+    await click('Play Ninja');
+    expect(join).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Nickname'), { target: { value: '' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Quick match' })));
+    await click('Play without a class');
     expect(join).toHaveBeenCalledTimes(1);
+    expect(join.mock.calls[0]?.[0].classId).toBeNull();
   });
 
   it('creating a game shows the code to share', async () => {
     const { requests } = setup();
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create a game' })));
+    fireEvent.click(screen.getByLabelText('Create a game'));
+    await click('Play Archer');
     expect(requests[0]?.mode).toEqual({ kind: 'create' });
     expect(screen.getByTestId('game-code').textContent).toBe('ROOM42');
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeTruthy();
   });
 
   it('joins by code', async () => {
-    const { requests } = setup();
+    const { requests, join } = setup();
+    fireEvent.click(screen.getByLabelText('Join a game'));
+    await click('Play Ninja');
+    expect(join).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/code/);
     fireEvent.change(screen.getByLabelText('Game code'), { target: { value: ' abc123 ' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Join' })));
+    await click('Play Ninja');
     expect(requests[0]?.mode).toEqual({ kind: 'code', code: ' abc123 ' });
   });
 
-  it('cancel leaves the room and returns to the form', async () => {
+  it('cancel leaves the room and returns to the class choice', async () => {
     const { room } = setup();
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Quick match' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await click('Play Ninja');
+    await click('Cancel');
     expect(room.left).toBe(true);
-    expect(screen.getByRole('button', { name: 'Quick match' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Choose your class' })).toBeTruthy();
   });
 
   it('shows why joining failed', async () => {
     const join = vi.fn(async () => {
-      throw new Error('No open game with that code.');
+      throw new Error('Cannot reach the game server.');
     });
     render(<OnlineScreen join={join} onMatched={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('Game code'), { target: { value: 'nope' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Join' })));
-    expect(screen.getByRole('alert').textContent).toBe('No open game with that code.');
+    await click('Play Ninja');
+    expect(screen.getByRole('alert').textContent).toBe('Cannot reach the game server.');
   });
 });

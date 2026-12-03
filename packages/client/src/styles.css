@@ -998,30 +998,31 @@ body,
   }
 }
 
-/* Play Online */
-.online__input {
+/* Player vs Player: text fields and the shared code on class-screen tiles. */
+.menu__tile--field {
+  display: block;
+  min-width: 10rem;
+  width: 12rem;
+  padding: 0.85rem 0.9rem;
   font: inherit;
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-  background: var(--panel);
-  color: var(--color-text);
+  font-weight: 700;
+  text-align: center;
+  opacity: 1;
 }
 
-.online__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+.menu__tile--field::placeholder {
+  color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+.menu__tile--field:focus-visible {
+  outline: 3px solid var(--color-target);
+  outline-offset: 2px;
 }
 
 .online__code {
-  width: 9rem;
-}
-
-.online__or {
-  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  user-select: all;
 }
 
 .online__error {
@@ -1029,18 +1030,6 @@ body,
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   background: var(--color-error);
-}
-
-.online__share {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.online__shared-code {
-  font-size: 1.5rem;
-  letter-spacing: 0.08em;
-  user-select: all;
 }
 
 .online-bar {

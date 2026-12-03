@@ -59,7 +59,7 @@ test('drag a minion onto the board, then drag it into an attack', async ({ page 
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto(`/?seed=${SEED}`);
-  await page.getByRole('button', { name: 'Player vs Player' }).click();
+  await page.getByRole('button', { name: 'Single Player' }).click();
   await page.getByRole('button', { name: 'Practice without a class' }).click();
   await page.getByRole('button', { name: /Keep and start/ }).click();
   await waitMyTurn(page);

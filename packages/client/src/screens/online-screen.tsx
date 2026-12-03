@@ -1,3 +1,4 @@
+import type { ClassId } from '@card-game/engine';
 import { checkNickname, NICKNAME_MAX } from '@card-game/protocol';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -7,8 +8,15 @@ import {
   type OnlineMode,
   type ServerConnection,
 } from '../connection/server-connection.ts';
-import { gameData } from '../game-data.ts';
 import { settingsStore } from '../settings/settings-store.ts';
+import {
+  BoardChoice,
+  CardBackChoice,
+  ClassPanels,
+  TileChoices,
+  TileField,
+  type TileChoice,
+} from './class-choices.tsx';
 import { FallingPetals } from './falling-petals.tsx';
 import { PanelButton } from './panel-button.tsx';
 
@@ -20,30 +28,45 @@ interface Props {
   join?: (request: JoinRequest) => Promise<ServerConnection>;
 }
 
+type MatchKind = OnlineMode['kind'];
+
+const MATCH_KINDS: readonly TileChoice<MatchKind>[] = [
+  { value: 'quick', label: 'Quick match', band: null },
+  { value: 'create', label: 'Create a game', band: null, bandType: 'spell' },
+  { value: 'code', label: 'Join a game', band: null, bandType: 'spell' },
+];
+
 type Phase =
-  | { kind: 'form' }
+  | { kind: 'choose' }
   | { kind: 'joining' }
   | { kind: 'waiting'; connection: ServerConnection; mode: OnlineMode };
 
-/** Play Online (phase 7.5): nickname, class, then quick match or a game with a friend by code. */
+/**
+ * Player vs Player (phase 7.5), in the look of the single-player class screen: pick how to find an
+ * opponent, then click a class to start.
+ */
 export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
   const nickname = useStore(settingsStore, (s) => s.nickname);
-  const onlineClass = useStore(settingsStore, (s) => s.onlineClass);
+  const [kind, setKind] = useState<MatchKind>('quick');
   const [code, setCode] = useState('');
-  const [phase, setPhase] = useState<Phase>({ kind: 'form' });
+  const [phase, setPhase] = useState<Phase>({ kind: 'choose' });
   const [error, setError] = useState<string | null>(null);
   const nameCheck = checkNickname(nickname);
+  const shownError = error ?? (nameCheck.ok ? null : nameCheck.error);
 
-  const start = async (mode: OnlineMode) => {
+  const start = async (classId: ClassId | null) => {
+    if (phase.kind !== 'choose') return;
     if (!nameCheck.ok) return setError(nameCheck.error);
+    if (kind === 'code' && !code.trim()) return setError('Enter the code of the game to join.');
+    const mode: OnlineMode = kind === 'code' ? { kind, code } : { kind };
     setError(null);
     setPhase({ kind: 'joining' });
     try {
-      const connection = await join({ mode, classId: onlineClass, nickname });
+      const connection = await join({ mode, classId, nickname });
       setPhase({ kind: 'waiting', connection, mode });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-      setPhase({ kind: 'form' });
+      setPhase({ kind: 'choose' });
     }
   };
 
@@ -55,92 +78,66 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
         onMatched={onMatched}
         onCancel={(message) => {
           setError(message);
-          setPhase({ kind: 'form' });
+          setPhase({ kind: 'choose' });
         }}
       />
     );
   }
 
-  const busy = phase.kind === 'joining';
   return (
-    <main className="menu online">
+    <main className="menu classes">
       <FallingPetals />
-      <h1 className="menu__title">Play Online</h1>
-      <form className="settings__form" onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="settings__group">
-          <legend>Nickname</legend>
+      <h1 className="classes__title">
+        {phase.kind === 'joining' ? 'Connecting…' : 'Choose your class'}
+      </h1>
+      <ClassPanels onChoose={(cls) => void start(cls)} />
+      <div className="classes__options">
+        <TileField legend="Nickname">
           <input
-            className="online__input"
+            className="menu__tile menu__tile--field"
             aria-label="Nickname"
-            placeholder="Optional — blank gives a guest name"
+            placeholder="Guest"
             maxLength={NICKNAME_MAX}
             value={nickname}
-            onChange={(e) => settingsStore.setState({ nickname: e.target.value })}
+            onChange={(e) => {
+              setError(null);
+              settingsStore.setState({ nickname: e.target.value });
+            }}
           />
-          {!nameCheck.ok && <p className="settings__hint">{nameCheck.error}</p>}
-        </fieldset>
-        <fieldset className="settings__group">
-          <legend>Class</legend>
-          <div className="settings__choices">
-            {[
-              ...gameData.classes.map((c) => ({ id: c.id, name: c.name })),
-              { id: null, name: 'No class' },
-            ].map((c) => (
-              <label key={c.id ?? 'none'} className="settings__choice">
-                <input
-                  type="radio"
-                  data-sound="select"
-                  name="online-class"
-                  checked={onlineClass === c.id}
-                  onChange={() => settingsStore.setState({ onlineClass: c.id })}
-                />
-                {c.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="settings__group">
-          <legend>Play with a friend</legend>
-          <div className="online__row">
-            <button
-              type="button"
-              className="game__control"
-              disabled={busy}
-              onClick={() => void start({ kind: 'create' })}
-            >
-              Create a game
-            </button>
-            <span className="settings__hint online__or">or</span>
+        </TileField>
+        <TileChoices
+          legend="Opponent"
+          name="match-kind"
+          choices={MATCH_KINDS}
+          value={kind}
+          onChange={(k) => {
+            setError(null);
+            setKind(k);
+          }}
+        />
+        {kind === 'code' && (
+          <TileField legend="Game code">
             <input
-              className="online__input online__code"
+              className="menu__tile menu__tile--field"
               aria-label="Game code"
               placeholder="Code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
-            <button
-              type="button"
-              className="game__control"
-              disabled={busy || !code.trim()}
-              onClick={() => void start({ kind: 'code', code })}
-            >
-              Join
-            </button>
-          </div>
-        </fieldset>
-      </form>
-      {error && (
+          </TileField>
+        )}
+        <BoardChoice />
+        <CardBackChoice />
+      </div>
+      {shownError && (
         <p className="online__error" role="alert">
-          {error}
+          {shownError}
         </p>
       )}
-      <nav className="menu__actions">
+      <div className="classes__footer">
         <PanelButton label="Back" onClick={onBack} />
-        <PanelButton
-          label={busy ? 'Connecting…' : 'Quick match'}
-          onClick={() => !busy && void start({ kind: 'quick' })}
-        />
-      </nav>
+        <PanelButton label="Play without a class" onClick={() => void start(null)} />
+      </div>
     </main>
   );
 }
@@ -199,29 +196,30 @@ function Waiting({
   };
 
   return (
-    <main className="menu online">
+    <main className="menu classes">
       <FallingPetals />
-      <h1 className="menu__title">
+      <h1 className="classes__title">
         {mode.kind === 'quick' ? 'Looking for an opponent…' : 'Waiting for your friend…'}
       </h1>
       {mode.kind === 'create' && (
-        <div className="online__share">
-          <span className="settings__hint">Share this code</span>
-          <strong className="online__shared-code" data-testid="game-code">
-            {code}
-          </strong>
-          <button type="button" className="game__control" onClick={() => void copy()}>
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+        <div className="classes__options">
+          <TileField legend="Share this code">
+            <span className="menu__tile menu__tile--field online__code" data-testid="game-code">
+              {code}
+            </span>
+          </TileField>
         </div>
       )}
       <p className="overlay__hint" aria-live="polite">
         {connection.info.nickname ? `Playing as ${connection.info.nickname} · ` : ''}
         {formatWait(seconds)}
       </p>
-      <nav className="menu__actions">
+      <div className="classes__footer">
         <PanelButton label="Cancel" onClick={() => onCancel(null)} />
-      </nav>
+        {mode.kind === 'create' && (
+          <PanelButton label={copied ? 'Copied' : 'Copy code'} onClick={() => void copy()} />
+        )}
+      </div>
     </main>
   );
 }

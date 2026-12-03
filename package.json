@@ -19,7 +19,8 @@
     "simulate": "pnpm --filter @card-game/simulate start",
     "test:coverage": "vitest run --coverage",
     "server": "pnpm --filter @card-game/server start",
-    "server:dev": "pnpm --filter @card-game/server dev"
+    "server:dev": "pnpm --filter @card-game/server dev",
+    "dev:online": "pnpm --parallel --filter @card-game/server --filter @card-game/client dev"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

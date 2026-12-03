@@ -233,7 +233,9 @@ function joinErrorMessage(error: unknown, mode: OnlineMode): string {
     return 'No open game with that code.';
   }
   if (/fetch|network|ECONNREFUSED|Failed|connect/i.test(message)) {
-    return 'Cannot reach the game server.';
+    return import.meta.env.DEV
+      ? 'Cannot reach the game server. Start it with `pnpm server` (or `pnpm dev:online`).'
+      : 'Cannot reach the game server.';
   }
   return message || 'Could not join the game.';
 }
