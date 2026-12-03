@@ -1,0 +1,24 @@
+{
+  "name": "@card-game/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env --experimental-strip-types --no-warnings=ExperimentalWarning src/main.ts",
+    "dev": "node --watch --env-file-if-exists=../../.env --experimental-strip-types --no-warnings=ExperimentalWarning src/main.ts",
+    "typecheck": "tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@card-game/cards": "workspace:*",
+    "@card-game/engine": "workspace:*",
+    "@card-game/protocol": "workspace:*",
+    "@colyseus/core": "0.18.29",
+    "@colyseus/ws-transport": "0.18.5",
+    "ioredis": "5.11.1",
+    "mongodb": "7.9.1"
+  },
+  "devDependencies": {
+    "@card-game/ai": "workspace:*",
+    "@colyseus/sdk": "0.18.10"
+  }
+}

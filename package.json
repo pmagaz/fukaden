@@ -17,7 +17,9 @@
     "format:check": "prettier --check .",
     "images": "node scripts/convert-images.mjs",
     "simulate": "pnpm --filter @card-game/simulate start",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "server": "pnpm --filter @card-game/server start",
+    "server:dev": "pnpm --filter @card-game/server dev"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

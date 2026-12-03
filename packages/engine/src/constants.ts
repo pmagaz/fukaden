@@ -24,6 +24,12 @@ export const JAB: HeroPowerDefinition = {
   effects: [{ trigger: 'hero_power', action: { type: 'damage', amount: 1 }, target: 'chosen' }],
   fx: 'magic',
 };
+/**
+ * Version of the rules. Bump it whenever a change to the engine or the card data would make two
+ * builds disagree about a game: an online client must run the same rules as the server, which
+ * rejects a join with a different version (phase 7, pitfalls).
+ */
+export const ENGINE_VERSION = '1';
 /** Time for one turn, in seconds. Kept by whoever runs the game; the engine has no clock. */
 export const TURN_SECONDS = 60;
 /** The game is a draw at the start of this turn. */

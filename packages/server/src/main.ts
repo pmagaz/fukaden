@@ -1,0 +1,43 @@
+import { createGameServer } from './app.ts';
+import { ConfigError, loadConfig } from './config.ts';
+import { loadGameData } from './game-data.ts';
+import { RedisMatchStore } from './match-store.ts';
+import { connectMongo, createRedis } from './stores.ts';
+
+async function main(): Promise<void> {
+  const config = loadConfig(process.env);
+  const data = loadGameData();
+
+  const redis = createRedis(config.redis);
+  await redis.connect();
+  await redis.ping();
+  const mongo = await connectMongo(config.mongo);
+  console.log(`redis ${config.redis.host}:${config.redis.port}/${config.redis.db} ok`);
+  console.log(`mongo ${config.mongo.dbName} ok`);
+
+  const store = new RedisMatchStore(redis, {
+    keyPrefix: config.redis.keyPrefix,
+    snapshotTtlSeconds: config.match.snapshotTtlSeconds,
+    ttlAfterEndSeconds: config.match.ttlAfterEndSeconds,
+  });
+  const server = createGameServer({ config, data, store });
+  await server.listen(config.server.port, config.server.host);
+  console.log(`match server listening on ws://${config.server.host}:${config.server.port}`);
+
+  let stopping = false;
+  const stop = async (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`${signal}: shutting down`);
+    await server.gracefullyShutdown(false).catch((e) => console.error(e));
+    await Promise.allSettled([redis.quit(), mongo.client.close()]);
+    process.exit(0);
+  };
+  process.on('SIGINT', () => void stop('SIGINT'));
+  process.on('SIGTERM', () => void stop('SIGTERM'));
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof ConfigError ? error.message : error);
+  process.exit(1);
+});

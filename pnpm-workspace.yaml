@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - tools/*
+
+# Optional native speed-up for msgpackr (used by Colyseus); the pure-JS fallback is fine.
+allowBuilds:
+  msgpackr-extract: false
