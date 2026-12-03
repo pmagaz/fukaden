@@ -8,19 +8,19 @@
         {
           "name": "Hakuro, the Old Fox",
           "file": "art/heroes/boss_hakuro.webp",
-          "subject": "A wiry old martial-arts master in his seventies, bald on top with long thin white hair at the sides, a long thin white beard and bushy drooping white eyebrows, deep laugh lines, a sly half-smile and narrowed cunning eyes that look kind but are not, a faded grey-brown patched training robe with a thin fox-fur trim on the collar, the gnarled top of a walking stick resting against his shoulder. Old but sharp and dangerous, not frail, no sunglasses.",
+          "subject": "A Japanese old martial-arts master in his seventies, bald on top with long thin white hair at the sides and a long thin white beard, bushy white eyebrows, in a faded grey-brown training robe with a thin fox-fur trim on the collar, a sly half-smile and cunning eyes, the gnarled top of his walking stick rising behind his right shoulder, wind catching his beard and hair. The whole head is inside the frame. Old but sharp and dangerous, not frail, no sunglasses.",
           "accent": "fox-fur orange"
         },
         {
           "name": "Oyama, the Living Mountain",
           "file": "art/heroes/boss_oyama.webp",
-          "subject": "An enormous, extremely heavy giant wrestler-warlord in his forties, a huge round face with heavy jowls and small fierce eyes under thick black brows, black hair tied in a thick topknot, a massive neck and shoulders so wide they fill the frame from side to side, a thick braided bronze-coloured rope across his chest, a few grains of rice on his chin, a confident, hungry grin. Powerful and menacing, not comical.",
+          "subject": "A Japanese giant wrestler-warlord in his forties, enormously heavy, a huge round face with heavy jowls, black hair in a thick topknot, massive shoulders that fill the frame width, a thick braided bronze-coloured rope across his chest, a few grains of rice on his chin, a confident, hungry grin, wind catching loose strands of his hair. The whole head is inside the frame. Powerful and menacing, not comical.",
           "accent": "earthy bronze"
         },
         {
           "name": "Akane, Witch of the Red Moon",
           "file": "art/heroes/boss_akane.webp",
-          "subject": "A pale, elegant woman in her early thirties, long straight black hair falling past her shoulders, sharp fine features, dark red lips, cold amber eyes, a modest high-collared black kimono with a faint pattern of small red full moons, two blank paper charm strips floating beside her head, a small blue-white fox-fire flame floating beside her shoulder, a calm, cruel half-smile.",
+          "subject": "A Japanese witch in her early thirties, pale, long straight black hair with a few strands blowing across her face, dark red lips, cold amber eyes, in a clean, modest high-collared black kimono with a faint pattern of small red full moons, two blank paper charm strips floating beside her head, a small blue-white fox-fire flame beside her shoulder, a calm, cruel half-smile, wind catching her hair. The whole head is inside the frame.",
           "accent": "ghostly blue fox-fire"
         }
       ]
@@ -94,7 +94,7 @@
         {
           "name": "Drunken Disciple",
           "file": "art/cards/drunken_disciple.webp",
-          "subject": "A young martial-arts disciple in a loose robe caught mid-stagger in a drunken fighting stance, one knee raised, body tilted, a big gourd sake flask with an orange cord swinging from one hand, flushed cheeks but alert, focused eyes."
+          "subject": "A Japanese martial-arts disciple in his early thirties with light stubble, very drunk, in a loose robe slipping off one shoulder, caught mid-stagger in a drunken fighting stance: one knee raised, body tilted far to one side as if about to fall, a big gourd sake flask with an orange cord tipped to his mouth with one hand, sake spilling from his lips and splashing in the air, deep red flushed cheeks and nose, heavy half-closed eyelids, a lopsided grin, hair messy and falling loose, his other hand still raised in a sharp fighting guard toward the right. Clearly a grown man, not a teenager."
         },
         {
           "name": "Temple Bully",

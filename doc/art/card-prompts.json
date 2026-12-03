@@ -16,30 +16,30 @@
   "avoidExtra": {
     "hero": "full body, waist-up shot, hands in the foreground, weapon covering the face",
     "power": "people, characters, faces, hands, arms, body parts, a second weapon, two swords, crossed blades, duel, opponent",
-    "boss": "full body, waist-up shot, hands in the foreground, weapon covering the face, head turned to the side, three-quarter view, profile view, looking away from the viewer"
+    "boss": "full body, waist-up shot, hands in the foreground, weapon covering the face, head turned to the side, three-quarter view, profile view, looking away from the viewer, cropped forehead, head cut off at the top"
   },
   "groups": [
     {
       "title": "Heroes (portraits)",
-      "framing": "hero",
+      "framing": "boss",
       "cards": [
         {
           "name": "Ninja",
           "file": "art/heroes/ninja.webp",
           "accent": "violet smoke purple",
-          "subject": "A legendary Iga ninja master, a dark hood over the head and a half-face mask hiding the nose and mouth, only calm, sharp eyes visible, a thin scar through one eyebrow, a violet scarf wrapped around the neck."
+          "subject": "A Japanese male ninja master in his early thirties with wide shoulders, in a dark hood and a half-face mask hiding the nose and mouth, only his eyes visible: hard, narrow eyes under thick dark eyebrows, a thin scar through one eyebrow, a violet scarf around the neck blowing in the wind. Clearly a man, not a woman. The whole head, including the top of the hood, is inside the frame."
         },
         {
           "name": "Ronin",
           "file": "art/heroes/ronin.webp",
           "accent": "crimson red",
-          "subject": "A lean ronin in his mid-thirties with warm tan skin, a strong jaw and high cheekbones, clean-shaven, no scars, thick dark straight brows and narrowed dark brown eyes, a stern, quiet, dangerous expression. Thick black hair gathered into a loose, messy bun high at the back of the head, with loose strands falling around the forehead, temples and ears. He wears a clean, well-kept dark navy blue kimono of smooth, solid fabric with a neat, crisp crossed collar, plain and sturdy. The hilt of his katana rises behind his left shoulder (on the viewer's left): a dark red diamond-pattern cord wrap and a dark round iron guard. The whole head, including the top of the hair, is fully visible inside the frame. No torn, ragged, frayed, patched, faded, stained or dirty clothes; no poor or beggar look; no grey robe; no rope over the chest."
+          "subject": "A Japanese ronin in his mid-thirties with wide shoulders, in a clean dark navy kimono, black hair in a loose, messy bun with a few strands blowing across his face, clean-shaven, a stern, quiet, dangerous look, the hilt of his katana with a dark red cord wrap rising behind his left shoulder, wind catching his hair. The whole head is inside the frame. Not ragged, not poor."
         },
         {
           "name": "Archer",
           "file": "art/heroes/archer.webp",
           "accent": "deep forest green",
-          "subject": "A stern samurai archer in traditional lacquered armor with green silk lacing, bare-headed with no helmet: straight black hair of medium length, loose and slightly messy, uneven strands falling across the forehead and down to the jawline, a few locks swept back by the wind, giving an angular, ragged silhouette. The string of a tall longbow drawn back to the cheek, eyes fixed on a distant target. No helmet, no kabuto, no headgear, no hat, no ponytail, no topknot, no tied hair, no bowl cut, no rounded or helmet-shaped hair, no neat rounded haircut."
+          "subject": "A Japanese samurai archer in his mid-thirties with wide shoulders, in clean lacquered armor with green silk lacing, black hair of medium length, loose and slightly messy, with a few strands blowing across his face, clean-shaven, a stern, quiet, dangerous look, the upper limb of his longbow with a green cord wrap rising behind his right shoulder, wind catching his hair. The whole head is inside the frame. No helmet, no ponytail, no topknot."
         },
         {
           "name": "Classless (Wanderer)",

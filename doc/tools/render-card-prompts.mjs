@@ -24,7 +24,7 @@ const promptFor = (group, card) => {
     ACCENT: card.accent ?? group.accent,
     FRAMING: src.framing[framing],
     SUBJECT: card.subject,
-    AVOID: extra ? `${src.avoid}, ${extra}` : src.avoid,
+    AVOID: [src.avoid, extra, card.avoidExtra].filter(Boolean).join(', '),
   });
 };
 
