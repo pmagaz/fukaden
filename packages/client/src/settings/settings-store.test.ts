@@ -18,15 +18,11 @@ function memoryStorage(): Storage {
 describe('settings', () => {
   it('round-trips through storage', () => {
     const storage = memoryStorage();
-    saveSettings(
-      { ...DEFAULT_SETTINGS, speed: 2, reducedMotion: true, board: 'night', song: 'music03.mp3' },
-      storage,
-    );
+    saveSettings({ ...DEFAULT_SETTINGS, speed: 2, reducedMotion: true, board: 'night' }, storage);
     expect(loadSettings(storage)).toMatchObject({
       speed: 2,
       reducedMotion: true,
       board: 'night',
-      song: 'music03.mp3',
     });
   });
 

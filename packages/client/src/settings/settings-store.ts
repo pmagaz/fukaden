@@ -1,6 +1,5 @@
 import { CLASS_IDS, type ClassId } from '@card-game/engine';
 import { createStore } from 'zustand/vanilla';
-import { SONGS, type Song } from '../audio/tracks.ts';
 import { CARD_BACK_IDS, type CardBackId } from '../card-backs.ts';
 import { BOARD_IDS, type BoardId } from '../boards.ts';
 
@@ -15,8 +14,6 @@ export interface Settings {
   /** Sound effects. */
   sound: boolean;
   music: boolean;
-  /** What plays when the music is on. */
-  song: Song;
   volume: number;
   difficulty: BotLevelSetting;
   /** Class of the computer; `random` picks one each game. */
@@ -34,7 +31,6 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: null,
   sound: true,
   music: true,
-  song: 'all',
   volume: 0.7,
   difficulty: 'normal',
   opponentClass: 'random',
@@ -66,8 +62,6 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof r['sound'] === 'boolean') s.sound = r['sound'];
   // Music used to follow the sound: whoever had silenced the game keeps it silent.
   s.music = typeof r['music'] === 'boolean' ? r['music'] : s.sound;
-  const song = SONGS.find((x) => x === r['song']);
-  if (song) s.song = song;
   if (typeof r['volume'] === 'number' && r['volume'] >= 0 && r['volume'] <= 1)
     s.volume = r['volume'];
   if (r['difficulty'] === 'easy' || r['difficulty'] === 'normal') s.difficulty = r['difficulty'];

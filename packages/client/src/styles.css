@@ -591,11 +591,6 @@ body,
   width: 12rem;
 }
 
-.settings__music {
-  display: block;
-  margin: 0.25rem 0 0.5rem;
-}
-
 .settings__hint {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;

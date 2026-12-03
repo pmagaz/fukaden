@@ -1,7 +1,7 @@
 import type { BossId, ClassId } from '@card-game/engine';
-import { MATCH_TRACK, MENU_TRACK, TRACKS } from '../audio/tracks.ts';
+import { MENU_TRACK, TRACKS } from '../audio/tracks.ts';
 import { SAMPLES, sampleUrl } from '../audio/samples.ts';
-import { trackUrl } from '../audio/music.ts';
+import { music as player, trackUrl } from '../audio/music.ts';
 import { BOARDS } from '../boards.ts';
 import { BUTTON_ART } from '../button-art.ts';
 import { CARD_BACKS } from '../card-backs.ts';
@@ -22,12 +22,8 @@ function music(track: number): Asset[] {
   return on && volume > 0 && url ? [{ url, keep: true, weight: MUSIC_WEIGHT }] : [];
 }
 
-/** The first track of a match: the chosen song, or the one that opens every match. */
-function matchMusic(): Asset[] {
-  const { song } = settingsStore.getState();
-  const chosen = TRACKS.findIndex((t) => t.file === song);
-  return music(chosen < 0 ? MATCH_TRACK : chosen);
-}
+/** The track the next match opens with, chosen ahead at random. */
+const matchMusic = (): Asset[] => music(player.nextMatchTrack);
 
 const pictures = (urls: readonly string[]): Asset[] => urls.map((url) => ({ url }));
 

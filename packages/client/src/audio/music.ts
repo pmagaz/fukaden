@@ -1,6 +1,6 @@
 import { preloader } from '../preload/preloader.ts';
 import { settingsStore } from '../settings/settings-store.ts';
-import { MATCH_TRACK, MENU_TRACK, TRACKS, type Song } from './tracks.ts';
+import { MATCH_TRACKS, MENU_TRACK, TRACKS } from './tracks.ts';
 
 const URLS = import.meta.glob<string>('../../../../assets/sound/music*.mp3', {
   eager: true,
@@ -15,28 +15,38 @@ export const trackUrl = (file: string): string | undefined => BY_FILE.get(file);
 const FADE_MS = 600;
 const FADE_STEP_MS = 30;
 
+/** One of the match tracks at random, never `last` again if there is another. */
+export function pickMatchTrack(last: number | null, random: () => number = Math.random): number {
+  const others = MATCH_TRACKS.filter((t) => t !== last);
+  const from = others.length > 0 ? others : MATCH_TRACKS;
+  return from[Math.floor(random() * from.length)] ?? MENU_TRACK;
+}
+
 /**
- * Streams the music (too long to decode up front): one track in the menus, the tracks one after the
- * other during a match.
+ * Streams the music (too long to decode up front): one track over and over in the menus; in a
+ * match the others, starting with one at random.
  */
 class MusicPlayer {
   #audio: HTMLAudioElement | null = null;
   #track = 0;
   #failed = 0;
-  #song: Song = 'all';
   #inMenus = false;
+  /** Chosen ahead, so the loading screen can load it. */
+  #nextMatch = pickMatchTrack(null);
 
   constructor() {
-    settingsStore.subscribe(() => {
-      this.#choose(settingsStore.getState().song);
-      this.#apply();
-    });
+    settingsStore.subscribe(() => this.#apply());
     if (typeof document === 'undefined') return;
     // Where the browser refused to start without a gesture, the next one starts it.
     // A touch only counts as one when it ends.
     for (const type of ['pointerdown', 'pointerup', 'keydown']) {
       document.addEventListener(type, () => this.#apply());
     }
+  }
+
+  /** The track the next match opens with. */
+  get nextMatchTrack(): number {
+    return this.#nextMatch;
   }
 
   startMenus(): void {
@@ -48,24 +58,8 @@ class MusicPlayer {
   startMatch(): void {
     this.stop();
     this.#failed = 0;
-    this.#song = settingsStore.getState().song;
-    const chosen = this.#chosen();
-    this.#open(chosen < 0 ? MATCH_TRACK : chosen);
-  }
-
-  /** Number of the chosen track; -1 for all of them. */
-  #chosen(): number {
-    return TRACKS.findIndex((t) => t.file === this.#song);
-  }
-
-  /** Another song during a match starts at once; `all` plays on from the running one. */
-  #choose(song: Song): void {
-    if (this.#inMenus || song === this.#song) return;
-    this.#song = song;
-    const track = this.#chosen();
-    if (!this.#audio || track < 0 || track === this.#track) return;
-    this.stop();
-    this.#failed = 0;
+    const track = this.#nextMatch;
+    this.#nextMatch = pickMatchTrack(null);
     this.#open(track);
   }
 
@@ -92,8 +86,8 @@ class MusicPlayer {
   }
 
   #open(track: number): void {
-    this.#track = track % TRACKS.length;
-    const url = trackUrl((TRACKS[this.#track] ?? TRACKS[0]).file);
+    this.#track = track;
+    const url = trackUrl((TRACKS[track] ?? TRACKS[0]).file);
     if (!url || typeof Audio === 'undefined') return;
     const audio = new Audio();
     audio.preload = 'none';
@@ -101,18 +95,17 @@ class MusicPlayer {
     audio.src = preloader.objectUrl(url) ?? url;
     audio.onended = () => {
       this.#failed = 0;
-      const next = !this.#inMenus && this.#chosen() < 0;
-      this.#open(next ? this.#track + 1 : this.#track);
+      this.#open(this.#inMenus ? this.#track : pickMatchTrack(this.#track));
     };
     audio.onerror = () => {
       this.#failed += 1;
-      if (!this.#inMenus && this.#failed < TRACKS.length) this.#open(this.#track + 1);
-      else this.#audio = null;
+      if (!this.#inMenus && this.#failed < MATCH_TRACKS.length) {
+        this.#open(pickMatchTrack(this.#track));
+      } else this.#audio = null;
     };
     this.#audio = audio;
     this.#apply();
   }
-
   /** Plays or pauses the open track, as the settings ask for. */
   #apply(): void {
     const audio = this.#audio;

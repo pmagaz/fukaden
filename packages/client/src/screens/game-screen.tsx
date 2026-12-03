@@ -11,11 +11,11 @@ import { settingsStore } from '../settings/settings-store.ts';
 import { BossSpeech } from './boss-speech.tsx';
 import { CardLog } from './card-log.tsx';
 import { DevPanel } from './dev-panel.tsx';
+import { GameMenu } from './game-menu.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { Preload } from './loading-screen.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
 import { OnlineBar } from './online-bar.tsx';
-import { SoundToggle } from './sound-toggle.tsx';
 
 // PixiJS is most of the bundle; load it only when a game starts so the menu appears fast.
 const BoardStage = lazy(() =>
@@ -74,6 +74,7 @@ function Game({
   const animating = useStore(session.store, (s) => s.animating);
   const error = useStore(session.store, (s) => s.lastError);
   const rival = bossOf(boss);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,10 +92,15 @@ function Game({
       </Suspense>
       <CardLog session={session} />
       <div className="game__controls">
-        <button type="button" className="game__control" onClick={onExit}>
+        <button
+          type="button"
+          className="game__control"
+          // A click must not take the focus: the space bar skips animations and would press this too.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setMenuOpen(true)}
+        >
           Menu
         </button>
-        <SoundToggle />
       </div>
       {rival && <BossSpeech session={session} boss={rival} />}
       {session.isOnline && <OnlineBar session={session} />}
@@ -113,6 +119,9 @@ function Game({
       )}
       {view?.phase === 'over' && (
         <GameOverOverlay view={view} onPlayAgain={onPlayAgain} onMenu={onExit} />
+      )}
+      {menuOpen && (
+        <GameMenu online={session.isOnline} onResume={() => setMenuOpen(false)} onLeave={onExit} />
       )}
       {import.meta.env.DEV && <DevPanel session={session} />}
     </>

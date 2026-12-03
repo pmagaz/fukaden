@@ -1,6 +1,6 @@
 import type { FxStyle, GameEvent } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { trackUrl } from './music.ts';
+import { pickMatchTrack, trackUrl } from './music.ts';
 import { pickVariant, SAMPLES, sampleUrl } from './samples.ts';
 import {
   launchSound,
@@ -10,7 +10,7 @@ import {
   soundVolume,
   type SoundScene,
 } from './sound.ts';
-import { MATCH_TRACK, MENU_TRACK, TRACKS } from './tracks.ts';
+import { MATCH_TRACKS, MENU_TRACK, TRACKS } from './tracks.ts';
 
 const soundFor = (event: GameEvent, scene?: SoundScene) => soundsFor(event, scene)[0] ?? null;
 const ev = (body: Record<string, unknown>) => ({ seq: 1, ...body }) as GameEvent;
@@ -190,10 +190,15 @@ describe('sounds', () => {
     }
   });
 
-  it('plays Song 1 in the menus, opens every match with Song 3 and finds all tracks', () => {
+  it('plays Song 1 in the menus, Songs 2 and 3 in a match, and finds all tracks', () => {
     expect(TRACKS.map((t) => t.file)).toEqual(['music02.mp3', 'music.mp3', 'music03.mp3']);
     expect(TRACKS[MENU_TRACK].name).toBe('Song 1');
-    expect(TRACKS[MATCH_TRACK].name).toBe('Song 3');
+    expect(MATCH_TRACKS.map((t) => TRACKS[t]?.name)).toEqual(['Song 2', 'Song 3']);
+    // A match opens with either; the other follows.
+    expect(pickMatchTrack(null, () => 0)).toBe(1);
+    expect(pickMatchTrack(null, () => 0.99)).toBe(2);
+    expect(pickMatchTrack(1, () => 0)).toBe(2);
+    expect(pickMatchTrack(2, () => 0.99)).toBe(1);
     for (const t of TRACKS) expect(trackUrl(t.file)).toBeTruthy();
   });
 

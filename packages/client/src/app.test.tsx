@@ -19,8 +19,8 @@ const play = vi.mocked(HTMLMediaElement.prototype.play);
 const lastPlayed = () => (play.mock.contexts.at(-1) as HTMLAudioElement | undefined)?.src;
 
 describe('App', () => {
-  it('plays Song 1 in the menus, and Song 3 from the starting hand on', async () => {
-    settingsStore.setState({ sound: true, music: true, song: 'all' });
+  it('plays Song 1 in the menus, and Song 2 or 3 from the starting hand on', async () => {
+    settingsStore.setState({ sound: true, music: true });
     play.mockClear();
     render(<App />);
     expect(lastPlayed()).toContain('music02');
@@ -33,7 +33,7 @@ describe('App', () => {
     expect(ninja.dataset['sound']).toBe('select');
     play.mockClear();
     fireEvent.click(ninja);
-    expect(lastPlayed()).toContain('music03');
+    expect(lastPlayed()).toMatch(/\/music(03)?\.mp3$/);
     // The button of the starting hand does not start it over.
     const audio = play.mock.contexts.at(-1) as HTMLAudioElement;
     vi.spyOn(audio, 'paused', 'get').mockReturnValue(false);
@@ -42,6 +42,7 @@ describe('App', () => {
     expect(play).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Main menu' }));
     expect(lastPlayed()).toContain('music02');
   });
 
@@ -58,6 +59,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Single Player' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    // The menu can be closed again without leaving.
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Main menu' }));
     expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
   });
 
@@ -151,6 +157,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Single Player' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
     expect(settingsStore.getState().sound).toBe(false);
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').sound).toBe(false);
@@ -165,8 +172,8 @@ describe('App', () => {
     play.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Play Ninja' }));
     expect(play).toHaveBeenCalled();
-    const music = screen.getByRole('combobox', { name: 'Music' });
-    fireEvent.change(music, { target: { value: 'off' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Music: on' }));
     expect(settingsStore.getState()).toMatchObject({ sound: true, music: false });
     play.mockClear();
     fireEvent.pointerDown(document.body);
@@ -174,15 +181,10 @@ describe('App', () => {
 
     // The music does not depend on the sound either.
     fireEvent.click(screen.getByRole('button', { name: 'Sound: on' }));
-    fireEvent.change(music, { target: { value: 'all' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Music: off' }));
     expect(settingsStore.getState()).toMatchObject({ sound: false, music: true });
     expect(play).toHaveBeenCalled();
-
-    // Another song starts at once.
-    play.mockClear();
-    fireEvent.change(music, { target: { value: 'music.mp3' } });
-    expect(lastPlayed()).toMatch(/music\.mp3$/);
-    settingsStore.setState({ sound: true, song: 'all' });
+    settingsStore.setState({ sound: true });
   });
 
   it('remembers the chosen difficulty', () => {
