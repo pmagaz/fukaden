@@ -12,7 +12,7 @@ import { PatternBand } from './pattern-band.tsx';
 /** The three class panels; clicking one starts the game. */
 export function ClassPanels({ onChoose }: { onChoose: (cls: ClassId) => void }) {
   return (
-    <div className="classes__panels">
+    <div className="classes__panels classes__panels--compact">
       {gameData.classes.map((c) => (
         <HeroPanel
           key={c.id}

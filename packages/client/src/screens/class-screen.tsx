@@ -35,9 +35,8 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
       <h1 className="classes__title">
         {rival ? `Choose your class against ${bossFullName(rival)}` : 'Choose your class'}
       </h1>
-      <ClassPanels onChoose={onChoose} />
-      <div className="classes__options">
-        {!rival && (
+      {!rival && (
+        <div className="classes__options">
           <TileChoices
             legend="Computer plays"
             name="opponent-class"
@@ -45,7 +44,10 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
             value={opponentClass}
             onChange={(id) => settingsStore.setState({ opponentClass: id })}
           />
-        )}
+        </div>
+      )}
+      <ClassPanels onChoose={onChoose} />
+      <div className="classes__options">
         <BoardChoice />
         <CardBackChoice />
       </div>

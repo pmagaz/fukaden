@@ -723,6 +723,11 @@ body,
   justify-content: center;
 }
 
+/* Class choice before single-player and online games: a quarter smaller than the boss panels. */
+.classes__panels--compact {
+  zoom: 0.75;
+}
+
 .class-panel {
   position: relative;
   overflow: hidden;

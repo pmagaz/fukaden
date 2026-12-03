@@ -154,7 +154,12 @@ describe('GameSession online', () => {
 
     room.emit(ServerMessage.OpponentStatus, { status: 'reconnecting', nickname: 'Kenji' });
     expect(s.store.getState().online?.opponentStatus).toBe('reconnecting');
+    // The session only lets go; the match is left by whoever owns the connection.
     s.dispose();
+    expect(room.left).toBeUndefined();
+    room.emit(ServerMessage.OpponentStatus, { status: 'left', nickname: 'Kenji' });
+    expect(s.store.getState().online?.opponentStatus).toBe('reconnecting');
+    c.dispose();
     expect(room.left).toBe(true);
   });
 });

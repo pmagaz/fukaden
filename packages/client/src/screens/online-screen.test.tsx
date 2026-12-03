@@ -1,4 +1,5 @@
 import { ServerMessage } from '@card-game/protocol';
+import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeRoom } from '../connection/fake-room.ts';
@@ -43,6 +44,22 @@ describe('OnlineScreen', () => {
     expect(room.left).toBeUndefined();
   });
 
+  it('survives a StrictMode remount while waiting', async () => {
+    const room = new FakeRoom();
+    const join = vi.fn(async () => new ServerConnection(room));
+    const onMatched = vi.fn();
+    render(
+      <StrictMode>
+        <OnlineScreen join={join} onMatched={onMatched} onBack={vi.fn()} />
+      </StrictMode>,
+    );
+    await click('Play Ninja');
+    expect(room.left).toBeUndefined();
+    expect(screen.queryByRole('alert')).toBeNull();
+    startMatch(room);
+    expect(onMatched).toHaveBeenCalled();
+  });
+
   it('has the single-player look: class panels, board and card back', () => {
     setup();
     expect(screen.getByRole('heading', { name: 'Choose your class' })).toBeTruthy();
@@ -58,9 +75,9 @@ describe('OnlineScreen', () => {
     await click('Play Ninja');
     expect(join).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Nickname'), { target: { value: '' } });
-    await click('Play without a class');
+    await click('Play Ninja');
     expect(join).toHaveBeenCalledTimes(1);
-    expect(join.mock.calls[0]?.[0].classId).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Play without a class' })).toBeNull();
   });
 
   it('creating a game shows the code to share', async () => {

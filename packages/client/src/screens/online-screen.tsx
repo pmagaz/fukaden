@@ -54,7 +54,7 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
   const nameCheck = checkNickname(nickname);
   const shownError = error ?? (nameCheck.ok ? null : nameCheck.error);
 
-  const start = async (classId: ClassId | null) => {
+  const start = async (classId: ClassId) => {
     if (phase.kind !== 'choose') return;
     if (!nameCheck.ok) return setError(nameCheck.error);
     if (kind === 'code' && !code.trim()) return setError('Enter the code of the game to join.');
@@ -90,7 +90,6 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
       <h1 className="classes__title">
         {phase.kind === 'joining' ? 'Connecting…' : 'Choose your class'}
       </h1>
-      <ClassPanels onChoose={(cls) => void start(cls)} />
       <div className="classes__options">
         <TileField legend="Nickname">
           <input
@@ -126,6 +125,9 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
             />
           </TileField>
         )}
+      </div>
+      <ClassPanels onChoose={(cls) => void start(cls)} />
+      <div className="classes__options">
         <BoardChoice />
         <CardBackChoice />
       </div>
@@ -136,7 +138,6 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
       )}
       <div className="classes__footer">
         <PanelButton label="Back" onClick={onBack} />
-        <PanelButton label="Play without a class" onClick={() => void start(null)} />
       </div>
     </main>
   );
@@ -175,12 +176,11 @@ function Waiting({
         callbacks.current.onCancel('Lost the connection to the server.');
       }
     });
+    // No leaving here: StrictMode remounts the screen. Cancel leaves the room.
     return () => {
       clearInterval(tick);
       offView();
       offInfo();
-      // Leaving this screen without a match frees the seat.
-      if (!handedOver.current) connection.dispose();
     };
   }, [connection]);
 
@@ -215,7 +215,13 @@ function Waiting({
         {formatWait(seconds)}
       </p>
       <div className="classes__footer">
-        <PanelButton label="Cancel" onClick={() => onCancel(null)} />
+        <PanelButton
+          label="Cancel"
+          onClick={() => {
+            connection.dispose();
+            onCancel(null);
+          }}
+        />
         {mode.kind === 'create' && (
           <PanelButton label={copied ? 'Copied' : 'Copy code'} onClick={() => void copy()} />
         )}

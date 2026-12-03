@@ -61,6 +61,8 @@ export class GameSession {
   #pendingEvents: GameEvent[] = [];
   #timer: TurnTimer | null = null;
   #clock: ReturnType<typeof setInterval> | null = null;
+  /** Listeners on the connection, removed on dispose. */
+  #unsubscribe: (() => void)[] = [];
 
   constructor(options: SessionOptions = {}) {
     this.store = createGameStore();
@@ -120,17 +122,18 @@ export class GameSession {
 
   /** Both connections send a batch's events first, then the view after them. */
   #listen(): void {
-    this.#connection.onEvents((events) => {
+    const offEvents = this.#connection.onEvents((events) => {
       this.#pendingEvents.push(...events);
       this.store.setState((s) => ({ events: [...s.events, ...events] }));
     });
-    this.#connection.onView((view) => {
+    const offView = this.#connection.onView((view) => {
       const events = this.#pendingEvents;
       this.#pendingEvents = [];
       this.store.setState({ view, legal: this.#connection.legalActions(), selection: null });
       if (this.#animator && events.length) this.#animator({ events, view });
       else if (!this.store.getState().animating) this.showAll();
     });
+    this.#unsubscribe.push(offEvents, offView);
   }
 
   /** Online, the server keeps the turn clock and ends turns; this only shows its time. */
@@ -146,7 +149,7 @@ export class GameSession {
       if (online.info !== this.store.getState().online) patch.online = online.info;
       if (Object.keys(patch).length) this.store.setState(patch);
     };
-    online.onInfo(sync);
+    this.#unsubscribe.push(online.onInfo(sync));
     sync();
     this.#clock = setInterval(sync, 200);
   }
@@ -246,8 +249,13 @@ export class GameSession {
     return this.#online !== null;
   }
 
+  /**
+   * Stops this session. A local game ends with it; an online match does not: React may remount the
+   * screen (StrictMode), so whoever owns the match leaves it (`ServerConnection.dispose`).
+   */
   dispose(): void {
     if (this.#clock !== null) clearInterval(this.#clock);
-    this.#connection.dispose();
+    for (const off of this.#unsubscribe.splice(0)) off();
+    if (!this.#online) this.#connection.dispose();
   }
 }

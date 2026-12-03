@@ -75,10 +75,12 @@ export function App() {
           boss={boss}
           online={online}
           onExit={() => {
+            online?.dispose(); // Leaving a running match concedes it.
             setOnline(null);
             setScreen('menu');
           }}
           onOnlineAgain={() => {
+            online?.dispose();
             setOnline(null);
             setScreen('online');
           }}
