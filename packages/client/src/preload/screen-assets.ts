@@ -22,8 +22,8 @@ function music(track: number): Asset[] {
   return on && volume > 0 && url ? [{ url, keep: true, weight: MUSIC_WEIGHT }] : [];
 }
 
-/** The track the next match opens with, chosen ahead at random. */
-const matchMusic = (): Asset[] => music(player.nextMatchTrack);
+/** The track a match opens with; by default the next one, chosen ahead at random. */
+const matchMusic = (track = player.nextMatchTrack): Asset[] => music(track);
 
 const pictures = (urls: readonly string[]): Asset[] => urls.map((url) => ({ url }));
 
@@ -61,9 +61,10 @@ export function classScreenAssets(boss: BossId | null): Asset[] {
 export function matchAssets(
   classes: readonly (ClassId | null)[],
   bosses: readonly (BossId | null)[],
+  track?: number,
 ): Asset[] {
   return [
-    ...matchMusic(),
+    ...matchMusic(track),
     boardCode,
     ...pictures([
       BOARDS[settingsStore.getState().board].url,

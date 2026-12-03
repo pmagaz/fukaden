@@ -55,10 +55,13 @@ class MusicPlayer {
     this.#open(MENU_TRACK);
   }
 
-  startMatch(): void {
+  /**
+   * Opens a match with `track` (by default `nextMatchTrack`), and draws the next match's at random.
+   * The same track given again (a remount) opens the same song.
+   */
+  startMatch(track: number = this.#nextMatch): void {
     this.stop();
     this.#failed = 0;
-    const track = this.#nextMatch;
     this.#nextMatch = pickMatchTrack(null);
     this.#open(track);
   }

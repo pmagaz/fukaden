@@ -160,12 +160,14 @@ interface MatchProps {
 function Match(props: MatchProps) {
   const { playerClass, boss, online } = props;
   // Chosen once per game, so the computer's class is the one whose cards were loaded.
+  // The song it opens with, drawn at random ahead of it: the one that was preloaded.
+  const [track] = useState(() => music.nextMatchTrack);
   const [classes] = useState<[ClassId | null, ClassId | null]>(() =>
     online ? onlineClasses(online) : pickClasses(playerClass, boss),
   );
   return (
-    <Preload assets={matchAssets(classes, [boss])} title="Preparing the match…">
-      <Playing {...props} classes={classes} />
+    <Preload assets={matchAssets(classes, [boss], track)} title="Preparing the match…">
+      <Playing {...props} classes={classes} track={track} />
     </Preload>
   );
 }
@@ -181,16 +183,17 @@ function Playing({
   playerClass,
   online,
   classes,
+  track,
   onExit,
   onPlayAgain,
-}: MatchProps & { classes: [ClassId | null, ClassId | null] }) {
+}: MatchProps & { classes: [ClassId | null, ClassId | null]; track: number }) {
   const [session, setSession] = useState<GameSession | null>(null);
 
   // From the starting hand on; another game starts it over.
   useEffect(() => {
-    music.startMatch();
+    music.startMatch(track);
     return () => music.stop();
-  }, []);
+  }, [track]);
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
