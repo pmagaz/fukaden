@@ -43,15 +43,16 @@ RUN apk --no-cache add tini tzdata \
 ENV APP_USER=dev
 ENV NODE_ENV=production
 
-# Create a non-root user
-RUN addgroup -S ${APP_USER} && adduser -S -G ${APP_USER} ${APP_USER}
+# Create a non-root user with a fixed numeric id (Kubernetes runAsNonRoot checks the number)
+ARG APP_UID=10001
+RUN addgroup -S -g ${APP_UID} ${APP_USER} && adduser -S -u ${APP_UID} -G ${APP_USER} ${APP_USER}
 
 WORKDIR /app
 
 # Copy the installed workspace (node_modules + the four packages)
 COPY --from=builder --chown=${APP_USER}:${APP_USER} /usr/src/app /app
 
-USER ${APP_USER}
+USER ${APP_UID}:${APP_UID}
 
 WORKDIR /app/packages/server
 

@@ -1,0 +1,21 @@
+# Non-secret configuration (ConfigMap). Credentials come from the Secret named in values.yaml.
+SERVER_HOST: '0.0.0.0'
+SERVER_PORT: '2567'
+MATCH_TURN_SECONDS: '60'
+MATCH_TURN_WARNING_SECONDS: '15'
+MATCH_RECONNECT_GRACE_SECONDS: '90'
+# Nothing about a match is kept after it ends.
+MATCH_TTL_AFTER_END_SECONDS: '0'
+MATCH_SNAPSHOT_TTL_SECONDS: '14400'
+MATCH_MAX_MESSAGES_PER_SECOND: '20'
+MATCH_MAX_MESSAGE_BYTES: '8192'
+# MongoDB keeps only users and decks. The game's own user authenticates against its database.
+DB_URI: 'mongodb://mongodb.default.svc.cluster.local:27017/?authSource=card-game&directConnection=true'
+DB_NAME: 'card-game'
+DB_COLLECTION_USERS: 'users'
+DB_COLLECTION_DECKS: 'decks'
+# Redis holds running matches; the game's own ACL user may only touch card-game:* keys.
+REDIS_HOST: 'redis.default.svc.cluster.local'
+REDIS_PORT: '6379'
+REDIS_DB: '1'
+REDIS_KEY_PREFIX: 'card-game:'

@@ -5,3 +5,6 @@ pnpm-lock.yaml
 **/test-results
 doc
 tools/simulate/fixtures
+
+# Helm templates are Go templates, not YAML.
+infraestructure/**/templates/

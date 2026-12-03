@@ -1,0 +1,6 @@
+apiVersion: v2
+name: card-game-server
+description: Authoritative match server (Colyseus) for player-vs-player games
+type: application
+version: 0.1.0
+appVersion: '0.1.0'
