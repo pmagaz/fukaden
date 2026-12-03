@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import { music } from '../audio/music.ts';
 import { saveBossResult } from '../boss-records.ts';
+import type { ServerConnection } from '../connection/server-connection.ts';
 import { bossOf } from '../game-data.ts';
 import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
@@ -11,6 +12,7 @@ import { CardLog } from './card-log.tsx';
 import { DevPanel } from './dev-panel.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { MulliganOverlay } from './mulligan-overlay.tsx';
+import { OnlineBar } from './online-bar.tsx';
 import { SoundToggle } from './sound-toggle.tsx';
 
 // PixiJS is most of the bundle; load it only when a game starts so the menu appears fast.
@@ -46,7 +48,11 @@ function pickClasses(
 interface GameScreenProps {
   playerClass: ClassId | null;
   boss: BossId | null;
+  /** An online match that has already begun; null for a game against the computer. */
+  online?: ServerConnection | null;
   onExit: () => void;
+  /** "Play again" after an online match: back to the online screen. */
+  onOnlineAgain?: () => void;
 }
 
 function Game({
@@ -89,6 +95,7 @@ function Game({
         <SoundToggle />
       </div>
       {rival && <BossSpeech session={session} boss={rival} />}
+      {session.isOnline && <OnlineBar session={session} />}
       {animating && (
         <button type="button" className="game__skip" onClick={() => session.skipAnimations()}>
           Skip
@@ -110,7 +117,13 @@ function Game({
   );
 }
 
-export function GameScreen({ playerClass, boss, onExit }: GameScreenProps) {
+export function GameScreen({
+  playerClass,
+  boss,
+  online = null,
+  onExit,
+  onOnlineAgain,
+}: GameScreenProps) {
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<GameSession | null>(null);
 
@@ -122,11 +135,13 @@ export function GameScreen({ playerClass, boss, onExit }: GameScreenProps) {
 
   useEffect(() => {
     // The session owns a Web Worker, so it is created here (once per game) and disposed on cleanup.
-    const s = new GameSession({
-      ...testSeed(),
-      classes: pickClasses(playerClass, boss),
-      ...(boss ? { boss } : {}),
-    });
+    const s = online
+      ? new GameSession({ online })
+      : new GameSession({
+          ...testSeed(),
+          classes: pickClasses(playerClass, boss),
+          ...(boss ? { boss } : {}),
+        });
     let recorded = false;
     const stopRecording = s.store.subscribe(({ view }) => {
       const result = view?.result;
@@ -142,7 +157,7 @@ export function GameScreen({ playerClass, boss, onExit }: GameScreenProps) {
       s.dispose();
       if (window.__cardGame === s) delete window.__cardGame;
     };
-  }, [round, playerClass, boss]);
+  }, [round, playerClass, boss, online]);
 
   return (
     <main className="game" data-testid="game-screen">
@@ -152,7 +167,7 @@ export function GameScreen({ playerClass, boss, onExit }: GameScreenProps) {
           session={session}
           boss={boss}
           onExit={onExit}
-          onPlayAgain={() => setRound((r) => r + 1)}
+          onPlayAgain={online && onOnlineAgain ? onOnlineAgain : () => setRound((r) => r + 1)}
         />
       )}
     </main>

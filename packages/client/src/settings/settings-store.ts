@@ -25,6 +25,10 @@ export interface Settings {
   cardBack: CardBackId;
   /** The list of cards played is shown beside the board. */
   cardLog: boolean;
+  /** Name shown to online opponents; blank = a guest name from the server. */
+  nickname: string;
+  /** Class picked last time for online games; null = classless. */
+  onlineClass: ClassId | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -39,6 +43,8 @@ export const DEFAULT_SETTINGS: Settings = {
   board: 'forest',
   cardBack: 'three-paths',
   cardLog: true,
+  nickname: '',
+  onlineClass: 'ninja',
 };
 
 const KEY = 'card-game.settings.v1';
@@ -77,6 +83,10 @@ export function parseSettings(raw: unknown): Settings {
   const cardBack = CARD_BACK_IDS.find((b) => b === r['cardBack']);
   if (cardBack) s.cardBack = cardBack;
   if (typeof r['cardLog'] === 'boolean') s.cardLog = r['cardLog'];
+  if (typeof r['nickname'] === 'string') s.nickname = r['nickname'].slice(0, 16);
+  if (r['onlineClass'] === null) s.onlineClass = null;
+  const onlineClass = CLASS_IDS.find((c) => c === r['onlineClass']);
+  if (onlineClass) s.onlineClass = onlineClass;
   return s;
 }
 

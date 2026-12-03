@@ -59,7 +59,7 @@ describe('GameSession', () => {
     const view = s.store.getState().view;
     expect(view?.players.map((p) => p.class)).toEqual(['ninja', 'archer']);
     expect(view?.players.map((p) => p.heroPowerId)).toEqual(['vanish', 'long_shot']);
-    expect(s.exportLog().classes).toEqual(['ninja', 'archer']);
+    expect(s.exportLog()?.classes).toEqual(['ninja', 'archer']);
   });
 
   it('plays against a boss, which goes second with its health and power', () => {
@@ -68,7 +68,7 @@ describe('GameSession', () => {
     expect(view?.firstPlayer).toBe(s.localPlayer);
     expect(view?.players[1]).toMatchObject({ boss: 'mountain', heroPowerId: 'devour' });
     expect(view?.players[1].hero.health).toBe(50);
-    expect(s.exportLog().boss).toBe('mountain');
+    expect(s.exportLog()?.boss).toBe('mountain');
     s.dispose();
   });
 

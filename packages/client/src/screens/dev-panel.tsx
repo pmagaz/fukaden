@@ -37,7 +37,9 @@ export function DevPanel({ session }: { session: GameSession }) {
     describeEvent(e, gameData.db, session.localPlayer, (uid) => nameMap.get(uid) ?? `#${uid}`);
 
   const copyLog = async () => {
-    await navigator.clipboard?.writeText(JSON.stringify(session.exportLog()));
+    const log = session.exportLog();
+    if (!log) return;
+    await navigator.clipboard?.writeText(JSON.stringify(log));
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

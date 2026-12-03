@@ -242,6 +242,12 @@ importers:
       '@card-game/engine':
         specifier: workspace:*
         version: link:../engine
+      '@card-game/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@colyseus/sdk':
+        specifier: 0.18.10
+        version: 0.18.10(@colyseus/core@0.18.29)(typescript@6.0.2)(zod@4.6.7)
       '@pixi/react':
         specifier: 8.0.5
         version: 8.0.5(@types/react@19.3.3)(pixi.js@8.23.0)(react@19.3.1)

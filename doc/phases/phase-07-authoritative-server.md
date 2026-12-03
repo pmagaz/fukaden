@@ -1,6 +1,6 @@
 # Phase 7 — Authoritative server
 
-**Status:** In progress (server done: 7.1–7.4, 7.6–7.8; client 7.5 and staging 7.10 open) · **Estimate:** 3 weeks (path A; see `07-backend-decision.md` for other paths) · **Depends on:** Phase 6 gate · **Decisions needed:** **D2 (server stack)**
+**Status:** In progress (7.1–7.8 built; 100-match run, crash recovery and staging 7.10 open) · **Estimate:** 3 weeks (path A; see `07-backend-decision.md` for other paths) · **Depends on:** Phase 6 gate · **Decisions needed:** **D2 (server stack)**
 
 ## Goal
 
@@ -47,8 +47,8 @@ Steps below apply to every branch.
 - [x] Send each player only `getPlayerView` and `filterEventsFor` results. Never send the full state, the seed, or deck order.
 
 ### 7.5 ServerConnection in the client
-- [ ] Implement `GameConnection` over the server: `start` joins a match; `send` submits intents; events and views feed the existing animation queue and store.
-- [ ] Main menu: "Play Online" via an invite link or room code (matchmaking queue comes in phase 8).
+- [x] Implement `GameConnection` over the server: `start` joins a match; `send` submits intents; events and views feed the existing animation queue and store.
+- [x] Main menu: "Play Online" via an invite link or room code (matchmaking queue comes in phase 8). Owner choices (2026-12-03): optional nickname (blank → `Guest-1234`, 3–16 letters/numbers/`_`/`-`, not unique, no word filter yet); Quick match = public room, waits until Cancel; Play with a friend = create (shows code) or join by code; no rematch (Play again → online screen).
 
 ### 7.6 Reconnection
 - [x] A disconnected player can rejoin within a grace period (tunable; 60–120 s) and receives the current view; after the grace period the match is forfeited.
@@ -96,4 +96,6 @@ _(In progress, 2026-12-03.)_
 
 **Tests:** 4 full bot matches through a real server over WebSocket, every `update` compared with `getPlayerView` / `filterEventsFor` / `getLegalActions` on the replayed log (exact leak test), replay hash, no seed on the wire; version rejection; illegal and foreign actions; turn and mulligan timeouts; reconnect within grace; forfeit on leave and after grace; public pairing.
 
-**Not yet:** 100-match run (the test plays 4); rebuilding a room from its Redis snapshot after a server crash (snapshots are written, not read back); `ServerConnection` in the client and the Play Online menu (7.5); staging (7.10).
+**Client (7.5):** `ServerConnection` (`connection/server-connection.ts`) implements `GameConnection` over a Colyseus room: views, events and legal actions from the server, `send` resolves with the server's reply, own link state (reconnecting/closed) and the server turn clock. `GameSession({ online })` runs it with the same board and animations; the store gets `online` (names, statuses) and `secondsLeft` from the server timer. Main menu → **Play Online** (`screens/online-screen.tsx`): nickname and class (remembered in settings), Quick match, Create a game (code to share, Copy), Join by code; waiting screen with time and Cancel. In game, `OnlineBar` shows both names and "reconnecting… / left". Leaving with Menu concedes. Server URL: `VITE_SERVER_URL`, else port 2567 on the page's host. The old "Player vs Player" button still plays the computer.
+
+**Not yet:** 100-match run (the test plays 4); rebuilding a room from its Redis snapshot after a server crash (snapshots are written, not read back); resuming a match after a page reload (the SDK reconnects only while the page stays open); staging (7.10).

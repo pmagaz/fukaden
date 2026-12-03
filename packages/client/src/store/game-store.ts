@@ -1,5 +1,6 @@
 import type { Action, GameEvent, PlayerView } from '@card-game/engine';
 import { createStore } from 'zustand/vanilla';
+import type { OnlineInfo } from '../connection/server-connection.ts';
 import type { Selection } from '../input/selection.ts';
 
 /**
@@ -25,6 +26,8 @@ export interface GameStoreState {
   seed: number | null;
   /** Bot decision times in ms (worker round trip included). */
   botTiming: { count: number; averageMs: number; maxMs: number };
+  /** Names and connection state of an online match; null in a local game. */
+  online: OnlineInfo | null;
 }
 
 export const initialGameState: GameStoreState = {
@@ -39,6 +42,7 @@ export const initialGameState: GameStoreState = {
   lastError: null,
   seed: null,
   botTiming: { count: 0, averageMs: 0, maxMs: 0 },
+  online: null,
 };
 
 export type GameStore = ReturnType<typeof createGameStore>;

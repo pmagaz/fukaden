@@ -7,6 +7,7 @@ import { PanelButton, PanelPicture } from './panel-button.tsx';
 interface MainMenuProps {
   onChallenges: () => void;
   onPlayers: () => void;
+  onOnline: () => void;
   onSettings: () => void;
 }
 
@@ -19,7 +20,7 @@ const LEVELS: { value: BotLevelSetting; label: string; hint: string }[] = [
   { value: 'normal', label: 'Normal', hint: 'Plays to win' },
 ];
 
-export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps) {
+export function MainMenu({ onChallenges, onPlayers, onOnline, onSettings }: MainMenuProps) {
   const difficulty = useStore(settingsStore, (s) => s.difficulty);
 
   return (
@@ -49,6 +50,7 @@ export function MainMenu({ onChallenges, onPlayers, onSettings }: MainMenuProps)
       <nav className="menu__actions">
         <PanelButton label="Challenges" onClick={onChallenges} />
         <PanelButton label="Player vs Player" onClick={onPlayers} />
+        <PanelButton label="Play Online" onClick={onOnline} />
         <PanelButton label="Settings" onClick={onSettings} />
       </nav>
     </main>

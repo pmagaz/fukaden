@@ -10,13 +10,14 @@ import {
 } from '@card-game/engine';
 import { rivalCardBack, type CardBackId } from './card-backs.ts';
 import { createWorkerBotClient, type BotClient } from './connection/bot-client.ts';
-import type { GameLogExport } from './connection/game-connection.ts';
+import type { GameConnection, GameLogExport } from './connection/game-connection.ts';
 import { LocalConnection } from './connection/local-connection.ts';
+import type { ServerConnection } from './connection/server-connection.ts';
 import { bossOf, gameData } from './game-data.ts';
 import { resolveClick, type Click } from './input/selection.ts';
 import { usableActions } from './input/usable-actions.ts';
 import { settingsStore } from './settings/settings-store.ts';
-import { createGameStore, type GameStore } from './store/game-store.ts';
+import { createGameStore, type GameStore, type GameStoreState } from './store/game-store.ts';
 import { lastSeq } from './store/played-cards.ts';
 import { TurnTimer } from './turn-timer.ts';
 
@@ -30,12 +31,14 @@ export interface SessionOptions {
   botDelayMs?: number;
   /** Time per turn; 0 = no limit. */
   turnSeconds?: number;
+  /** Play this online match instead of a local game (the other options are then ignored). */
+  online?: ServerConnection;
   /** Injectable for tests. */
   bot?: BotClient;
   sleep?: (ms: number) => Promise<void>;
 }
 
-/** One local game: wires a LocalConnection to a store and turns clicks into actions. */
+/** One game, local or online: wires a connection to a store and turns clicks into actions. */
 let nextSessionId = 1;
 
 export interface Batch {
@@ -49,7 +52,10 @@ export class GameSession {
   readonly store: GameStore;
   /** Own and opponent card back; chosen before the match. */
   readonly cardBacks: readonly [CardBackId, CardBackId];
-  readonly #connection: LocalConnection;
+  readonly #connection: GameConnection;
+  /** Set for a game against the computer. */
+  readonly #local: LocalConnection | null = null;
+  readonly #online: ServerConnection | null = null;
   #animator: ((batch: Batch) => void) | null = null;
   #skip: (() => void) | null = null;
   #pendingEvents: GameEvent[] = [];
@@ -60,6 +66,13 @@ export class GameSession {
     this.store = createGameStore();
     const { cardBack } = settingsStore.getState();
     this.cardBacks = [cardBack, rivalCardBack(cardBack)];
+    if (options.online) {
+      this.#online = options.online;
+      this.#connection = options.online;
+      this.#listen();
+      this.#watchOnline(options.online);
+      return;
+    }
     const botSeed = (options.seed ?? Math.floor(Math.random() * 2 ** 31)) ^ 0x5bd1e995;
     const classes: [ClassId | null, ClassId | null] = [...(options.classes ?? [null, null])];
     const deckOf = (c: ClassId | null) => (c ? gameData.classDecks[c] : gameData.starter);
@@ -86,8 +99,27 @@ export class GameSession {
       botDelayMs: options.botDelayMs ?? (Number(import.meta.env.VITE_BOT_DELAY_MS) || 550),
       ...(options.sleep ? { sleep: options.sleep } : {}),
     };
-    this.#connection = new LocalConnection(connOptions);
-    // The connection sends a batch's events first, then the view after them.
+    const local = new LocalConnection(connOptions);
+    this.#local = local;
+    this.#connection = local;
+    this.#listen();
+    local.onBotError((error) => this.store.setState({ lastError: error.message }));
+    local.onBotDecision((ms) =>
+      this.store.setState(({ botTiming: t }) => ({
+        botTiming: {
+          count: t.count + 1,
+          averageMs: (t.averageMs * t.count + ms) / (t.count + 1),
+          maxMs: Math.max(t.maxMs, ms),
+        },
+      })),
+    );
+    local.start(options.seed === undefined ? {} : { seed: options.seed });
+    this.store.setState({ seed: local.seed });
+    if (turnSeconds > 0) this.#startClock(turnSeconds);
+  }
+
+  /** Both connections send a batch's events first, then the view after them. */
+  #listen(): void {
     this.#connection.onEvents((events) => {
       this.#pendingEvents.push(...events);
       this.store.setState((s) => ({ events: [...s.events, ...events] }));
@@ -99,19 +131,24 @@ export class GameSession {
       if (this.#animator && events.length) this.#animator({ events, view });
       else if (!this.store.getState().animating) this.showAll();
     });
-    this.#connection.onBotError((error) => this.store.setState({ lastError: error.message }));
-    this.#connection.onBotDecision((ms) =>
-      this.store.setState(({ botTiming: t }) => ({
-        botTiming: {
-          count: t.count + 1,
-          averageMs: (t.averageMs * t.count + ms) / (t.count + 1),
-          maxMs: Math.max(t.maxMs, ms),
-        },
-      })),
-    );
-    this.#connection.start(options.seed === undefined ? {} : { seed: options.seed });
-    this.store.setState({ seed: this.#connection.seed });
-    if (turnSeconds > 0) this.#startClock(turnSeconds);
+  }
+
+  /** Online, the server keeps the turn clock and ends turns; this only shows its time. */
+  #watchOnline(online: ServerConnection): void {
+    const sync = () => {
+      const t = online.timer;
+      const left =
+        t && t.player !== null
+          ? Math.max(0, Math.ceil((t.deadline - performance.now()) / 1000))
+          : null;
+      const patch: Partial<GameStoreState> = {};
+      if (left !== this.store.getState().secondsLeft) patch.secondsLeft = left;
+      if (online.info !== this.store.getState().online) patch.online = online.info;
+      if (Object.keys(patch).length) this.store.setState(patch);
+    };
+    online.onInfo(sync);
+    sync();
+    this.#clock = setInterval(sync, 200);
   }
 
   /** The time of a turn runs while the board is not animating (all that can be done during animations is to attack). */
@@ -200,8 +237,13 @@ export class GameSession {
     return this.#connection.legalActions();
   }
 
-  exportLog(): GameLogExport {
-    return this.#connection.exportLog();
+  /** Seed + decks + actions; only a local game has them (the server keeps its own). */
+  exportLog(): GameLogExport | null {
+    return this.#local?.exportLog() ?? null;
+  }
+
+  get isOnline(): boolean {
+    return this.#online !== null;
   }
 
   dispose(): void {

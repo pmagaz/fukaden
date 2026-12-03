@@ -15,6 +15,8 @@
     "@card-game/ai": "workspace:*",
     "@card-game/cards": "workspace:*",
     "@card-game/engine": "workspace:*",
+    "@card-game/protocol": "workspace:*",
+    "@colyseus/sdk": "0.18.10",
     "@pixi/react": "8.0.5",
     "gsap": "3.15.1",
     "pixi.js": "8.23.0",
