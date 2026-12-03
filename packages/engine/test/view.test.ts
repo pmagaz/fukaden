@@ -51,6 +51,17 @@ describe('filterEventsFor', () => {
     ).toBe(true);
   });
 
+  it('hides the seed from both players (it would reveal both deck orders)', () => {
+    let s = newGame(1234, 0);
+    s = act(s, { type: 'Mulligan', player: 0, uids: [] }).state;
+    const r = act(s, { type: 'Mulligan', player: 1, uids: [] });
+    expect(r.events.find((e) => e.type === 'GameStarted')).toMatchObject({ seed: 1234 });
+    for (const viewer of [0, 1] as const) {
+      const started = filterEventsFor(r.events, viewer).find((e) => e.type === 'GameStarted');
+      expect(started).toMatchObject({ seed: null, firstPlayer: 0 });
+    }
+  });
+
   it('keeps burned cards visible to both players', () => {
     const events = [
       { seq: 1, type: 'CardBurned' as const, player: 0 as const, uid: 5, cardId: 'bolt' },

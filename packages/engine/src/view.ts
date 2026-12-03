@@ -62,6 +62,8 @@ export function getPlayerView(state: GameState, viewer: PlayerId): PlayerView {
 /** Removes details `viewer` must not see from an event list (rules §13). */
 export function filterEventsFor(events: readonly GameEvent[], viewer: PlayerId): GameEvent[] {
   return events.map((e) => {
+    // The seed reveals both deck orders (the deck lists are public), so no player ever gets it.
+    if (e.type === 'GameStarted') return { ...e, seed: null };
     if (!('player' in e) || e.player === viewer) return e;
     if (e.type === 'CardDrawn') return { ...e, cardId: null };
     if (e.type === 'CardGenerated' && e.hidden) return { ...e, cardId: null };

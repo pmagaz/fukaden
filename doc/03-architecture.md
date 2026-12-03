@@ -99,7 +99,7 @@ Every event has: sequence number, type, and the fields below. The client animate
 
 | Event | Fields | Hidden from opponent |
 | --- | --- | --- |
-| `GameStarted` | first player, seed id, both classes | — |
+| `GameStarted` | first player, seed, both classes | seed (from **both** players: with the public deck lists it reveals both deck orders) |
 | `MulliganDone` | player, count replaced | which cards |
 | `TurnStarted` | player, turn number | — |
 | `SpiritChanged` | player, current, max | — |

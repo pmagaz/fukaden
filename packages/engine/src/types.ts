@@ -416,7 +416,8 @@ export type EventBody =
   | {
       type: 'GameStarted';
       firstPlayer: PlayerId;
-      seed: number;
+      /** `null` after `filterEventsFor`: with the seed and the deck lists, both deck orders follow. */
+      seed: number | null;
       classes: [ClassId | null, ClassId | null];
     }
   | { type: 'MulliganDone'; player: PlayerId; count: number; replacedUids: number[] }

@@ -12,7 +12,7 @@ export function describeEvent(
   const card = (id: string | null) => (id ? (db[id]?.name ?? id) : 'a card');
   switch (e.type) {
     case 'GameStarted':
-      return `Game started (seed ${e.seed}); ${who(e.firstPlayer)} first`;
+      return `Game started${e.seed === null ? '' : ` (seed ${e.seed})`}; ${who(e.firstPlayer)} first`;
     case 'MulliganDone':
       return `${who(e.player)} replaced ${e.count} card${e.count === 1 ? '' : 's'}`;
     case 'TurnStarted':
