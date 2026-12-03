@@ -1,0 +1,20 @@
+# Whitelist: only what the server image needs enters the build context. Above all, `.env` and any
+# other local secret never do.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/engine/package.json
+!packages/engine/src
+!packages/cards/package.json
+!packages/cards/src
+!packages/cards/*.json
+!packages/cards/decks
+!packages/protocol/package.json
+!packages/protocol/src
+!packages/server/package.json
+!packages/server/src
+**/node_modules
+**/dist
+**/.env
+**/.env.*
