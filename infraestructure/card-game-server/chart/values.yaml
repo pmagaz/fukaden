@@ -43,7 +43,7 @@ updateStrategy:
 
 ingress:
   enabled: false
-  className: traefik
+  className: ''
   host: ''
   annotations: {}
   tls:

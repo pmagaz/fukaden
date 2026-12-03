@@ -11,9 +11,8 @@ chart/
   templates/                deployment, service, configmap, ingress
 ```
 
-The server expects MongoDB at `mongodb.default.svc.cluster.local:27017` and Redis at
-`redis.default.svc.cluster.local:6379` (edit `chart/config.yaml` if yours differ). It runs in its
-own namespace, `card-game`.
+Where MongoDB and Redis are, and the credentials to reach them, go in the Secret below; the chart
+holds no host names. The server runs in its own namespace, `card-game`.
 
 ## One-time setup
 
@@ -43,7 +42,9 @@ alone does not survive a restart (unless you run `ACL SAVE` with an `aclfile` co
 kubectl create namespace card-game
 read -rs DB_PW && read -rs REDIS_PW
 kubectl -n card-game create secret generic card-game-server-secret \
+  --from-literal=DB_URI='mongodb://<mongo-service>:27017/?authSource=card-game&directConnection=true' \
   --from-literal=DB_USERNAME=card-game --from-literal=DB_PASSWORD="$DB_PW" \
+  --from-literal=REDIS_HOST=<redis-service> --from-literal=REDIS_PORT=6379 \
   --from-literal=REDIS_USERNAME=card-game --from-literal=REDIS_PASSWORD="$REDIS_PW"
 unset DB_PW REDIS_PW
 ```
@@ -63,7 +64,8 @@ Deploy:
 helm upgrade --install card-game-server infraestructure/card-game-server/chart \
   --kube-context <context> -n card-game \
   --set image.repository=<registry>/card-game-server --set image.tag=<tag> \
-  --set ingress.enabled=true --set ingress.host=<game-server-domain> \
+  --set ingress.enabled=true --set ingress.className=<ingress-class> \
+  --set ingress.host=<game-server-domain> \
   --wait --atomic
 ```
 
