@@ -1,13 +1,9 @@
 appName: 'card-game-server'
-# The registry is not stored here: pass it at deploy time,
-#   --set image.repository=<registry>/card-game-server
 image:
   repository: card-game-server
   tag: latest
   pullPolicy: Always
 
-# Created once by hand in the cluster (see ../README.md); this chart only reads it.
-# Keys: DB_USERNAME, DB_PASSWORD, REDIS_USERNAME, REDIS_PASSWORD.
 secrets:
   secret_name: card-game-server-secret
 
@@ -19,7 +15,6 @@ service:
   port: 2567
   targetPort: 2567
 
-# The server speaks HTTP (matchmaking) and WebSocket on one port; a TCP check is enough.
 probes:
   enabled: true
   liveness:
@@ -41,16 +36,11 @@ resources:
     cpu: 500m
     memory: 384Mi
 
-# Running matches live in the server's memory: keep ONE replica until rooms are shared through
-# Redis (Colyseus RedisPresence + RedisDriver).
 replicaCount: 1
 
 updateStrategy:
-  # A new pod would not see the matches of the old one; replace it instead of overlapping.
   type: Recreate
 
-# Browsers connect over wss:// from the Netlify site. Set the host at deploy time,
-#   --set ingress.enabled=true --set ingress.host=<game-server-domain>
 ingress:
   enabled: false
   className: traefik

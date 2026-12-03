@@ -16,7 +16,6 @@ spec:
       labels:
         {{- include "app.selectorLabels" . | nindent 8 }}
       annotations:
-        # A changed config restarts the pod.
         checksum/config: {{ .Files.Get "config.yaml" | sha256sum }}
     spec:
       {{- with .Values.nodeSelector }}
