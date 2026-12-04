@@ -3,19 +3,19 @@
 #   ansible-playbook playbook.yml --ask-vault-pass -e image_tag=<tag>
 # The inventory (hosts) and group_vars/ are local files, not in git: they hold the server
 # addresses, SSH credentials (vault) and the registry / ingress settings.
-- name: Deploy card-game-server
+- name: Deploy fukaden
   hosts: k3s_master
   become: true
   become_method: su
   vars:
     ansible_become_password: "{{ vault_ssh_become_password }}"
-    app_name: card-game-server
-    namespace: card-game
-    secret_name: card-game-server-secret
+    app_name: fukaden
+    namespace: fukaden
+    secret_name: fukaden-secret
     chart_dir: "{{ remote_chart_path }}/{{ app_name }}/chart"
     image_tag: latest
     # Extra chart values (image repository, ingress...) from group_vars
-    chart_values: "{{ card_game_server_values | default({}) }}"
+    chart_values: "{{ fukaden_values | default({}) }}"
   tasks:
     # `copy` never deletes, so start from an empty folder to mirror the chart exactly.
     - name: Remove stale remote chart
@@ -25,7 +25,7 @@
 
     - name: Copy Helm chart to remote server
       copy:
-        src: card-game-server/chart/
+        src: fukaden/chart/
         dest: "{{ chart_dir }}/"
 
     - name: Ensure namespace exists
@@ -49,7 +49,7 @@
         that: server_secret.resources | length > 0
         fail_msg: "Secret {{ namespace }}/{{ secret_name }} is missing."
 
-    - name: Deploy card-game-server chart
+    - name: Deploy fukaden chart
       kubernetes.core.helm:
         name: "{{ app_name }}"
         chart_ref: "{{ chart_dir }}"

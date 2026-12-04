@@ -1,5 +1,5 @@
 apiVersion: v2
-name: card-game-server
+name: fukaden
 description: Authoritative match server (Colyseus) for player-vs-player games
 type: application
 version: 0.1.0

@@ -1,5 +1,5 @@
 # Match server (packages/server). Build from the repository root, which holds the workspace:
-#   docker build -f packages/server/Dockerfile -t card-game-server .
+#   docker build -f packages/server/Dockerfile -t fukaden .
 # Configuration comes from the environment at run time (see .env.example); no secret is baked in.
 ARG NODE_VERSION=22.12.0
 

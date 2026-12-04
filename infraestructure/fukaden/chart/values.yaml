@@ -1,11 +1,11 @@
-appName: 'card-game-server'
+appName: 'fukaden'
 image:
-  repository: card-game-server
+  repository: fukaden
   tag: latest
   pullPolicy: Always
 
 secrets:
-  secret_name: card-game-server-secret
+  secret_name: fukaden-secret
 
 configMap:
   enabled: true
