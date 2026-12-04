@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { animateWhenHidden } from './animation/background.ts';
 import { App } from './app.tsx';
 import { applyTheme } from './board/theme.ts';
+import { applyMenuBackground } from './menu-background.ts';
 import './styles.css';
 
 // Browsers only allow audio after a user gesture; unlock it on the first one.
@@ -24,6 +25,7 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 applyTheme(document);
+applyMenuBackground(document);
 animateWhenHidden(document);
 
 createRoot(root).render(
