@@ -1,17 +1,21 @@
-# Frontend (packages/client), deployed by Netlify on every push.
-# Set VITE_SERVER_URL in the Netlify UI (Site configuration → Environment variables) to the
-# match server's public https address; it is compiled into the bundle and is not a secret.
 [build]
   base = "/"
   command = "pnpm --filter @card-game/client build"
   publish = "packages/client/dist"
 
 [build.environment]
-  # A recent 22.x: the corepack of 22.12 cannot verify the pinned pnpm.
   NODE_VERSION = "22"
 
-# Hashed file names never change content: cache them for a year.
+# Vite's content-hashed files (code, pictures, sounds) never change: cache them for a year.
 [[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
