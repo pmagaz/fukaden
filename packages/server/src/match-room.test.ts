@@ -27,7 +27,7 @@ import {
   type TurnTimerMessage,
   type UpdateMessage,
 } from '@card-game/protocol';
-import type { Server } from '@colyseus/core';
+import { matchMaker, type Server } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createGameServer } from './app.ts';
@@ -67,6 +67,8 @@ let server: Server;
 let store: RecordingStore;
 let endpoint: string;
 let seedCounter = 1000;
+/** What the room logged as a warning. */
+const warnings: string[] = [];
 
 beforeAll(async () => {
   store = new RecordingStore();
@@ -75,7 +77,7 @@ beforeAll(async () => {
     data,
     store,
     randomSeed: () => seedCounter++,
-    logger: { warn: () => {}, error: () => {} },
+    logger: { warn: (m) => void warnings.push(m), error: () => {} },
   });
   await server.listen(0, '127.0.0.1');
   const address = (
@@ -266,6 +268,18 @@ const leave = (...players: Player[]) =>
 // ---------------------------------------------------------------------------
 
 describe('match room', () => {
+  it('warns when a reserved seat is never connected to (the client could not open its WebSocket)', async () => {
+    const response = await fetch(`${endpoint}/matchmake/create/match`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(joinOptions('ninja', { private: true })),
+    });
+    const { roomId } = (await response.json()) as { roomId: string };
+    expect(warnings.some((w) => w.includes(roomId))).toBe(false);
+    await matchMaker.getLocalRoomById(roomId).disconnect();
+    expect(warnings).toContainEqual(expect.stringContaining(`match ${roomId}: closed unused`));
+  });
+
   it('rejects joins with another protocol or engine version', async () => {
     await expect(
       new Client(endpoint).create(MATCH_ROOM, { ...joinOptions(null), engineVersion: 'old' }),

@@ -84,6 +84,10 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
     #seats: [Seat | null, Seat | null] = [null, null];
     #match: Match | null = null;
     #timer: Timer | null = null;
+    /** Someone's connection reached the room; false when only a reserved seat ever existed. */
+    #connected = false;
+    /** A join was refused (and logged); a room left empty by it is no surprise. */
+    #rejected = false;
     /** Snapshot writes run one after another, so an older one never overwrites a newer one. */
     #saving: Promise<void> = Promise.resolve();
 
@@ -106,6 +110,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
       if (!parsed.ok) {
         // Mostly an outdated client (protocol or engine version).
         logger.warn(`match ${this.roomId}: join rejected: ${parsed.error}`);
+        this.#rejected = true;
         throw new ServerError(ErrorCode.AUTH_FAILED, parsed.error);
       }
       return parsed.value;
@@ -125,6 +130,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         connected: true,
       };
       this.#seats[seat] = info;
+      this.#connected = true;
       client.userData = { seat };
       this.#sendJoined(seat);
       const other = this.#seats[otherPlayer(seat)];
@@ -185,6 +191,13 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
 
     override async onDispose(): Promise<void> {
       this.#clearTimer();
+      if (!this.#connected && !this.#rejected) {
+        // Matchmaking reserved a seat, but the player's connection (WebSocket) never came: the
+        // client shows "Could not connect to the game". Usually a proxy or the player's network.
+        logger.warn(
+          `match ${this.roomId}: closed unused, the reserved seat's connection never arrived (WebSocket blocked or failed?)`,
+        );
+      }
       if (this.#match) {
         await this.#saving;
         await deps.store.end(this.#match.matchId).catch((e) => log('match end failed', e));
