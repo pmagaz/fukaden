@@ -10,7 +10,7 @@
   vars:
     ansible_become_password: "{{ vault_ssh_become_password }}"
     app_name: fukaden
-    app_namespace: fukaden
+    app_namespace: default
     secret_name: fukaden-secret
     chart_dir: "{{ remote_chart_path }}/{{ app_name }}/chart"
     image_tag: latest
@@ -27,13 +27,6 @@
       copy:
         src: fukaden/chart/
         dest: "{{ chart_dir }}/"
-
-    - name: Ensure namespace exists
-      kubernetes.core.k8s:
-        kubeconfig: "{{ kubeconfig_path }}"
-        kind: Namespace
-        name: "{{ app_namespace }}"
-        state: present
 
     # Database and Redis connection, from group_vars (credentials from the vault).
     - name: Create server Secret
