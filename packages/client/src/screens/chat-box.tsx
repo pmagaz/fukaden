@@ -99,7 +99,7 @@ export function ChatBox({ session }: { session: GameSession }) {
           className="chat__input"
           type="text"
           aria-label="Chat message"
-          placeholder={offline ? 'Chat unavailable' : 'Press Enter to chat'}
+          placeholder={offline ? 'Chat unavailable' : lines.length ? '' : 'Press Enter to chat'}
           autoComplete="off"
           spellCheck={false}
           maxLength={CHAT_MAX_LENGTH}
