@@ -35,19 +35,28 @@
         name: "{{ namespace }}"
         state: present
 
-    # The Secret is created by hand; stop early without it.
-    - name: Look up server Secret
-      kubernetes.core.k8s_info:
+    # Database and Redis connection, from group_vars (credentials from the vault).
+    - name: Create server Secret
+      kubernetes.core.k8s:
         kubeconfig: "{{ kubeconfig_path }}"
-        kind: Secret
-        name: "{{ secret_name }}"
-        namespace: "{{ namespace }}"
-      register: server_secret
-
-    - name: Require server Secret
-      assert:
-        that: server_secret.resources | length > 0
-        fail_msg: "Secret {{ namespace }}/{{ secret_name }} is missing."
+        state: present
+        apply: true
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: "{{ secret_name }}"
+            namespace: "{{ namespace }}"
+          type: Opaque
+          data:
+            DB_URI: "{{ fukaden_db_uri | b64encode }}"
+            DB_USERNAME: "{{ fukaden_db_username | b64encode }}"
+            DB_PASSWORD: "{{ fukaden_db_password | b64encode }}"
+            REDIS_HOST: "{{ fukaden_redis_host | b64encode }}"
+            REDIS_PORT: "{{ fukaden_redis_port | string | b64encode }}"
+            REDIS_USERNAME: "{{ fukaden_redis_username | b64encode }}"
+            REDIS_PASSWORD: "{{ fukaden_redis_password | b64encode }}"
+      no_log: true
 
     - name: Deploy fukaden chart
       kubernetes.core.helm:
