@@ -42,11 +42,6 @@ The match server needs Redis and MongoDB; copy `.env.example` to `.env` and fill
 | `pnpm format`     | Format the repository (Prettier)         |
 | `pnpm images`     | Convert new and changed pictures to WebP |
 
-## Deployment
-
-The client is built and published by Netlify (`netlify.toml`). The match server has a Dockerfile
-(`packages/server/Dockerfile`) and a Helm chart (`infraestructure/card-game-server`).
-
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for any noncommercial

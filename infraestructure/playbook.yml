@@ -35,7 +35,7 @@
         name: "{{ namespace }}"
         state: present
 
-    # The Secret is created by hand (see card-game-server/README.md); stop early without it.
+    # The Secret is created by hand; stop early without it.
     - name: Look up server Secret
       kubernetes.core.k8s_info:
         kubeconfig: "{{ kubeconfig_path }}"
@@ -47,7 +47,7 @@
     - name: Require server Secret
       assert:
         that: server_secret.resources | length > 0
-        fail_msg: "Secret {{ namespace }}/{{ secret_name }} is missing. Create it as in card-game-server/README.md."
+        fail_msg: "Secret {{ namespace }}/{{ secret_name }} is missing."
 
     - name: Deploy card-game-server chart
       kubernetes.core.helm:
