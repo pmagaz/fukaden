@@ -32,7 +32,10 @@ describe('Preloader', () => {
     const fetch = vi.fn(async (url: string | URL | Request) =>
       String(url) === '/song.mp3' ? song.response : new Response('x'),
     );
-    const p = new Preloader({ fetch: fetch as typeof globalThis.fetch });
+    const p = new Preloader({
+      fetch: fetch as typeof globalThis.fetch,
+      loadImage: async () => ({}),
+    });
     const keys = p.load([{ url: '/song.mp3', keep: true, weight: 3 }, { url: '/a.webp' }]);
     expect(p.progress(keys)).toBe(0);
     await tick();
@@ -45,13 +48,15 @@ describe('Preloader', () => {
     expect(blob?.type).toBe('audio/mpeg');
   });
 
-  it('fetches each file once, whoever asks for it', async () => {
+  it('loads each file once, whoever asks for it; pictures as images, sounds as bytes', async () => {
     const fetch = vi.fn(async () => new Response('x'));
-    const p = new Preloader({ fetch: fetch as typeof globalThis.fetch });
-    p.load([{ url: '/a.webp' }, { url: '/b.webp' }]);
+    const loadImage = vi.fn(async (url: string) => ({ url }));
+    const p = new Preloader({ fetch: fetch as typeof globalThis.fetch, loadImage });
+    p.load([{ url: '/a.webp' }, { url: '/b.webp' }, { url: '/c.mp3', keep: true }]);
     p.load([{ url: '/a.webp' }]);
-    await p.blob('/b.webp');
-    expect(fetch).toHaveBeenCalledTimes(2);
+    await p.blob('/c.mp3');
+    expect(loadImage.mock.calls).toEqual([['/a.webp'], ['/b.webp']]);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('counts a file that failed as loaded, so the game still starts', async () => {

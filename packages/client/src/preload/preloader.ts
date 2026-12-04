@@ -1,10 +1,12 @@
 /**
  * Loads what the next screens need before they are shown, with the progress for a loading bar.
- * Every file is fetched once, whatever screen asks for it: pictures end up in the browser's cache,
- * sounds and music are kept, as the players take them from here.
+ * Every file is loaded once, whatever screen asks for it. Pictures are loaded and decoded as images
+ * that are kept alive: an <img> of the same address then uses that one at once, never the network
+ * (the browser's HTTP cache alone is not enough: the dev server says no-cache, and the picture
+ * would still be decoded only when shown). Sounds and music are kept as bytes for the players.
  */
 export type Asset =
-  /** A picture (warms the cache) or a sound (`keep`: its bytes are kept for the players). */
+  /** A picture, or a sound (`keep`: its bytes are kept for the players). */
   | { url: string; keep?: boolean; weight?: number }
   /** A chunk of code, such as the board. */
   | { key: string; load: () => Promise<unknown>; weight?: number };
@@ -19,22 +21,39 @@ interface Entry {
 
 export interface PreloaderOptions {
   fetch?: typeof fetch;
+  /** Loads and decodes a picture; resolves to what must be kept alive for it. */
+  loadImage?: (url: string) => Promise<unknown>;
   /** Everything counts as loaded at once and nothing is fetched (unit tests). */
   skip?: boolean;
 }
 
 const keyOf = (asset: Asset): string => ('url' in asset ? asset.url : asset.key);
 
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
 export class Preloader {
   readonly #entries = new Map<string, Entry>();
   readonly #weights = new Map<string, number>();
   readonly #objectUrls = new Map<string, string>();
   readonly #listeners = new Set<() => void>();
+  /** The loaded pictures, kept so the browser keeps them ready for the screens. */
+  readonly #images: unknown[] = [];
   readonly #fetch: typeof fetch;
+  readonly #loadImage: (url: string) => Promise<unknown>;
   readonly #skip: boolean;
 
-  constructor({ fetch: f = (...args) => fetch(...args), skip = false }: PreloaderOptions = {}) {
+  constructor({
+    fetch: f = (...args) => fetch(...args),
+    loadImage: li = loadImage,
+    skip = false,
+  }: PreloaderOptions = {}) {
     this.#fetch = f;
+    this.#loadImage = li;
     this.#skip = skip;
   }
 
@@ -95,8 +114,11 @@ export class Preloader {
     };
     this.#entries.set(key, entry);
     if (this.#skip) return;
-    const run =
-      'url' in asset ? this.#fetchFile(asset.url, entry, asset.keep ?? false) : asset.load();
+    const run = !('url' in asset)
+      ? asset.load()
+      : asset.keep
+        ? this.#fetchFile(asset.url, entry)
+        : this.#loadImage(asset.url).then((image) => void this.#images.push(image));
     entry.promise = run
       .catch((error: unknown) => console.warn(`preload failed: ${key}`, error))
       .finally(() => {
@@ -106,14 +128,14 @@ export class Preloader {
       .then(() => {});
   }
 
-  async #fetchFile(url: string, entry: Entry, keep: boolean): Promise<void> {
+  /** Downloads a sound and keeps its bytes. */
+  async #fetchFile(url: string, entry: Entry): Promise<void> {
     const response = await this.#fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const size = Number(response.headers.get('content-length')) || 0;
     const type = response.headers.get('content-type') ?? '';
     if (!response.body || !size) {
-      const blob = await response.blob();
-      if (keep) entry.blob = blob;
+      entry.blob = await response.blob();
       return;
     }
     const reader = response.body.getReader();
@@ -122,12 +144,12 @@ export class Preloader {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (keep) chunks.push(value);
+      chunks.push(value);
       received += value.length;
       entry.fraction = Math.min(1, received / size);
       this.#emit();
     }
-    if (keep) entry.blob = new Blob(chunks as BlobPart[], { type });
+    entry.blob = new Blob(chunks as BlobPart[], { type });
   }
 
   #emit(): void {
