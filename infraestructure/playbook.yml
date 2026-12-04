@@ -10,7 +10,7 @@
   vars:
     ansible_become_password: "{{ vault_ssh_become_password }}"
     app_name: fukaden
-    namespace: fukaden
+    app_namespace: fukaden
     secret_name: fukaden-secret
     chart_dir: "{{ remote_chart_path }}/{{ app_name }}/chart"
     image_tag: latest
@@ -32,7 +32,7 @@
       kubernetes.core.k8s:
         kubeconfig: "{{ kubeconfig_path }}"
         kind: Namespace
-        name: "{{ namespace }}"
+        name: "{{ app_namespace }}"
         state: present
 
     # Database and Redis connection, from group_vars (credentials from the vault).
@@ -46,7 +46,7 @@
           kind: Secret
           metadata:
             name: "{{ secret_name }}"
-            namespace: "{{ namespace }}"
+            namespace: "{{ app_namespace }}"
           type: Opaque
           data:
             DB_URI: "{{ fukaden_db_uri | b64encode }}"
@@ -62,7 +62,7 @@
       kubernetes.core.helm:
         name: "{{ app_name }}"
         chart_ref: "{{ chart_dir }}"
-        release_namespace: "{{ namespace }}"
+        release_namespace: "{{ app_namespace }}"
         kubeconfig: "{{ kubeconfig_path }}"
         history_max: 3
         wait: true
