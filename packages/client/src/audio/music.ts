@@ -22,6 +22,26 @@ export function pickMatchTrack(last: number | null, random: () => number = Math.
   return from[Math.floor(random() * from.length)] ?? MENU_TRACK;
 }
 
+/** The last match's song, kept across page loads so the next match plays another. */
+const LAST_MATCH_KEY = 'card-game:last-match-track';
+
+function readLastMatch(): number | null {
+  try {
+    const n = Number(localStorage.getItem(LAST_MATCH_KEY) ?? NaN);
+    return MATCH_TRACKS.includes(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastMatch(track: number): void {
+  try {
+    localStorage.setItem(LAST_MATCH_KEY, String(track));
+  } catch {
+    // Without storage only this page load avoids repeats.
+  }
+}
+
 /**
  * Streams the music (too long to decode up front): one track over and over in the menus; in a
  * match one of the others, drawn at random, over and over until the match ends.
@@ -32,7 +52,7 @@ class MusicPlayer {
   #failed = 0;
   #inMenus = false;
   /** Chosen ahead, so the loading screen can load it. */
-  #nextMatch = pickMatchTrack(null);
+  #nextMatch = pickMatchTrack(readLastMatch());
 
   constructor() {
     settingsStore.subscribe(() => this.#apply());
@@ -56,13 +76,15 @@ class MusicPlayer {
   }
 
   /**
-   * Opens a match with `track` (by default `nextMatchTrack`), and draws the next match's at random.
-   * The same track given again (a remount) opens the same song.
+   * Opens a match with `track` (by default `nextMatchTrack`), and draws the next match's at random
+   * among the other songs, so two matches in a row never play the same one. The same track given
+   * again (a remount) opens the same song.
    */
   startMatch(track: number = this.#nextMatch): void {
     this.stop();
     this.#failed = 0;
-    this.#nextMatch = pickMatchTrack(null);
+    this.#nextMatch = pickMatchTrack(track);
+    saveLastMatch(track);
     this.#open(track);
   }
 

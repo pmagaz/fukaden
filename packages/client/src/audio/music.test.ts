@@ -23,7 +23,7 @@ describe('music', () => {
     expect(current().loop).toBe(true);
   });
 
-  it('plays Song 2 or 3 at random for a whole match, never changing during it', () => {
+  it('plays Song 2 or 3 for a whole match, never the same in two matches in a row', () => {
     settingsStore.setState({ music: true, volume: 0.7 });
     const random = vi.spyOn(Math, 'random');
     const opened = new Set<string | undefined>();
@@ -35,7 +35,9 @@ describe('music', () => {
       const first = playing();
       opened.add(first);
       expect(['music.mp3', 'music03.mp3']).toContain(first);
-      expect(music.nextMatchTrack).toBe(r < 0.5 ? 1 : 2);
+      // The next match plays the other song.
+      expect(music.nextMatchTrack).toBe(first === 'music.mp3' ? 2 : 1);
+      expect(localStorage.getItem('card-game:last-match-track')).toBe(String(track));
       // A remount (React StrictMode) opens the same song, the one that was preloaded.
       music.startMatch(track);
       expect(playing()).toBe(first);
