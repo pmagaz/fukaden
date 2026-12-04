@@ -27,7 +27,7 @@ export function MainMenu({ onChallenges, onPlayers, onOnline, onSettings }: Main
     <main className="menu">
       <FallingPetals />
       <StartOverlay />
-      <h1 className="menu__title">Card Game</h1>
+      <h1 className="menu__title">Fukaden</h1>
       <fieldset className="menu__difficulty">
         <legend>Opponent</legend>
         {LEVELS.map((level) => (

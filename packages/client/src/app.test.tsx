@@ -64,7 +64,7 @@ describe('App', () => {
     expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Main menu' }));
-    expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Fukaden' })).toBeTruthy();
   });
 
   it('offers the three classes with their hero power and remembers the computer class', () => {
@@ -85,7 +85,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Random' }));
     expect(settingsStore.getState().opponentClass).toBe('random');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Fukaden' })).toBeTruthy();
   });
 
   it('leads from a challenge over the boss and the class to the fight', async () => {
@@ -149,7 +149,7 @@ describe('App', () => {
     expect(settingsStore.getState().sound).toBe(false);
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').speed).toBe(2);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('heading', { name: 'Card Game' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Fukaden' })).toBeTruthy();
   });
 
   it('silences the sound during a game', () => {

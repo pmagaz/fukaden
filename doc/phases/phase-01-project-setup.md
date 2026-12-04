@@ -8,7 +8,7 @@ A working monorepo where every package builds, tests run in CI, and an empty app
 
 ## Prerequisites
 
-- [x] Repository exists (`card-game`) with this `doc/` folder.
+- [x] Repository exists (`fukaden`, first named `card-game`) with this `doc/` folder.
 - [ ] Owner has chosen a static host (Cloudflare Pages, Netlify or Vercel). If not, ask before step 1.10.
 
 ## Read first

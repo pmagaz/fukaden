@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 pmagaz (https://github.com/pmagaz/card-game)
+Required Notice: Copyright 2026 pmagaz (https://github.com/pmagaz/fukaden)
 
 # PolyForm Noncommercial License 1.0.0
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('main menu opens the game canvas', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Card Game' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fukaden' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Single Player' }).click();
   await page.getByRole('button', { name: 'Play Ninja' }).click();

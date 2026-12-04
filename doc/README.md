@@ -1,4 +1,4 @@
-# Card Game — Documentation
+# Fukaden — Documentation
 
 Web card battler with Hearthstone-style mechanics and animations.
 Iteration 1: player vs computer, abstract text-only cards, no server.

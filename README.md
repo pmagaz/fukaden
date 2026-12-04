@@ -1,9 +1,9 @@
-# card-game
+# Fukaden
 
-A card battler for the browser, set in feudal Japan. Each player has a hero with 30 health and a
-30-card deck. Spirit, the mana of the game, grows by one each turn up to ten, and pays for the
-cards: minions that fight on the board, spells, and face-down Traps. Bring the enemy hero to zero
-to win.
+**Fukaden** (深伝, "deep legend") is a card battler for the browser, set in feudal Japan. Each
+player has a hero with 30 health and a 30-card deck. Spirit, the mana of the game, grows by one
+each turn up to ten, and pays for the cards: minions that fight on the board, spells, and face-down
+Traps. Bring the enemy hero to zero to win.
 
 - **Three classes:** Ninja, Ronin and Archer, each with its own hero power, cards and play style.
 - **Keywords** such as Guard, Charge, Rush, Stealth, Poisonous and Last Breath.

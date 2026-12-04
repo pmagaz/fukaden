@@ -37,7 +37,7 @@ D1 is decided: `engine` is a TypeScript package. (A Rust engine compiled to WebA
 ### Folder layout (target)
 
 ```
-card-game/
+fukaden/
   doc/                    this documentation
   packages/
     engine/               rules engine (TypeScript)
