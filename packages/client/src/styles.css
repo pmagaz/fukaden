@@ -1134,7 +1134,7 @@ body,
 
 .chat__name {
   font-weight: 700;
-  color: var(--color-health);
+  color: var(--color-petal);
 }
 
 .chat__name--mine {
