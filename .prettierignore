@@ -8,3 +8,4 @@ tools/simulate/fixtures
 
 # Helm templates are Go templates, not YAML.
 infraestructure/**/templates/
+LICENSE.md
