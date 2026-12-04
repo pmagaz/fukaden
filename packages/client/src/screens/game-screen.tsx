@@ -11,7 +11,6 @@ import { settingsStore } from '../settings/settings-store.ts';
 import { BossSpeech } from './boss-speech.tsx';
 import { CardLog } from './card-log.tsx';
 import { ChatBox } from './chat-box.tsx';
-import { DevPanel } from './dev-panel.tsx';
 import { GameMenu } from './game-menu.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
 import { Preload } from './loading-screen.tsx';
@@ -127,7 +126,6 @@ function Game({
       {menuOpen && (
         <GameMenu online={session.isOnline} onResume={() => setMenuOpen(false)} onLeave={onExit} />
       )}
-      {import.meta.env.DEV && <DevPanel session={session} />}
     </>
   );
 }
