@@ -935,20 +935,16 @@ body,
     height: 3rem;
   }
 
-  /* Beside the portrait. */
+  /* Above the power's box, as on larger screens, only smaller. */
   .class-panel__power-art {
-    position: absolute;
-    top: 0.3rem;
-    right: 3.8rem;
-    width: 3rem;
-    height: 3rem;
-    margin: 0;
+    width: 2.8rem;
+    height: 2.8rem;
+    margin-top: -1.7rem;
+    border-width: 2px;
   }
 
   .class-panel__power:has(.class-panel__power-art) {
-    align-items: stretch;
-    margin-top: 0;
-    text-align: left;
+    margin-top: 1.4rem;
   }
 
   .class-panel__name {

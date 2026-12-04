@@ -2,7 +2,7 @@
   {
     "id": "vanish",
     "name": "Vanish",
-    "text": "Give a friendly minion or your hero Stealth until your next turn. Your hero can't be chosen two turns in a row.",
+    "text": "Give a friendly character Stealth until your next turn. Not your hero twice in a row.",
     "cost": 1,
     "targeting": "required",
     "validTargets": "friendly_character",
@@ -22,7 +22,7 @@
   {
     "id": "katana_strike",
     "name": "Katana Strike",
-    "text": "Your hero strikes: deal 1 damage to an enemy minion, or 2 damage to the enemy hero. A minion that survives strikes back.",
+    "text": "Deal 1 damage to an enemy minion or 2 to the enemy hero. A surviving minion hits back.",
     "cost": 2,
     "targeting": "required",
     "validTargets": "enemy_character",
@@ -74,7 +74,7 @@
   {
     "id": "devour",
     "name": "Devour",
-    "text": "Destroy an enemy minion with 2 or less Health. Restore 1 Health to your hero.",
+    "text": "Destroy an enemy minion with 2 or less Health. Restore 1 Health.",
     "cost": 3,
     "targeting": "required",
     "validTargets": "enemy_minion",
