@@ -10,12 +10,12 @@ import { dirname, join, parse, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The folders of assets/images that the game uses. */
-const FOLDERS = ['heroes', 'bosses', 'neutral', 'boards', 'card-backs', 'table'];
+const FOLDERS = ['heroes', 'bosses', 'neutral', 'boards', 'backgrounds', 'card-backs', 'table'];
 /** Pictures the game does not show. */
 const UNUSED = new Set(['table/forest']);
 const WIDTH = 768;
 /** Pictures that fill the screen. */
-const WIDE = { boards: 2560 };
+const WIDE = { boards: 2560, backgrounds: 2560 };
 const QUALITY = 84;
 
 const assets = fileURLToPath(new URL('../assets', import.meta.url));

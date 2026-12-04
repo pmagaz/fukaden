@@ -21,9 +21,13 @@ body,
   color: var(--color-text);
 }
 
+/* Every screen before the game (main menu, class, challenge, settings, online, loading). Made by
+   `pnpm images backgrounds`. */
 .menu {
   isolation: isolate;
   height: 100%;
+  background: var(--color-background) url('../../../assets/webp/backgrounds/menu.webp') center /
+    cover no-repeat;
   display: flex;
   flex-direction: column;
   align-items: center;
