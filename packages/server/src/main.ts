@@ -2,6 +2,7 @@ import { createGameServer } from './app.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { loadGameData } from './game-data.ts';
 import { initLogging } from './logging.ts';
+import { RedisChatStore } from './chat-store.ts';
 import { RedisMatchStore } from './match-store.ts';
 import { connectMongo, createRedis } from './stores.ts';
 
@@ -24,7 +25,12 @@ async function main(): Promise<void> {
     snapshotTtlSeconds: config.match.snapshotTtlSeconds,
     ttlAfterEndSeconds: config.match.ttlAfterEndSeconds,
   });
-  const server = createGameServer({ config, data, store });
+  const chat = new RedisChatStore(redis, {
+    keyPrefix: config.redis.keyPrefix,
+    ttlSeconds: config.chat.ttlSeconds,
+    maxLines: config.chat.maxLines,
+  });
+  const server = createGameServer({ config, data, store, chat });
   await server.listen(config.server.port, config.server.host);
   console.log(`match server listening on ws://${config.server.host}:${config.server.port}`);
 

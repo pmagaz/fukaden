@@ -21,6 +21,9 @@ import {
   PROTOCOL_VERSION,
   ServerMessage,
   type ActionReply,
+  type ChatHistoryMessage,
+  type ChatLine,
+  type ChatReply,
   type JoinedMessage,
   type OpponentStatus,
   type OpponentStatusMessage,
@@ -31,6 +34,7 @@ import { matchMaker, type Server } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createGameServer } from './app.ts';
+import { MemoryChatStore } from './chat-store.ts';
 import { loadConfig, type Config } from './config.ts';
 import { loadGameData } from './game-data.ts';
 import { MemoryMatchStore, type MatchSnapshot } from './match-store.ts';
@@ -61,10 +65,12 @@ const config: Config = {
     reconnectGraceSeconds: 1,
     maxMessagesPerSecond: 1000,
   },
+  chat: { ...base.chat, maxLinesPer10s: 3 },
 };
 
 let server: Server;
 let store: RecordingStore;
+let chatStore: MemoryChatStore;
 let endpoint: string;
 let seedCounter = 1000;
 /** What the room logged as a warning. */
@@ -72,10 +78,12 @@ const warnings: string[] = [];
 
 beforeAll(async () => {
   store = new RecordingStore();
+  chatStore = new MemoryChatStore();
   server = createGameServer({
     config,
     data,
     store,
+    chat: chatStore,
     randomSeed: () => seedCounter++,
     logger: { warn: (m) => void warnings.push(m), error: () => {} },
   });
@@ -102,11 +110,15 @@ interface Player {
   updates: UpdateMessage[];
   statuses: OpponentStatus[];
   timers: TurnTimerMessage[];
+  /** Live chat lines, then the histories received. */
+  chat: ChatLine[];
+  histories: ChatLine[][];
   nicknames: { me: string | null; opponent: string | null };
   last(): UpdateMessage | undefined;
   /** Called after every update. */
   onUpdate(listener: () => void): void;
   send(action: Action): Promise<EngineError | null>;
+  say(text: unknown): Promise<string | null>;
   /** Resolves with the first update that matches. */
   waitFor(pred: (u: UpdateMessage) => boolean, ms?: number): Promise<UpdateMessage>;
 }
@@ -123,6 +135,8 @@ async function wrap(room: Room): Promise<Player> {
   const updates: UpdateMessage[] = [];
   const statuses: OpponentStatus[] = [];
   const timers: TurnTimerMessage[] = [];
+  const chat: ChatLine[] = [];
+  const histories: ChatLine[][] = [];
   const listeners: (() => void)[] = [];
   const waiters: { pred: (u: UpdateMessage) => boolean; resolve: (u: UpdateMessage) => void }[] =
     [];
@@ -153,6 +167,10 @@ async function wrap(room: Room): Promise<Player> {
       nicknames.opponent = m.nickname;
     } else if (type === ServerMessage.TurnTimer) {
       timers.push(payload as TurnTimerMessage);
+    } else if (type === ServerMessage.Chat) {
+      chat.push(payload as ChatLine);
+    } else if (type === ServerMessage.ChatHistory) {
+      histories.push((payload as ChatHistoryMessage).lines);
     }
   });
   await joinedP;
@@ -164,12 +182,21 @@ async function wrap(room: Room): Promise<Player> {
     updates,
     statuses,
     timers,
+    chat,
+    histories,
     nicknames,
     last: () => updates.at(-1),
     onUpdate: (l) => void listeners.push(l),
     send: (action) =>
       new Promise((resolve, reject) => {
         room.send(ClientMessage.Action, action, (reply: ActionReply, error?: Error) => {
+          if (error) reject(error);
+          else resolve(reply.error);
+        });
+      }),
+    say: (text) =>
+      new Promise((resolve, reject) => {
+        room.send(ClientMessage.Chat, text, (reply: ChatReply, error?: Error) => {
           if (error) reject(error);
           else resolve(reply.error);
         });
@@ -450,6 +477,50 @@ describe('match room', () => {
     await expect(
       new Client(endpoint).create(MATCH_ROOM, joinOptions(null, { nickname: '<script>' })),
     ).rejects.toThrow(/nickname/i);
+  });
+
+  it('relays chat lines to both players and keeps them for the room', async () => {
+    const [a, b] = await pair();
+    expect(await a.say('  good luck\n have fun ')).toBeNull();
+    expect(await b.say('gl hf')).toBeNull();
+    await waitUntil(() => a.chat.length === 2 && b.chat.length === 2);
+    expect(a.chat).toEqual(b.chat);
+    expect(a.chat.map(({ seat, nickname, text }) => ({ seat, nickname, text }))).toEqual([
+      { seat: 0, nickname: a.nicknames.me, text: 'good luck have fun' },
+      { seat: 1, nickname: b.nicknames.me, text: 'gl hf' },
+    ]);
+    expect(a.chat[1]?.id).toBeGreaterThan(a.chat[0]?.id ?? Infinity);
+    await waitUntil(() => (chatStore.rooms.get(a.room.roomId)?.length ?? 0) === 2);
+    expect(chatStore.rooms.get(a.room.roomId)).toEqual(a.chat);
+    await leave(a, b);
+  });
+
+  it('refuses blank, malformed and too many chat lines', async () => {
+    const [a, b] = await pair();
+    expect(await a.say('   ')).toMatch(/empty/i);
+    expect(await a.say({ text: 'hi' })).toMatch(/empty/i);
+    expect(await a.say('x'.repeat(201))).toMatch(/too long/i);
+    for (const n of [1, 2, 3]) expect(await a.say(`line ${n}`)).toBeNull();
+    expect(await a.say('line 4')).toMatch(/slow down/i);
+    // The limit is per player.
+    expect(await b.say('still fine')).toBeNull();
+    await waitUntil(() => b.chat.length === 4);
+    expect(b.chat.map((l) => l.text)).toEqual(['line 1', 'line 2', 'line 3', 'still fine']);
+    await leave(a, b);
+  });
+
+  it('sends the chat so far to a player who reconnects', { timeout: 10_000 }, async () => {
+    const [a, b] = await pair();
+    expect(await b.say('are you there?')).toBeNull();
+    const token = a.room.reconnectionToken;
+    a.room.reconnection.enabled = false;
+    a.room.connection.close(1000, 'test drop');
+    await waitUntil(() => b.statuses.at(-1) === 'reconnecting');
+    expect(await b.say('hello?')).toBeNull();
+    const back = await wrap(await new Client(endpoint).reconnect(token));
+    await waitUntil(() => back.histories.length > 0);
+    expect(back.histories.at(-1)?.map((l) => l.text)).toEqual(['are you there?', 'hello?']);
+    await leave(back, b);
   });
 
   it('pairs strangers through a public room', async () => {

@@ -1,6 +1,12 @@
 import { ENGINE_VERSION } from '@card-game/engine';
 import { describe, expect, it } from 'vitest';
-import { parseActionMessage, parseJoinOptions, PROTOCOL_VERSION } from './index.ts';
+import {
+  CHAT_MAX_LENGTH,
+  parseActionMessage,
+  parseChatText,
+  parseJoinOptions,
+  PROTOCOL_VERSION,
+} from './index.ts';
 
 const expected = { protocolVersion: PROTOCOL_VERSION, engineVersion: ENGINE_VERSION };
 const good = { protocolVersion: PROTOCOL_VERSION, engineVersion: ENGINE_VERSION, classId: 'ninja' };
@@ -53,5 +59,26 @@ describe('nicknames', () => {
     expect(parseJoinOptions({ ...good, nickname: 'x'.repeat(17) }, expected).ok).toBe(false);
     expect(parseJoinOptions({ ...good, nickname: '<b>hi</b>' }, expected).ok).toBe(false);
     expect(parseJoinOptions({ ...good, nickname: 42 }, expected).ok).toBe(false);
+  });
+});
+
+describe('parseChatText', () => {
+  it('trims and keeps a normal line', () => {
+    expect(parseChatText('  good game!  ')).toBe('good game!');
+  });
+
+  it('turns line breaks and control characters into single spaces', () => {
+    expect(parseChatText('gg\n\nwp\t\u0000 again')).toBe('gg wp again');
+    expect(parseChatText('evil‮txt.exe')).toBe('evil txt.exe');
+    expect(parseChatText('👨‍👩‍👧')).toBe('👨‍👩‍👧');
+  });
+
+  it('refuses blank, too long and non-string input', () => {
+    expect(parseChatText('   ')).toBeNull();
+    expect(parseChatText('\n\t')).toBeNull();
+    expect(parseChatText(42)).toBeNull();
+    expect(parseChatText(undefined)).toBeNull();
+    expect(parseChatText('a'.repeat(CHAT_MAX_LENGTH))).toHaveLength(CHAT_MAX_LENGTH);
+    expect(parseChatText('a'.repeat(CHAT_MAX_LENGTH + 1))).toBeNull();
   });
 });

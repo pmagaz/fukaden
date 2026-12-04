@@ -10,6 +10,7 @@ import { GameSession } from '../session.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import { BossSpeech } from './boss-speech.tsx';
 import { CardLog } from './card-log.tsx';
+import { ChatBox } from './chat-box.tsx';
 import { DevPanel } from './dev-panel.tsx';
 import { GameMenu } from './game-menu.tsx';
 import { GameOverOverlay } from './game-over-overlay.tsx';
@@ -78,6 +79,8 @@ function Game({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Typing in the chat is not playing.
+      if (e.target instanceof Element && e.target.closest('input, textarea')) return;
       if (e.key === 'Escape') session.click({ kind: 'cancel' });
       if (e.key === ' ' && session.store.getState().animating) session.skipAnimations();
     };
@@ -104,6 +107,7 @@ function Game({
       </div>
       {rival && <BossSpeech session={session} boss={rival} />}
       {session.isOnline && <OnlineBar session={session} />}
+      {session.isOnline && <ChatBox session={session} />}
       {animating && (
         <button type="button" className="game__skip" onClick={() => session.skipAnimations()}>
           Skip

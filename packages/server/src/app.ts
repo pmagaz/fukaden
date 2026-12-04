@@ -1,6 +1,7 @@
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { MATCH_ROOM } from '@card-game/protocol';
+import type { ChatStore } from './chat-store.ts';
 import type { Config } from './config.ts';
 import type { ServerGameData } from './game-data.ts';
 import { createMatchRoom, type MatchRoomDeps } from './match-room.ts';
@@ -10,6 +11,7 @@ export interface GameServerDeps {
   config: Config;
   data: ServerGameData;
   store: MatchStore;
+  chat: ChatStore;
   randomSeed?: MatchRoomDeps['randomSeed'];
   logger?: MatchRoomDeps['logger'];
 }
@@ -27,6 +29,8 @@ export function createGameServer(deps: GameServerDeps): Server {
       config: deps.config.match,
       data: deps.data,
       store: deps.store,
+      chatConfig: deps.config.chat,
+      chat: deps.chat,
       ...(deps.randomSeed ? { randomSeed: deps.randomSeed } : {}),
       ...(deps.logger ? { logger: deps.logger } : {}),
     }),

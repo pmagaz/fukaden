@@ -15,6 +15,14 @@ export interface Config {
     maxMessagesPerSecond: number;
     maxMessageBytes: number;
   };
+  chat: {
+    /** A room's chat expires from Redis this long after its last line. */
+    ttlSeconds: number;
+    /** Newest lines kept per room (and sent to a player who joins or reconnects). */
+    maxLines: number;
+    /** Lines one player may send per 10 seconds; more are refused. */
+    maxLinesPer10s: number;
+  };
   mongo: {
     uri: string;
     username: string | null;
@@ -80,6 +88,11 @@ export function loadConfig(env: Env): Config {
       snapshotTtlSeconds: int('MATCH_SNAPSHOT_TTL_SECONDS', 4 * 3600, 60, 7 * 24 * 3600),
       maxMessagesPerSecond: int('MATCH_MAX_MESSAGES_PER_SECOND', 20, 1, 1000),
       maxMessageBytes: int('MATCH_MAX_MESSAGE_BYTES', 8192, 256, 1024 * 1024),
+    },
+    chat: {
+      ttlSeconds: int('CHAT_TTL_SECONDS', 3600, 60, 7 * 24 * 3600),
+      maxLines: int('CHAT_MAX_LINES', 50, 1, 1000),
+      maxLinesPer10s: int('CHAT_MAX_LINES_PER_10S', 8, 1, 100),
     },
     mongo: {
       uri: str('DB_URI'),

@@ -14,7 +14,7 @@ import {
 } from '@card-game/engine';
 
 /** Bump when a message changes shape. The server rejects joins with any other version. */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 /** Name the match room is registered under. */
 export const MATCH_ROOM = 'match';
@@ -100,7 +100,31 @@ export const ClientMessage = {
   Action: 'action',
   /** No payload. Replies with `PingReply`. */
   Ping: 'ping',
+  /** Payload: the text (a string). Replies with `ChatReply`; the line itself comes back as `chat`. */
+  Chat: 'chat',
 } as const;
+
+/** Longest chat line, in characters. */
+export const CHAT_MAX_LENGTH = 200;
+
+/**
+ * Control characters (line breaks included) and the invisible ones that reorder or hide text become
+ * spaces; runs of spaces become one. The zero-width joiner stays: emoji are built with it.
+ */
+const CHAT_CONTROL_RE = /[\p{Cc}\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/gu;
+
+/** A chat line ready to send, or `null` if it is not a string, blank or too long. */
+export function parseChatText(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const text = input.replace(CHAT_CONTROL_RE, ' ').replace(/\s+/g, ' ').trim();
+  if (!text || [...text].length > CHAT_MAX_LENGTH) return null;
+  return text;
+}
+
+/** Reply to a `chat` message: `null` when the line was sent. */
+export interface ChatReply {
+  error: string | null;
+}
 
 /** Validates an action payload from the network; `null` if malformed. */
 export function parseActionMessage(input: unknown): Action | null {
@@ -126,7 +150,26 @@ export const ServerMessage = {
   Update: 'update',
   OpponentStatus: 'opponentStatus',
   TurnTimer: 'turnTimer',
+  /** One new chat line (`ChatLine`), sent to both players, the sender included. */
+  Chat: 'chat',
+  /** The room's chat so far (`ChatHistoryMessage`); sent on join and on every reconnect. */
+  ChatHistory: 'chatHistory',
 } as const;
+
+/** One line of the room's chat. */
+export interface ChatLine {
+  /** Increases within a room; tells lines apart when history and live lines overlap. */
+  id: number;
+  seat: PlayerId;
+  nickname: string;
+  text: string;
+  /** Server time (ms since the epoch). */
+  at: number;
+}
+
+export interface ChatHistoryMessage {
+  lines: ChatLine[];
+}
 
 /** Sent on join and on every reconnect. */
 export interface JoinedMessage {

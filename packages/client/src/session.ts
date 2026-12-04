@@ -147,6 +147,7 @@ export class GameSession {
       const patch: Partial<GameStoreState> = {};
       if (left !== this.store.getState().secondsLeft) patch.secondsLeft = left;
       if (online.info !== this.store.getState().online) patch.online = online.info;
+      if (online.chat !== this.store.getState().chat) patch.chat = online.chat;
       if (Object.keys(patch).length) this.store.setState(patch);
     };
     this.#unsubscribe.push(online.onInfo(sync));
@@ -238,6 +239,11 @@ export class GameSession {
 
   legalActions(): Action[] {
     return this.#connection.legalActions();
+  }
+
+  /** Online only: sends a chat line; resolves with the reason when it was not sent. */
+  sendChat(text: string): Promise<string | null> {
+    return this.#online?.sendChat(text) ?? Promise.resolve('There is no chat in this game.');
   }
 
   /** Seed + decks + actions; only a local game has them (the server keeps its own). */

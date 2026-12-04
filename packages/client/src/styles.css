@@ -1087,6 +1087,95 @@ body,
   color: var(--color-muted);
 }
 
+/* The online match's chat, at the bottom left: see-through until the player points at it or types. */
+.chat {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: min(19rem, 42vw);
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--color-panel) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
+  font-size: 0.82rem;
+  opacity: 0.75;
+  transition:
+    opacity 200ms ease,
+    background-color 200ms ease;
+}
+
+.chat:hover,
+.chat:focus-within {
+  background: color-mix(in srgb, var(--color-panel) 60%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  opacity: 1;
+}
+
+.chat__lines {
+  max-height: 8.5rem;
+  margin: 0;
+  padding: 0 0.2rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.chat__line {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px var(--color-black);
+}
+
+.chat__name {
+  font-weight: 700;
+  color: var(--color-health);
+}
+
+.chat__name--mine {
+  color: var(--color-mine);
+}
+
+.chat__error {
+  margin: 0;
+  padding: 0 0.2rem;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.chat__form {
+  display: flex;
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--color-black) 25%, transparent);
+  color: var(--color-text);
+}
+
+.chat__input::placeholder {
+  color: var(--color-muted);
+}
+
+.chat__input:focus {
+  outline: none;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--color-black) 40%, transparent);
+}
+
+.chat__input:disabled {
+  opacity: 0.6;
+}
+
 /* Loading screens. Shown after a moment, so a load from the cache does not flash. */
 .loading {
   animation: loading-in 200ms 150ms both;

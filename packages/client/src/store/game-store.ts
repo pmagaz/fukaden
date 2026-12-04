@@ -1,4 +1,5 @@
 import type { Action, GameEvent, PlayerView } from '@card-game/engine';
+import type { ChatLine } from '@card-game/protocol';
 import { createStore } from 'zustand/vanilla';
 import type { OnlineInfo } from '../connection/server-connection.ts';
 import type { Selection } from '../input/selection.ts';
@@ -28,6 +29,8 @@ export interface GameStoreState {
   botTiming: { count: number; averageMs: number; maxMs: number };
   /** Names and connection state of an online match; null in a local game. */
   online: OnlineInfo | null;
+  /** The room's chat in an online match, oldest first. */
+  chat: readonly ChatLine[];
 }
 
 export const initialGameState: GameStoreState = {
@@ -43,6 +46,7 @@ export const initialGameState: GameStoreState = {
   seed: null,
   botTiming: { count: 0, averageMs: 0, maxMs: 0 },
   online: null,
+  chat: [],
 };
 
 export type GameStore = ReturnType<typeof createGameStore>;

@@ -13,6 +13,9 @@ import {
   PROTOCOL_VERSION,
   ServerMessage,
   type ActionReply,
+  type ChatHistoryMessage,
+  type ChatLine,
+  type ChatReply,
   type JoinedMessage,
   type JoinOptions,
   type OpponentStatus,
@@ -51,6 +54,16 @@ export interface OnlineTimer {
   warning: boolean;
 }
 
+/** Lines kept on the client; the server keeps fewer, so this only bounds a very long match. */
+const CHAT_KEEP = 200;
+
+/** Adds lines to the chat, once each (history and live lines overlap), in the server's order. */
+export function mergeChat(chat: readonly ChatLine[], lines: readonly ChatLine[]): ChatLine[] {
+  const byId = new Map(chat.map((l) => [l.id, l]));
+  for (const l of lines) byId.set(l.id, l);
+  return [...byId.values()].sort((a, b) => a.id - b.id).slice(-CHAT_KEEP);
+}
+
 /**
  * Iteration-2 connection (phase 7.5): the server runs the engine; this only forwards actions and
  * hands on what the server sends. It never has the full state, so legal actions come from the server.
@@ -62,6 +75,7 @@ export class ServerConnection implements GameConnection {
   #latest: UpdateMessage | null = null;
   #info: OnlineInfo;
   #timer: OnlineTimer | null = null;
+  #chat: ChatLine[] = [];
   #eventListeners = new Set<(events: GameEvent[]) => void>();
   #viewListeners = new Set<(view: PlayerView) => void>();
   #infoListeners = new Set<() => void>();
@@ -93,6 +107,10 @@ export class ServerConnection implements GameConnection {
       this.#emitInfo();
     });
     room.onMessage(ServerMessage.Update, (p) => this.#onUpdate(p as UpdateMessage));
+    room.onMessage(ServerMessage.Chat, (p) => this.#addChat([p as ChatLine]));
+    room.onMessage(ServerMessage.ChatHistory, (p) =>
+      this.#addChat((p as ChatHistoryMessage).lines),
+    );
     room.onDrop(() => this.#setInfo({ link: 'reconnecting' }));
     room.onReconnect(() => this.#setInfo({ link: 'connected' }));
     room.onLeave(() => this.#setInfo({ link: 'closed' }));
@@ -106,6 +124,10 @@ export class ServerConnection implements GameConnection {
   }
   get timer(): OnlineTimer | null {
     return this.#timer;
+  }
+  /** The room's chat, oldest first; a new array on every change. */
+  get chat(): readonly ChatLine[] {
+    return this.#chat;
   }
   /** What this player sees of the match; null before it begins. */
   get view(): PlayerView | null {
@@ -131,6 +153,19 @@ export class ServerConnection implements GameConnection {
     });
   }
 
+  /** Sends a chat line; resolves with the server's reason when it was refused. */
+  sendChat(text: string): Promise<string | null> {
+    if (this.#disposed || this.#info.link !== 'connected') {
+      return Promise.resolve('Not connected to the match.');
+    }
+    return new Promise((resolve) => {
+      this.#room.send(ClientMessage.Chat, text, (reply, error) => {
+        if (error) resolve('Connection lost; try again.');
+        else resolve((reply as ChatReply).error);
+      });
+    });
+  }
+
   onEvents(callback: (events: GameEvent[]) => void): () => void {
     this.#eventListeners.add(callback);
     return () => this.#eventListeners.delete(callback);
@@ -142,7 +177,7 @@ export class ServerConnection implements GameConnection {
     return () => this.#viewListeners.delete(callback);
   }
 
-  /** Names, opponent status, link state or timer changed. */
+  /** Names, opponent status, link state, timer or chat changed. */
   onInfo(callback: () => void): () => void {
     this.#infoListeners.add(callback);
     return () => this.#infoListeners.delete(callback);
@@ -166,6 +201,11 @@ export class ServerConnection implements GameConnection {
     this.#latest = m;
     if (m.events.length) for (const cb of this.#eventListeners) cb(m.events);
     for (const cb of this.#viewListeners) cb(m.view);
+  }
+
+  #addChat(lines: readonly ChatLine[]): void {
+    this.#chat = mergeChat(this.#chat, lines);
+    this.#emitInfo();
   }
 
   #setInfo(patch: Partial<OnlineInfo>): void {

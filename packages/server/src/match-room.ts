@@ -10,10 +10,14 @@ import {
 import {
   ClientMessage,
   parseActionMessage,
+  parseChatText,
   parseJoinOptions,
   PROTOCOL_VERSION,
   ServerMessage,
   type ActionReply,
+  type ChatHistoryMessage,
+  type ChatLine,
+  type ChatReply,
   type JoinedMessage,
   type JoinOptions,
   type OpponentStatus,
@@ -22,6 +26,7 @@ import {
   type TurnTimerMessage,
   type UpdateMessage,
 } from '@card-game/protocol';
+import type { ChatStore } from './chat-store.ts';
 import type { Config } from './config.ts';
 import type { ServerGameData } from './game-data.ts';
 import { Match } from './match.ts';
@@ -31,6 +36,8 @@ export interface MatchRoomDeps {
   config: Config['match'];
   data: ServerGameData;
   store: MatchStore;
+  chatConfig: Config['chat'];
+  chat: ChatStore;
   /** Seed source; injectable for tests. */
   randomSeed?: () => number;
   now?: () => number;
@@ -90,6 +97,11 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
     #rejected = false;
     /** Snapshot writes run one after another, so an older one never overwrites a newer one. */
     #saving: Promise<void> = Promise.resolve();
+    /** Chat writes, in order; a history read waits for the writes before it. */
+    #chatSaving: Promise<void> = Promise.resolve();
+    #chatId = 0;
+    /** When each seat sent its recent chat lines (rate limit). */
+    #chatTimes: [number[], number[]] = [[], []];
 
     override onCreate(options: unknown): void {
       const priv = (options as { private?: unknown } | null)?.private === true;
@@ -99,6 +111,9 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         return { error: this.#handleAction(client, payload) };
       });
       this.onMessage(ClientMessage.Ping, (): PingReply => ({ serverTime: now() }));
+      this.onMessage(ClientMessage.Chat, (client: Client, payload: unknown): ChatReply => {
+        return { error: this.#handleChat(client, payload) };
+      });
     }
 
     /** Runs before a seat is reserved: bad versions or classes never take a seat. */
@@ -136,6 +151,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
       const other = this.#seats[otherPlayer(seat)];
       this.#sendStatus(seat, other ? 'connected' : 'waiting');
       if (other) this.#sendStatus(otherPlayer(seat), 'connected');
+      this.#sendChatHistory(seat);
       if (this.#seats[0] && this.#seats[1]) this.#startMatch();
     }
 
@@ -166,6 +182,7 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         });
       }
       this.#sendTimer(seat);
+      this.#sendChatHistory(seat);
     }
 
     /** Left for good: on purpose, or the grace period ran out. A running match is forfeited. */
@@ -323,6 +340,42 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         totalMs: cfg.turnMs,
         warning: timer.warned,
       });
+    }
+
+    // Chat --------------------------------------------------------------------
+
+    /** Sends the line to both players at once; Redis keeps it for whoever (re)joins later. */
+    #handleChat(client: Client, payload: unknown): ChatReply['error'] {
+      const seat = this.#seatOf(client);
+      const info = seat === null ? null : this.#seats[seat];
+      if (seat === null || !info) return 'Not in this match.';
+      const text = parseChatText(payload);
+      if (text === null) return 'Empty or too long message.';
+      const at = now();
+      const recent = this.#chatTimes[seat].filter((t) => at - t < 10_000);
+      if (recent.length >= deps.chatConfig.maxLinesPer10s) {
+        this.#chatTimes[seat] = recent;
+        return 'Slow down: too many messages.';
+      }
+      this.#chatTimes[seat] = [...recent, at];
+      const line: ChatLine = { id: ++this.#chatId, seat, nickname: info.nickname, text, at };
+      for (const s of SEATS) this.#send<ChatLine>(s, ServerMessage.Chat, line);
+      const roomId = this.roomId;
+      this.#chatSaving = this.#chatSaving
+        .then(() => deps.chat.append(roomId, line))
+        .catch((e) => log(`chat save failed for match ${roomId}`, e));
+      return null;
+    }
+
+    #sendChatHistory(seat: PlayerId): void {
+      const roomId = this.roomId;
+      this.#chatSaving = this.#chatSaving
+        .then(async () => {
+          const lines = await deps.chat.history(roomId);
+          if (lines.length)
+            this.#send<ChatHistoryMessage>(seat, ServerMessage.ChatHistory, { lines });
+        })
+        .catch((e) => log(`chat history failed for match ${roomId}`, e));
     }
 
     // Helpers ---------------------------------------------------------------

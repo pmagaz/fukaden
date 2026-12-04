@@ -3,7 +3,7 @@ import { ServerMessage, type UpdateMessage } from '@card-game/protocol';
 import { describe, expect, it, vi } from 'vitest';
 import { GameSession } from '../session.ts';
 import { FakeRoom } from './fake-room.ts';
-import { ServerConnection } from './server-connection.ts';
+import { mergeChat, ServerConnection } from './server-connection.ts';
 
 const view = (over: Partial<PlayerView> = {}): PlayerView =>
   ({
@@ -125,7 +125,59 @@ describe('ServerConnection', () => {
   });
 });
 
+const chatLine = (id: number, text = `line ${id}`) => ({
+  id,
+  seat: (id % 2) as 0 | 1,
+  nickname: id % 2 ? 'Guest-1234' : 'Kenji',
+  text,
+  at: id,
+});
+
+describe('ServerConnection chat', () => {
+  it('merges the history and live lines once each, in order', () => {
+    const room = new FakeRoom();
+    const c = new ServerConnection(room);
+    const changes = vi.fn();
+    c.onInfo(changes);
+    room.emit(ServerMessage.Chat, chatLine(3));
+    room.emit(ServerMessage.ChatHistory, { lines: [chatLine(1), chatLine(2), chatLine(3)] });
+    room.emit(ServerMessage.Chat, chatLine(4));
+    expect(c.chat.map((l) => l.id)).toEqual([1, 2, 3, 4]);
+    expect(changes).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the newest lines only', () => {
+    const lines = Array.from({ length: 250 }, (_, i) => chatLine(i + 1));
+    const merged = mergeChat([], lines);
+    expect(merged).toHaveLength(200);
+    expect(merged[0]?.id).toBe(51);
+  });
+
+  it("sends a line and resolves with the server's refusal, if any", async () => {
+    const room = new FakeRoom();
+    const c = new ServerConnection(room);
+    const sent = c.sendChat('gg');
+    expect(room.sent[0]).toMatchObject({ type: 'chat', payload: 'gg' });
+    room.sent[0]?.reply({ error: 'Slow down: too many messages.' });
+    expect(await sent).toBe('Slow down: too many messages.');
+    room.close();
+    expect(await c.sendChat('hello?')).toMatch(/not connected/i);
+  });
+});
+
 describe('GameSession online', () => {
+  it('puts the chat in the store and sends lines through the connection', async () => {
+    const room = new FakeRoom();
+    const c = new ServerConnection(room);
+    const s = new GameSession({ online: c });
+    room.emit(ServerMessage.Chat, chatLine(1, 'hi'));
+    expect(s.store.getState().chat.map((l) => l.text)).toEqual(['hi']);
+    const sent = s.sendChat('hello');
+    room.sent.at(-1)?.reply({ error: null });
+    expect(await sent).toBeNull();
+    s.dispose();
+  });
+
   it('shows the server view, names and clock, and sends actions to the server', async () => {
     const room = new FakeRoom();
     const c = new ServerConnection(room);
