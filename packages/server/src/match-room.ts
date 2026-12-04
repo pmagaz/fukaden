@@ -34,8 +34,19 @@ export interface MatchRoomDeps {
   /** Seed source; injectable for tests. */
   randomSeed?: () => number;
   now?: () => number;
-  log?: (message: string, error?: unknown) => void;
+  logger?: RoomLogger;
 }
+
+/** Problems only: the normal course of a match is not logged. */
+export interface RoomLogger {
+  warn: (message: string) => void;
+  error: (message: string, error?: unknown) => void;
+}
+
+const consoleLogger: RoomLogger = {
+  warn: (m) => console.warn(m),
+  error: (m, e) => console.error(m, e ?? ''),
+};
 
 interface Seat {
   sessionId: string;
@@ -61,7 +72,8 @@ const SEATS = [0, 1] as const;
 export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
   const cfg = deps.config;
   const now = deps.now ?? Date.now;
-  const log = deps.log ?? ((m: string, e?: unknown) => console.error(m, e ?? ''));
+  const logger = deps.logger ?? consoleLogger;
+  const log = logger.error;
   const randomSeed = deps.randomSeed ?? (() => randomInt(1, 2 ** 32 - 1));
   const guestName = () => `Guest-${randomInt(1000, 10000)}`;
 
@@ -91,13 +103,18 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         protocolVersion: PROTOCOL_VERSION,
         engineVersion: ENGINE_VERSION,
       });
-      if (!parsed.ok) throw new ServerError(ErrorCode.AUTH_FAILED, parsed.error);
+      if (!parsed.ok) {
+        // Mostly an outdated client (protocol or engine version).
+        logger.warn(`match ${this.roomId}: join rejected: ${parsed.error}`);
+        throw new ServerError(ErrorCode.AUTH_FAILED, parsed.error);
+      }
       return parsed.value;
     }
 
     override onJoin(client: Client): void {
       const seat: PlayerId = this.#seats[0] === null ? 0 : 1;
       if (this.#seats[seat] !== null || this.#match) {
+        logger.warn(`match ${this.roomId}: join rejected: the match is full`);
         throw new ServerError(ErrorCode.APPLICATION_ERROR, 'This match is full.');
       }
       const options = client.auth as JoinOptions;
@@ -155,6 +172,12 @@ export function createMatchRoom(deps: MatchRoomDeps): new () => Room {
         return;
       }
       const info = this.#seats[seat];
+      // Dropped earlier and the grace period ran out (a player who quits is still connected).
+      if (info && !info.connected && !match.isOver) {
+        logger.warn(
+          `match ${match.matchId}: seat ${seat} lost the connection and did not return within ${cfg.reconnectGraceSeconds}s, forfeited`,
+        );
+      }
       if (info) info.connected = false;
       this.#sendStatus(otherPlayer(seat), 'left');
       if (!match.isOver) this.#applyAndPublish(seat, { type: 'Concede', player: seat });

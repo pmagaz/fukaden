@@ -75,7 +75,7 @@ beforeAll(async () => {
     data,
     store,
     randomSeed: () => seedCounter++,
-    log: () => {},
+    logger: { warn: () => {}, error: () => {} },
   });
   await server.listen(0, '127.0.0.1');
   const address = (

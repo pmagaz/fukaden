@@ -11,7 +11,7 @@ export interface GameServerDeps {
   data: ServerGameData;
   store: MatchStore;
   randomSeed?: MatchRoomDeps['randomSeed'];
-  log?: MatchRoomDeps['log'];
+  logger?: MatchRoomDeps['logger'];
 }
 
 /** The Colyseus server with the match room registered. Call `listen(port)` to start it. */
@@ -28,7 +28,7 @@ export function createGameServer(deps: GameServerDeps): Server {
       data: deps.data,
       store: deps.store,
       ...(deps.randomSeed ? { randomSeed: deps.randomSeed } : {}),
-      ...(deps.log ? { log: deps.log } : {}),
+      ...(deps.logger ? { logger: deps.logger } : {}),
     }),
   );
   return server;
