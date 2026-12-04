@@ -1,36 +1,24 @@
-import { Assets, Container, Sprite, type Texture } from 'pixi.js';
+import { Assets, Sprite, type Texture } from 'pixi.js';
 import type { Board } from '../boards.ts';
-import { PICTURE, tablePlace } from './table-layout.ts';
+import { type Area, PICTURE, tablePlace } from './table-layout.ts';
 import { COLORS } from './theme.ts';
-
-/** Neighbouring copies overlap this much, so no line shows between them. */
-const OVERLAP = 1;
 
 export function loadTable(board: Board): Promise<Texture> {
   return Assets.load<Texture>({ src: board.url, data: { autoGenerateMipmaps: true } });
 }
 
-/**
- * The painted table. Mirrored copies around it fill the rest of screens that are not 16:9.
- */
-export function makeTable(texture: Texture, board: Board): Container {
-  const table = new Container();
+/** The painted table. Place it with `placeTable` whenever the screen changes size. */
+export function makeTable(texture: Texture): Sprite {
+  const table = new Sprite(texture);
   table.eventMode = 'none';
-  const { x, y, scale } = tablePlace(board.line);
-  const w = PICTURE.w * scale;
-  const h = PICTURE.h * scale;
-  for (const row of [-1, 1, 0]) {
-    for (const column of [-1, 1, 0]) {
-      const copy = new Sprite(texture);
-      copy.anchor.set(0.5);
-      copy.position.set(x + w / 2 + column * (w - OVERLAP), y + h / 2 + row * (h - OVERLAP));
-      copy.width = w;
-      copy.height = h;
-      if (column !== 0) copy.scale.x *= -1;
-      if (row !== 0) copy.scale.y *= -1;
-      copy.tint = COLORS.tableTint;
-      table.addChild(copy);
-    }
-  }
+  table.tint = COLORS.tableTint;
   return table;
+}
+
+/** One picture covering `area` (the whole screen, in design units). */
+export function placeTable(table: Sprite, board: Board, area: Area): void {
+  const { x, y, scale } = tablePlace(board.line, area);
+  table.position.set(x, y);
+  table.width = PICTURE.w * scale;
+  table.height = PICTURE.h * scale;
 }

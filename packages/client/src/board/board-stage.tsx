@@ -1,7 +1,7 @@
 import { launchSound, soundDelay, soundsFor, soundVolume, sounds } from '../audio/sound.ts';
 import { CLASS_IDS } from '@card-game/engine';
 import { Application, extend, useApplication } from '@pixi/react';
-import { Container, Graphics, type Texture } from 'pixi.js';
+import { Container, Graphics, type Sprite, type Texture } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { BOARDS } from '../boards.ts';
 import { matchArtUrls } from '../card-art.ts';
@@ -18,7 +18,7 @@ import { cardPainter } from './card-images.ts';
 import { makeCardPainter } from './card-painter.ts';
 import { Y } from './board-layout.ts';
 import { fitDesignArea } from './layout.ts';
-import { loadTable, makeTable } from './table.ts';
+import { loadTable, makeTable, placeTable } from './table.ts';
 import { drawEdges, makeTatami } from './tatami.ts';
 import { preloadArt } from './views.ts';
 import { COLORS } from './theme.ts';
@@ -58,29 +58,33 @@ function SceneHost({ session }: { session: GameSession }) {
     root.addChild(ground, scene);
     app.stage.addChild(root);
 
+    // Chosen before the match.
+    const board = BOARDS[settingsStore.getState().board];
+    let table: Sprite | null = null;
+
     const fit = () => {
       const f = fitDesignArea(app.screen.width, app.screen.height);
       root.position.set(f.x, f.y);
       root.scale.set(f.scale);
-      drawEdges(
-        edges,
-        {
-          x: -f.x / f.scale,
-          y: -f.y / f.scale,
-          w: app.screen.width / f.scale,
-          h: app.screen.height / f.scale,
-        },
-        Y.divider,
-      );
+      // The whole screen, in design units.
+      const screen = {
+        x: -f.x / f.scale,
+        y: -f.y / f.scale,
+        w: app.screen.width / f.scale,
+        h: app.screen.height / f.scale,
+      };
+      drawEdges(edges, screen, Y.divider);
+      if (table) placeTable(table, board, screen);
     };
     fit();
     app.renderer.on('resize', fit);
 
-    // Chosen before the match.
-    const board = BOARDS[settingsStore.getState().board];
     loadTable(board).then(
       (texture) => {
-        if (!closed) ground.addChild(makeTable(texture, board));
+        if (closed) return;
+        table = makeTable(texture);
+        ground.addChild(table);
+        fit();
       },
       (error: unknown) => {
         console.error('table picture failed to load', error);

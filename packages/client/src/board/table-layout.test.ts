@@ -21,3 +21,22 @@ describe.each(BOARD_IDS)('table picture %s', (id) => {
     expect(y + PICTURE.h * scale).toBeGreaterThanOrEqual(DESIGN_HEIGHT);
   });
 });
+
+describe.each(BOARD_IDS)('table picture %s on a screen that is not 16:9', (id) => {
+  const { line } = BOARDS[id];
+  // A phone held upright and one held sideways, in design units.
+  const areas = [
+    { x: 0, y: -1540, w: 1920, h: 4160 },
+    { x: -210, y: 0, w: 2340, h: 1080 },
+  ];
+
+  it.each(areas)('covers the whole screen %o, stones still on the divider', (area) => {
+    const { x, y, scale } = tablePlace(line, area);
+    expect(x).toBeLessThanOrEqual(area.x + 1e-6);
+    expect(y).toBeLessThanOrEqual(area.y + 1e-6);
+    expect(x + PICTURE.w * scale).toBeGreaterThanOrEqual(area.x + area.w - 1e-6);
+    expect(y + PICTURE.h * scale).toBeGreaterThanOrEqual(area.y + area.h - 1e-6);
+    expect(y + line * scale).toBeCloseTo(Y.divider);
+    expect(x + (PICTURE.w * scale) / 2).toBeCloseTo(CENTER_X);
+  });
+});
