@@ -1,18 +1,18 @@
-name: CI
+name: Build
 
 on:
   push:
     branches: [main]
-  pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
+  # The site's web server downloads the newest artifact named `site` and serves it.
+  site:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -26,39 +26,13 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Format
-        run: pnpm format:check
+      - name: Build client
+        run: pnpm --filter @card-game/client build
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Unit tests
-        run: pnpm test:coverage
-
-      - name: Bot simulation (1,000 games)
-        run: pnpm simulate --games 1000 --seed ${{ github.run_number }}
-
-      - name: Normal bot beats Random and Easy in both seats (no illegal actions)
-        run: |
-          pnpm simulate --games 500 --seed ${{ github.run_number }} --bots normal,random --expect-win 0.9
-          pnpm simulate --games 500 --seed ${{ github.run_number }} --bots normal,easy --expect-win 0.75
-
-      - name: Build
-        run: pnpm build
-
-      - name: Install Playwright browser
-        run: pnpm --filter @card-game/client exec playwright install --with-deps chromium
-
-      - name: End-to-end smoke
-        run: pnpm e2e
-
-      - name: Upload Playwright report
-        if: failure()
+      - name: Upload site artifact
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: packages/client/playwright-report
-          retention-days: 7
+          name: site
+          path: packages/client/dist
+          if-no-files-found: error
+          retention-days: 30

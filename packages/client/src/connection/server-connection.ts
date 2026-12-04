@@ -236,12 +236,14 @@ export interface JoinRequest {
   nickname: string;
 }
 
-/** Where the match server is: `VITE_SERVER_URL`, or port 2567 on the page's own host. */
+/**
+ * Where the match server is: `VITE_SERVER_URL`, or `/api` on the page's own origin. The site's web
+ * server (and Vite's dev and preview servers) forward `/api` to the match server.
+ */
 export function serverUrl(): string {
   const configured = import.meta.env.VITE_SERVER_URL as string | undefined;
   if (configured) return configured;
-  const { protocol, hostname } = window.location;
-  return `${protocol === 'https:' ? 'https' : 'http'}://${hostname}:2567`;
+  return `${window.location.origin}/api`;
 }
 
 /** Joins a match room. Rejects with a readable message (version mismatch, unknown code, server down). */
