@@ -33,3 +33,7 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.swp
+
+# Local deploy files (registry address, server IPs)
+/build-push.sh
+infraestructure/hosts
