@@ -1111,6 +1111,11 @@ body,
 .loading__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--color-ink);
+  /* The falling petals' colours (palette.ts). */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-petal) 60%, var(--color-petal-light)),
+    var(--color-petal)
+  );
   transition: width 150ms linear;
 }
