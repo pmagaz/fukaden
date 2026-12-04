@@ -1,0 +1,61 @@
+---
+# Deploys the match server chart on the k3s master. Run from this folder:
+#   ansible-playbook playbook.yml --ask-vault-pass -e image_tag=<tag>
+# The inventory (hosts) and group_vars/ are local files, not in git: they hold the server
+# addresses, SSH credentials (vault) and the registry / ingress settings.
+- name: Deploy card-game-server
+  hosts: k3s_master
+  become: true
+  become_method: su
+  vars:
+    ansible_become_password: "{{ vault_ssh_become_password }}"
+    app_name: card-game-server
+    namespace: card-game
+    secret_name: card-game-server-secret
+    chart_dir: "{{ remote_chart_path }}/{{ app_name }}/chart"
+    image_tag: latest
+    # Extra chart values (image repository, ingress...) from group_vars
+    chart_values: "{{ card_game_server_values | default({}) }}"
+  tasks:
+    # `copy` never deletes, so start from an empty folder to mirror the chart exactly.
+    - name: Remove stale remote chart
+      file:
+        path: "{{ chart_dir }}"
+        state: absent
+
+    - name: Copy Helm chart to remote server
+      copy:
+        src: card-game-server/chart/
+        dest: "{{ chart_dir }}/"
+
+    - name: Ensure namespace exists
+      kubernetes.core.k8s:
+        kubeconfig: "{{ kubeconfig_path }}"
+        kind: Namespace
+        name: "{{ namespace }}"
+        state: present
+
+    # The Secret is created by hand (see card-game-server/README.md); stop early without it.
+    - name: Look up server Secret
+      kubernetes.core.k8s_info:
+        kubeconfig: "{{ kubeconfig_path }}"
+        kind: Secret
+        name: "{{ secret_name }}"
+        namespace: "{{ namespace }}"
+      register: server_secret
+
+    - name: Require server Secret
+      assert:
+        that: server_secret.resources | length > 0
+        fail_msg: "Secret {{ namespace }}/{{ secret_name }} is missing. Create it as in card-game-server/README.md."
+
+    - name: Deploy card-game-server chart
+      kubernetes.core.helm:
+        name: "{{ app_name }}"
+        chart_ref: "{{ chart_dir }}"
+        release_namespace: "{{ namespace }}"
+        kubeconfig: "{{ kubeconfig_path }}"
+        history_max: 3
+        wait: true
+        atomic: true
+        values: "{{ chart_values | combine({'image': {'tag': image_tag}}, recursive=True) }}"

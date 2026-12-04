@@ -69,6 +69,14 @@ helm upgrade --install card-game-server infraestructure/card-game-server/chart \
   --wait --atomic
 ```
 
+Or with Ansible on the k3s master (`infraestructure/playbook.yml`), which needs a local
+`infraestructure/hosts` inventory and `infraestructure/group_vars/` (SSH vault, registry, ingress),
+both kept out of git:
+
+```sh
+cd infraestructure && ansible-playbook playbook.yml --ask-vault-pass -e image_tag=<tag>
+```
+
 Keep one replica: running matches live in the server's memory. A redeploy ends running matches.
 
 ## Frontend

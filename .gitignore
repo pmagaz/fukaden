@@ -37,3 +37,5 @@ Thumbs.db
 # Local deploy files (registry address, server IPs)
 /build-push.sh
 infraestructure/hosts
+/deploy.sh
+infraestructure/group_vars/
