@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
+import { BoardChoice } from './screens/class-choices.tsx';
 import { sounds } from './audio/sound.ts';
 import { settingsStore } from './settings/settings-store.ts';
 
@@ -134,9 +135,8 @@ describe('App', () => {
     played.mockRestore();
   });
 
-  it('remembers the chosen board', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Single Player' }));
+  it('remembers the chosen board (the choice is hidden from the screens for now)', () => {
+    render(<BoardChoice />);
     fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
     expect(settingsStore.getState().board).toBe('night');
     expect(JSON.parse(localStorage.getItem('card-game.settings.v1') ?? '{}').board).toBe('night');

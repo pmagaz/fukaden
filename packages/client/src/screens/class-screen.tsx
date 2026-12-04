@@ -5,7 +5,7 @@ import { bossFullName, bossOf, className } from '../game-data.ts';
 import { preloader } from '../preload/preloader.ts';
 import { classScreenAssets } from '../preload/screen-assets.ts';
 import { settingsStore, type Settings } from '../settings/settings-store.ts';
-import { BoardChoice, CardBackChoice, ClassPanels, TileChoices } from './class-choices.tsx';
+import { CardBackChoice, ClassPanels, TileChoices } from './class-choices.tsx';
 import { FallingPetals } from './falling-petals.tsx';
 import { PanelButton } from './panel-button.tsx';
 
@@ -55,7 +55,7 @@ export function ClassScreen({ boss, onChoose, onBack }: Props) {
         </div>
       )}
       <div className="classes__options">
-        <BoardChoice />
+        {/* The board choice (BoardChoice) is hidden for now. */}
         <CardBackChoice />
       </div>
       <div className="classes__footer">

@@ -60,11 +60,11 @@ describe('OnlineScreen', () => {
     expect(onMatched).toHaveBeenCalled();
   });
 
-  it('has the single-player look: class panels, board and card back', () => {
+  it('has the single-player look: class panels and card back, no board for now', () => {
     setup();
     expect(screen.getByRole('heading', { name: 'Choose your class' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Play Ninja' })).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Board' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Board' })).toBeNull();
     expect(screen.getByRole('group', { name: 'Card back' })).toBeTruthy();
   });
 

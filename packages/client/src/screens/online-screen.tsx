@@ -12,7 +12,6 @@ import { preloader } from '../preload/preloader.ts';
 import { classScreenAssets, matchAssets } from '../preload/screen-assets.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import {
-  BoardChoice,
   CardBackChoice,
   ClassPanels,
   TileChoices,
@@ -138,7 +137,7 @@ export function OnlineScreen({ onBack, onMatched, join = joinOnline }: Props) {
       </div>
       <ClassPanels onChoose={(cls) => void start(cls)} />
       <div className="classes__options">
-        <BoardChoice />
+        {/* The board choice (BoardChoice) is hidden for now. */}
         <CardBackChoice />
       </div>
       {shownError && (

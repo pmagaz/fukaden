@@ -42,7 +42,6 @@ export function menuAssets(): Asset[] {
       ...MENU_BACKGROUNDS,
       BUTTON_ART.url,
       ...HERO_ART_URLS,
-      ...Object.values(BOARDS).map((b) => b.url),
       ...Object.values(CARD_BACKS).map((b) => b.url),
     ]),
   ];
