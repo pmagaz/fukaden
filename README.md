@@ -21,8 +21,8 @@ Documentation: [`doc/README.md`](doc/README.md)
 ```sh
 corepack enable
 pnpm install
-pnpm dev           # the game against the computer
-pnpm dev:online    # the game and the match server, for Player vs Player
+pnpm dev           # the game and the match server (Player vs Player needs MongoDB and Redis)
+pnpm dev:client    # the game alone, against the computer
 ```
 
 The match server needs Redis and MongoDB; copy `.env.example` to `.env` and fill it in.
@@ -31,8 +31,8 @@ The match server needs Redis and MongoDB; copy `.env.example` to `.env` and fill
 
 | Script            | What it does                             |
 | ----------------- | ---------------------------------------- |
-| `pnpm dev`        | Start the client dev server              |
-| `pnpm dev:online` | Start the client and the match server    |
+| `pnpm dev`        | Start the client and the match server    |
+| `pnpm dev:client` | Start the client dev server only         |
 | `pnpm server`     | Start the match server                   |
 | `pnpm build`      | Build every package                      |
 | `pnpm test`       | Run all unit tests (Vitest)              |
