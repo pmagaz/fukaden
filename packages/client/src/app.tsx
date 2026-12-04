@@ -8,6 +8,7 @@ import { ClassScreen } from './screens/class-screen.tsx';
 import { GameScreen } from './screens/game-screen.tsx';
 import { Preload } from './screens/loading-screen.tsx';
 import { MainMenu } from './screens/main-menu.tsx';
+import { MenuBackdrop } from './screens/menu-backdrop.tsx';
 import { OnlineScreen } from './screens/online-screen.tsx';
 import { SettingsScreen } from './screens/settings-screen.tsx';
 
@@ -49,6 +50,7 @@ function Screens() {
 
   return (
     <>
+      {inMenus && <MenuBackdrop main={screen === 'menu'} />}
       {screen === 'menu' && (
         <MainMenu
           onChallenges={() => setScreen('boss')}

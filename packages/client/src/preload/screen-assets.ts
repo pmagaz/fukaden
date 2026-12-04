@@ -7,7 +7,7 @@ import { BUTTON_ART } from '../button-art.ts';
 import { CARD_BACKS } from '../card-backs.ts';
 import { matchArtUrls } from '../card-art.ts';
 import { HERO_ART_URLS } from '../hero-art.ts';
-import { menuBackgroundUrl } from '../menu-background.ts';
+import { MENU_BACKGROUNDS } from '../menu-background.ts';
 import { settingsStore } from '../settings/settings-store.ts';
 import type { Asset } from './preloader.ts';
 
@@ -28,8 +28,8 @@ const matchMusic = (track = player.nextMatchTrack): Asset[] => music(track);
 
 const pictures = (urls: readonly string[]): Asset[] => urls.map((url) => ({ url }));
 
-/** Before the main menu: its music, every sound, and the pictures of all the menus (with the
- * background this visit shows). */
+/** Before the main menu: its music, every sound, and the pictures of all the menus (with both
+ * backgrounds: the menu fades from one to the other). */
 export function menuAssets(): Asset[] {
   const sounds = Object.values(SAMPLES)
     .map(sampleUrl)
@@ -39,7 +39,7 @@ export function menuAssets(): Asset[] {
     ...music(MENU_TRACK),
     ...sounds,
     ...pictures([
-      menuBackgroundUrl(),
+      ...MENU_BACKGROUNDS,
       BUTTON_ART.url,
       ...HERO_ART_URLS,
       ...Object.values(BOARDS).map((b) => b.url),

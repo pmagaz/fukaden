@@ -19,6 +19,19 @@ const play = vi.mocked(HTMLMediaElement.prototype.play);
 const lastPlayed = () => (play.mock.contexts.at(-1) as HTMLAudioElement | undefined)?.src;
 
 describe('App', () => {
+  it('fades the menu background to the other picture on the screens the menu buttons open', () => {
+    render(<App />);
+    const shown = () =>
+      [...screen.getByTestId('menu-backdrop').children].map(
+        (p) => (p as HTMLElement).dataset['shown'],
+      );
+    expect(shown()).toEqual(['true', 'false']);
+    fireEvent.click(screen.getByRole('button', { name: 'Challenges' }));
+    expect(shown()).toEqual(['false', 'true']);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(shown()).toEqual(['true', 'false']);
+  });
+
   it('plays Song 1 in the menus, and Song 2 or 3 from the starting hand on', async () => {
     settingsStore.setState({ sound: true, music: true });
     play.mockClear();

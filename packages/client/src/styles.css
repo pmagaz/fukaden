@@ -21,8 +21,8 @@ body,
   color: var(--color-text);
 }
 
-/* Every screen before the game (main menu, class, challenge, settings, online, loading). The
-   picture is chosen at random per visit (menu-background.ts). */
+/* Every screen before the game. The loading screen shows the main menu's picture itself (chosen at
+   random per visit, menu-background.ts); the others stand on the MenuBackdrop. */
 .menu {
   isolation: isolate;
   height: 100%;
@@ -32,6 +32,36 @@ body,
   align-items: center;
   justify-content: center;
   gap: 2rem;
+}
+
+/* Both pictures behind the menu screens; one fades into the other (menu-backdrop.tsx). Fixed and
+   first in the page, so the screens (stacking contexts, later) are drawn over it. */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-background);
+}
+
+.menu-backdrop__picture {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.menu-backdrop__picture[data-shown='true'] {
+  opacity: 1;
+}
+
+.menu-backdrop ~ .menu {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-backdrop__picture {
+    transition: none;
+  }
 }
 
 .menu__title {
