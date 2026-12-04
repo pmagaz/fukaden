@@ -10,5 +10,5 @@ export const TRACKS = [
 /** Plays over and over in the menus. */
 export const MENU_TRACK = 0;
 
-/** A match opens with one of these at random; the others follow. */
+/** A match plays one of these, drawn at random, for the whole match. */
 export const MATCH_TRACKS: readonly number[] = [1, 2];

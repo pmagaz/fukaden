@@ -24,7 +24,7 @@ export function pickMatchTrack(last: number | null, random: () => number = Math.
 
 /**
  * Streams the music (too long to decode up front): one track over and over in the menus; in a
- * match the others, starting with one at random.
+ * match one of the others, drawn at random, over and over until the match ends.
  */
 class MusicPlayer {
   #audio: HTMLAudioElement | null = null;
@@ -71,7 +71,6 @@ class MusicPlayer {
     const audio = this.#audio;
     this.#audio = null;
     if (!audio) return;
-    audio.onended = null;
     audio.onerror = null;
     const from = audio.volume;
     let left = audio.paused ? 0 : FADE_MS;
@@ -96,10 +95,9 @@ class MusicPlayer {
     audio.preload = 'none';
     // Preloaded by the loading screens; streamed otherwise.
     audio.src = preloader.objectUrl(url) ?? url;
-    audio.onended = () => {
-      this.#failed = 0;
-      this.#open(this.#inMenus ? this.#track : pickMatchTrack(this.#track));
-    };
+    // The song never changes during a match (nor in the menus).
+    audio.loop = true;
+    // Only a song that cannot be loaded at all gives way to another.
     audio.onerror = () => {
       this.#failed += 1;
       if (!this.#inMenus && this.#failed < MATCH_TRACKS.length) {

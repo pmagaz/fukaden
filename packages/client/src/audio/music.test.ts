@@ -20,11 +20,10 @@ describe('music', () => {
     settingsStore.setState({ music: true, volume: 0.7 });
     music.startMenus();
     expect(playing()).toBe('music02.mp3');
-    current().onended?.(new Event('ended'));
-    expect(playing()).toBe('music02.mp3');
+    expect(current().loop).toBe(true);
   });
 
-  it('opens each match with Song 2 or 3 at random, then alternates', () => {
+  it('plays Song 2 or 3 at random for a whole match, never changing during it', () => {
     settingsStore.setState({ music: true, volume: 0.7 });
     const random = vi.spyOn(Math, 'random');
     const opened = new Set<string | undefined>();
@@ -40,12 +39,9 @@ describe('music', () => {
       // A remount (React StrictMode) opens the same song, the one that was preloaded.
       music.startMatch(track);
       expect(playing()).toBe(first);
-      // The other song follows, then the first again.
-      current().onended?.(new Event('ended'));
-      expect(playing()).not.toBe(first);
-      expect(['music.mp3', 'music03.mp3']).toContain(playing());
-      current().onended?.(new Event('ended'));
-      expect(playing()).toBe(first);
+      // It repeats itself; nothing else follows.
+      expect(current().loop).toBe(true);
+      expect(current().onended).toBeNull();
     }
     expect(opened).toEqual(new Set(['music.mp3', 'music03.mp3']));
     random.mockRestore();
