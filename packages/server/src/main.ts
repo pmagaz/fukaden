@@ -1,8 +1,12 @@
 import { createGameServer } from './app.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { loadGameData } from './game-data.ts';
+import { initLogging } from './logging.ts';
 import { RedisMatchStore } from './match-store.ts';
 import { connectMongo, createRedis } from './stores.ts';
+
+// First of all, so every line after it (ours and the libraries') reaches Loki.
+const logging = initLogging(process.env);
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
@@ -31,13 +35,15 @@ async function main(): Promise<void> {
     console.log(`${signal}: shutting down`);
     await server.gracefullyShutdown(false).catch((e) => console.error(e));
     await Promise.allSettled([redis.quit(), mongo.client.close()]);
+    await logging.flush();
     process.exit(0);
   };
   process.on('SIGINT', () => void stop('SIGINT'));
   process.on('SIGTERM', () => void stop('SIGTERM'));
 }
 
-main().catch((error: unknown) => {
+main().catch(async (error: unknown) => {
   console.error(error instanceof ConfigError ? error.message : error);
+  await logging.flush();
   process.exit(1);
 });

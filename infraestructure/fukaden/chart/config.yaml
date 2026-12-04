@@ -12,3 +12,8 @@ DB_COLLECTION_USERS: 'users'
 DB_COLLECTION_DECKS: 'decks'
 REDIS_DB: '1'
 REDIS_KEY_PREFIX: 'card-game:'
+# Logging: every line of the server goes to Loki (as in rtrading-api), labelled
+# service=FUKADEN-SERVER, env and level. Empty endpoint = stdout.
+APP_ENVIRONMENT: 'production'
+APP_LOKI_ENDPOINT: 'http://logging-loki.logging.svc.cluster.local:3100'
+APP_LOG_LEVEL: 'info'
