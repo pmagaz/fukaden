@@ -58,8 +58,8 @@ Checked on 2026-11-28.
 
 ## Sound effects
 
-Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. **Source and license of each file: not recorded yet.** Fill this in before any public release (phase 6.6).
+Recordings in `assets/sound/` were added by the owner on 2026-11-29; which sound uses which file: `packages/client/src/audio/samples.ts`. Source: [Pixabay](https://pixabay.com/), under the [Pixabay Content License](https://pixabay.com/service/license-summary/) ([terms](https://pixabay.com/service/terms/), checked 2026-12-04): free for commercial and noncommercial use, no attribution required, but the files may not be sold or distributed on their own, unchanged (“Standalone”). The page of each file on Pixabay is not recorded.
 
-The music of the menus is `music02.mp3`; a match opens with `music.mp3` or `music03.mp3` at random and alternates between them, see `packages/client/src/audio/tracks.ts`; their source and license are not recorded either.
+The music comes from Pixabay too. The menus play `music02.mp3`; a match opens with `music.mp3` or `music03.mp3` at random and alternates between them, see `packages/client/src/audio/tracks.ts`.
 
 All sounds of the game use these files, each for one sound only; the synthesised sounds are gone.

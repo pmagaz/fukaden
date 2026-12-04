@@ -52,5 +52,6 @@ The client is built and published by Netlify (`netlify.toml`). The match server 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for any noncommercial
 purpose, such as personal play, study, research or teaching. Commercial use is not allowed.
 
-The sounds and music in `assets/sound/` are not covered: their sources and licenses are still being
-recorded (`doc/sources.md`), and they stay under the terms of their own authors.
+The sounds and music in `assets/sound/` are not covered: they come from [Pixabay](https://pixabay.com/)
+and are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/), which
+does not allow taking them out of the game and redistributing them on their own.
