@@ -28,8 +28,7 @@ export function MainMenu({ onChallenges, onPlayers, onOnline, onSettings }: Main
       <FallingPetals />
       <StartOverlay />
       <h1 className="menu__title">Fukaden</h1>
-      <fieldset className="menu__difficulty">
-        <legend>Opponent</legend>
+      <fieldset className="menu__difficulty" aria-label="Computer difficulty">
         {LEVELS.map((level) => (
           <label key={level.value} className="menu__level" title={level.hint}>
             <input
