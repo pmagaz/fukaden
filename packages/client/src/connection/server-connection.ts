@@ -241,5 +241,12 @@ function joinErrorMessage(error: unknown, mode: OnlineMode): string {
       ? 'Cannot reach the game server. Start it with `npm run dev` (or `pnpm server`).'
       : 'Cannot reach the game server.';
   }
-  return message || 'Could not join the game.';
+  if (message) return message;
+  // The seat was reserved but its connection (WebSocket) failed: browsers give no reason, at most
+  // a close code. Shown, and logged, so the cause can be found.
+  const code = (error as { code?: unknown } | null)?.code;
+  console.error('join failed after matchmaking: the game connection (WebSocket) closed', error);
+  return typeof code === 'number'
+    ? `Could not connect to the game (code ${code}).`
+    : 'Could not connect to the game (connection failed).';
 }
